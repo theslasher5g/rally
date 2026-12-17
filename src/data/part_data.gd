@@ -28,4 +28,6 @@ func balance() -> float:
 
 ## Save-file category (plural) for a slot name, e.g. "spoiler" -> "spoilers".
 static func category_for_slot(slot_name: String) -> String:
-	return "modes" if slot_name == "mode" else slot_name + "s"
+	if slot_name == "mode":
+		return "modes"
+	return slot_name if slot_name.ends_with("s") else slot_name + "s"
