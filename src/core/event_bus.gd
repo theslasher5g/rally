@@ -37,6 +37,16 @@ signal voice_line_requested(driver_id: StringName, event_id: StringName)
 signal kart_stuck(kart_id: int, stuck: bool)
 signal driver_gag_requested(kart_id: int, gag_id: StringName)
 
+# --- Achievements / progression ---
+## Race scene tells the achievement system which kart belongs to the local player.
+signal local_kart_registered(kart_id: int)
+signal kart_trick_performed(kart_id: int)
+## Result of the local player's race. Keys: place, racers, mode, track_id, mirror, coins, online, driver_id, new_record.
+signal player_race_result(info: Dictionary)
+## Grand Prix finished. `rank` is the local player's final cup rank (1 = gold).
+signal cup_completed(cup_id: String, rank: int)
+signal achievement_unlocked(api_name: String)
+
 # --- Meta / services ---
 signal settings_changed(section: StringName, key: StringName)
 signal locale_changed(locale: String)

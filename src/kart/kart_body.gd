@@ -223,6 +223,7 @@ func _physics_process(delta: float) -> void:
 	# Jump tricks.
 	if trick.update(delta, airtime, input.trick):
 		trick_started.emit()
+		EventBus.kart_trick_performed.emit(kart_id)
 	if grounded_wheels > 0:
 		dirt = DirtModel.step(dirt, surface.dirt_rate, forward_speed, delta)
 	# Drift state machine runs on the physics tick using the speeds from the last integration.

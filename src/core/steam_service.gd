@@ -37,6 +37,7 @@ func get_steam_id() -> int:
 
 
 # --- Achievements & stats ---
+# API names and stat names are defined in data/achievements.json (see docs/STEAM_ACHIEVEMENTS.md).
 
 func unlock_achievement(achievement_id: String) -> void:
 	if not _available:
@@ -45,17 +46,50 @@ func unlock_achievement(achievement_id: String) -> void:
 	_steam.storeStats()
 
 
-func set_stat_int(stat_name: String, value: int) -> void:
+func has_achievement(achievement_id: String) -> bool:
+	if not _available:
+		return false
+	var r: Variant = _steam.getAchievement(achievement_id)
+	return r is Dictionary and bool(r.get("achieved", false))
+
+
+## Writes a stat. Pass `store := false` when setting many stats, then call store_stats() once.
+func set_stat_int(stat_name: String, value: int, store := true) -> void:
 	if not _available:
 		return
 	_steam.setStatInt(stat_name, value)
-	_steam.storeStats()
+	if store:
+		_steam.storeStats()
+
+
+func get_stat_int(stat_name: String) -> int:
+	if not _available:
+		return 0
+	return int(_steam.getStatInt(stat_name))
+
+
+func store_stats() -> void:
+	if _available:
+		_steam.storeStats()
+
+
+## Shows the "x / y" progress popup of an achievement in the Steam overlay.
+func indicate_progress(achievement_id: String, current: int, maximum: int) -> void:
+	if _available:
+		_steam.indicateAchievementProgress(achievement_id, current, maximum)
 
 
 # --- Cloud ---
 
 func cloud_write(file_name: String, bytes: PackedByteArray) -> bool:
 	return _available and _steam.fileWrite(file_name, bytes)
+
+
+## Unix time of the cloud copy (0 if missing or offline).
+func cloud_timestamp(file_name: String) -> int:
+	if not _available or not _steam.fileExists(file_name):
+		return 0
+	return int(_steam.getFileTimestamp(file_name))
 
 
 func cloud_read(file_name: String) -> PackedByteArray:

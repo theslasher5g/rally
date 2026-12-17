@@ -1,0 +1,679 @@
+{
+	"achievements": [
+		{
+			"api": "ACH_FIRST_RACE",
+			"stat": "races",
+			"target": 1,
+			"hidden": false,
+			"icon": "ach_first_race",
+			"name": {
+				"en": "Rolling Out",
+				"de": "Losfahrer"
+			},
+			"desc": {
+				"en": "Finish your first race.",
+				"de": "Beende dein erstes Rennen."
+			}
+		},
+		{
+			"api": "ACH_RACES_10",
+			"stat": "races",
+			"target": 10,
+			"hidden": false,
+			"icon": "ach_races_10",
+			"name": {
+				"en": "Regular",
+				"de": "Stammgast"
+			},
+			"desc": {
+				"en": "Finish 10 races.",
+				"de": "Beende 10 Rennen."
+			}
+		},
+		{
+			"api": "ACH_RACES_50",
+			"stat": "races",
+			"target": 50,
+			"hidden": false,
+			"icon": "ach_races_50",
+			"name": {
+				"en": "Dirt Veteran",
+				"de": "Matsch-Veteran"
+			},
+			"desc": {
+				"en": "Finish 50 races.",
+				"de": "Beende 50 Rennen."
+			}
+		},
+		{
+			"api": "ACH_RACES_250",
+			"stat": "races",
+			"target": 250,
+			"hidden": false,
+			"icon": "ach_races_250",
+			"name": {
+				"en": "Rally Legend",
+				"de": "Rally-Legende"
+			},
+			"desc": {
+				"en": "Finish 250 races.",
+				"de": "Beende 250 Rennen."
+			}
+		},
+		{
+			"api": "ACH_FIRST_WIN",
+			"stat": "wins",
+			"target": 1,
+			"hidden": false,
+			"icon": "ach_first_win",
+			"name": {
+				"en": "Winner!",
+				"de": "Sieger!"
+			},
+			"desc": {
+				"en": "Win your first race.",
+				"de": "Gewinne dein erstes Rennen."
+			}
+		},
+		{
+			"api": "ACH_WINS_10",
+			"stat": "wins",
+			"target": 10,
+			"hidden": false,
+			"icon": "ach_wins_10",
+			"name": {
+				"en": "Habitual Winner",
+				"de": "Seriensieger"
+			},
+			"desc": {
+				"en": "Win 10 races.",
+				"de": "Gewinne 10 Rennen."
+			}
+		},
+		{
+			"api": "ACH_WINS_50",
+			"stat": "wins",
+			"target": 50,
+			"hidden": false,
+			"icon": "ach_wins_50",
+			"name": {
+				"en": "Unstoppable",
+				"de": "Unaufhaltsam"
+			},
+			"desc": {
+				"en": "Win 50 races.",
+				"de": "Gewinne 50 Rennen."
+			}
+		},
+		{
+			"api": "ACH_WINS_100",
+			"stat": "wins",
+			"target": 100,
+			"hidden": false,
+			"icon": "ach_wins_100",
+			"name": {
+				"en": "Mud King",
+				"de": "Matschkönig"
+			},
+			"desc": {
+				"en": "Win 100 races.",
+				"de": "Gewinne 100 Rennen."
+			}
+		},
+		{
+			"api": "ACH_PODIUMS_25",
+			"stat": "podiums",
+			"target": 25,
+			"hidden": false,
+			"icon": "ach_podiums_25",
+			"name": {
+				"en": "Podium Regular",
+				"de": "Dauergast auf dem Podest"
+			},
+			"desc": {
+				"en": "Reach the podium 25 times.",
+				"de": "Erreiche 25 Mal das Podest."
+			}
+		},
+		{
+			"api": "ACH_LAST_PLACE",
+			"stat": "last_places",
+			"target": 1,
+			"hidden": true,
+			"icon": "ach_last_place",
+			"name": {
+				"en": "Scenic Route",
+				"de": "Die Aussichtsroute"
+			},
+			"desc": {
+				"en": "Finish a race in last place.",
+				"de": "Beende ein Rennen auf dem letzten Platz."
+			}
+		},
+		{
+			"api": "ACH_COMEBACK",
+			"stat": "comebacks",
+			"target": 1,
+			"hidden": false,
+			"icon": "ach_comeback",
+			"name": {
+				"en": "Comeback Kid",
+				"de": "Aufholjagd"
+			},
+			"desc": {
+				"en": "Win a race after being in the bottom three.",
+				"de": "Gewinne ein Rennen, nachdem du zwischenzeitlich unter den letzten drei warst."
+			}
+		},
+		{
+			"api": "ACH_CLEAN_WIN",
+			"stat": "clean_wins",
+			"target": 1,
+			"hidden": false,
+			"icon": "ach_clean_win",
+			"name": {
+				"en": "Spotless",
+				"de": "Saubere Weste"
+			},
+			"desc": {
+				"en": "Win a race without getting hit or respawning.",
+				"de": "Gewinne ein Rennen, ohne getroffen zu werden oder neu zu starten."
+			}
+		},
+		{
+			"api": "ACH_GP_FIRST",
+			"stat": "gp_completed",
+			"target": 1,
+			"hidden": false,
+			"icon": "ach_gp_first",
+			"name": {
+				"en": "Cup Rookie",
+				"de": "Pokal-Neuling"
+			},
+			"desc": {
+				"en": "Finish a Grand Prix.",
+				"de": "Beende einen Grand Prix."
+			}
+		},
+		{
+			"api": "ACH_GP_GOLD",
+			"stat": "cups_gold",
+			"target": 1,
+			"hidden": false,
+			"icon": "ach_gp_gold",
+			"name": {
+				"en": "Gold Cup",
+				"de": "Goldpokal"
+			},
+			"desc": {
+				"en": "Win a cup.",
+				"de": "Gewinne einen Pokal."
+			}
+		},
+		{
+			"api": "ACH_GP_ALL_GOLD",
+			"stat": "cups_gold",
+			"target": 4,
+			"hidden": false,
+			"icon": "ach_gp_all_gold",
+			"name": {
+				"en": "Grand Slam",
+				"de": "Grand Slam"
+			},
+			"desc": {
+				"en": "Win all four cups.",
+				"de": "Gewinne alle vier Pokale."
+			}
+		},
+		{
+			"api": "ACH_TRACKS_WON_5",
+			"stat": "tracks_won",
+			"target": 5,
+			"hidden": false,
+			"icon": "ach_tracks_won_5",
+			"name": {
+				"en": "Globetrotter",
+				"de": "Weltenbummler"
+			},
+			"desc": {
+				"en": "Win a race on 5 different tracks.",
+				"de": "Gewinne Rennen auf 5 verschiedenen Strecken."
+			}
+		},
+		{
+			"api": "ACH_TRACKS_WON_12",
+			"stat": "tracks_won",
+			"target": 12,
+			"hidden": false,
+			"icon": "ach_tracks_won_12",
+			"name": {
+				"en": "Master of All Terrain",
+				"de": "Herr aller Gelände"
+			},
+			"desc": {
+				"en": "Win a race on 12 different tracks.",
+				"de": "Gewinne Rennen auf 12 verschiedenen Strecken."
+			}
+		},
+		{
+			"api": "ACH_TT_FIRST",
+			"stat": "time_trials",
+			"target": 1,
+			"hidden": false,
+			"icon": "ach_tt_first",
+			"name": {
+				"en": "Against the Clock",
+				"de": "Gegen die Uhr"
+			},
+			"desc": {
+				"en": "Finish a time trial.",
+				"de": "Beende ein Zeitfahren."
+			}
+		},
+		{
+			"api": "ACH_TT_RECORD",
+			"stat": "tt_records",
+			"target": 1,
+			"hidden": false,
+			"icon": "ach_tt_record",
+			"name": {
+				"en": "Record Breaker",
+				"de": "Rekordbrecher"
+			},
+			"desc": {
+				"en": "Set a new time trial record.",
+				"de": "Stelle einen neuen Rekord im Zeitfahren auf."
+			}
+		},
+		{
+			"api": "ACH_TT_RECORDS_10",
+			"stat": "tt_records",
+			"target": 10,
+			"hidden": false,
+			"icon": "ach_tt_records_10",
+			"name": {
+				"en": "Ghost Hunter",
+				"de": "Geisterjäger"
+			},
+			"desc": {
+				"en": "Set 10 time trial records.",
+				"de": "Stelle 10 Rekorde im Zeitfahren auf."
+			}
+		},
+		{
+			"api": "ACH_BATTLE_FIRST",
+			"stat": "battle_wins",
+			"target": 1,
+			"hidden": false,
+			"icon": "ach_battle_first",
+			"name": {
+				"en": "Battle Ready",
+				"de": "Kampfbereit"
+			},
+			"desc": {
+				"en": "Win a battle.",
+				"de": "Gewinne eine Battle."
+			}
+		},
+		{
+			"api": "ACH_BATTLE_WINS_10",
+			"stat": "battle_wins",
+			"target": 10,
+			"hidden": false,
+			"icon": "ach_battle_wins_10",
+			"name": {
+				"en": "Arena Champion",
+				"de": "Arena-Champion"
+			},
+			"desc": {
+				"en": "Win 10 battles.",
+				"de": "Gewinne 10 Battles."
+			}
+		},
+		{
+			"api": "ACH_MIRROR_WIN",
+			"stat": "mirror_wins",
+			"target": 1,
+			"hidden": false,
+			"icon": "ach_mirror_win",
+			"name": {
+				"en": "Through the Looking Glass",
+				"de": "Spiegelverkehrt"
+			},
+			"desc": {
+				"en": "Win a race in mirror mode.",
+				"de": "Gewinne ein Rennen im Spiegelmodus."
+			}
+		},
+		{
+			"api": "ACH_ONLINE_FIRST",
+			"stat": "online_races",
+			"target": 1,
+			"hidden": false,
+			"icon": "ach_online_first",
+			"name": {
+				"en": "Hello World",
+				"de": "Hallo Welt"
+			},
+			"desc": {
+				"en": "Finish an online race.",
+				"de": "Beende ein Online-Rennen."
+			}
+		},
+		{
+			"api": "ACH_ONLINE_WINS_5",
+			"stat": "online_wins",
+			"target": 5,
+			"hidden": false,
+			"icon": "ach_online_wins_5",
+			"name": {
+				"en": "Online Ace",
+				"de": "Online-Ass"
+			},
+			"desc": {
+				"en": "Win 5 online races.",
+				"de": "Gewinne 5 Online-Rennen."
+			}
+		},
+		{
+			"api": "ACH_DRIFTS_100",
+			"stat": "drifts_max",
+			"target": 100,
+			"hidden": false,
+			"icon": "ach_drifts_100",
+			"name": {
+				"en": "Sideways",
+				"de": "Quer zur Fahrtrichtung"
+			},
+			"desc": {
+				"en": "Reach the highest drift level 100 times.",
+				"de": "Erreiche 100 Mal die höchste Drift-Stufe."
+			}
+		},
+		{
+			"api": "ACH_DRIFTS_500",
+			"stat": "drifts_max",
+			"target": 500,
+			"hidden": false,
+			"icon": "ach_drifts_500",
+			"name": {
+				"en": "Drift King",
+				"de": "Drift-König"
+			},
+			"desc": {
+				"en": "Reach the highest drift level 500 times.",
+				"de": "Erreiche 500 Mal die höchste Drift-Stufe."
+			}
+		},
+		{
+			"api": "ACH_PERFECT_START",
+			"stat": "perfect_starts",
+			"target": 1,
+			"hidden": false,
+			"icon": "ach_perfect_start",
+			"name": {
+				"en": "Perfect Start",
+				"de": "Raketenstart"
+			},
+			"desc": {
+				"en": "Nail a perfect start boost.",
+				"de": "Schaffe einen perfekten Raketenstart."
+			}
+		},
+		{
+			"api": "ACH_PERFECT_STARTS_25",
+			"stat": "perfect_starts",
+			"target": 25,
+			"hidden": false,
+			"icon": "ach_perfect_starts_25",
+			"name": {
+				"en": "Hair Trigger",
+				"de": "Reaktionswunder"
+			},
+			"desc": {
+				"en": "Nail 25 perfect start boosts.",
+				"de": "Schaffe 25 perfekte Raketenstarts."
+			}
+		},
+		{
+			"api": "ACH_TRICKS_50",
+			"stat": "tricks",
+			"target": 50,
+			"hidden": false,
+			"icon": "ach_tricks_50",
+			"name": {
+				"en": "Stunt Driver",
+				"de": "Stuntfahrer"
+			},
+			"desc": {
+				"en": "Perform 50 jump tricks.",
+				"de": "Zeige 50 Sprung-Tricks."
+			}
+		},
+		{
+			"api": "ACH_BOOSTS_500",
+			"stat": "boosts",
+			"target": 500,
+			"hidden": false,
+			"icon": "ach_boosts_500",
+			"name": {
+				"en": "Turbo Addict",
+				"de": "Turbo-Junkie"
+			},
+			"desc": {
+				"en": "Trigger 500 boosts.",
+				"de": "Löse 500 Boosts aus."
+			}
+		},
+		{
+			"api": "ACH_ITEMS_ALL",
+			"stat": "item_types_used",
+			"target": 22,
+			"hidden": false,
+			"icon": "ach_items_all",
+			"name": {
+				"en": "Toolbox Complete",
+				"de": "Werkzeugkasten komplett"
+			},
+			"desc": {
+				"en": "Use every item type at least once.",
+				"de": "Benutze jedes Item mindestens einmal."
+			}
+		},
+		{
+			"api": "ACH_ITEMS_200",
+			"stat": "items_used",
+			"target": 200,
+			"hidden": false,
+			"icon": "ach_items_200",
+			"name": {
+				"en": "Item Fiend",
+				"de": "Item-Fanatiker"
+			},
+			"desc": {
+				"en": "Use 200 items.",
+				"de": "Benutze 200 Items."
+			}
+		},
+		{
+			"api": "ACH_HITS_100",
+			"stat": "hits_taken",
+			"target": 100,
+			"hidden": false,
+			"icon": "ach_hits_100",
+			"name": {
+				"en": "Sandbag",
+				"de": "Sandsack"
+			},
+			"desc": {
+				"en": "Get hit by items 100 times.",
+				"de": "Lass dich 100 Mal von Items treffen."
+			}
+		},
+		{
+			"api": "ACH_COINS_5000",
+			"stat": "coins_collected",
+			"target": 5000,
+			"hidden": false,
+			"icon": "ach_coins_5000",
+			"name": {
+				"en": "Coin Collector",
+				"de": "Münzsammler"
+			},
+			"desc": {
+				"en": "Collect 5000 coins on the track.",
+				"de": "Sammle 5000 Münzen auf der Strecke."
+			}
+		},
+		{
+			"api": "ACH_MUD_100",
+			"stat": "mud_entries",
+			"target": 100,
+			"hidden": false,
+			"icon": "ach_mud_100",
+			"name": {
+				"en": "Mud Lover",
+				"de": "Schlammbaden"
+			},
+			"desc": {
+				"en": "Drive into mud 100 times.",
+				"de": "Fahre 100 Mal in den Matsch."
+			}
+		},
+		{
+			"api": "ACH_LEVEL_10",
+			"stat": "level",
+			"target": 10,
+			"hidden": false,
+			"icon": "ach_level_10",
+			"name": {
+				"en": "Level 10",
+				"de": "Level 10"
+			},
+			"desc": {
+				"en": "Reach player level 10.",
+				"de": "Erreiche Spielerlevel 10."
+			}
+		},
+		{
+			"api": "ACH_LEVEL_25",
+			"stat": "level",
+			"target": 25,
+			"hidden": false,
+			"icon": "ach_level_25",
+			"name": {
+				"en": "Level 25",
+				"de": "Level 25"
+			},
+			"desc": {
+				"en": "Reach player level 25.",
+				"de": "Erreiche Spielerlevel 25."
+			}
+		},
+		{
+			"api": "ACH_LEVEL_50",
+			"stat": "level",
+			"target": 50,
+			"hidden": false,
+			"icon": "ach_level_50",
+			"name": {
+				"en": "Max Level",
+				"de": "Maximales Level"
+			},
+			"desc": {
+				"en": "Reach player level 50.",
+				"de": "Erreiche Spielerlevel 50."
+			}
+		},
+		{
+			"api": "ACH_DRIVERS_ALL",
+			"stat": "drivers_unlocked",
+			"target": 8,
+			"hidden": false,
+			"icon": "ach_drivers_all",
+			"name": {
+				"en": "Full Roster",
+				"de": "Voller Fahrerkader"
+			},
+			"desc": {
+				"en": "Unlock all drivers.",
+				"de": "Schalte alle Fahrer frei."
+			}
+		},
+		{
+			"api": "ACH_KARTS_ALL",
+			"stat": "karts_unlocked",
+			"target": 6,
+			"hidden": false,
+			"icon": "ach_karts_all",
+			"name": {
+				"en": "Full Garage",
+				"de": "Volle Garage"
+			},
+			"desc": {
+				"en": "Unlock all karts.",
+				"de": "Schalte alle Karts frei."
+			}
+		},
+		{
+			"api": "ACH_DRIVERS_WON_ALL",
+			"stat": "drivers_won",
+			"target": 8,
+			"hidden": false,
+			"icon": "ach_drivers_won_all",
+			"name": {
+				"en": "Everyone Wins",
+				"de": "Jeder kann gewinnen"
+			},
+			"desc": {
+				"en": "Win a race with every driver.",
+				"de": "Gewinne mit jedem Fahrer ein Rennen."
+			}
+		},
+		{
+			"api": "ACH_STUCK",
+			"stat": "stuck_events",
+			"target": 1,
+			"hidden": true,
+			"icon": "ach_stuck",
+			"name": {
+				"en": "Stuck in the Mud",
+				"de": "Festgefahren"
+			},
+			"desc": {
+				"en": "Get your kart stuck.",
+				"de": "Fahre dich richtig fest."
+			}
+		},
+		{
+			"api": "ACH_WRONG_WAY",
+			"stat": "wrong_way",
+			"target": 1,
+			"hidden": true,
+			"icon": "ach_wrong_way",
+			"name": {
+				"en": "Wrong Way, Go Back",
+				"de": "Falsch herum"
+			},
+			"desc": {
+				"en": "Drive the wrong way.",
+				"de": "Fahre in die falsche Richtung."
+			}
+		},
+		{
+			"api": "ACH_PLAYTIME_10H",
+			"stat": "play_seconds",
+			"target": 36000,
+			"hidden": false,
+			"icon": "ach_playtime_10h",
+			"name": {
+				"en": "Dedicated",
+				"de": "Dauerbrenner"
+			},
+			"desc": {
+				"en": "Play 10 hours in races.",
+				"de": "Fahre insgesamt 10 Stunden in Rennen."
+			}
+		}
+	]
+}
