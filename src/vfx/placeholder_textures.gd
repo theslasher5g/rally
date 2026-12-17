@@ -1,0 +1,51 @@
+class_name PlaceholderTextures
+extends RefCounted
+## Generated stand-ins for VFX/decal textures until the final assets are delivered.
+
+
+## Soft white circle (alpha falloff) for particles.
+static func soft_circle(size := 64) -> ImageTexture:
+	var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
+	var c := Vector2(size, size) * 0.5
+	for y in size:
+		for x in size:
+			var d := Vector2(x + 0.5, y + 0.5).distance_to(c) / (size * 0.5)
+			var a := clampf(1.0 - d, 0.0, 1.0)
+			img.set_pixel(x, y, Color(1, 1, 1, a * a * (3.0 - 2.0 * a)))
+	return ImageTexture.create_from_image(img)
+
+
+## Double tire track strip; long axis is vertical (V = along the track).
+static func tire_track(width := 64, length := 256, color := Color(0.05, 0.03, 0.02)) -> ImageTexture:
+	var img := Image.create(width, length, false, Image.FORMAT_RGBA8)
+	for y in length:
+		var tread := 1.0 if (y / 8) % 2 == 0 else 0.55
+		for x in width:
+			var u := float(x) / float(width)
+			var a := 0.0
+			for center in [0.22, 0.78]:
+				var dx := absf(u - center)
+				if dx < 0.12:
+					a = maxf(a, (1.0 - dx / 0.12) * 0.9 * tread)
+			img.set_pixel(x, y, Color(color.r, color.g, color.b, a))
+	return ImageTexture.create_from_image(img)
+
+
+## Irregular blob for the screen mud splat.
+static func splat(size := 256, color := Color(0.35, 0.22, 0.12)) -> ImageTexture:
+	var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var blobs: Array[Vector3] = []   # x,y = center (0..1), z = radius
+	for i in 14:
+		var ang := rng.randf() * TAU
+		var dist := rng.randf() * 0.28
+		blobs.append(Vector3(0.5 + cos(ang) * dist, 0.5 + sin(ang) * dist, rng.randf_range(0.06, 0.2)))
+	for y in size:
+		for x in size:
+			var p := Vector2(float(x) / size, float(y) / size)
+			var a := 0.0
+			for b in blobs:
+				a = maxf(a, clampf(1.0 - Vector2(b.x, b.y).distance_to(p) / b.z, 0.0, 1.0))
+			img.set_pixel(x, y, Color(color.r, color.g, color.b, clampf(a * 3.0, 0.0, 1.0)))
+	return ImageTexture.create_from_image(img)
