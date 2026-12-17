@@ -5,6 +5,8 @@ extends RigidBody3D
 ## and SurfaceType resources; the math itself is in KartPhysics (unit-tested).
 
 signal boosted(level: int)
+signal hit(source_item_id: StringName)
+signal trick_started
 
 const WHEEL_COUNT := 4
 const WHEEL_RADIUS := 0.27
@@ -27,6 +29,11 @@ const BASE_MASS := 150.0
 
 var input := KartInput.new()
 var drift := DriftSystem.new()
+var nitro := NitroTank.new()
+var trick := TrickSystem.new()
+var slipstream := Slipstream.new()
+## Race state: when true the kart ignores throttle/brake (countdown, finished karts coast).
+var input_locked := false
 
 # --- Read-only state for camera, visuals, HUD and audio ---
 var forward_speed := 0.0
@@ -39,6 +46,12 @@ var boost_time := 0.0
 var dirt := 0.0          # 0..1, accumulated dirt (rendered by the cel shader, see KartFx)
 var airtime := 0.0
 var spawn_transform := Transform3D.IDENTITY
+var shield_time := 0.0   # >0: the next hit is absorbed
+var stun_time := 0.0     # >0: spinning out after a hit, no control
+var slip_time := 0.0     # >0: oil slick, almost no grip
+var stall_time := 0.0    # >0: wheelspin after a bad start, no acceleration
+var coins := 0
+var drafting := false
 
 var _stiffness := 0.0
 var _damping := 0.0
@@ -46,6 +59,7 @@ var _last_drift_level := 0
 var _last_surface_id: StringName = &""
 var _last_forward_speed := 0.0
 var _pending_landing_speed := 0.0
+var _stun_spin := 0.0
 
 
 func _ready() -> void:
@@ -77,7 +91,27 @@ func reset_to_spawn() -> void:
 	global_transform = spawn_transform
 	boost_time = 0.0
 	dirt = 0.0
+	stun_time = 0.0
+	slip_time = 0.0
+	stall_time = 0.0
+	airtime = 0.0
 	drift.cancel()
+	trick.land(0.0)
+
+
+## Places the kart somewhere else (respawn, grid) and clears all transient state.
+func teleport_to(xform: Transform3D) -> void:
+	linear_velocity = Vector3.ZERO
+	angular_velocity = Vector3.ZERO
+	global_transform = xform
+	reset_physics_interpolation()
+	stun_time = 0.0
+	slip_time = 0.0
+	stall_time = 0.0
+	boost_time = 0.0
+	airtime = 0.0
+	drift.cancel()
+	trick.land(0.0)
 
 
 func is_boosting() -> bool:
@@ -88,21 +122,73 @@ func grant_boost(seconds: float) -> void:
 	boost_time = maxf(boost_time, seconds)
 
 
+## A weapon hit. A shield absorbs it; otherwise the kart spins out for a moment.
+## Returns true if the hit went through.
+func apply_hit(source_item_id: StringName, stun_seconds := 1.3) -> bool:
+	if shield_time > 0.0:
+		shield_time = 0.0
+		EventBus.comic_popup_requested.emit(&"pow", global_position + Vector3.UP * 1.5)
+		return false
+	stun_time = stun_seconds
+	_stun_spin = 9.0 if randf() < 0.5 else -9.0
+	drift.cancel()
+	boost_time = 0.0
+	hit.emit(source_item_id)
+	EventBus.kart_hit.emit(kart_id, source_item_id)
+	return true
+
+
+## Throttle after race rules (locked, stunned, wheelspin) are applied.
+func effective_throttle() -> float:
+	if input_locked or stun_time > 0.0 or stall_time > 0.0:
+		return 0.0
+	return input.throttle
+
+
+func effective_brake() -> float:
+	if input_locked and not (stun_time > 0.0):
+		return 0.0
+	return input.brake
+
+
+func effective_steer() -> float:
+	if stun_time > 0.0:
+		return 0.0
+	return input.steer
+
+
 func _physics_process(delta: float) -> void:
 	if use_local_input:
 		input.poll_local()
 	boost_time = maxf(0.0, boost_time - delta)
+	shield_time = maxf(0.0, shield_time - delta)
+	stun_time = maxf(0.0, stun_time - delta)
+	slip_time = maxf(0.0, slip_time - delta)
+	stall_time = maxf(0.0, stall_time - delta)
+	if input_locked or stun_time > 0.0:
+		# Drift and nitro are dead while locked or stunned.
+		drift.cancel()
+	# Drift nitro: burn the tank while the nitro button is held.
+	if nitro.update(delta, input.nitro and not input_locked and stun_time <= 0.0):
+		grant_boost(0.12)
+	# Jump tricks.
+	if trick.update(delta, airtime, input.trick):
+		trick_started.emit()
 	if grounded_wheels > 0:
 		dirt = DirtModel.step(dirt, surface.dirt_rate, forward_speed, delta)
 	# Drift state machine runs on the physics tick using the speeds from the last integration.
-	var earned := drift.update(delta, input.drift, input.steer, forward_speed, grounded_wheels >= 2)
+	var earned := 0
+	if not input_locked and stun_time <= 0.0:
+		earned = drift.update(delta, input.drift, input.steer, forward_speed, grounded_wheels >= 2)
+	if drift.active and grounded_wheels >= 2:
+		nitro.add(NitroTank.trickle_gain(drift.level) * delta * stats.drift_boost)
 	if drift.level != _last_drift_level:
 		_last_drift_level = drift.level
 		EventBus.kart_drift_level_changed.emit(kart_id, drift.level)
 	if earned > 0:
-		grant_boost(DriftSystem.boost_time_for_level(earned))
-		boosted.emit(earned)
-		EventBus.kart_boosted.emit(kart_id, earned)
+		# No instant mini-turbo: a good drift is banked in the nitro tank instead.
+		nitro.add(NitroTank.release_gain(earned) * stats.drift_boost)
+		EventBus.nitro_charged.emit(kart_id, nitro.fraction(), earned)
 
 
 func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
@@ -179,14 +265,24 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	else:
 		if airtime > 0.25:
 			EventBus.kart_landed.emit(kart_id, _pending_landing_speed)
+		var trick_boost := trick.land(airtime)
+		if airtime > 0.0 and trick_boost > 0.0:
+			grant_boost(trick_boost)
+			boosted.emit(2)
+			EventBus.kart_boosted.emit(kart_id, 2)
+			EventBus.comic_popup_requested.emit(&"whoosh", global_position + Vector3.UP * 1.5)
 		airtime = 0.0
 		_pending_landing_speed = 0.0
 
 	var contact_factor := clampf(float(grounded_wheels) / 4.0, 0.0, 1.0)
 	if grounded_wheels >= 2:
 		# --- Drive ---
-		var a := KartPhysics.longitudinal_accel(forward_speed, input.throttle, input.brake,
+		if slip_time > 0.0:
+			eff_surface.grip *= 0.25
+		var a := KartPhysics.longitudinal_accel(forward_speed, effective_throttle(), effective_brake(),
 			stats, eff_surface, is_boosting(), dirt)
+		if stun_time > 0.0:
+			a -= forward_speed * 2.2   # spinning out scrubs speed
 		state.apply_central_force(fwd * a * mass * contact_factor)
 
 		# --- Lateral grip (grip removes sideways velocity; drift lets it slide) ---
@@ -195,10 +291,12 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 		state.apply_central_impulse(-right * lateral_speed * mass * removal * contact_factor)
 
 		# --- Steering (yaw rate control around the ground normal) ---
-		var steer := input.steer
+		var steer := effective_steer()
 		if drift.active:
-			steer = KartPhysics.drift_steer(drift.direction, input.steer)
+			steer = KartPhysics.drift_steer(drift.direction, steer)
 		var target_yaw := KartPhysics.yaw_rate(steer, forward_speed, stats, eff_surface)
+		if stun_time > 0.0:
+			target_yaw = _stun_spin * clampf(stun_time / 0.6, 0.0, 1.0)
 		var w := state.angular_velocity
 		var current_yaw := w.dot(ground_normal)
 		w += ground_normal * (target_yaw - current_yaw) * clampf(12.0 * dt, 0.0, 1.0)

@@ -183,7 +183,12 @@ func _update_body(delta: float) -> void:
 	_squash = lerpf(_squash, 0.0, clampf(9.0 * delta, 0.0, 1.0))
 	var sy := 1.0 - _squash
 	var sxz := 1.0 + _squash * 0.5
-	_holder.basis = Basis.from_euler(Vector3(_pitch, 0.0, _roll)).scaled(Vector3(sxz, sy, sxz))
+	var spin := 0.0
+	if kart.trick.performing:
+		spin = TAU * ease(kart.trick.spin_progress, -1.5)   # full barrel/yaw flip during a trick
+	elif kart.stun_time > 0.0:
+		spin = TAU * 2.0 * (1.0 - kart.stun_time / 1.3)     # visual spin-out after a hit
+	_holder.basis = Basis.from_euler(Vector3(_pitch, spin, _roll)).scaled(Vector3(sxz, sy, sxz))
 
 
 func _update_antenna(delta: float) -> void:

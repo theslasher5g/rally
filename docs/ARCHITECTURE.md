@@ -38,3 +38,11 @@ Host-authoritative. Kart physics will run in a deterministic fixed-step function
 
 ## Physics layers
 1 world, 2 karts, 3 items, 4 triggers, 5 destructibles.
+
+## Race and items (M3, `src/race`, `src/items`, `src/ui`)
+- `RaceManager` steps everything in one fixed order from `_physics_process`: countdown and start boost, `RaceProgress` (ordered checkpoints and laps), ranking, wrong-way, respawn (off track, flipped, stuck), slipstream, pickups, item use, bots. Karts only see `KartInput`, so bots and (later) network inputs use the same path as a player.
+- `TrackPath` is the closed centerline (nearest segment, curvature, racing line). `BotDriver` has 3 difficulties (`PROFILES`): racing line, cornering speed from curvature, drift, nitro, delayed item use, human mistakes, reversing out of walls.
+- Drift nitro: `DriftSystem` still measures drift levels, but a finished drift no longer boosts directly. It fills the `NitroTank` (`NitroTank.release_gain`, plus a small trickle while drifting); the player burns it with the `nitro` action.
+- Items: `ItemPool.ACTIVE_IDS` (mud_bomb, nitro, oil_slick, homing_rocket, shield), weights per position from `ItemData`, rolled with a seeded RNG. `KartItems` handles the roulette. Projectiles extend `ItemProjectile` and hit by distance checks. Shield and stun live on `KartBody` (`apply_hit`).
+- HUD (`RaceHud`, `Minimap`) is built in code; icons go through `AssetLoader` so the batch 3 art drops in by file name.
+- CI: `tests` job runs a headless 1-lap race smoke test (`--autorace`).

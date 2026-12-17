@@ -8,10 +8,16 @@ signal race_started
 signal lap_completed(kart_id: int, lap: int, lap_time: float)
 signal race_finished(kart_id: int, place: int)
 signal position_changed(kart_id: int, place: int)
+signal race_countdown_tick(seconds_left: int)
+signal kart_wrong_way(kart_id: int, active: bool)
+signal kart_respawned(kart_id: int)
+signal coin_collected(kart_id: int, total: int)
+signal start_boost_result(kart_id: int, kind: StringName)
 
 # --- Kart events ---
 signal kart_boosted(kart_id: int, level: int)
 signal kart_drift_level_changed(kart_id: int, level: int)
+signal nitro_charged(kart_id: int, tank_fraction: float, drift_level: int)
 signal kart_landed(kart_id: int, impact: float)
 signal kart_hit(kart_id: int, source_item_id: StringName)
 signal kart_surface_changed(kart_id: int, surface_id: StringName)

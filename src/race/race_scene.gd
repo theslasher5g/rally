@@ -1,0 +1,214 @@
+extends Node3D
+## Playable race test scene (M3): graybox track, 8 karts (1 player + 7 bots), item boxes, coins,
+## chase camera, comic VFX and the full HUD.
+##
+## Command line (after `--`): `--autorace` lets the player kart be driven by a bot (CI),
+## `--laps=N`, `--difficulty=easy|normal|hard`, `--timescale=X`, `--quit-on-finish`,
+## `--screenshots` (saves 3 PNGs and prints [screenshot] lines).
+
+const KART_COUNT := 8
+const PLAYER_SLOT := 5
+const SHOT_TIMES := [1.5, 14.0, 30.0]    # seconds of race time (first one during the countdown)
+
+var track: GrayboxTrack
+var race: RaceManager
+var player: KartBody
+var cam: ChaseCamera
+
+var _autorace := false
+var _screenshots := false
+var _quit_on_finish := false
+var _difficulty := BotDriver.Difficulty.NORMAL
+var _laps := 3
+var _shots_taken := 0
+var _frame := 0
+var _end_timer := -1.0
+var _stats := {"respawns": 0, "items_used": 0, "hits": 0, "nitro_charges": 0, "start_boosts": 0}
+
+
+func _ready() -> void:
+	_parse_args()
+	_build_environment()
+	track = GrayboxTrack.new()
+	track.name = "GrayboxTrack"
+	add_child(track)
+
+	var path := TrackPath.new(track.centerline, GrayboxTrack.ROAD_HALF_WIDTH)
+	race = RaceManager.new()
+	race.name = "RaceManager"
+	add_child(race)
+	race.setup(path, _laps)
+
+	var stats: KartStats = load("res://data/karts/kart_default.tres")
+	for slot in KART_COUNT:
+		var kart := KartBody.new()
+		kart.name = "Kart%d" % slot
+		kart.kart_id = 0 if slot == PLAYER_SLOT else (slot + 1 if slot < PLAYER_SLOT else slot)
+		kart.stats = stats
+		kart.transform = race.grid_transform(slot)
+		add_child(kart)
+		var visual := KartVisual.new()
+		visual.name = "Visual"
+		visual.kart = kart
+		kart.add_child(visual)
+		var human := slot == PLAYER_SLOT and not _autorace
+		var level := -1
+		if not human:
+			level = _difficulty if slot != PLAYER_SLOT else BotDriver.Difficulty.HARD
+		race.add_racer(kart, level)
+		if slot == PLAYER_SLOT:
+			player = kart
+
+	race.populate_pickups()
+
+	cam = ChaseCamera.new()
+	cam.name = "ChaseCamera"
+	cam.target = player
+	add_child(cam)
+
+	var comic := ComicVfx.new()
+	comic.name = "ComicVfx"
+	comic.kart = player
+	add_child(comic)
+
+	var hud := RaceHud.new()
+	hud.name = "RaceHud"
+	hud.race = race
+	hud.kart = player
+	add_child(hud)
+
+	EventBus.race_finished.connect(_on_race_finished)
+	EventBus.kart_respawned.connect(func(_id): _stats["respawns"] += 1)
+	EventBus.item_used.connect(func(_id, _item): _stats["items_used"] += 1)
+	EventBus.kart_hit.connect(func(_id, _src): _stats["hits"] += 1)
+	EventBus.nitro_charged.connect(func(_id, _f, _l): _stats["nitro_charges"] += 1)
+	EventBus.start_boost_result.connect(func(_id, kind): _stats["start_boosts"] += 1 if kind == &"perfect" else 0)
+	race.start_countdown()
+
+
+func _parse_args() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a == "--autorace":
+			_autorace = true
+		elif a == "--screenshots":
+			_screenshots = true
+		elif a == "--quit-on-finish":
+			_quit_on_finish = true
+		elif a.begins_with("--laps="):
+			_laps = maxi(1, int(a.get_slice("=", 1)))
+		elif a.begins_with("--timescale="):
+			Engine.time_scale = clampf(float(a.get_slice("=", 1)), 0.1, 8.0)
+			Engine.max_physics_steps_per_frame = 32
+		elif a.begins_with("--difficulty="):
+			match a.get_slice("=", 1):
+				"easy":
+					_difficulty = BotDriver.Difficulty.EASY
+				"hard":
+					_difficulty = BotDriver.Difficulty.HARD
+				_:
+					_difficulty = BotDriver.Difficulty.NORMAL
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"reset_kart"):
+		var r := race.racer_for(player.kart_id)
+		if r != null:
+			race.respawn(r)
+	elif event.is_action_pressed(&"ui_cancel"):
+		get_tree().change_scene_to_file("res://scenes/boot.tscn")
+
+
+func _process(delta: float) -> void:
+	_frame += 1
+	if _screenshots and _shots_taken < SHOT_TIMES.size():
+		var t: float = SHOT_TIMES[_shots_taken]
+		var now := race.race_time if _shots_taken > 0 else (RaceManager.COUNTDOWN_SECONDS - race.countdown_left)
+		if now >= t:
+			_save_screenshot(_shots_taken)
+			_shots_taken += 1
+	if _autorace and _frame % 300 == 0:
+		_print_status()
+	if _end_timer >= 0.0:
+		_end_timer -= delta
+		if _end_timer <= 0.0:
+			_print_result()
+			get_tree().quit()
+
+
+func _on_race_finished(_kart_id: int, _place: int) -> void:
+	if _quit_on_finish and race.state != RaceManager.State.COUNTDOWN and _end_timer < 0.0:
+		# Wait until everybody is done (or the grace timer closes the race).
+		var all := true
+		for r in race.racers:
+			if r.finish_time < 0.0:
+				all = false
+		if all:
+			_end_timer = 0.5
+		else:
+			get_tree().create_timer(0.5).timeout.connect(_check_finish_later)
+
+
+func _check_finish_later() -> void:
+	if race.state == RaceManager.State.FINISHED:
+		_end_timer = 0.5
+	else:
+		get_tree().create_timer(0.5).timeout.connect(_check_finish_later)
+
+
+func _print_status() -> void:
+	var parts: PackedStringArray = []
+	for k in race.standings():
+		var r := race.racer_for(k.kart_id)
+		parts.append("k%d(L%d,%.0fkm/h)" % [k.kart_id, r.progress.laps_done + 1, absf(k.forward_speed) * 3.6])
+	print("[race] t=%.1f state=%d order=%s" % [race.race_time, race.state, " ".join(parts)])
+
+
+func _print_result() -> void:
+	var order: PackedStringArray = []
+	for r in race.racers:
+		order.append("k%d=%d@%.1fs" % [r.kart.kart_id, r.place, r.finish_time])
+	var coins := 0
+	for r in race.racers:
+		coins += r.kart.coins
+	print("[race] RESULT finished=%d/%d time=%.1f places=%s coins=%d stats=%s" % [
+		_count_finished(), race.racers.size(), race.race_time, " ".join(order), coins, _stats])
+
+
+func _count_finished() -> int:
+	var n := 0
+	for r in race.racers:
+		if r.finish_time >= 0.0:
+			n += 1
+	return n
+
+
+func _save_screenshot(n: int) -> void:
+	var img := get_viewport().get_texture().get_image()
+	if img == null:
+		return
+	var path := "user://race_shot_%d.png" % n
+	img.save_png(path)
+	var r := race.racer_for(player.kart_id)
+	print("[screenshot] %s %s race_time=%.1f place=%d lap=%d speed=%.1f" % [
+		ProjectSettings.globalize_path(path), img.get_size(), race.race_time, r.place,
+		r.progress.current_lap(), player.forward_speed])
+
+
+func _build_environment() -> void:
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-50, -30, 0)
+	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 120.0
+	add_child(sun)
+	var env := Environment.new()
+	env.background_mode = Environment.BG_SKY
+	var sky := Sky.new()
+	var sky_mat := ProceduralSkyMaterial.new()
+	sky_mat.sky_top_color = Color(0.25, 0.5, 0.95)
+	sky_mat.sky_horizon_color = Color(0.75, 0.88, 1.0)
+	sky.sky_material = sky_mat
+	env.sky = sky
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	var we := WorldEnvironment.new()
+	we.environment = env
+	add_child(we)

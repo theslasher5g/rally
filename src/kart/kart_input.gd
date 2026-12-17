@@ -10,6 +10,8 @@ var drift := false
 var handbrake := false
 var look_back := false
 var use_item := false
+var nitro := false      # hold to burn the drift nitro tank
+var trick := false      # pressed in the air for a jump trick
 
 
 func poll_local() -> void:
@@ -20,6 +22,8 @@ func poll_local() -> void:
 	handbrake = Input.is_action_pressed(&"handbrake")
 	look_back = Input.is_action_pressed(&"look_back")
 	use_item = Input.is_action_just_pressed(&"use_item")
+	nitro = Input.is_action_pressed(&"nitro")
+	trick = Input.is_action_just_pressed(&"trick")
 
 
 func clear() -> void:
@@ -30,3 +34,5 @@ func clear() -> void:
 	handbrake = false
 	look_back = false
 	use_item = false
+	nitro = false
+	trick = false
