@@ -86,9 +86,7 @@ func make_label(text_key: String, variation := "") -> Label:
 
 
 func play_ui_sound(sfx_name: String) -> void:
-	var stream := AssetLoader.load_audio(AssetLoader.sfx_path(sfx_name))
-	if stream:
-		AudioManager.play_oneshot(stream, "UI")
+	AudioManager.play_sfx(StringName(sfx_name), "UI")
 
 
 func _grab_initial_focus() -> void:

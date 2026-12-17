@@ -77,6 +77,11 @@ func _ready() -> void:
 	hud.kart = player
 	add_child(hud)
 
+	var audio := RaceAudio.new()
+	audio.name = "RaceAudio"
+	audio.laps = _laps
+	add_child(audio)
+
 	EventBus.race_finished.connect(_on_race_finished)
 	EventBus.kart_respawned.connect(func(_id): _stats["respawns"] += 1)
 	EventBus.item_used.connect(func(_id, _item): _stats["items_used"] += 1)

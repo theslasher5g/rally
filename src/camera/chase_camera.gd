@@ -29,6 +29,7 @@ func _ready() -> void:
 	camera = Camera3D.new()
 	camera.name = "Camera3D"
 	camera.far = 600.0
+	camera.doppler_tracking = Camera3D.DOPPLER_TRACKING_PHYSICS_STEP
 	add_child(camera)
 	camera.make_current()
 	top_level = true

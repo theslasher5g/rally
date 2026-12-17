@@ -1,0 +1,102 @@
+class_name KartAudio
+extends Node3D
+## Per-kart continuous sounds: engine (idle + rev layers crossfaded by simulated rpm), the
+## surface rolling loop and the drift squeal. Attached as a child of a KartBody. 3D players
+## with Doppler so passing karts whoosh by.
+
+const MAX_DISTANCE := 70.0
+const UNIT_SIZE := 9.0
+const SURFACE_FADE_RATE := 14.0
+
+var kart: KartBody
+var rpm := AudioMath.IDLE_RPM
+
+var _idle: AudioStreamPlayer3D
+var _rev: AudioStreamPlayer3D
+var _surface: AudioStreamPlayer3D
+var _drift: AudioStreamPlayer3D
+var _surface_target: StringName = &""
+var _surface_vol := 0.0
+var _drift_vol := 0.0
+
+
+func _ready() -> void:
+	if kart == null:
+		kart = get_parent() as KartBody
+	_idle = _make_player(&"engine_idle", "Engine")
+	_rev = _make_player(&"engine_rev", "Engine")
+	_surface = _make_player(&"asphalt_loop", "SFX")
+	_drift = _make_player(&"drift_loop", "SFX")
+	_surface_target = &"asphalt_loop"
+	EventBus.kart_surface_changed.connect(_on_surface_changed)
+	if kart != null and kart.surface != null:
+		_surface_target = AudioMath.surface_loop_name(kart.surface)
+
+
+func _make_player(sfx_name: StringName, bus: String) -> AudioStreamPlayer3D:
+	var p := AudioStreamPlayer3D.new()
+	p.stream = AudioManager.get_sfx(sfx_name)
+	p.bus = bus
+	p.max_distance = MAX_DISTANCE
+	p.unit_size = UNIT_SIZE
+	p.doppler_tracking = AudioStreamPlayer3D.DOPPLER_TRACKING_PHYSICS_STEP
+	p.volume_db = -80.0
+	add_child(p)
+	p.play()
+	return p
+
+
+func _process(delta: float) -> void:
+	if kart == null or not is_instance_valid(kart):
+		return
+	var top := kart.stats.top_speed if kart.stats != null else 38.0
+	var grounded := kart.grounded_wheels
+	var throttle := clampf(kart.input.throttle, 0.0, 1.0)
+	if kart.input_locked or kart.stun_time > 0.0:
+		throttle = 0.0
+	var target := AudioMath.engine_rpm(kart.forward_speed, top, throttle)
+	if grounded < 2:
+		target = lerpf(target, 1.0, 0.5) if throttle > 0.0 else AudioMath.IDLE_RPM   # revving in the air
+	rpm = lerpf(rpm, target, AudioMath.smooth_factor(AudioMath.RPM_SMOOTH, delta))
+	var mix := AudioMath.engine_mix(rpm)
+	var pitch := AudioMath.engine_pitch(rpm, kart.is_boosting())
+	_idle.pitch_scale = pitch
+	_rev.pitch_scale = pitch
+	_idle.volume_db = AudioMath.to_db(mix.x)
+	_rev.volume_db = AudioMath.to_db(mix.y)
+
+	_update_surface(kart.forward_speed, top, grounded, delta)
+	var drift_target := AudioMath.drift_volume(kart.drift.active, kart.lateral_speed, grounded)
+	_drift_vol = lerpf(_drift_vol, drift_target, AudioMath.smooth_factor(12.0, delta))
+	_drift.volume_db = AudioMath.to_db(_drift_vol)
+	_drift.pitch_scale = 0.9 + 0.3 * clampf(absf(kart.forward_speed) / top, 0.0, 1.0)
+
+
+func _update_surface(speed: float, top: float, grounded: int, delta: float) -> void:
+	var wanted := AudioMath.surface_volume(speed, top, grounded)
+	var current_name := _stream_name(_surface)
+	if current_name != _surface_target:
+		# Fade the old loop out, swap, then fade the new one in.
+		_surface_vol = lerpf(_surface_vol, 0.0, AudioMath.smooth_factor(SURFACE_FADE_RATE, delta))
+		if _surface_vol < 0.03:
+			_surface.stream = AudioManager.get_sfx(_surface_target)
+			_surface.set_meta(&"sfx_name", _surface_target)
+			_surface.play()
+	else:
+		_surface_vol = lerpf(_surface_vol, wanted, AudioMath.smooth_factor(SURFACE_FADE_RATE, delta))
+	_surface.volume_db = AudioMath.to_db(_surface_vol)
+	_surface.pitch_scale = 0.8 + 0.5 * clampf(absf(speed) / top, 0.0, 1.0)
+
+
+func _stream_name(p: AudioStreamPlayer3D) -> StringName:
+	return p.get_meta(&"sfx_name", &"asphalt_loop")
+
+
+func _on_surface_changed(kart_id: int, surface_id: StringName) -> void:
+	if kart == null or kart_id != kart.kart_id:
+		return
+	var s := SurfaceRegistry.get_surface(surface_id)
+	_surface_target = AudioMath.surface_loop_name(s)
+	var enter: StringName = AudioMath.SURFACE_ENTER_SFX.get(surface_id, &"")
+	if enter != &"" and absf(kart.forward_speed) > 4.0:
+		AudioManager.play_sfx(enter, "SFX", kart.global_position)

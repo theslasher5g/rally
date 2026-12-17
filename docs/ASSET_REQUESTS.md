@@ -321,3 +321,24 @@ Everything below already renders with generated fallbacks; dropping the final fi
 - M2: look implemented in code (see "M2: how assets are consumed" below); no new asset rows needed.
 - M2: batch 2 delivered and statuses updated; batch 3 (race gates, HUD, items, impact VFX, volcano) added.
 - M3: race, items and HUD implemented with generated fallbacks. Where batch 3 files will be picked up automatically (same names as listed above): `item_<id>_icon.png` (HUD slot), `item_<id>.glb` (projectile/placed object, ids: mud_bomb, oil_slick, homing_rocket; nitro and shield have no world model yet), `ui_*` for the HUD (the HUD still draws its own panels and does not read the `ui_*` files yet; wiring them is a small M3.1 task once delivered). New requests from M3: none. Not yet consumed: checkpoint arches, impact VFX sheets, volcano track.
+
+
+### Batch 4 additions (audio logic)
+
+Audio is loaded by manifest name; until a file exists a generated placeholder tone plays. Drop the real OGG into `/assets/audio/` and it replaces the placeholder with no code change.
+
+| ID | Path | Format | Size | Style / notes | Prio | Status |
+|---|---|---|---|---|---|---|
+| final_lap | `/assets/audio/sfx_final_lap.ogg` | OGG Vorbis, 44.1 kHz | — | Final-lap fanfare sting, ~1 s, urgent. | P2 | requested |
+| item_use | `/assets/audio/sfx_item_use.ogg` | OGG Vorbis, 44.1 kHz | — | Generic item use whoosh/launch, short. | P2 | requested |
+| coin | `/assets/audio/sfx_coin.ogg` | OGG Vorbis, 44.1 kHz | — | Coin pickup ping, very short. | P2 | requested |
+| voice_hit | `/assets/audio/voice_<driver>_hit_1.ogg` (1..3) | OGG Vorbis, 44.1 kHz | — | Per driver (default, bella, kodiak): comic yelp when hit. 3 variants. | P2 | requested |
+| voice_overtake | `/assets/audio/voice_<driver>_overtake_1.ogg` (1..3) | OGG Vorbis, 44.1 kHz | — | Triumphant shout after passing someone. | P2 | requested |
+| voice_overtaken | `/assets/audio/voice_<driver>_overtaken_1.ogg` (1..3) | OGG Vorbis, 44.1 kHz | — | Annoyed grunt when passed. | P3 | requested |
+| voice_win | `/assets/audio/voice_<driver>_win_1.ogg` (1..3) | OGG Vorbis, 44.1 kHz | — | Victory cheer (top 3 finish). | P2 | requested |
+| voice_lose | `/assets/audio/voice_<driver>_lose_1.ogg` (1..3) | OGG Vorbis, 44.1 kHz | — | Disappointed groan (finish below 3rd). | P3 | requested |
+| voice_boost | `/assets/audio/voice_<driver>_boost_1.ogg` (1..3) | OGG Vorbis, 44.1 kHz | — | Excited "Woohoo" on a boost. | P3 | requested |
+| voice_item | `/assets/audio/voice_<driver>_item_1.ogg` (1..3) | OGG Vorbis, 44.1 kHz | — | Short gleeful line on getting an item. | P3 | requested |
+| voice_final_lap | `/assets/audio/voice_<driver>_final_lap_1.ogg` (1..3) | OGG Vorbis, 44.1 kHz | — | "Last lap!" shout. | P3 | requested |
+
+Notes: the existing engine, surface, drift, item, countdown, UI and `music_<track>_<base|drums|lead>` entries above are now wired up. All music stems of one track must have identical length and BPM (they start in sync and loop together).

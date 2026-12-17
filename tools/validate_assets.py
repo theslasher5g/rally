@@ -33,6 +33,7 @@ RULES = [
     (rf"items/item_{SNAKE}_icon\.png", (256, 256)),
     (rf"audio/sfx_{SNAKE}\.ogg", None),
     (rf"audio/music_{SNAKE}_{SNAKE}\.ogg", None),
+    (rf"audio/voice_{SNAKE}_[0-9]+\.ogg", None),
 ]
 IGNORE_SUFFIXES = {".import", ".gitkeep", ".md", ".uid"}
 
