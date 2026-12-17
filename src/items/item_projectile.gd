@@ -10,6 +10,11 @@ var lifetime := 6.0
 var hit_radius := 1.6
 var owner_grace := 0.6          # seconds during which the owner cannot be hit
 var color := Color.WHITE
+var reflectable := true         # Rear-view Reflector can send it back
+var visual_only := false        # online clients: only shows the host's projectile, no logic
+var net_id := 0                 # id in the host's projectile packets
+var net_target := Vector3.ZERO  # client: last position received from the host
+var net_yaw := 0.0
 
 var _age := 0.0
 var _dead := false
@@ -19,8 +24,14 @@ func _ready() -> void:
 	add_child(_build_visual())
 
 
+func _process(delta: float) -> void:
+	if visual_only and net_target != Vector3.ZERO:
+		global_position = global_position.lerp(net_target, clampf(delta * 18.0, 0.0, 1.0))
+		global_rotation.y = lerp_angle(global_rotation.y, net_yaw, clampf(delta * 18.0, 0.0, 1.0))
+
+
 func _physics_process(delta: float) -> void:
-	if _dead:
+	if _dead or visual_only:
 		return
 	_age += delta
 	if _age >= lifetime:
@@ -36,9 +47,32 @@ func _physics_process(delta: float) -> void:
 		if kart.kart_id == owner_id and _age < owner_grace:
 			continue
 		if kart.global_position.distance_to(global_position) <= hit_radius + 0.8:
+			if reflectable and kart.fx.reflect > 0.0:
+				_reflect(kart)
+				continue
 			_on_kart_hit(kart)
 			if _dead:
 				return
+
+
+## Rear-view Reflector: the projectile now belongs to the reflecting kart and flies back.
+func _reflect(by: KartBody) -> void:
+	by.fx.reflect = 0.0
+	var old_owner := owner_id
+	owner_id = by.kart_id
+	_age = 0.0
+	owner_grace = 0.6
+	var back: KartBody = null
+	for k in karts:
+		if k is KartBody and k.kart_id == old_owner:
+			back = k
+	_on_reflected(back)
+	EventBus.comic_popup_requested.emit(&"pow", by.global_position + Vector3.UP * 1.5)
+
+
+## Subclasses turn around here (`origin` is the kart that fired it).
+func _on_reflected(_origin: KartBody) -> void:
+	pass
 
 
 ## Subclasses move themselves here.

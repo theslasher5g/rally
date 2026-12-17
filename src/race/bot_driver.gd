@@ -146,8 +146,20 @@ func _update_items(delta: float, kart: KartBody, inp: KartInput, ctx: Dictionary
 			elif behind < 25.0:
 				use = true
 				inp.look_back = true    # throw backwards
-		&"oil_slick":
+		&"oil_slick", &"tire_stack":
 			use = behind < 30.0
+		&"leader_hunter", &"rock_cannon", &"water_cannon":
+			use = ahead < 45.0
+		&"tow_rope":
+			use = ahead < 80.0 and ahead > 12.0
+		&"nitro_triple", &"workshop_boost":
+			use = absf(curve) < 0.3
+		&"jump_ramp", &"slipstream_capsule", &"magnet", &"compass", &"fog_light", &"spare_tire", &"mud_armor", &"radio_call":
+			use = _item_timer < -1.0
+		&"rear_reflector":
+			use = behind < 40.0
+		&"chaos_dice":
+			use = ahead < 120.0 or _item_timer < -3.0
 	# Do not hold an item forever.
 	if _item_timer < -8.0:
 		use = true

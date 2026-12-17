@@ -12,7 +12,8 @@ extends Node
 
 const SNAPSHOT_EVERY := 2          # physics ticks between snapshots (60 / 2 = 30 Hz)
 const INPUT_REDUNDANCY := 4        # commands per packet, covers lost packets
-const FORWARDED_EVENTS: Array[StringName] = [&"item_received", &"item_used", &"kart_hit", &"kart_respawned"]
+const FORWARDED_EVENTS: Array[StringName] = [&"item_received", &"item_used", &"kart_hit", &"kart_respawned",
+		&"item_effect_started"]
 
 var race: RaceManager
 var karts: Dictionary = {}               # kart_id -> KartBody
@@ -28,6 +29,7 @@ var _last_cmd: Dictionary = {}           # host: kart_id -> last applied input t
 var _puppets: Dictionary = {}            # client: kart_id -> true
 var _last_tick_shown := -1
 var _finished_seen: Dictionary = {}
+var _proj_nodes: Dictionary = {}         # client: projectile id -> visual-only ItemProjectile
 
 
 func setup(race_manager: RaceManager, kart_map: Dictionary, local: Array[int], owners: Dictionary, host: bool) -> void:
@@ -51,6 +53,7 @@ func setup(race_manager: RaceManager, kart_map: Dictionary, local: Array[int], o
 	else:
 		race.set_physics_process(false)
 		net.snapshot_received.connect(_on_snapshot)
+		net.projectiles_received.connect(_on_projectiles)
 		net.event_received.connect(_on_event)
 		for id in karts:
 			if not local_ids.has(id):
@@ -81,6 +84,7 @@ func _host_step() -> void:
 		inp.trick = false
 	if tick % SNAPSHOT_EVERY == 0:
 		NetSession.send_unreliable(0, &"net_snapshot", NetCodec.encode_snapshot(_build_snapshot()))
+		NetSession.send_unreliable(0, &"net_projectiles", NetCodec.encode_projectiles(_build_projectiles()))
 
 
 func _build_snapshot() -> NetCodec.Snapshot:
@@ -116,6 +120,7 @@ func _build_snapshot() -> NetCodec.Snapshot:
 		var idx := items.find(r.items.held) if r.items.held != null else -1
 		ks.item_idx = idx if idx >= 0 else NetCodec.NO_ITEM
 		ks.coins = k.coins
+		ks.fx = k.fx.flags()
 		s.karts.append(ks)
 	return s
 
@@ -226,6 +231,7 @@ func _apply_local_status(kart: KartBody, ks: NetCodec.KartState) -> void:
 		kart.slip_time = ks.slip
 	kart.shield_time = ks.shield
 	kart.boost_time = maxf(kart.boost_time, ks.boost)
+	kart.fx.mirror_flags(ks.fx)
 
 
 func _reconcile(kart: KartBody, ks: NetCodec.KartState) -> void:
@@ -263,6 +269,8 @@ func _on_event(kind: StringName, kart_id: int, arg: StringName) -> void:
 			EventBus.kart_hit.emit(kart_id, arg)
 		&"kart_respawned":
 			EventBus.kart_respawned.emit(kart_id)
+		&"item_effect_started":
+			EventBus.item_effect_started.emit(kart_id, arg)
 
 
 # --- Puppets ---
@@ -299,6 +307,7 @@ func _update_puppets() -> void:
 		kart.grounded_wheels = ks.grounded
 		kart.boost_time = ks.boost
 		kart.shield_time = ks.shield
+		kart.fx.mirror_flags(ks.fx)
 		kart.stun_time = ks.stun
 		kart.slip_time = ks.slip
 		kart.dirt = ks.dirt
@@ -306,3 +315,47 @@ func _update_puppets() -> void:
 		kart.drift.direction = ks.drift_dir
 		kart.drift.level = ks.drift_level
 		kart.nitro.burning = ks.nitro_burning
+
+
+# --- Thrown items (visual only on clients) ---
+
+func _build_projectiles() -> Array[NetCodec.ProjectileState]:
+	var out: Array[NetCodec.ProjectileState] = []
+	for p in race.projectiles:
+		if not is_instance_valid(p) or not p.is_inside_tree():
+			continue
+		var t := ItemPool.PROJECTILE_IDS.find(p.item_id)
+		if t < 0:
+			continue
+		var ps := NetCodec.ProjectileState.new()
+		ps.id = p.net_id
+		ps.type = t
+		ps.position = p.global_position
+		ps.yaw = p.global_rotation.y
+		out.append(ps)
+	return out
+
+
+func _on_projectiles(data: PackedByteArray) -> void:
+	var seen := {}
+	for ps in NetCodec.decode_projectiles(data):
+		seen[ps.id] = true
+		var node: ItemProjectile = _proj_nodes.get(ps.id)
+		if node == null or not is_instance_valid(node):
+			if ps.type >= ItemPool.PROJECTILE_IDS.size():
+				continue
+			node = ItemPool.create_projectile(ItemPool.PROJECTILE_IDS[ps.type])
+			if node == null:
+				continue
+			node.visual_only = true
+			race.add_child(node)
+			node.global_position = ps.position
+			_proj_nodes[ps.id] = node
+		node.net_target = ps.position
+		node.net_yaw = ps.yaw
+	for id in _proj_nodes.keys():
+		if not seen.has(id):
+			var n: Node = _proj_nodes[id]
+			if is_instance_valid(n):
+				n.queue_free()
+			_proj_nodes.erase(id)

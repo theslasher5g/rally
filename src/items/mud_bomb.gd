@@ -38,3 +38,7 @@ func _explode() -> void:
 				kart.dirt = minf(1.0, kart.dirt + 0.8)
 				EventBus.comic_popup_requested.emit(&"splat", kart.global_position + Vector3.UP * 1.5)
 	super._explode()
+
+
+func _on_reflected(_origin: KartBody) -> void:
+	direction = -direction

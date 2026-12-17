@@ -1,6 +1,6 @@
 # MUD RUSH: game design canon
 
-**Binding reference.** Content here comes from the project owner's design canon. Resources in `data/` must match it; change this file together with the data. Items marked "planned" have data and localisation but are not yet rolled (`ItemPool.ACTIVE_IDS` lists what is live).
+**Binding reference.** Content here comes from the project owner's design canon. Resources in `data/` must match it; change this file together with the data. All 22 items are live since M5 (`ItemPool.ACTIVE_IDS`). Timed effects live in `ItemStatus` (`KartBody.fx`); thrown objects are `ItemProjectile` subclasses.
 
 ## 1. Drivers have no abilities
 
@@ -110,26 +110,26 @@ Mapping of the M3 items: `mud_bomb`, `oil_slick`, `homing_rocket` (now "Signal R
 |---|---|---|---|---|---|---|
 | Mud Bomb / Schlammbombe | `mud_bomb` | Attack | Common | 1 | live (M3) | Thrown ahead or dropped behind; splats the target's screen and adds dirt. |
 | Oil Slick / Ölfleck | `oil_slick` | Attack | Common | 1 | live (M3) | Drops an oil puddle; karts driving over it lose grip and spin. |
-| Tire Stack / Reifenstapel | `tire_stack` | Attack | Common | 1 | planned | Stack of tyres that rolls backwards down the track and bumps karts. |
+| Tire Stack / Reifenstapel | `tire_stack` | Attack | Common | 1 | live (M5) | Stack of tyres that rolls backwards down the track and bumps karts. |
 | Signal Rocket / Ziel-Rakete | `homing_rocket` | Attack | Rare | 1 | live (M3) | Rocket in flare-signal design, homes on the next kart ahead. |
-| Water Cannon / Wasserkanone | `water_cannon` | Attack | Rare | 1 | existing data, not rolled yet | Hose that pushes the kart ahead and washes its dirt off (weakens Mud Armor). |
-| Leader Hunter Flare / Erster-Platz-Jäger | `leader_hunter` | Attack | Epic | 1 | existing data, not rolled yet | Flare shell (light projectile) that hunts the 1st place kart. Never given to 1st or 2nd. |
-| Rockfall Cannon / Steinschlag-Kanone | `rock_cannon` | Attack | Epic | 1 | planned | Fires rocks that bounce along the track ahead and block lanes. |
-| Spare Tire / Ersatzreifen | `spare_tire` | Defense | Common | 1 | planned | Mounted at the rear; absorbs the next hit from behind and gives a short grip bonus. |
-| Fog Light / Nebelleuchte | `fog_light` | Defense | Common | 1 | planned | For 15 s ignores fog, ash and sandstorm visibility penalties. |
+| Water Cannon / Wasserkanone | `water_cannon` | Attack | Rare | 1 | live (M5) | Hose that pushes the kart ahead and washes its dirt off (weakens Mud Armor). |
+| Leader Hunter Flare / Erster-Platz-Jäger | `leader_hunter` | Attack | Epic | 1 | live (M5) | Flare shell (light projectile) that hunts the 1st place kart. Never given to 1st or 2nd. |
+| Rockfall Cannon / Steinschlag-Kanone | `rock_cannon` | Attack | Epic | 1 | live (M5) | Fires rocks that bounce along the track ahead and block lanes. |
+| Spare Tire / Ersatzreifen | `spare_tire` | Defense | Common | 1 | live (M5) | Mounted at the rear; absorbs the next hit from behind and gives a short grip bonus. |
+| Fog Light / Nebelleuchte | `fog_light` | Defense | Common | 1 | live (M5) | For 15 s ignores fog, ash and sandstorm visibility penalties. |
 | Shield / Schutzschild | `shield` | Defense | Rare | 1 | live (M3) | Protective bubble that blocks exactly one hit. |
-| Mud Armor / Schlamm-Panzer | `mud_armor` | Defense | Epic | 1 | planned | Protection scales with current dirtiness: the dirtier, the more hits are absorbed; each absorbed hit strips dirt. |
+| Mud Armor / Schlamm-Panzer | `mud_armor` | Defense | Epic | 1 | live (M5) | Protection scales with current dirtiness: the dirtier, the more hits are absorbed; each absorbed hit strips dirt. |
 | Turbo Nitro / Turbo-Nitro | `nitro` | Boost / Mobility | Common | 1 | live (M3) | One nitro charge (fills the nitro tank). |
-| Jump Ramp / Sprungrampe | `jump_ramp` | Boost / Mobility | Common | 1 | planned | Folding ramp dropped ahead: jump over obstacles and shortcuts (others can use it too). |
-| Slipstream Capsule / Windschatten-Kapsel | `slipstream_capsule` | Boost / Mobility | Rare | 1 | planned | 8 s: slipstream charges 3x faster and works from a wider angle. |
-| Workshop Boost / Werkstatt-Boost | `workshop_boost` | Boost / Mobility | Rare | 1 | planned | Cleans the kart completely; the speed boost scales with the dirt removed. |
-| Turbo Nitro x3 / Turbo-Nitro x3 | `nitro_triple` | Boost / Mobility | Epic | 3 | planned | Three nitro charges to spend at will. |
-| Tow Rope / Abschleppseil | `tow_rope` | Boost / Mobility | Epic | 1 | existing data, not rolled yet | Hooks the kart ahead and tows you for 4 s. Not given to 1st or 2nd. |
-| Compass & Split Timer / Kompass/Zeitnahme | `compass` | Tactics | Common | 1 | planned | 15 s: shows ideal line, gaps to the karts ahead and behind, and reveals shortcuts. |
-| Magnet / Magnet | `magnet` | Tactics | Rare | 1 | existing data, not rolled yet | 10 s: pulls coins and item boxes within 25 m onto your line. |
-| Rear-view Reflector / Rückspiegel-Reflektor | `rear_reflector` | Tactics | Rare | 1 | planned | 8 s window: reflects the next incoming projectile back at its sender. |
-| Radio Call / Funkspruch | `radio_call` | Tactics | Rare (team only) | 1 | planned | Team modes only: teammate gets a short boost and sees your position. Never rolled in solo modes. |
-| Chaos Dice / Chaos-Würfel | `chaos_dice` | Chaos | Legendary | 1 | planned | The one legendary: for 10 s a random effect hits the field: Mini Tyres (karts ahead lose speed and grip), Giant Wheels (your own huge tyres: ignore off-road, heavy, wide turns) or Inverted Controls (karts ahead steer inverted). |
+| Jump Ramp / Sprungrampe | `jump_ramp` | Boost / Mobility | Common | 1 | live (M5) | Folding ramp dropped ahead: jump over obstacles and shortcuts (others can use it too). |
+| Slipstream Capsule / Windschatten-Kapsel | `slipstream_capsule` | Boost / Mobility | Rare | 1 | live (M5) | 8 s: slipstream charges 3x faster and works from a wider angle. |
+| Workshop Boost / Werkstatt-Boost | `workshop_boost` | Boost / Mobility | Rare | 1 | live (M5) | Cleans the kart completely; the speed boost scales with the dirt removed. |
+| Turbo Nitro x3 / Turbo-Nitro x3 | `nitro_triple` | Boost / Mobility | Epic | 3 | live (M5) | Three nitro charges to spend at will. |
+| Tow Rope / Abschleppseil | `tow_rope` | Boost / Mobility | Epic | 1 | live (M5) | Hooks the kart ahead and tows you for 4 s. Not given to 1st or 2nd. |
+| Compass & Split Timer / Kompass/Zeitnahme | `compass` | Tactics | Common | 1 | live (M5) | 15 s: shows ideal line, gaps to the karts ahead and behind, and reveals shortcuts. |
+| Magnet / Magnet | `magnet` | Tactics | Rare | 1 | live (M5) | 10 s: pulls coins and item boxes within 25 m onto your line. |
+| Rear-view Reflector / Rückspiegel-Reflektor | `rear_reflector` | Tactics | Rare | 1 | live (M5) | 8 s window: reflects the next incoming projectile back at its sender. |
+| Radio Call / Funkspruch | `radio_call` | Tactics | Rare (team only) | 1 | live (M5) | Team modes only: teammate gets a short boost and sees your position. Never rolled in solo modes. |
+| Chaos Dice / Chaos-Würfel | `chaos_dice` | Chaos | Legendary | 1 | live (M5) | The one legendary: for 10 s a random effect hits the field: Mini Tyres (karts ahead lose speed and grip), Giant Wheels (your own huge tyres: ignore off-road, heavy, wide turns) or Inverted Controls (karts ahead steer inverted). |
 
 ### Odds by race position
 

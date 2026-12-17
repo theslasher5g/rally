@@ -25,6 +25,8 @@ signal kart_surface_changed(kart_id: int, surface_id: StringName)
 # --- Items ---
 signal item_received(kart_id: int, item_id: StringName)
 signal item_used(kart_id: int, item_id: StringName)
+## Timed item effect started on a kart (compass, fog_light, magnet, chaos_mini, chaos_giant, chaos_invert, radio_ping ...).
+signal item_effect_started(kart_id: int, effect: StringName)
 
 # --- Presentation (comic VFX, audio, voice) ---
 signal comic_popup_requested(word: StringName, world_position: Vector3)

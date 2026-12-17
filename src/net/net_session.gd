@@ -279,6 +279,12 @@ func net_snapshot(data: PackedByteArray) -> void:
 	snapshot_received.emit(data)
 
 
+## Host -> clients: positions of thrown items (visual only on clients).
+@rpc("authority", "call_remote", "unreliable_ordered")
+func net_projectiles(data: PackedByteArray) -> void:
+	projectiles_received.emit(data)
+
+
 ## Host -> clients: race events (item received/used, hits ...) re-emitted on the EventBus.
 @rpc("authority", "call_remote", "reliable")
 func net_event(kind: StringName, kart_id: int, arg: StringName) -> void:
@@ -295,4 +301,5 @@ func net_respawn(kart_id: int) -> void:
 signal respawn_requested(peer_id: int, kart_id: int)
 signal input_received(peer_id: int, data: PackedByteArray)
 signal snapshot_received(data: PackedByteArray)
+signal projectiles_received(data: PackedByteArray)
 signal event_received(kind: StringName, kart_id: int, arg: StringName)
