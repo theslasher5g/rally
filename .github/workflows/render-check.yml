@@ -24,13 +24,15 @@ jobs:
       - name: Run drive test with rendering
         run: |
           set -o pipefail
-          xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver vulkan --resolution 1280x720 -- --autodrive --screenshots 2>&1 | tee render.log
+          xvfb-run -a -s "-screen 0 960x540x24" godot --path . res://scenes/drive_test.tscn --rendering-driver vulkan --resolution 960x540 --fixed-fps 60 -- --autodrive --screenshots 2>&1 | tee render.log
       - name: Fail on shader or script errors
         run: |
-          if grep -E "SHADER ERROR|SCRIPT ERROR|Parse Error|Condition \".*\" is true" render.log; then
+          # ALSA/audio errors are expected on a CI runner without a sound card and are ignored.
+          if grep -v -i "alsa\|status < 0\|audio driver" render.log | grep -E "SHADER ERROR|SCRIPT ERROR|Parse Error|^ERROR:"; then
             echo "Errors found in render log"; exit 1
           fi
-          grep -q "\[screenshot\]" render.log || { echo "No screenshots written"; exit 1; }
+          test "$(grep -c "\[screenshot\]" render.log)" -ge 3 || { echo "Expected 3 screenshots"; exit 1; }
+          grep "\[screenshot\]" render.log | grep -q "surface=mud" || { echo "Kart never reached mud"; exit 1; }
       - name: Collect screenshots
         if: always()
         run: |

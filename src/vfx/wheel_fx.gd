@@ -10,6 +10,7 @@ var particles: GPUParticles3D
 
 var _process_mat: ParticleProcessMaterial
 var _draw_mat: StandardMaterial3D
+var _surface_id: StringName = &""
 
 
 static func create(p_kind: Kind) -> WheelFx:
@@ -42,6 +43,32 @@ func _ready() -> void:
 	add_child(particles)
 
 
+## Adjusts the spray look to a surface (water = light fast droplets, snow/sand = softer clouds).
+func apply_surface(surface_id: StringName) -> void:
+	if kind != Kind.SPRAY or particles == null or surface_id == _surface_id:
+		return
+	_surface_id = surface_id
+	match surface_id:
+		&"water":
+			_process_mat.initial_velocity_min = 4.0
+			_process_mat.initial_velocity_max = 9.0
+			_process_mat.gravity = Vector3(0, -16.0, 0)
+			_process_mat.scale_min = 0.3
+			_process_mat.scale_max = 0.8
+		&"sand", &"snow":
+			_process_mat.initial_velocity_min = 2.0
+			_process_mat.initial_velocity_max = 5.0
+			_process_mat.gravity = Vector3(0, -5.0, 0)
+			_process_mat.scale_min = 0.8
+			_process_mat.scale_max = 2.0
+		_:
+			_process_mat.initial_velocity_min = 3.0
+			_process_mat.initial_velocity_max = 7.0
+			_process_mat.gravity = Vector3(0, -12.0, 0)
+			_process_mat.scale_min = 0.5
+			_process_mat.scale_max = 1.4
+
+
 ## Switches emission on/off and sets tint and intensity (0..1).
 func set_state(active: bool, color: Color, intensity: float) -> void:
 	if particles == null:
@@ -53,7 +80,7 @@ func set_state(active: bool, color: Color, intensity: float) -> void:
 
 
 func _particle_texture() -> Texture2D:
-	var sheet_name := ["mud_splash", "drift_spark", "boost_flame"][kind]
+	var sheet_name: String = ["mud_splash", "drift_spark", "boost_flame"][kind]
 	var path := AssetLoader.vfx_sheet_path(sheet_name)
 	if kind == Kind.SPRAY and AssetLoader.has_asset(path):
 		var meta := _read_sheet_meta(sheet_name)
@@ -102,8 +129,8 @@ func _configure() -> void:
 			_process_mat.initial_velocity_min = 6.0
 			_process_mat.initial_velocity_max = 10.0
 			_process_mat.gravity = Vector3.ZERO
-			_process_mat.scale_min = 0.5
-			_process_mat.scale_max = 1.0
+			_process_mat.scale_min = 0.3
+			_process_mat.scale_max = 0.6
 			_draw_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	# Fade out over lifetime.
 	var curve := Curve.new()

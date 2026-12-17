@@ -49,3 +49,33 @@ static func splat(size := 256, color := Color(0.35, 0.22, 0.12)) -> ImageTexture
 				a = maxf(a, clampf(1.0 - Vector2(b.x, b.y).distance_to(p) / b.z, 0.0, 1.0))
 			img.set_pixel(x, y, Color(color.r, color.g, color.b, clampf(a * 3.0, 0.0, 1.0)))
 	return ImageTexture.create_from_image(img)
+
+
+## Soft tiling-ish grayscale noise used as a dirt mask when the delivered mask is missing.
+static func noise_mask(size := 128) -> ImageTexture:
+	var noise := FastNoiseLite.new()
+	noise.noise_type = FastNoiseLite.TYPE_CELLULAR
+	noise.frequency = 0.04
+	noise.seed = 3
+	var img := Image.create(size, size, false, Image.FORMAT_L8)
+	for y in size:
+		for x in size:
+			var v := clampf(noise.get_noise_2d(x, y) * 0.5 + 0.5, 0.0, 1.0)
+			img.set_pixel(x, y, Color(v, v, v, 1.0))
+	img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
+
+
+## Comic starburst used for impact flashes when `vfx_impact_star` is missing.
+static func starburst(size := 256) -> ImageTexture:
+	var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
+	var c := Vector2(size, size) * 0.5
+	for y in size:
+		for x in size:
+			var d := Vector2(x + 0.5, y + 0.5) - c
+			var ang := atan2(d.y, d.x)
+			var r := d.length() / (size * 0.5)
+			var edge := 0.55 + 0.4 * (0.5 + 0.5 * cos(ang * 8.0))
+			var a := clampf((edge - r) * 12.0, 0.0, 1.0)
+			img.set_pixel(x, y, Color(1.0, 0.95, 0.4, a))
+	return ImageTexture.create_from_image(img)

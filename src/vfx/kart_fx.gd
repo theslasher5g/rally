@@ -1,0 +1,103 @@
+class_name KartFx
+extends Node3D
+## Per-kart effects driver: dirt accumulation on the cel material, surface spray at the rear
+## wheels, drift sparks, boost flame and tire tracks. Reads state from KartBody each frame.
+
+const SPRAY_MIN_SPEED := 3.0
+const REAR_WHEELS: Array[int] = [2, 3]
+
+var kart: KartBody
+## Cel materials of this kart (uniform `dirt_amount`, `dirt_color`, `dirt_mask` are driven here).
+var materials: Array[ShaderMaterial] = []
+
+var tracks: TireTracks
+var _sprays: Array[WheelFx] = []
+var _sparks: Array[WheelFx] = []
+var _flame: WheelFx
+var _dirt_color := Color(0.35, 0.22, 0.12)
+var _mask_key := ""
+var _shown_dirt := 0.0
+
+
+func _ready() -> void:
+	if kart == null:
+		kart = get_parent().get_parent() as KartBody
+	for i in REAR_WHEELS:
+		var m := KartBody.WHEEL_MOUNTS[i]
+		var spray := WheelFx.create(WheelFx.Kind.SPRAY)
+		spray.position = Vector3(m.x, 0.15, m.z + 0.2)
+		add_child(spray)
+		_sprays.append(spray)
+		var sparks := WheelFx.create(WheelFx.Kind.SPARKS)
+		sparks.position = Vector3(m.x, 0.12, m.z + 0.25)
+		add_child(sparks)
+		_sparks.append(sparks)
+	_flame = WheelFx.create(WheelFx.Kind.FLAME)
+	_flame.position = Vector3(0.0, 0.45, 1.0)
+	add_child(_flame)
+	tracks = TireTracks.new()
+	tracks.name = "TireTracks"
+	add_child(tracks)
+
+
+func _process(delta: float) -> void:
+	if kart == null:
+		return
+	_update_dirt_visual(delta)
+	_update_particles()
+	_update_tracks()
+
+
+func _update_dirt_visual(delta: float) -> void:
+	var s := kart.surface
+	# The dirt colour follows the surface the kart is currently dirtying itself on.
+	if s.dirt_rate > 0.0 and kart.grounded_wheels > 0:
+		_dirt_color = _dirt_color.lerp(s.dirt_color, clampf(2.0 * delta, 0.0, 1.0))
+		var key := DirtModel.mask_key_for_surface(s.id)
+		if key != _mask_key:
+			_mask_key = key
+			var mask := AssetLoader.load_texture_or(AssetLoader.dirt_mask_path(key),
+				func() -> Texture2D: return PlaceholderTextures.noise_mask())
+			for m in materials:
+				m.set_shader_parameter("dirt_mask", mask)
+	_shown_dirt = lerpf(_shown_dirt, kart.dirt, clampf(6.0 * delta, 0.0, 1.0))
+	for m in materials:
+		m.set_shader_parameter("dirt_amount", _shown_dirt)
+		m.set_shader_parameter("dirt_color", _dirt_color)
+
+
+func _surface_sprays(s: SurfaceType) -> bool:
+	if s.id == &"grass":
+		return absf(kart.forward_speed) > 12.0
+	return absf(s.dirt_rate) > 0.05
+
+
+func _update_particles() -> void:
+	var s := kart.surface
+	var speed := absf(kart.forward_speed)
+	var intensity := clampf(speed / 22.0, 0.15, 1.0)
+	for k in _sprays.size():
+		var wheel := REAR_WHEELS[k]
+		var on := kart.wheel_contact[wheel] and speed > SPRAY_MIN_SPEED and _surface_sprays(s)
+		_sprays[k].apply_surface(s.id)
+		_sprays[k].set_state(on, s.dirt_color, intensity)
+	var spark_color := Color.WHITE
+	match kart.drift.level:
+		1: spark_color = Color(0.4, 0.7, 1.0)
+		2: spark_color = Color(1.0, 0.65, 0.2)
+		3: spark_color = Color(0.85, 0.4, 1.0)
+	var sparking := kart.drift.active and kart.drift.level > 0
+	for sp in _sparks:
+		sp.set_state(sparking, spark_color, 1.0)
+	_flame.set_state(kart.is_boosting(), Color(1.0, 0.6, 0.2), 1.0)
+
+
+func _update_tracks() -> void:
+	var xf := kart.global_transform
+	var up := xf.basis.y
+	var heading := -xf.basis.z
+	var decal := kart.surface.tire_track_decal
+	for i in REAR_WHEELS:
+		var mount := xf * KartBody.WHEEL_MOUNTS[i]
+		var ground := mount - up * (kart.wheel_spring_length[i] + KartBody.WHEEL_RADIUS)
+		tracks.update_wheel(i, ground, up, heading, decal, kart.wheel_contact[i], kart.surface.dirt_color)

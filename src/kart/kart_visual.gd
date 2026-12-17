@@ -47,7 +47,6 @@ func _build_model() -> void:
 	add_child(holder)
 	holder.add_child(_model)
 	_holder = holder
-
 	for i in 4:
 		var wheel := _model.find_child(WHEEL_NAMES[i], true, false) as Node3D
 		if wheel == null:
@@ -59,9 +58,44 @@ func _build_model() -> void:
 	if _antenna == null:
 		_antenna = _make_placeholder_antenna()
 		holder.add_child(_antenna)
+		var am := CelMaterial.make_solid(Color(1.0, 0.85, 0.1))
+		_materials.append(am)
+		CelMaterial.apply_to_meshes(_antenna, am)
+	_apply_materials(has_real)
+	var fx := KartFx.new()
+	fx.name = "KartFx"
+	fx.kart = kart
+	fx.materials = _materials
+	add_child(fx)
 
 
 var _holder: Node3D
+var _materials: Array[ShaderMaterial] = []
+
+
+## Cel + outline materials. The final GLB gets its Albedo/Normal/ORM maps; placeholders are solid red.
+## Every kart owns its materials so dirt accumulates per kart. Wheels get the same treatment.
+func _apply_materials(has_real: bool) -> void:
+	var mat: ShaderMaterial
+	if has_real:
+		var albedo := AssetLoader.load_texture(AssetLoader.kart_texture_path(model_id, "albedo"))
+		var normal := AssetLoader.load_texture(AssetLoader.kart_texture_path(model_id, "normal"), Vector2i(8, 8), Color(0.5, 0.5, 1.0))
+		var orm := AssetLoader.load_texture(AssetLoader.kart_texture_path(model_id, "orm"), Vector2i(8, 8), Color(1.0, 0.8, 0.0))
+		var mask := AssetLoader.load_texture_or(AssetLoader.dirt_mask_path("mud"),
+			func() -> Texture2D: return PlaceholderTextures.noise_mask())
+		mat = CelMaterial.make_kart(albedo, normal, orm, mask)
+	else:
+		mat = CelMaterial.make_solid(Color(0.9, 0.25, 0.12))
+		mat.set_shader_parameter("dirt_mask", PlaceholderTextures.noise_mask())
+	_materials.append(mat)
+	CelMaterial.apply_to_meshes(_model, mat)
+	for w in _wheels:
+		if w.get_parent() == _holder:
+			var wm := CelMaterial.make_solid(Color(0.12, 0.12, 0.13))
+			wm.set_shader_parameter("dirt_mask", PlaceholderTextures.noise_mask())
+			_materials.append(wm)
+			CelMaterial.apply_to_meshes(w, wm)
+
 
 
 func _make_placeholder_wheel(index: int) -> Node3D:

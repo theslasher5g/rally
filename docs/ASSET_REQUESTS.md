@@ -268,7 +268,23 @@ Living list of every asset the game needs. Hand this file 1:1 to the asset artis
 | steam_library_hero | `/assets/branding/steam_library_hero_3840x1240.png` | PNG | 3840x1240 | Library hero, no logo text | P2 | requested |
 | steam_library_logo | `/assets/branding/steam_library_logo_1280x720.png` | PNG transparent | 1280x720 | Logo only, transparent | P2 | requested |
 
+## M2: how assets are consumed (so the artist knows what shows up where)
+
+Everything below already renders with generated fallbacks; dropping the final file at the path is enough.
+
+| Asset | Used by | Notes for the artist |
+|---|---|---|
+| `kart_default_albedo/normal/orm.png` | Cel shader (`src/shaders/cel.gdshader`) | Delivered. Shader adds 3 light bands, halftone and rim light itself, so keep textures un-shaded. |
+| `dirt_mask_mud/sand/snow.png` | Dirt accumulation on karts | Delivered. White = dirt appears first, dirt grows from the bottom up. `dirt_mask_dust.png` (P3) is not used yet. |
+| `decal_tire_track_mud/sand/snow.png` | `TireTracks` (ring buffer of 120 decals) | Fallback is a generated double stripe. Texture length axis = V, 1 m per decal. |
+| `decal_mud_splat.png` | Screen mud splat (`ComicVfx`) | Fallback is a generated blob cluster. Shown full-screen at ~60 % opacity, so keep the centre fairly empty and put the mass at the edges. |
+| `vfx_mud_splash_sheet.png` + `.json` | Spray particles at the rear wheels | Used for all surfaces, tinted per surface. Separate `dust_puff`, `snow_puff`, `water_splash` sheets are requested but not yet picked per surface. |
+| `vfx_drift_spark_sheet.png`, `vfx_boost_flame_sheet.png` | Drift sparks (tinted blue/orange/purple) and boost flame | Fallback is a soft circle. Sprite sheets are not animated in code yet (only the spray reads the JSON). |
+| `vfx/onomatopoeia/ono_<word>.png` | `ComicVfx` popups | Words used now: bam, whoosh, splash, splat (also wham, boom, pow ready). Fallback is outlined text. |
+| `vfx_speedline_sheet.png`, `vfx_impact_star_sheet.png` | Not used | Speedlines are a shader; impact flash is a white screen flash. Sheets can be skipped (P1 to P3). |
+
 ## Changelog
 
 - M0: initial list created.
 - M1: P0 batch delivered; batch 2 (tire tracks, farm props, Steam branding) added.
+- M2: look implemented in code (see "M2: how assets are consumed" below); no new asset rows needed.

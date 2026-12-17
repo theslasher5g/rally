@@ -1,0 +1,198 @@
+class_name ComicVfx
+extends CanvasLayer
+## Screen-space comic presentation for one local kart: onomatopoeia popups (BAM/WHOOSH/SPLASH/SPLAT),
+## boost speedlines, impact flash and a mud splat on the "windshield".
+## Popups are requested via EventBus.comic_popup_requested(word, world_position).
+
+const MAX_POPUPS := 6
+const POPUP_TIME := 0.9
+const SPEEDLINES_SHADER := preload("res://src/shaders/speedlines.gdshader")
+## word -> [text, fill colour, outline colour]
+const WORD_STYLE := {
+	&"bam": ["BAM!", Color(1.0, 0.85, 0.1), Color(0.55, 0.05, 0.05)],
+	&"wham": ["WHAM!", Color(1.0, 0.5, 0.1), Color(0.4, 0.05, 0.05)],
+	&"whoosh": ["WHOOSH!", Color(0.5, 0.9, 1.0), Color(0.05, 0.2, 0.5)],
+	&"splash": ["SPLASH!", Color(0.45, 0.8, 1.0), Color(0.05, 0.25, 0.55)],
+	&"splat": ["SPLAT!", Color(0.65, 0.4, 0.2), Color(0.2, 0.1, 0.03)],
+	&"boom": ["BOOM!", Color(1.0, 0.6, 0.1), Color(0.5, 0.05, 0.0)],
+	&"pow": ["POW!", Color(1.0, 0.9, 0.2), Color(0.6, 0.1, 0.1)],
+}
+const HARD_LANDING_SPEED := 7.0
+const MUD_SPLAT_MIN_SPEED := 14.0
+
+@export var kart: KartBody
+
+var speedlines_intensity := 0.0
+
+var _speedlines: ColorRect
+var _flash: ColorRect
+var _splat: TextureRect
+var _splat_alpha := 0.0
+var _popups: Array[Control] = []
+var _lines_mat: ShaderMaterial
+var _rng := RandomNumberGenerator.new()
+var _cooldown: Dictionary = {}
+var _was_boosting := false
+
+
+func _ready() -> void:
+	layer = 5
+	_rng.seed = 11
+	_splat = TextureRect.new()
+	_splat.texture = AssetLoader.load_texture_or(AssetLoader.decal_path("mud_splat"),
+		func() -> Texture2D: return PlaceholderTextures.splat())
+	_splat.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_splat.stretch_mode = TextureRect.STRETCH_SCALE
+	_splat.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_splat.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_splat.modulate.a = 0.0
+	add_child(_splat)
+
+	_speedlines = ColorRect.new()
+	_speedlines.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_speedlines.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_lines_mat = ShaderMaterial.new()
+	_lines_mat.shader = SPEEDLINES_SHADER
+	_speedlines.material = _lines_mat
+	add_child(_speedlines)
+
+	_flash = ColorRect.new()
+	_flash.color = Color(1, 1, 1, 0)
+	_flash.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_flash)
+
+	EventBus.comic_popup_requested.connect(show_popup)
+	EventBus.kart_landed.connect(_on_landed)
+	EventBus.kart_hit.connect(_on_hit)
+	EventBus.kart_surface_changed.connect(_on_surface_changed)
+
+
+## Pure rule: target speedline intensity (0..1) from boost state and speed.
+static func speedlines_target(boosting: bool, speed: float) -> float:
+	var base := clampf((absf(speed) - 24.0) / 16.0, 0.0, 1.0) * 0.35
+	return 1.0 if boosting else base
+
+
+func _process(delta: float) -> void:
+	if kart == null:
+		return
+	var boosting := kart.is_boosting()
+	if boosting and not _was_boosting:
+		show_popup(&"whoosh", _kart_pos())   # any boost source (pads, items, mini-turbo)
+	_was_boosting = boosting
+	var target := speedlines_target(boosting, kart.forward_speed)
+	speedlines_intensity = lerpf(speedlines_intensity, target, clampf(6.0 * delta, 0.0, 1.0))
+	var size := get_viewport().get_visible_rect().size
+	_lines_mat.set_shader_parameter("intensity", speedlines_intensity)
+	_lines_mat.set_shader_parameter("aspect", size.x / maxf(size.y, 1.0))
+	_speedlines.visible = speedlines_intensity > 0.01
+	_splat_alpha = maxf(0.0, _splat_alpha - delta / 2.5)
+	_splat.modulate.a = clampf(_splat_alpha * 1.2, 0.0, 0.6)
+	for k in _cooldown.keys():
+		_cooldown[k] -= delta
+
+
+## Flashes the whole screen white for a moment (hits, hard landings).
+func flash(strength := 0.5) -> void:
+	_flash.color.a = strength
+	var tw := create_tween()
+	tw.tween_property(_flash, "color:a", 0.0, 0.18)
+
+
+func splat_mud(strength := 1.0) -> void:
+	_splat_alpha = maxf(_splat_alpha, strength)
+
+
+func active_popups() -> int:
+	return _popups.size()
+
+
+## Spawns a popup at `world_position` (projected through the current 3D camera).
+func show_popup(word: StringName, world_position: Vector3) -> void:
+	if _cooldown.get(word, 0.0) > 0.0 or _popups.size() >= MAX_POPUPS:
+		return
+	_cooldown[word] = 0.4
+	var vp := get_viewport()
+	var cam := vp.get_camera_3d()
+	var pos := vp.get_visible_rect().size * Vector2(0.5, 0.35)
+	if cam != null and not cam.is_position_behind(world_position):
+		pos = cam.unproject_position(world_position) + Vector2(0, -60)
+	var node := _make_popup_node(word)
+	node.position = pos - node.size * 0.5
+	node.pivot_offset = node.size * 0.5
+	node.rotation = deg_to_rad(_rng.randf_range(-9.0, 9.0))
+	node.scale = Vector2.ZERO
+	add_child(node)
+	_popups.append(node)
+	var tw := create_tween()
+	tw.tween_property(node, "scale", Vector2.ONE * 1.25, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(node, "scale", Vector2.ONE, 0.08)
+	tw.tween_interval(POPUP_TIME - 0.5)
+	tw.tween_property(node, "modulate:a", 0.0, 0.3)
+	tw.tween_callback(_free_popup.bind(node))
+
+
+func _free_popup(node: Control) -> void:
+	_popups.erase(node)
+	node.queue_free()
+
+
+func _make_popup_node(word: StringName) -> Control:
+	var path := AssetLoader.onomatopoeia_path(String(word))
+	if AssetLoader.has_asset(path):
+		var tr := TextureRect.new()
+		tr.texture = load(path)
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr.size = Vector2(380, 380.0 * tr.texture.get_height() / maxf(tr.texture.get_width(), 1.0))
+		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		return tr
+	# Generated fallback: bold outlined lettering.
+	var style: Array = WORD_STYLE.get(word, [String(word).to_upper() + "!", Color.WHITE, Color.BLACK])
+	var label := Label.new()
+	label.text = style[0]
+	label.add_theme_font_size_override(&"font_size", 110)
+	label.add_theme_color_override(&"font_color", style[1])
+	label.add_theme_color_override(&"font_outline_color", style[2])
+	label.add_theme_constant_override(&"outline_size", 26)
+	label.add_theme_constant_override(&"shadow_offset_x", 6)
+	label.add_theme_constant_override(&"shadow_offset_y", 8)
+	label.add_theme_color_override(&"font_shadow_color", Color(0, 0, 0, 0.5))
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.size = label.get_minimum_size()
+	return label
+
+
+func _kart_pos() -> Vector3:
+	return kart.global_position + Vector3(0, 1.4, 0)
+
+
+func _is_mine(id: int) -> bool:
+	return kart != null and id == kart.kart_id
+
+
+func _on_landed(id: int, impact: float) -> void:
+	if _is_mine(id) and impact >= HARD_LANDING_SPEED:
+		show_popup(&"bam", _kart_pos())
+		flash(clampf(impact * 0.04, 0.2, 0.6))
+
+
+func _on_hit(id: int, _source: StringName) -> void:
+	if _is_mine(id):
+		show_popup(&"bam", _kart_pos())
+		flash(0.7)
+
+
+func _on_surface_changed(id: int, surface_id: StringName) -> void:
+	if not _is_mine(id):
+		return
+	var fast := absf(kart.forward_speed) >= MUD_SPLAT_MIN_SPEED
+	match surface_id:
+		&"water":
+			if fast:
+				show_popup(&"splash", _kart_pos())
+		&"mud":
+			if fast:
+				show_popup(&"splat", _kart_pos())
+				splat_mud(1.0)
