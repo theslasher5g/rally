@@ -6,4 +6,4 @@
 script = ExtResource("1")
 id = &"driver_default"
 display_key = "DRIVER_DEFAULT"
-char_id = "default"
+char_id = "rusty"
