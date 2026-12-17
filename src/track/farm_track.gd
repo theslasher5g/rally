@@ -12,7 +12,7 @@ const HALF_WIDTH := 8.0
 const ROAD_Y := 0.02
 const SCALE := 1.25
 const SEGMENT_SPACING := 10.0
-const WALL_HEIGHT := 1.4
+const WALL_HEIGHT := 3.5
 const FENCE_SPACING := 3.0
 const SHORTCUT_FRAC := 0.5158          # where the meadow shortcut starts (fraction of the lap)
 const SHORTCUT_SEGMENTS := 12          # length of the bend that the shortcut cuts off
@@ -21,6 +21,16 @@ const FORD_FRAC := 0.075
 const FORD_LENGTH := 12.0
 const TEX_DIR := "res://assets/tracks/farm/"
 const WORLD_CENTER := Vector3(70.0, 0.0, -150.0)
+## Road height at every control point (metres, before HEIGHT_SCALE): flat start, big hill, valley, ridge.
+const HEIGHTS: Array[float] = [0, 0, 1.5, 5, 10, 12, 6, 1, 0, 2.5, 6, 9, 6, 2, 0, 1, 4, 8, 6, 2.5, 0.5, 0]
+const HEIGHT_SCALE := 1.5
+const MAX_BANK := 0.2                   # banked corners: cross slope in radians (about 11 degrees)
+## Terrain grid (visual + collision): bounds in world metres and cell size.
+const TERRAIN_MIN := Vector2(-470.0, -520.0)
+const TERRAIN_MAX := Vector2(610.0, 270.0)
+const TERRAIN_CELL := 5.0
+const BARN_SEG := 7                     # first segment of the drive-through barn
+const BARN_SEGMENTS := 4
 ## Control points (x, z) before SCALE.
 const CONTROL: Array[Vector2] = [
 	Vector2(0, 0), Vector2(100, 0), Vector2(190, -8), Vector2(262, -48), Vector2(288, -120),
@@ -30,7 +40,7 @@ const CONTROL: Array[Vector2] = [
 	Vector2(-132, -15), Vector2(-65, 8),
 ]
 ## Mud passages as fractions of the lap, everything else is gravel.
-const MUD_RANGES: Array[Vector2] = [Vector2(0.21, 0.27), Vector2(0.70, 0.76), Vector2(0.90, 0.95)]
+const MUD_RANGES: Array[Vector2] = [Vector2(0.32, 0.37), Vector2(0.70, 0.76), Vector2(0.90, 0.95)]
 ## Patchwork fields: stripe colours A/B and whether tall corn grows on them.
 const FIELD_TYPES: Array[Dictionary] = [
 	{"a": Color(0.78, 0.66, 0.18), "b": Color(0.66, 0.54, 0.12), "corn": true},
@@ -53,6 +63,14 @@ var props: Array[DestructibleProp] = []
 
 var _fence_mesh: Mesh
 var _tex_cache: Dictionary = {}
+var _bank := PackedFloat32Array()      # cross slope per segment (raised outer edge in corners)
+var _hgrid := PackedFloat32Array()     # terrain heights, row-major (z rows)
+var _gw := 0
+var _gd := 0
+var jump_segment := 0
+var pond_y := 0.0
+var ford_y := 0.0
+var _dgrid := PackedFloat32Array()
 var _placed: Array[Vector3] = []    # reserved circles (x, radius, z) so scenery never overlaps
 
 
@@ -89,7 +107,7 @@ func surface_for_segment(index: int) -> StringName:
 static func control_points() -> PackedVector3Array:
 	var pts := PackedVector3Array()
 	for c in CONTROL:
-		pts.append(Vector3(c.x, 0.0, c.y) * SCALE)
+		pts.append(Vector3(c.x * SCALE, HEIGHTS[pts.size()] * HEIGHT_SCALE, c.y * SCALE))
 	return pts
 
 
@@ -114,13 +132,17 @@ func build() -> void:
 	shortcut_to = shortcut_from + SHORTCUT_SEGMENTS
 	var turn := TrackSpline.turning(centerline, shortcut_from, SHORTCUT_SEGMENTS)
 	shortcut_side = -1.0 if turn > 0.0 else 1.0       # inside of the bend
+	jump_segment = _find_jump_segment()
+	_compute_banking()
 	_load_fence_mesh()
 	_reserve_shortcut()
-	_build_ground()
+	_build_terrain()
 	_build_road()
 	_build_road_details()
 	_build_shortcut()
 	_build_fences()
+	_build_barn_tunnel()
+	_build_jump()
 	_build_ford()
 	_build_puddles()
 	_build_start_area()
@@ -128,7 +150,6 @@ func build() -> void:
 	_build_pond()
 	_build_fields()
 	_build_trees()
-	_build_hills()
 	_build_props()
 	add_child(TrackProps.build(&"farm", centerline, half_width, 0xFA2A, false, _in_shortcut_gap))
 
@@ -141,7 +162,51 @@ func _edge(index: int, side: float) -> Vector3:
 	var t := tangent_at(i)
 	var avg := (t + tangent_at(i - 1)).normalized()
 	var right := avg.cross(Vector3.UP).normalized()
-	return centerline[i] + right * half_width * side + Vector3.UP * ROAD_Y
+	return centerline[i] + right * half_width * side + Vector3.UP * (ROAD_Y + _bank_at(i) * half_width * side)
+
+
+func _bank_at(i: int) -> float:
+	return _bank[posmod(i, _bank.size())] if not _bank.is_empty() else 0.0
+
+
+## Point on the road surface: `lat` metres to the right of the centerline of segment `i`.
+func _road_pos(i: int, lat: float) -> Vector3:
+	var n := centerline.size()
+	var k := posmod(i, n)
+	var avg := (tangent_at(k) + tangent_at(k - 1)).normalized()
+	var right := avg.cross(Vector3.UP).normalized()
+	return centerline[k] + right * lat + Vector3.UP * (ROAD_Y + _bank_at(k) * lat)
+
+
+## Cross slope per segment: the outside of a corner is raised. Flat on the start straight, in
+## the barn and around the jump.
+func _compute_banking() -> void:
+	var n := centerline.size()
+	var raw := PackedFloat32Array()
+	raw.resize(n)
+	for i in n:
+		var rate := TrackSpline.turning(centerline, i - 1, 2) * 0.5      # rad per segment, + = left
+		raw[i] = clampf(rate * 0.55, -MAX_BANK, MAX_BANK)
+	for _pass in 3:
+		var sm := PackedFloat32Array()
+		sm.resize(n)
+		for i in n:
+			sm[i] = (raw[posmod(i - 2, n)] + raw[posmod(i - 1, n)] * 2.0 + raw[i] * 3.0
+					+ raw[(i + 1) % n] * 2.0 + raw[(i + 2) % n]) / 9.0
+		raw = sm
+	var ford_seg := int(FORD_FRAC * float(n))
+	for i in n:
+		var flat := i < 20 or i >= n - 10 or absi(i - jump_segment) < 5 or absi(i - ford_seg) < 4
+		if flat:
+			raw[i] = 0.0
+		elif i < 24:
+			raw[i] *= float(i - 19) / 5.0
+	_bank = raw
+
+
+func _find_jump_segment() -> int:
+	# Straightest stretch right behind the ford, so karts never overshoot a corner in the air.
+	return int(0.105 * float(centerline.size()))
 
 
 func _tex(file: String, color: Color) -> Texture2D:
@@ -193,30 +258,242 @@ func _static_body(mesh: Mesh, material: Material, surface_id: StringName, node_n
 	return body
 
 
-func _build_ground() -> void:
-	var body := StaticBody3D.new()
-	body.name = "Ground"
-	body.collision_layer = 1
-	body.set_meta(&"surface_id", &"grass")
-	var box := BoxShape3D.new()
-	box.size = Vector3(1500, 1.0, 1300)
-	var cs := CollisionShape3D.new()
-	cs.shape = box
-	cs.position = WORLD_CENTER + Vector3(0, -0.55, 0)
-	body.add_child(cs)
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(1500, 1300)
-	var mi := MeshInstance3D.new()
-	mi.mesh = plane
-	mi.position = WORLD_CENTER + Vector3(0, -0.05, 0)
+# --- Terrain -----------------------------------------------------------------------------------
+
+## Flat zones: x, z, flat radius, height (-999 = natural height at the centre).
+const PLATEAUS: Array[Array] = [[-130.0, -85.0, 58.0, 7.0], [205.0, -262.0, 16.0, -999.0], [396.0, -85.0, 16.0, -999.0]]
+const POND_CENTER := Vector2(245.0, -235.0)
+const POND_RADIUS := 24.0
+
+
+## Rolling meadows plus a mountain ridge around the whole map (pure maths, same on every peer).
+static func _natural(x: float, z: float) -> float:
+	var dx := (x - WORLD_CENTER.x) / 1.1
+	var dz := (z - WORLD_CENTER.z) / 0.95
+	var r := sqrt(dx * dx + dz * dz)
+	var ang := atan2(dz, dx)
+	var rolling := 3.2 * sin(x / 62.0 + 1.0) * cos(z / 83.0) + 2.0 * sin((x + z) / 41.0) + 1.4 * sin(x / 23.0 + z / 31.0)
+	var ridge := 34.0 * smoothstep(250.0, 340.0, r) * (1.0 - smoothstep(400.0, 470.0, r)) * (0.65 + 0.35 * sin(ang * 5.0 + 0.7))
+	return rolling * (1.0 - smoothstep(380.0, 470.0, r)) + ridge - 10.0 * smoothstep(430.0, 480.0, r)
+
+
+func terrain_y(x: float, z: float) -> float:
+	if _hgrid.is_empty():
+		return 0.0
+	var fx := clampf((x - TERRAIN_MIN.x) / TERRAIN_CELL, 0.0, float(_gw - 1) - 0.001)
+	var fz := clampf((z - TERRAIN_MIN.y) / TERRAIN_CELL, 0.0, float(_gd - 1) - 0.001)
+	var ix := int(fx)
+	var iz := int(fz)
+	var tx := fx - float(ix)
+	var tz := fz - float(iz)
+	var h00 := _hgrid[iz * _gw + ix]
+	var h10 := _hgrid[iz * _gw + ix + 1]
+	var h01 := _hgrid[(iz + 1) * _gw + ix]
+	var h11 := _hgrid[(iz + 1) * _gw + ix + 1]
+	return lerpf(lerpf(h00, h10, tx), lerpf(h01, h11, tx), tz)
+
+
+func _terrain_normal(x: float, z: float) -> Vector3:
+	var e := TERRAIN_CELL
+	return Vector3(terrain_y(x - e, z) - terrain_y(x + e, z), 2.0 * e, terrain_y(x, z - e) - terrain_y(x, z + e)).normalized()
+
+
+## Rasterises one road segment into the distance / height grids (nearest road point wins).
+func _raster_segment(a: Vector3, b: Vector3, bank_a: float, bank_b: float, hw: float, reach: float,
+		dist: PackedFloat32Array, road_y: PackedFloat32Array, center_y: PackedFloat32Array) -> void:
+	var ax := a.x
+	var az := a.z
+	var abx := b.x - a.x
+	var abz := b.z - a.z
+	var len2 := maxf(abx * abx + abz * abz, 0.0001)
+	var inv := 1.0 / sqrt(len2)
+	var rx := -abz * inv
+	var rz := abx * inv
+	var cell := TERRAIN_CELL
+	var x0 := maxi(0, int((minf(a.x, b.x) - reach - TERRAIN_MIN.x) / cell))
+	var x1 := mini(_gw - 1, int((maxf(a.x, b.x) + reach - TERRAIN_MIN.x) / cell) + 1)
+	var z0 := maxi(0, int((minf(a.z, b.z) - reach - TERRAIN_MIN.y) / cell))
+	var z1 := mini(_gd - 1, int((maxf(a.z, b.z) + reach - TERRAIN_MIN.y) / cell) + 1)
+	for gz in range(z0, z1 + 1):
+		var pz := TERRAIN_MIN.y + float(gz) * cell
+		for gx in range(x0, x1 + 1):
+			var px := TERRAIN_MIN.x + float(gx) * cell
+			var t := clampf(((px - ax) * abx + (pz - az) * abz) / len2, 0.0, 1.0)
+			var cx := ax + abx * t
+			var cz := az + abz * t
+			var dx := px - cx
+			var dz := pz - cz
+			var d := sqrt(dx * dx + dz * dz) - hw
+			var idx := gz * _gw + gx
+			if d < dist[idx]:
+				dist[idx] = d
+				var lat := clampf(dx * rx + dz * rz, -(hw + 3.0), hw + 3.0)
+				var cy := lerpf(a.y, b.y, t)
+				center_y[idx] = cy
+				road_y[idx] = cy + ROAD_Y + lerpf(bank_a, bank_b, t) * lat
+
+
+func _build_terrain() -> void:
+	var cell := TERRAIN_CELL
+	_gw = int((TERRAIN_MAX.x - TERRAIN_MIN.x) / cell) + 1
+	_gd = int((TERRAIN_MAX.y - TERRAIN_MIN.y) / cell) + 1
+	var total := _gw * _gd
+	var dist := PackedFloat32Array()
+	dist.resize(total)
+	dist.fill(1.0e9)
+	var road_y := PackedFloat32Array()
+	road_y.resize(total)
+	var center_y := PackedFloat32Array()
+	center_y.resize(total)
+	var n := centerline.size()
+	var reach := 90.0
+	for i in n:
+		_raster_segment(centerline[i], centerline[(i + 1) % n], _bank[i], _bank[(i + 1) % n], half_width, reach, dist, road_y, center_y)
+	var sa := _edge(shortcut_from, shortcut_side * 0.55)
+	var sb := _edge(shortcut_to, shortcut_side * 0.55)
+	_raster_segment(sa, sb, 0.0, 0.0, SHORTCUT_WIDTH * 0.5 + 1.0, reach, dist, road_y, center_y)
+	# Pass 1: meadows, road-following hills and the flat yard zones.
+	_hgrid.resize(total)
+	for gz in _gd:
+		for gx in _gw:
+			var idx := gz * _gw + gx
+			var x := TERRAIN_MIN.x + float(gx) * cell
+			var z := TERRAIN_MIN.y + float(gz) * cell
+			var h := _natural(x, z)
+			if dist[idx] < 1.0e8:
+				h += center_y[idx] * (1.0 - smoothstep(15.0, 85.0, dist[idx])) * 0.85
+			for pl in PLATEAUS:
+				var ddx: float = x - float(pl[0])
+				var ddz: float = z - float(pl[1])
+				var dd := sqrt(ddx * ddx + ddz * ddz)
+				var ph: float = pl[3]
+				if ph < -900.0:
+					ph = _natural(float(pl[0]), float(pl[1]))
+				h = lerpf(ph, h, smoothstep(float(pl[2]), float(pl[2]) + 40.0, dd))
+			_hgrid[idx] = h
+	# Pond basin, ford channel and the road itself (exact height under the lane).
+	pond_y = terrain_y(POND_CENTER.x, POND_CENTER.y) - 0.5
+	var ford_seg := int(FORD_FRAC * float(n))
+	var ford_c := centerline[ford_seg]
+	var ford_t := tangent_at(ford_seg)
+	ford_t.y = 0.0
+	ford_t = ford_t.normalized()
+	var ford_r := ford_t.cross(Vector3.UP).normalized()
+	ford_y = ford_c.y
+	for gz in _gd:
+		for gx in _gw:
+			var idx := gz * _gw + gx
+			var x := TERRAIN_MIN.x + float(gx) * cell
+			var z := TERRAIN_MIN.y + float(gz) * cell
+			var h := _hgrid[idx]
+			var px := x - POND_CENTER.x
+			var pz := z - POND_CENTER.y
+			var pd := sqrt(px * px + pz * pz)
+			h = lerpf(pond_y - 1.3, h, smoothstep(POND_RADIUS, POND_RADIUS + 20.0, pd))
+			var fx := x - ford_c.x
+			var fz := z - ford_c.z
+			var u := absf(fx * ford_t.x + fz * ford_t.z)
+			var v := absf(fx * ford_r.x + fz * ford_r.z)
+			if v < half_width + 70.0:
+				var chan := (1.0 - smoothstep(3.5, 9.0, u)) * smoothstep(half_width, half_width + 6.0, v)
+				h = lerpf(h, ford_y - 0.8, chan)
+			if dist[idx] < 1.0e8:
+				h = lerpf(road_y[idx] - 0.12, h, smoothstep(2.5, 26.0, dist[idx]))
+			_hgrid[idx] = h
+	_dgrid = dist
+	_build_terrain_mesh()
+
+
+func _build_terrain_mesh() -> void:
+	var cell := TERRAIN_CELL
+	var verts := PackedVector3Array()
+	var norms := PackedVector3Array()
+	var cols := PackedColorArray()
+	verts.resize(_gw * _gd)
+	norms.resize(_gw * _gd)
+	cols.resize(_gw * _gd)
+	for gz in _gd:
+		for gx in _gw:
+			var idx := gz * _gw + gx
+			var x := TERRAIN_MIN.x + float(gx) * cell
+			var z := TERRAIN_MIN.y + float(gz) * cell
+			var h := _hgrid[idx]
+			verts[idx] = Vector3(x, h, z)
+			var hl := _hgrid[gz * _gw + maxi(gx - 1, 0)]
+			var hr := _hgrid[gz * _gw + mini(gx + 1, _gw - 1)]
+			var hd := _hgrid[maxi(gz - 1, 0) * _gw + gx]
+			var hu := _hgrid[mini(gz + 1, _gd - 1) * _gw + gx]
+			var nrm := Vector3(hl - hr, 2.0 * cell, hd - hu).normalized()
+			norms[idx] = nrm
+			var tint := Color(0.80, 0.95, 0.70).lerp(Color(0.78, 0.88, 0.56), clampf(h / 30.0, 0.0, 1.0))
+			var wob := 0.94 + 0.06 * sin(x * 0.11) * cos(z * 0.13)
+			tint = Color(tint.r * wob, tint.g * wob, tint.b * wob)
+			var steep := smoothstep(0.78, 0.55, nrm.y)
+			tint = tint.lerp(Color(0.62, 0.55, 0.42), steep)
+			if _dgrid[idx] < 6.0:
+				tint = tint.lerp(Color(0.70, 0.58, 0.40), 1.0 - smoothstep(0.0, 6.0, _dgrid[idx]))
+			cols[idx] = tint
+	var indices := PackedInt32Array()
+	for gz in _gd - 1:
+		for gx in _gw - 1:
+			var i00 := gz * _gw + gx
+			var i10 := i00 + 1
+			var i01 := i00 + _gw
+			var i11 := i01 + 1
+			indices.append_array([i00, i01, i10, i10, i01, i11])
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_NORMAL] = norms
+	arrays[Mesh.ARRAY_COLOR] = cols
+	arrays[Mesh.ARRAY_INDEX] = indices
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	var mat := _surface_material(&"grass")
 	mat.uv1_triplanar = true
 	mat.uv1_world_triplanar = true
 	mat.uv1_scale = Vector3.ONE * 0.08
+	mat.vertex_color_use_as_albedo = true
 	mat.cull_mode = BaseMaterial3D.CULL_BACK
+	var body := StaticBody3D.new()
+	body.name = "Terrain"
+	body.collision_layer = 1
+	body.set_meta(&"surface_id", &"grass")
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
 	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	body.add_child(mi)
+	var cs := CollisionShape3D.new()
+	var shape := mesh.create_trimesh_shape()
+	shape.backface_collision = true
+	cs.shape = shape
+	body.add_child(cs)
 	add_child(body)
+	# Flat skirt far beyond the terrain so the map never ends in the void.
+	var outer := StaticBody3D.new()
+	outer.name = "OuterGround"
+	outer.collision_layer = 1
+	outer.set_meta(&"surface_id", &"grass")
+	var ocs := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(4000, 1.0, 4000)
+	ocs.shape = box
+	ocs.position = WORLD_CENTER + Vector3(0, -10.5, 0)
+	outer.add_child(ocs)
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(4000, 4000)
+	var omi := MeshInstance3D.new()
+	omi.mesh = plane
+	omi.position = WORLD_CENTER + Vector3(0, -10.0, 0)
+	var omat := _surface_material(&"grass")
+	omat.uv1_triplanar = true
+	omat.uv1_world_triplanar = true
+	omat.uv1_scale = Vector3.ONE * 0.08
+	omat.cull_mode = BaseMaterial3D.CULL_BACK
+	omi.material_override = omat
+	outer.add_child(omi)
+	add_child(outer)
 
 
 func _build_road() -> void:
@@ -247,7 +524,11 @@ func _quad_uv(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, v
 	var uvs := [Vector2(0, v0), Vector2(0, v1), Vector2(2, v0), Vector2(2, v0), Vector2(0, v1), Vector2(2, v1)]
 	var verts := [a, c, b, b, c, d]
 	for k in 6:
-		st.set_normal(Vector3.UP)
+		var tri := k / 3 * 3
+		var nrm := ((verts[tri + 1] as Vector3) - (verts[tri] as Vector3)).cross((verts[tri + 2] as Vector3) - (verts[tri] as Vector3)).normalized()
+		if nrm.y < 0.0:
+			nrm = -nrm
+		st.set_normal(nrm)
 		st.set_uv(uvs[k])
 		st.add_vertex(verts[k])
 
@@ -258,7 +539,6 @@ func _build_road_details() -> void:
 	_ribbon(1.0, 1.38, 0.006, Color(0.42, 0.35, 0.20, 0.9), false)
 	_ribbon(-0.42, -0.2, 0.012, Color(0.26, 0.18, 0.11, 0.6), true)
 	_ribbon(0.2, 0.42, 0.012, Color(0.26, 0.18, 0.11, 0.6), true)
-	_ribbon(-0.07, 0.07, 0.016, Color(0.36, 0.55, 0.22, 1.0), true)
 
 
 ## A flat strip between two lateral positions (fractions of the half width) along the whole lap.
@@ -360,6 +640,8 @@ func _build_fences() -> void:
 				st.set_normal(normal)
 				st.add_vertex(v)
 			var seg_len := a.distance_to(b)
+			if i >= BARN_SEG - 1 and i <= BARN_SEG + BARN_SEGMENTS:
+				continue
 			if _fence_visible(i):
 				var count := maxi(1, roundi(seg_len / FENCE_SPACING))
 				for k in count:
@@ -402,7 +684,7 @@ func _build_fences() -> void:
 		sphere.height = 1.6
 		sphere.radial_segments = 10
 		sphere.rings = 5
-		_colored_multimesh("Hedges", sphere, hedges, rng, [Color(0.22, 0.48, 0.16), Color(0.30, 0.58, 0.20), Color(0.18, 0.40, 0.14)])
+		_colored_multimesh("Hedges", sphere, hedges, rng, [Color(0.16, 0.38, 0.11), Color(0.22, 0.46, 0.14), Color(0.13, 0.32, 0.10)])
 
 
 func _in_shortcut_gap(i: int, side: float) -> bool:
@@ -437,7 +719,8 @@ func _colored_multimesh(node_name: String, mesh: PrimitiveMesh, xforms: Array[Tr
 
 # --- Ford and puddles ----------------------------------------------------------------------
 
-## A shallow stream across the start straight: slows the karts but washes them clean.
+## A shallow stream across the start straight: slows the karts but washes them clean. The
+## terrain carries a channel for the stream (see `_build_terrain`).
 func _build_ford() -> void:
 	var n := centerline.size()
 	var seg := int(FORD_FRAC * float(n))
@@ -452,34 +735,35 @@ func _build_ford() -> void:
 	box.size = Vector3(half_width * 2.0, 0.08, FORD_LENGTH)
 	cs.shape = box
 	body.add_child(cs)
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(half_width * 2.0, FORD_LENGTH)
-	var mi := MeshInstance3D.new()
-	mi.mesh = plane
-	mi.position.y = 0.045
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color(0.30, 0.55, 0.80, 0.72)
 	mat.roughness = 0.05
 	mat.metallic_specular = 1.0
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(half_width * 2.0, FORD_LENGTH)
+	var mi := MeshInstance3D.new()
+	mi.mesh = plane
+	mi.position.y = 0.045
 	mi.material_override = mat
 	body.add_child(mi)
 	add_child(body)
 	_reserve(centerline[seg].x, centerline[seg].z, 38.0)
-	# Stream banks beside the road: a blue ribbon of water on both sides outside the fence.
+	# The stream itself, left and right of the road, lying in the terrain channel.
+	var th := Vector3(t.x, 0.0, t.z).normalized()
+	var right := th.cross(Vector3.UP).normalized()
 	for side: float in [-1.0, 1.0]:
 		var bank := MeshInstance3D.new()
 		var bm := PlaneMesh.new()
-		bm.size = Vector2(26.0, FORD_LENGTH * 0.8)
+		bm.size = Vector2(66.0, 10.0)
 		bank.mesh = bm
 		bank.material_override = mat
-		bank.transform = Transform3D(Basis.looking_at(t, Vector3.UP), Vector3.ZERO)
-		var right := t.cross(Vector3.UP).normalized()
-		bank.position = centerline[seg] + right * side * (half_width + 14.0) + Vector3.UP * 0.01
+		bank.transform = Transform3D(Basis.looking_at(th, Vector3.UP), Vector3.ZERO)
+		bank.position = centerline[seg] + right * side * (half_width + 33.0)
+		bank.position.y = ford_y - 0.18
 		add_child(bank)
 
 
-## Puddles sit on the road; they are only solid (water surface) and visible when it is wet.
 func _build_puddles() -> void:
 	var n := centerline.size()
 	var rng := RandomNumberGenerator.new()
@@ -493,7 +777,7 @@ func _build_puddles() -> void:
 			continue
 		var lateral := rng.randf_range(-4.5, 4.5)
 		var right := tangent_at(seg).cross(Vector3.UP).normalized()
-		var pos := centerline[seg] + right * lateral + Vector3.UP * (ROAD_Y + 0.02)
+		var pos := _road_pos(seg, lateral) + Vector3.UP * 0.02
 		var radius := rng.randf_range(2.2, 3.4)
 		var body := StaticBody3D.new()
 		body.name = "Puddle%d" % puddles.size()
@@ -521,6 +805,175 @@ func _build_puddles() -> void:
 		body.add_child(mesh)
 		add_child(body)
 		puddles.append({"body": body, "mesh": mesh})
+
+
+# --- Drive-through barn and jump ---------------------------------------------------------------
+
+func _solid_box(parent: Node3D, size: Vector3, pos: Vector3, color: Color, collide := false, rot := Vector3.ZERO) -> void:
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = size
+	mi.mesh = bm
+	mi.material_override = _flat_material(color)
+	mi.position = pos
+	mi.rotation = rot
+	parent.add_child(mi)
+	if collide:
+		var body := StaticBody3D.new()
+		body.collision_layer = 1
+		body.set_meta(&"surface_id", &"wood")
+		body.position = pos
+		var cs := CollisionShape3D.new()
+		var shape := BoxShape3D.new()
+		shape.size = size
+		cs.shape = shape
+		body.add_child(cs)
+		parent.add_child(body)
+
+
+## The road leads straight through a big red barn (walls with white bracing, gabled roof, lamps).
+func _build_barn_tunnel() -> void:
+	var a := centerline[BARN_SEG]
+	var b := centerline[BARN_SEG + BARN_SEGMENTS]
+	var t := b - a
+	t.y = 0.0
+	t = t.normalized()
+	var mid := (a + b) * 0.5
+	var length := Vector2(a.x - b.x, a.z - b.z).length()
+	_reserve(mid.x, mid.z, length * 0.5 + 14.0)
+	var root := Node3D.new()
+	root.name = "BarnTunnel"
+	root.transform = Transform3D(Basis.looking_at(t, Vector3.UP), mid)
+	add_child(root)
+	var wall_x := 11.4
+	var red := Color(0.70, 0.13, 0.10)
+	var white := Color(0.95, 0.93, 0.88)
+	var roof := Color(0.30, 0.22, 0.18)
+	var wood := Color(0.42, 0.28, 0.16)
+	for side: float in [-1.0, 1.0]:
+		_solid_box(root, Vector3(0.7, 9.0, length), Vector3(side * wall_x, 4.5, 0.0), red, true)
+		# Diagonal white bracing on the inside and outside of each wall panel.
+		var panels := 5
+		for k in panels:
+			var z := (float(k) + 0.5) / float(panels) * length - length * 0.5
+			var pl := length / float(panels)
+			var ang := atan2(7.0, pl - 1.0)
+			var dlen := sqrt(7.0 * 7.0 + (pl - 1.0) * (pl - 1.0))
+			for face: float in [-1.0, 1.0]:
+				for dirn: float in [-1.0, 1.0]:
+					_solid_box(root, Vector3(0.14, 0.32, dlen), Vector3(side * (wall_x + face * 0.42), 4.5, z), white, false, Vector3(dirn * ang, 0.0, 0.0))
+			_solid_box(root, Vector3(0.18, 9.0, 0.35), Vector3(side * (wall_x - 0.4), 4.5, z - pl * 0.5), white)
+			_solid_box(root, Vector3(0.18, 9.0, 0.35), Vector3(side * (wall_x + 0.4), 4.5, z - pl * 0.5), white)
+		# Roof slab (gable) with overhang.
+		var slope := atan2(4.0, wall_x)
+		_solid_box(root, Vector3(wall_x / cos(slope) + 1.2, 0.5, length + 3.0), Vector3(side * wall_x * 0.5, 11.0 + 0.0, 0.0),
+				roof, false, Vector3(0.0, 0.0, -side * slope))
+	# Cross beams and lamps inside.
+	for k in 5:
+		var z := (float(k) + 0.5) / 5.0 * length - length * 0.5
+		_solid_box(root, Vector3(wall_x * 2.0, 0.45, 0.45), Vector3(0.0, 8.4, z), wood)
+	for z: float in [-length * 0.25, length * 0.25]:
+		var lamp := OmniLight3D.new()
+		lamp.position = Vector3(0.0, 7.0, z)
+		lamp.light_color = Color(1.0, 0.82, 0.55)
+		lamp.light_energy = 2.2
+		lamp.omni_range = 26.0
+		root.add_child(lamp)
+		var bulb := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = 0.4
+		sm.height = 0.8
+		bulb.mesh = sm
+		var em := StandardMaterial3D.new()
+		em.albedo_color = Color(1.0, 0.9, 0.6)
+		em.emission_enabled = true
+		em.emission = Color(1.0, 0.85, 0.5)
+		em.emission_energy_multiplier = 3.0
+		bulb.material_override = em
+		bulb.position = lamp.position + Vector3(0, 0.6, 0)
+		root.add_child(bulb)
+	# Gable end walls above the openings, lintels and a sign.
+	for end: float in [-1.0, 1.0]:
+		var zf := end * (length * 0.5)
+		_solid_box(root, Vector3(wall_x * 2.0 + 0.7, 1.3, 0.8), Vector3(0.0, 8.4, zf), white)
+		var prism := MeshInstance3D.new()
+		var pm := PrismMesh.new()
+		pm.size = Vector3(wall_x * 2.0 + 0.7, 4.2, 0.7)
+		pm.left_to_right = 0.5
+		prism.mesh = pm
+		prism.material_override = _flat_material(red)
+		prism.position = Vector3(0.0, 9.05 + 2.1, zf)
+		root.add_child(prism)
+		var label := Label3D.new()
+		label.text = "MATSCH-SCHEUNE"
+		label.font_size = 64
+		label.pixel_size = 0.02
+		label.outline_size = 16
+		label.modulate = Color(0.98, 0.92, 0.8)
+		label.outline_modulate = Color(0.3, 0.05, 0.03)
+		label.position = Vector3(0.0, 11.2, zf + end * 0.45)
+		if end < 0.0:
+			label.rotation.y = PI
+		root.add_child(label)
+	# Hay bales stacked against the walls inside.
+	var bales: Array[Transform3D] = []
+	for side: float in [-1.0, 1.0]:
+		for k in 8:
+			var z := (float(k) + 0.5) / 8.0 * (length - 4.0) - (length - 4.0) * 0.5
+			var wp := root.transform * Vector3(side * 9.9, 0.0, z)
+			bales.append(Transform3D(Basis(Vector3.UP, float(k)), Vector3(wp.x, mid.y + (k % 2) * 1.45, wp.z)))
+	_scatter_glb("prop_farm_hay_bale.glb", bales, 1.5)
+
+
+## A wooden kicker on the descent after the big hill: the road falls away behind it.
+func _build_jump() -> void:
+	var i := jump_segment
+	var t := tangent_at(i)
+	t.y = 0.0
+	t = t.normalized()
+	var right := t.cross(Vector3.UP).normalized()
+	var o := centerline[i] + Vector3.UP * (ROAD_Y + 0.01)
+	var w := half_width * 0.9
+	var ramp_len := 13.0
+	var rise := 2.6
+	var nl := o - right * w
+	var nr := o + right * w
+	var fl := nl + t * ramp_len + Vector3.UP * rise
+	var fr := nr + t * ramp_len + Vector3.UP * rise
+	var bl := nl + t * ramp_len
+	var br := nr + t * ramp_len
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var tris := [[nl, fl, nr], [nr, fl, fr], [nl, bl, fl], [nr, fr, br], [bl, br, fr], [bl, fr, fl]]
+	for tri: Array in tris:
+		var nrm := ((tri[1] as Vector3) - (tri[0] as Vector3)).cross((tri[2] as Vector3) - (tri[0] as Vector3)).normalized()
+		var tc := ((tri[0] as Vector3) + (tri[1] as Vector3) + (tri[2] as Vector3)) / 3.0
+		var body_c := o + t * ramp_len * 0.5 + Vector3.UP * rise * 0.3
+		if nrm.dot(tc - body_c) < 0.0:
+			nrm = -nrm
+		for v: Vector3 in tri:
+			st.set_normal(nrm)
+			st.add_vertex(v)
+	var mat := _flat_material(Color(0.66, 0.44, 0.22))
+	_static_body(st.commit(), mat, &"wood", "JumpRamp")
+	# Yellow chevron stripes on the ramp surface.
+	for s: float in [-0.45, 0.0, 0.45]:
+		var strip := SurfaceTool.new()
+		strip.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var lift := Vector3.UP * 0.04
+		var p0 := o + right * w * s - right * 0.35 + lift
+		var p1 := o + right * w * s + right * 0.35 + lift
+		var q0 := p0 + t * (ramp_len - 0.2) + Vector3.UP * (rise - 0.05)
+		var q1 := p1 + t * (ramp_len - 0.2) + Vector3.UP * (rise - 0.05)
+		for v: Vector3 in [p0, q0, p1, p1, q0, q1]:
+			strip.set_normal(Vector3.UP)
+			strip.add_vertex(v)
+		var mi := MeshInstance3D.new()
+		mi.mesh = strip.commit()
+		mi.material_override = _flat_material(Color(0.98, 0.80, 0.12))
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mi)
+	_reserve(o.x + t.x * 6.0, o.z + t.z * 6.0, 14.0)
 
 
 # --- Placement helpers ---------------------------------------------------------------------
@@ -580,7 +1033,7 @@ func _landmark(file: String, x: float, z: float, yaw_deg: float, height: float, 
 	body.name = file.get_basename().capitalize().replace(" ", "")
 	body.collision_layer = 1
 	body.set_meta(&"surface_id", &"gravel")
-	body.position = Vector3(x, 0.0, z)
+	body.position = Vector3(x, terrain_y(x, z), z)
 	body.rotation_degrees.y = yaw_deg
 	body.add_child(_model(file, height, Vector3(footprint.x, height, footprint.y)))
 	if collide:
@@ -628,8 +1081,9 @@ func _scatter_glb(file: String, xforms: Array[Transform3D], height: float) -> vo
 		add_child(mmi)
 
 
+## Transform standing on the terrain (`pos.y` is an extra height above the ground).
 func _xf(pos: Vector3, yaw: float, s := 1.0) -> Transform3D:
-	return Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * s), pos)
+	return Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * s), Vector3(pos.x, pos.y + terrain_y(pos.x, pos.z), pos.z))
 
 
 # --- Start area ----------------------------------------------------------------------------
@@ -755,7 +1209,7 @@ func _build_farmyard() -> void:
 	_reserve(396.0, -85.0, 12.0)
 	var mailboxes: Array[Transform3D] = []
 	var n := centerline.size()
-	for frac: float in [0.03, 0.16, 0.34, 0.62, 0.78, 0.92]:
+	for frac: float in [0.16, 0.34, 0.62, 0.78, 0.92]:
 		var i := int(frac * float(n))
 		var right := tangent_at(i).cross(Vector3.UP).normalized()
 		var pos := centerline[i] + right * (half_width + 2.6)
@@ -776,8 +1230,57 @@ func _stripe_material(a: Color, b: Color, w: float, d: float) -> StandardMateria
 	var m := StandardMaterial3D.new()
 	m.albedo_texture = ImageTexture.create_from_image(img)
 	m.roughness = 1.0
-	m.uv1_scale = Vector3(w / 4.0, d / 4.0, 1.0)
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	return m
+
+
+## True if the terrain around `c` (within `radius`) is gentle enough for a field.
+func _flat_enough(c: Vector3, radius: float) -> bool:
+	var lo := terrain_y(c.x, c.z)
+	var hi := lo
+	for k in 8:
+		var a := TAU * float(k) / 8.0
+		var h := terrain_y(c.x + cos(a) * radius, c.z + sin(a) * radius)
+		lo = minf(lo, h)
+		hi = maxf(hi, h)
+	return hi - lo < 4.0
+
+
+## Field mesh draped over the terrain (a grid of 5 m cells, rotated by `yaw`).
+func _draped_field(c: Vector3, w: float, d: float, yaw: float, mat: Material) -> MeshInstance3D:
+	var nx := maxi(2, ceili(w / 5.0))
+	var nz := maxi(2, ceili(d / 5.0))
+	var basis := Basis(Vector3.UP, yaw)
+	var verts := PackedVector3Array()
+	var norms := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	for iz in nz + 1:
+		for ix in nx + 1:
+			var u := (float(ix) / float(nx) - 0.5) * w
+			var v := (float(iz) / float(nz) - 0.5) * d
+			var wp := c + basis * Vector3(u, 0.0, v)
+			verts.append(Vector3(wp.x, terrain_y(wp.x, wp.z) + 0.22, wp.z))
+			norms.append(Vector3.UP)
+			uvs.append(Vector2((u + w * 0.5) / 4.0, (v + d * 0.5) / 4.0))
+	var idx := PackedInt32Array()
+	for iz in nz:
+		for ix in nx:
+			var a := iz * (nx + 1) + ix
+			idx.append_array([a, a + nx + 1, a + 1, a + 1, a + nx + 1, a + nx + 2])
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_NORMAL] = norms
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	arrays[Mesh.ARRAY_INDEX] = idx
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return mi
 
 
 ## Patchwork of striped fields beside the road and in the big open areas, plus corn walls.
@@ -802,20 +1305,13 @@ func _build_fields() -> void:
 			c = centerline[i] + right * side * (r + half_width + 7.0 + rng.randf() * 8.0)
 		else:
 			c = Vector3(rng.randf_range(-300.0, 420.0), 0.0, rng.randf_range(-400.0, 120.0))
-		if not _spot_free(c.x, c.z, r):
+		if not _spot_free(c.x, c.z, r) or not _flat_enough(c, r * 0.7):
 			continue
 		_reserve(c.x, c.z, r)
 		var yaw := rng.randf() * PI
 		var ftype: Dictionary = FIELD_TYPES[made % FIELD_TYPES.size()]
-		var plane := PlaneMesh.new()
-		plane.size = Vector2(w, d)
-		var mi := MeshInstance3D.new()
+		var mi := _draped_field(c, w, d, yaw, _stripe_material(ftype["a"], ftype["b"], w, d))
 		mi.name = "Field%d" % made
-		mi.mesh = plane
-		mi.material_override = _stripe_material(ftype["a"], ftype["b"], w, d)
-		mi.position = Vector3(c.x, 0.0, c.z)
-		mi.rotation.y = yaw
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(mi)
 		var basis := Basis(Vector3.UP, yaw)
 		if bool(ftype["corn"]):
@@ -823,21 +1319,23 @@ func _build_fields() -> void:
 			while u < w * 0.5 - 3.0:
 				var v := -d * 0.5 + 3.0
 				while v < d * 0.5 - 3.0:
-					var local := Vector3(u + rng.randf_range(-0.5, 0.5), 1.3, v + rng.randf_range(-0.5, 0.5))
+					var local := Vector3(u + rng.randf_range(-0.5, 0.5), 0.0, v + rng.randf_range(-0.5, 0.5))
 					var sc := rng.randf_range(0.85, 1.3)
-					corn.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(1.0, sc, 1.0)), c + basis * local))
-					v += 3.2
-				u += 3.2
+					var wp := c + basis * local
+					wp.y = terrain_y(wp.x, wp.z) + 1.3 * sc
+					corn.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(1.0, sc, 1.0)), wp))
+					v += 1.1
+				u += 2.2
 		elif rng.randf() < 0.6:
 			scarecrows.append(_xf(c, rng.randf() * TAU))
 		made += 1
 	_scatter_glb("prop_farm_scarecrow.glb", scarecrows, 3.0)
 	if not corn.is_empty():
 		var stalk := CylinderMesh.new()
-		stalk.top_radius = 0.1
-		stalk.bottom_radius = 0.42
+		stalk.top_radius = 0.07
+		stalk.bottom_radius = 0.16
 		stalk.height = 2.6
-		stalk.radial_segments = 7
+		stalk.radial_segments = 5
 		stalk.rings = 1
 		_colored_multimesh("Corn", stalk, corn, rng, [Color(0.86, 0.74, 0.20), Color(0.72, 0.68, 0.18), Color(0.55, 0.62, 0.18)])
 
@@ -888,26 +1386,16 @@ func _build_trees() -> void:
 	_scatter_glb("prop_farm_tree_birch.glb", birches, 8.0)
 
 
-# --- Pond, hills -------------------------------------------------------------------------------
+# --- Pond -------------------------------------------------------------------------------
 
 func _build_pond() -> void:
-	var c := Vector3(245.0, 0.0, -235.0)
-	var r := 24.0
+	var c := Vector3(POND_CENTER.x, pond_y, POND_CENTER.y)
+	var r := POND_RADIUS
 	_reserve(c.x, c.z, r + 6.0)
-	var shore := MeshInstance3D.new()
-	var sm := CylinderMesh.new()
-	sm.top_radius = r + 3.0
-	sm.bottom_radius = r + 3.0
-	sm.height = 0.02
-	sm.radial_segments = 32
-	shore.mesh = sm
-	shore.material_override = _flat_material(Color(0.45, 0.38, 0.22))
-	shore.position = c + Vector3.UP * 0.01
-	add_child(shore)
 	var water := MeshInstance3D.new()
 	var wm := CylinderMesh.new()
-	wm.top_radius = r
-	wm.bottom_radius = r
+	wm.top_radius = r + 2.0
+	wm.bottom_radius = r + 2.0
 	wm.height = 0.02
 	wm.radial_segments = 32
 	water.mesh = wm
@@ -917,17 +1405,19 @@ func _build_pond() -> void:
 	mat.metallic_specular = 1.0
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	water.material_override = mat
-	water.position = c + Vector3.UP * 0.04
+	water.position = c
 	add_child(water)
-	# Reeds around the shore.
+	# Reeds and rocks around the shore.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 909
 	var reeds: Array[Transform3D] = []
 	for k in 46:
 		var a := rng.randf() * TAU
-		var dist := r + rng.randf_range(0.5, 3.5)
-		reeds.append(Transform3D(Basis.IDENTITY.scaled(Vector3(1.0, rng.randf_range(0.8, 1.4), 1.0)),
-				c + Vector3(cos(a) * dist, 0.9, sin(a) * dist)))
+		var dist := r + rng.randf_range(0.0, 3.5)
+		var sc := rng.randf_range(0.8, 1.4)
+		var px := c.x + cos(a) * dist
+		var pz := c.z + sin(a) * dist
+		reeds.append(Transform3D(Basis.IDENTITY.scaled(Vector3(1.0, sc, 1.0)), Vector3(px, maxf(terrain_y(px, pz), c.y) + 0.9 * sc, pz)))
 	var stem := CylinderMesh.new()
 	stem.top_radius = 0.04
 	stem.bottom_radius = 0.07
@@ -935,38 +1425,11 @@ func _build_pond() -> void:
 	stem.radial_segments = 5
 	stem.rings = 1
 	_colored_multimesh("Reeds", stem, reeds, rng, [Color(0.30, 0.45, 0.16), Color(0.42, 0.34, 0.14)])
-	# Pond landmarks: rocks.
 	var rocks: Array[Transform3D] = []
 	for k in 8:
 		var a := rng.randf() * TAU
-		rocks.append(_xf(c + Vector3(cos(a) * (r + 4.0), 0.0, sin(a) * (r + 4.0)), rng.randf() * TAU, rng.randf_range(0.8, 1.6)))
+		rocks.append(_xf(Vector3(c.x + cos(a) * (r + 4.0), 0.0, c.z + sin(a) * (r + 4.0)), rng.randf() * TAU, rng.randf_range(0.8, 1.6)))
 	_scatter_glb("prop_farm_rock_small.glb", rocks, 1.2)
-
-
-## Rolling hills on the horizon (visual only).
-func _build_hills() -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 31337
-	var sphere := SphereMesh.new()
-	sphere.radius = 1.0
-	sphere.height = 2.0
-	sphere.radial_segments = 24
-	sphere.rings = 10
-	var mats: Array[StandardMaterial3D] = []
-	for col in [Color(0.36, 0.60, 0.24), Color(0.30, 0.52, 0.22), Color(0.46, 0.64, 0.26)]:
-		mats.append(_flat_material(col))
-	for k in 22:
-		var a := TAU * float(k) / 22.0 + rng.randf_range(-0.1, 0.1)
-		var ring := 470.0 + rng.randf_range(-20.0, 40.0)
-		var rad := rng.randf_range(70.0, 120.0)
-		var mi := MeshInstance3D.new()
-		mi.name = "Hill%d" % k
-		mi.mesh = sphere
-		mi.material_override = mats[k % mats.size()]
-		mi.position = WORLD_CENTER + Vector3(cos(a) * ring * 1.1, -rad * 0.45, sin(a) * ring * 0.95)
-		mi.scale = Vector3(rad * 1.3, rad * 0.75, rad)
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(mi)
 
 
 # --- Destructible props ------------------------------------------------------------------------
@@ -995,11 +1458,11 @@ func _build_props() -> void:
 	var cluster_count := 22
 	for c in cluster_count:
 		var seg := int((float(c) + 0.5) / float(cluster_count) * float(n))
-		if absi(seg - shortcut_from) < SHORTCUT_SEGMENTS + 3 or absi(seg - ford_seg) < 4 or seg < 6 or seg > n - 10:
+		if absi(seg - shortcut_from) < SHORTCUT_SEGMENTS + 3 or absi(seg - ford_seg) < 4 or seg < 16 or seg > n - 10:
 			continue
 		var side := 1.0 if rng.randf() < 0.5 else -1.0
 		var right := tangent_at(seg).cross(Vector3.UP).normalized()
-		var base := centerline[seg] + right * side * (half_width - 1.6)
+		var base := _road_pos(seg, side * (half_width - 1.6))
 		var kind: DestructibleProp.Kind = kinds[c % kinds.size()]
 		var amount := 3 if kind != DestructibleProp.Kind.HAY_BALE else 2
 		for k in amount:
