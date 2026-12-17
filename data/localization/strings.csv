@@ -223,3 +223,17 @@ REWARD_XP,XP,XP
 REWARD_LEVEL_UP,LEVEL UP! Level %d,LEVEL UP! Level %d
 REWARD_UNLOCKED,New unlock,Neu freigeschaltet
 REWARD_CONTINUE,Press any key to continue,Beliebige Taste drücken
+MENU_ONLINE,Online,Online
+LOBBY_QUICK,Quick match,Schnelles Spiel
+LOBBY_PUBLIC,Create public lobby,Öffentliche Lobby erstellen
+LOBBY_FRIENDS,Create friends lobby,Freunde-Lobby erstellen
+LOBBY_PRIVATE,Create private lobby,Private Lobby erstellen
+LOBBY_HOST_LAN,Host direct (LAN/IP),Direkt hosten (LAN/IP)
+LOBBY_JOIN,Join by IP,Per IP beitreten
+LOBBY_LOCAL_PLAYERS,Local players,Lokale Spieler
+LOBBY_PLAYERS,Players,Spieler
+LOBBY_READY,Ready,Bereit
+LOBBY_START,Start race,Rennen starten
+LOBBY_LEAVE,Leave lobby,Lobby verlassen
+LOBBY_CONNECTING,Connecting...,Verbinde...
+LOBBY_STEAM_MISSING,Steam is not available,Steam ist nicht verfügbar
