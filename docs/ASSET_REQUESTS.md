@@ -118,9 +118,9 @@ Drivers are cosmetic (looks, gags, voice). Only a tiny optional passive (max +-3
 | ID | Path | Format | Size | Style / notes | Prio | Status |
 |---|---|---|---|---|---|---|
 | mud_splash | `/assets/vfx/vfx_mud_splash_sheet.png` | PNG transparent sprite sheet | 2048x1024 or 2048x2048 | Brown mud splash burst. Frame grid: 8x4 frames, 24 fps. | P1 | delivered |
-| water_splash | `/assets/vfx/vfx_water_splash_sheet.png` | PNG transparent sprite sheet | 2048x1024 or 2048x2048 | Water splash with droplets. Frame grid: 8x4, 24 fps. | P2 | requested |
+| water_splash | `/assets/vfx/vfx_water_splash_sheet.png` | PNG transparent sprite sheet | 2048x1024 or 2048x2048 | Water splash with droplets. Frame grid: 8x4, 24 fps. | P2 | delivered |
 | dust_puff | `/assets/vfx/vfx_dust_puff_sheet.png` | PNG transparent sprite sheet | 2048x1024 or 2048x2048 | Beige dust cloud. Frame grid: 8x4, 24 fps. | P1 | delivered |
-| snow_puff | `/assets/vfx/vfx_snow_puff_sheet.png` | PNG transparent sprite sheet | 2048x1024 or 2048x2048 | White snow puff. Frame grid: 8x4, 24 fps. | P2 | requested |
+| snow_puff | `/assets/vfx/vfx_snow_puff_sheet.png` | PNG transparent sprite sheet | 2048x1024 or 2048x2048 | White snow puff. Frame grid: 8x4, 24 fps. | P2 | delivered |
 | boost_flame | `/assets/vfx/vfx_boost_flame_sheet.png` | PNG transparent sprite sheet | 2048x1024 or 2048x2048 | Exhaust flame/boost, loopable. Frame grid: 8x2, 30 fps. | P1 | delivered |
 | drift_spark | `/assets/vfx/vfx_drift_spark_sheet.png` | PNG transparent sprite sheet | 2048x1024 or 2048x2048 | Drift sparks (white; tinted blue/orange/purple in code). Frame grid: 4x4, 30 fps. | P1 | delivered |
 | impact_star | `/assets/vfx/vfx_impact_star_sheet.png` | PNG transparent sprite sheet | 2048x1024 or 2048x2048 | Comic hit star burst. Frame grid: 4x4, 30 fps. | P1 | delivered |
@@ -133,9 +133,9 @@ Drivers are cosmetic (looks, gags, voice). Only a tiny optional passive (max +-3
 | ID | Path | Format | Size | Style / notes | Prio | Status |
 |---|---|---|---|---|---|---|
 | mud_splash | `/assets/vfx/vfx_mud_splash_sheet.json` | JSON | — | {"frames_x":N,"frames_y":N,"frame_count":N,"fps":N,"loop":true|false} | P1 | delivered |
-| water_splash | `/assets/vfx/vfx_water_splash_sheet.json` | JSON | — | {"frames_x":N,"frames_y":N,"frame_count":N,"fps":N,"loop":true|false} | P2 | requested |
+| water_splash | `/assets/vfx/vfx_water_splash_sheet.json` | JSON | — | {"frames_x":N,"frames_y":N,"frame_count":N,"fps":N,"loop":true|false} | P2 | delivered |
 | dust_puff | `/assets/vfx/vfx_dust_puff_sheet.json` | JSON | — | {"frames_x":N,"frames_y":N,"frame_count":N,"fps":N,"loop":true|false} | P1 | delivered |
-| snow_puff | `/assets/vfx/vfx_snow_puff_sheet.json` | JSON | — | {"frames_x":N,"frames_y":N,"frame_count":N,"fps":N,"loop":true|false} | P2 | requested |
+| snow_puff | `/assets/vfx/vfx_snow_puff_sheet.json` | JSON | — | {"frames_x":N,"frames_y":N,"frame_count":N,"fps":N,"loop":true|false} | P2 | delivered |
 | boost_flame | `/assets/vfx/vfx_boost_flame_sheet.json` | JSON | — | {"frames_x":N,"frames_y":N,"frame_count":N,"fps":N,"loop":true|false} | P1 | delivered |
 | drift_spark | `/assets/vfx/vfx_drift_spark_sheet.json` | JSON | — | {"frames_x":N,"frames_y":N,"frame_count":N,"fps":N,"loop":true|false} | P1 | delivered |
 | impact_star | `/assets/vfx/vfx_impact_star_sheet.json` | JSON | — | {"frames_x":N,"frames_y":N,"frame_count":N,"fps":N,"loop":true|false} | P1 | delivered |
@@ -152,12 +152,12 @@ Drivers are cosmetic (looks, gags, voice). Only a tiny optional passive (max +-3
 | whoosh | `/assets/vfx/onomatopoeia/ono_whoosh.png` | PNG transparent | 1024 wide | Comic lettering 'WHOOSH!' with thick outline, bold colors, slight tilt. | P1 | delivered |
 | splash | `/assets/vfx/onomatopoeia/ono_splash.png` | PNG transparent | 1024 wide | Comic lettering 'SPLASH!' with thick outline, bold colors, slight tilt. | P1 | delivered |
 | boom | `/assets/vfx/onomatopoeia/ono_boom.png` | PNG transparent | 1024 wide | Comic lettering 'BOOM!' with thick outline, bold colors, slight tilt. | P1 | delivered |
-| zoom | `/assets/vfx/onomatopoeia/ono_zoom.png` | PNG transparent | 1024 wide | Comic lettering 'ZOOM!' with thick outline, bold colors, slight tilt. | P2 | requested |
+| zoom | `/assets/vfx/onomatopoeia/ono_zoom.png` | PNG transparent | 1024 wide | Comic lettering 'ZOOM!' with thick outline, bold colors, slight tilt. | P2 | delivered |
 | crash | `/assets/vfx/onomatopoeia/ono_crash.png` | PNG transparent | 1024 wide | Comic lettering 'CRASH!' with thick outline, bold colors, slight tilt. | P1 | delivered |
 | splat | `/assets/vfx/onomatopoeia/ono_splat.png` | PNG transparent | 1024 wide | Comic lettering 'SPLAT!' with thick outline, bold colors, slight tilt. | P1 | delivered |
 | pow | `/assets/vfx/onomatopoeia/ono_pow.png` | PNG transparent | 1024 wide | Comic lettering 'POW!' with thick outline, bold colors, slight tilt. | P1 | delivered |
-| vroom | `/assets/vfx/onomatopoeia/ono_vroom.png` | PNG transparent | 1024 wide | Comic lettering 'VROOM!' with thick outline, bold colors, slight tilt. | P2 | requested |
-| yeah | `/assets/vfx/onomatopoeia/ono_yeah.png` | PNG transparent | 1024 wide | Comic lettering 'YEAH!' with thick outline, bold colors, slight tilt. | P2 | requested |
+| vroom | `/assets/vfx/onomatopoeia/ono_vroom.png` | PNG transparent | 1024 wide | Comic lettering 'VROOM!' with thick outline, bold colors, slight tilt. | P2 | delivered |
+| yeah | `/assets/vfx/onomatopoeia/ono_yeah.png` | PNG transparent | 1024 wide | Comic lettering 'YEAH!' with thick outline, bold colors, slight tilt. | P2 | delivered |
 
 ### Decal
 
@@ -165,10 +165,10 @@ Drivers are cosmetic (looks, gags, voice). Only a tiny optional passive (max +-3
 |---|---|---|---|---|---|---|
 | mud_splat | `/assets/decals/decal_mud_splat.png` | PNG transparent | 512x512 (mud_splat 2048x2048) | Screen mud splat (sight obstruction) 2048x2048, comic-detailed. | P1 | delivered |
 | tire_track | `/assets/decals/decal_tire_track.png` | PNG transparent | 512x512 (mud_splat 2048x2048) | Tire track strip, tileable along length, comic-detailed. | P1 | requested |
-| mud_puddle | `/assets/decals/decal_mud_puddle.png` | PNG transparent | 512x512 (mud_splat 2048x2048) | Puddle blob, comic-detailed. | P2 | requested |
-| scorch | `/assets/decals/decal_scorch.png` | PNG transparent | 512x512 (mud_splat 2048x2048) | Burn mark, comic-detailed. | P2 | requested |
-| oil_stain | `/assets/decals/decal_oil_stain.png` | PNG transparent | 512x512 (mud_splat 2048x2048) | Oil stain, comic-detailed. | P2 | requested |
-| skid_mark | `/assets/decals/decal_skid_mark.png` | PNG transparent | 512x512 (mud_splat 2048x2048) | Skid mark, comic-detailed. | P2 | requested |
+| mud_puddle | `/assets/decals/decal_mud_puddle.png` | PNG transparent | 512x512 (mud_splat 2048x2048) | Puddle blob, comic-detailed. | P2 | delivered |
+| scorch | `/assets/decals/decal_scorch.png` | PNG transparent | 512x512 (mud_splat 2048x2048) | Burn mark, comic-detailed. | P2 | delivered |
+| oil_stain | `/assets/decals/decal_oil_stain.png` | PNG transparent | 512x512 (mud_splat 2048x2048) | Oil stain, comic-detailed. | P2 | delivered |
+| skid_mark | `/assets/decals/decal_skid_mark.png` | PNG transparent | 512x512 (mud_splat 2048x2048) | Skid mark, comic-detailed. | P2 | delivered |
 
 ### Dirt mask
 
@@ -177,7 +177,7 @@ Drivers are cosmetic (looks, gags, voice). Only a tiny optional passive (max +-3
 | mud | `/assets/dirt/dirt_mask_mud.png` | PNG grayscale tiling | 1024x1024 | Grayscale noise/splatter pattern controlling where mud accumulates; white = dirt appears first. | P1 | delivered |
 | sand | `/assets/dirt/dirt_mask_sand.png` | PNG grayscale tiling | 1024x1024 | Grayscale noise/splatter pattern controlling where sand accumulates; white = dirt appears first. | P1 | delivered |
 | snow | `/assets/dirt/dirt_mask_snow.png` | PNG grayscale tiling | 1024x1024 | Grayscale noise/splatter pattern controlling where snow accumulates; white = dirt appears first. | P1 | delivered |
-| dust | `/assets/dirt/dirt_mask_dust.png` | PNG grayscale tiling | 1024x1024 | Grayscale noise/splatter pattern controlling where dust accumulates; white = dirt appears first. | P3 | requested |
+| dust | `/assets/dirt/dirt_mask_dust.png` | PNG grayscale tiling | 1024x1024 | Grayscale noise/splatter pattern controlling where dust accumulates; white = dirt appears first. | P3 | delivered |
 
 ### UI
 
@@ -191,11 +191,11 @@ Drivers are cosmetic (looks, gags, voice). Only a tiny optional passive (max +-3
 | item_slot | `/assets/ui/ui_item_slot.png` | PNG transparent | 256x256 | Item slot frame. | P1 | delivered |
 | position_badge | `/assets/ui/ui_position_badge.png` | PNG transparent | 2048x256 | Race position badges 1-8 in one sheet. | P1 | delivered |
 | lap_banner | `/assets/ui/ui_lap_banner.png` | PNG transparent | 512x128 | Lap counter banner. | P1 | delivered |
-| coin | `/assets/ui/ui_coin.png` | PNG transparent | 128x128 | Coin icon. | P2 | requested |
+| coin | `/assets/ui/ui_coin.png` | PNG transparent | 128x128 | Coin icon. | P2 | delivered |
 | speed_bubble | `/assets/ui/ui_speed_bubble.png` | PNG transparent | 512x512 | Speech-bubble for popups. | P2 | delivered |
-| lock_icon | `/assets/ui/ui_lock.png` | PNG transparent | 128x128 | Padlock icon for locked drivers/karts in the selection menu (used by the menu M-UI, optional). | P2 | requested |
-| menu_bg | `/assets/ui/ui_menu_bg.png` | PNG | 1920x1080 | Optional comic menu backdrop (sunburst + halftone). Until delivered the menus draw this procedurally. | P3 | requested |
-| slider_knob | `/assets/ui/ui_slider_knob.png` | PNG transparent | 64x64 | Slider grabber for the options menu (procedural circle until delivered). | P3 | requested |
+| lock_icon | `/assets/ui/ui_lock.png` | PNG transparent | 128x128 | Padlock icon for locked drivers/karts in the selection menu (used by the menu M-UI, optional). | P2 | delivered |
+| menu_bg | `/assets/ui/ui_menu_bg.png` | PNG | 1920x1080 | Optional comic menu backdrop (sunburst + halftone). Until delivered the menus draw this procedurally. | P3 | delivered |
+| slider_knob | `/assets/ui/ui_slider_knob.png` | PNG transparent | 64x64 | Slider grabber for the options menu (procedural circle until delivered). | P3 | delivered |
 
 ### UI font
 
@@ -423,51 +423,51 @@ Vehicles, items and characters are listed in their tables above. The tracks foll
 
 | ID | Path | Format | Size | Style / notes | Prio | Status |
 |---|---|---|---|---|---|---|
-| ach_first_race | `/assets/steam/achievements/ach_first_race.png` + `ach_first_race_off.png` | PNG | 256x256 | Rolling Out: Finish your first race. | P2 | requested |
-| ach_races_10 | `/assets/steam/achievements/ach_races_10.png` + `ach_races_10_off.png` | PNG | 256x256 | Regular: Finish 10 races. | P2 | requested |
-| ach_races_50 | `/assets/steam/achievements/ach_races_50.png` + `ach_races_50_off.png` | PNG | 256x256 | Dirt Veteran: Finish 50 races. | P2 | requested |
-| ach_races_250 | `/assets/steam/achievements/ach_races_250.png` + `ach_races_250_off.png` | PNG | 256x256 | Rally Legend: Finish 250 races. | P2 | requested |
-| ach_first_win | `/assets/steam/achievements/ach_first_win.png` + `ach_first_win_off.png` | PNG | 256x256 | Winner!: Win your first race. | P2 | requested |
-| ach_wins_10 | `/assets/steam/achievements/ach_wins_10.png` + `ach_wins_10_off.png` | PNG | 256x256 | Habitual Winner: Win 10 races. | P2 | requested |
-| ach_wins_50 | `/assets/steam/achievements/ach_wins_50.png` + `ach_wins_50_off.png` | PNG | 256x256 | Unstoppable: Win 50 races. | P2 | requested |
-| ach_wins_100 | `/assets/steam/achievements/ach_wins_100.png` + `ach_wins_100_off.png` | PNG | 256x256 | Mud King: Win 100 races. | P2 | requested |
-| ach_podiums_25 | `/assets/steam/achievements/ach_podiums_25.png` + `ach_podiums_25_off.png` | PNG | 256x256 | Podium Regular: Reach the podium 25 times. | P2 | requested |
-| ach_last_place | `/assets/steam/achievements/ach_last_place.png` + `ach_last_place_off.png` | PNG | 256x256 | Scenic Route: Finish a race in last place. | P2 | requested |
-| ach_comeback | `/assets/steam/achievements/ach_comeback.png` + `ach_comeback_off.png` | PNG | 256x256 | Comeback Kid: Win a race after being in the bottom three. | P2 | requested |
-| ach_clean_win | `/assets/steam/achievements/ach_clean_win.png` + `ach_clean_win_off.png` | PNG | 256x256 | Spotless: Win a race without getting hit or respawning. | P2 | requested |
-| ach_gp_first | `/assets/steam/achievements/ach_gp_first.png` + `ach_gp_first_off.png` | PNG | 256x256 | Cup Rookie: Finish a Grand Prix. | P2 | requested |
-| ach_gp_gold | `/assets/steam/achievements/ach_gp_gold.png` + `ach_gp_gold_off.png` | PNG | 256x256 | Gold Cup: Win a cup. | P2 | requested |
-| ach_gp_all_gold | `/assets/steam/achievements/ach_gp_all_gold.png` + `ach_gp_all_gold_off.png` | PNG | 256x256 | Grand Slam: Win all four cups. | P2 | requested |
-| ach_tracks_won_5 | `/assets/steam/achievements/ach_tracks_won_5.png` + `ach_tracks_won_5_off.png` | PNG | 256x256 | Globetrotter: Win a race on 5 different tracks. | P2 | requested |
-| ach_tracks_won_12 | `/assets/steam/achievements/ach_tracks_won_12.png` + `ach_tracks_won_12_off.png` | PNG | 256x256 | Master of All Terrain: Win a race on 12 different tracks. | P2 | requested |
-| ach_tt_first | `/assets/steam/achievements/ach_tt_first.png` + `ach_tt_first_off.png` | PNG | 256x256 | Against the Clock: Finish a time trial. | P2 | requested |
-| ach_tt_record | `/assets/steam/achievements/ach_tt_record.png` + `ach_tt_record_off.png` | PNG | 256x256 | Record Breaker: Set a new time trial record. | P2 | requested |
-| ach_tt_records_10 | `/assets/steam/achievements/ach_tt_records_10.png` + `ach_tt_records_10_off.png` | PNG | 256x256 | Ghost Hunter: Set 10 time trial records. | P2 | requested |
-| ach_battle_first | `/assets/steam/achievements/ach_battle_first.png` + `ach_battle_first_off.png` | PNG | 256x256 | Battle Ready: Win a battle. | P2 | requested |
-| ach_battle_wins_10 | `/assets/steam/achievements/ach_battle_wins_10.png` + `ach_battle_wins_10_off.png` | PNG | 256x256 | Arena Champion: Win 10 battles. | P2 | requested |
-| ach_mirror_win | `/assets/steam/achievements/ach_mirror_win.png` + `ach_mirror_win_off.png` | PNG | 256x256 | Through the Looking Glass: Win a race in mirror mode. | P2 | requested |
-| ach_online_first | `/assets/steam/achievements/ach_online_first.png` + `ach_online_first_off.png` | PNG | 256x256 | Hello World: Finish an online race. | P2 | requested |
-| ach_online_wins_5 | `/assets/steam/achievements/ach_online_wins_5.png` + `ach_online_wins_5_off.png` | PNG | 256x256 | Online Ace: Win 5 online races. | P2 | requested |
-| ach_drifts_100 | `/assets/steam/achievements/ach_drifts_100.png` + `ach_drifts_100_off.png` | PNG | 256x256 | Sideways: Reach the highest drift level 100 times. | P2 | requested |
-| ach_drifts_500 | `/assets/steam/achievements/ach_drifts_500.png` + `ach_drifts_500_off.png` | PNG | 256x256 | Drift King: Reach the highest drift level 500 times. | P2 | requested |
-| ach_perfect_start | `/assets/steam/achievements/ach_perfect_start.png` + `ach_perfect_start_off.png` | PNG | 256x256 | Perfect Start: Nail a perfect start boost. | P2 | requested |
-| ach_perfect_starts_25 | `/assets/steam/achievements/ach_perfect_starts_25.png` + `ach_perfect_starts_25_off.png` | PNG | 256x256 | Hair Trigger: Nail 25 perfect start boosts. | P2 | requested |
-| ach_tricks_50 | `/assets/steam/achievements/ach_tricks_50.png` + `ach_tricks_50_off.png` | PNG | 256x256 | Stunt Driver: Perform 50 jump tricks. | P2 | requested |
-| ach_boosts_500 | `/assets/steam/achievements/ach_boosts_500.png` + `ach_boosts_500_off.png` | PNG | 256x256 | Turbo Addict: Trigger 500 boosts. | P2 | requested |
-| ach_items_all | `/assets/steam/achievements/ach_items_all.png` + `ach_items_all_off.png` | PNG | 256x256 | Toolbox Complete: Use every item type at least once. | P2 | requested |
-| ach_items_200 | `/assets/steam/achievements/ach_items_200.png` + `ach_items_200_off.png` | PNG | 256x256 | Item Fiend: Use 200 items. | P2 | requested |
-| ach_hits_100 | `/assets/steam/achievements/ach_hits_100.png` + `ach_hits_100_off.png` | PNG | 256x256 | Sandbag: Get hit by items 100 times. | P2 | requested |
-| ach_coins_5000 | `/assets/steam/achievements/ach_coins_5000.png` + `ach_coins_5000_off.png` | PNG | 256x256 | Coin Collector: Collect 5000 coins on the track. | P2 | requested |
-| ach_mud_100 | `/assets/steam/achievements/ach_mud_100.png` + `ach_mud_100_off.png` | PNG | 256x256 | Mud Lover: Drive into mud 100 times. | P2 | requested |
-| ach_level_10 | `/assets/steam/achievements/ach_level_10.png` + `ach_level_10_off.png` | PNG | 256x256 | Level 10: Reach player level 10. | P2 | requested |
-| ach_level_25 | `/assets/steam/achievements/ach_level_25.png` + `ach_level_25_off.png` | PNG | 256x256 | Level 25: Reach player level 25. | P2 | requested |
-| ach_level_50 | `/assets/steam/achievements/ach_level_50.png` + `ach_level_50_off.png` | PNG | 256x256 | Max Level: Reach player level 50. | P2 | requested |
-| ach_drivers_all | `/assets/steam/achievements/ach_drivers_all.png` + `ach_drivers_all_off.png` | PNG | 256x256 | Full Roster: Unlock all drivers. | P2 | requested |
-| ach_karts_all | `/assets/steam/achievements/ach_karts_all.png` + `ach_karts_all_off.png` | PNG | 256x256 | Full Garage: Unlock all karts. | P2 | requested |
-| ach_drivers_won_all | `/assets/steam/achievements/ach_drivers_won_all.png` + `ach_drivers_won_all_off.png` | PNG | 256x256 | Everyone Wins: Win a race with every driver. | P2 | requested |
-| ach_stuck | `/assets/steam/achievements/ach_stuck.png` + `ach_stuck_off.png` | PNG | 256x256 | Stuck in the Mud: Get your kart stuck. | P2 | requested |
-| ach_wrong_way | `/assets/steam/achievements/ach_wrong_way.png` + `ach_wrong_way_off.png` | PNG | 256x256 | Wrong Way, Go Back: Drive the wrong way. | P2 | requested |
-| ach_playtime_10h | `/assets/steam/achievements/ach_playtime_10h.png` + `ach_playtime_10h_off.png` | PNG | 256x256 | Dedicated: Play 10 hours in races. | P2 | requested |
+| ach_first_race | `/assets/steam/achievements/ach_first_race.png` + `ach_first_race_off.png` | PNG | 256x256 | Rolling Out: Finish your first race. | P2 | delivered |
+| ach_races_10 | `/assets/steam/achievements/ach_races_10.png` + `ach_races_10_off.png` | PNG | 256x256 | Regular: Finish 10 races. | P2 | delivered |
+| ach_races_50 | `/assets/steam/achievements/ach_races_50.png` + `ach_races_50_off.png` | PNG | 256x256 | Dirt Veteran: Finish 50 races. | P2 | delivered |
+| ach_races_250 | `/assets/steam/achievements/ach_races_250.png` + `ach_races_250_off.png` | PNG | 256x256 | Rally Legend: Finish 250 races. | P2 | delivered |
+| ach_first_win | `/assets/steam/achievements/ach_first_win.png` + `ach_first_win_off.png` | PNG | 256x256 | Winner!: Win your first race. | P2 | delivered |
+| ach_wins_10 | `/assets/steam/achievements/ach_wins_10.png` + `ach_wins_10_off.png` | PNG | 256x256 | Habitual Winner: Win 10 races. | P2 | delivered |
+| ach_wins_50 | `/assets/steam/achievements/ach_wins_50.png` + `ach_wins_50_off.png` | PNG | 256x256 | Unstoppable: Win 50 races. | P2 | delivered |
+| ach_wins_100 | `/assets/steam/achievements/ach_wins_100.png` + `ach_wins_100_off.png` | PNG | 256x256 | Mud King: Win 100 races. | P2 | delivered |
+| ach_podiums_25 | `/assets/steam/achievements/ach_podiums_25.png` + `ach_podiums_25_off.png` | PNG | 256x256 | Podium Regular: Reach the podium 25 times. | P2 | delivered |
+| ach_last_place | `/assets/steam/achievements/ach_last_place.png` + `ach_last_place_off.png` | PNG | 256x256 | Scenic Route: Finish a race in last place. | P2 | delivered |
+| ach_comeback | `/assets/steam/achievements/ach_comeback.png` + `ach_comeback_off.png` | PNG | 256x256 | Comeback Kid: Win a race after being in the bottom three. | P2 | delivered |
+| ach_clean_win | `/assets/steam/achievements/ach_clean_win.png` + `ach_clean_win_off.png` | PNG | 256x256 | Spotless: Win a race without getting hit or respawning. | P2 | delivered |
+| ach_gp_first | `/assets/steam/achievements/ach_gp_first.png` + `ach_gp_first_off.png` | PNG | 256x256 | Cup Rookie: Finish a Grand Prix. | P2 | delivered |
+| ach_gp_gold | `/assets/steam/achievements/ach_gp_gold.png` + `ach_gp_gold_off.png` | PNG | 256x256 | Gold Cup: Win a cup. | P2 | delivered |
+| ach_gp_all_gold | `/assets/steam/achievements/ach_gp_all_gold.png` + `ach_gp_all_gold_off.png` | PNG | 256x256 | Grand Slam: Win all four cups. | P2 | delivered |
+| ach_tracks_won_5 | `/assets/steam/achievements/ach_tracks_won_5.png` + `ach_tracks_won_5_off.png` | PNG | 256x256 | Globetrotter: Win a race on 5 different tracks. | P2 | delivered |
+| ach_tracks_won_12 | `/assets/steam/achievements/ach_tracks_won_12.png` + `ach_tracks_won_12_off.png` | PNG | 256x256 | Master of All Terrain: Win a race on 12 different tracks. | P2 | delivered |
+| ach_tt_first | `/assets/steam/achievements/ach_tt_first.png` + `ach_tt_first_off.png` | PNG | 256x256 | Against the Clock: Finish a time trial. | P2 | delivered |
+| ach_tt_record | `/assets/steam/achievements/ach_tt_record.png` + `ach_tt_record_off.png` | PNG | 256x256 | Record Breaker: Set a new time trial record. | P2 | delivered |
+| ach_tt_records_10 | `/assets/steam/achievements/ach_tt_records_10.png` + `ach_tt_records_10_off.png` | PNG | 256x256 | Ghost Hunter: Set 10 time trial records. | P2 | delivered |
+| ach_battle_first | `/assets/steam/achievements/ach_battle_first.png` + `ach_battle_first_off.png` | PNG | 256x256 | Battle Ready: Win a battle. | P2 | delivered |
+| ach_battle_wins_10 | `/assets/steam/achievements/ach_battle_wins_10.png` + `ach_battle_wins_10_off.png` | PNG | 256x256 | Arena Champion: Win 10 battles. | P2 | delivered |
+| ach_mirror_win | `/assets/steam/achievements/ach_mirror_win.png` + `ach_mirror_win_off.png` | PNG | 256x256 | Through the Looking Glass: Win a race in mirror mode. | P2 | delivered |
+| ach_online_first | `/assets/steam/achievements/ach_online_first.png` + `ach_online_first_off.png` | PNG | 256x256 | Hello World: Finish an online race. | P2 | delivered |
+| ach_online_wins_5 | `/assets/steam/achievements/ach_online_wins_5.png` + `ach_online_wins_5_off.png` | PNG | 256x256 | Online Ace: Win 5 online races. | P2 | delivered |
+| ach_drifts_100 | `/assets/steam/achievements/ach_drifts_100.png` + `ach_drifts_100_off.png` | PNG | 256x256 | Sideways: Reach the highest drift level 100 times. | P2 | delivered |
+| ach_drifts_500 | `/assets/steam/achievements/ach_drifts_500.png` + `ach_drifts_500_off.png` | PNG | 256x256 | Drift King: Reach the highest drift level 500 times. | P2 | delivered |
+| ach_perfect_start | `/assets/steam/achievements/ach_perfect_start.png` + `ach_perfect_start_off.png` | PNG | 256x256 | Perfect Start: Nail a perfect start boost. | P2 | delivered |
+| ach_perfect_starts_25 | `/assets/steam/achievements/ach_perfect_starts_25.png` + `ach_perfect_starts_25_off.png` | PNG | 256x256 | Hair Trigger: Nail 25 perfect start boosts. | P2 | delivered |
+| ach_tricks_50 | `/assets/steam/achievements/ach_tricks_50.png` + `ach_tricks_50_off.png` | PNG | 256x256 | Stunt Driver: Perform 50 jump tricks. | P2 | delivered |
+| ach_boosts_500 | `/assets/steam/achievements/ach_boosts_500.png` + `ach_boosts_500_off.png` | PNG | 256x256 | Turbo Addict: Trigger 500 boosts. | P2 | delivered |
+| ach_items_all | `/assets/steam/achievements/ach_items_all.png` + `ach_items_all_off.png` | PNG | 256x256 | Toolbox Complete: Use every item type at least once. | P2 | delivered |
+| ach_items_200 | `/assets/steam/achievements/ach_items_200.png` + `ach_items_200_off.png` | PNG | 256x256 | Item Fiend: Use 200 items. | P2 | delivered |
+| ach_hits_100 | `/assets/steam/achievements/ach_hits_100.png` + `ach_hits_100_off.png` | PNG | 256x256 | Sandbag: Get hit by items 100 times. | P2 | delivered |
+| ach_coins_5000 | `/assets/steam/achievements/ach_coins_5000.png` + `ach_coins_5000_off.png` | PNG | 256x256 | Coin Collector: Collect 5000 coins on the track. | P2 | delivered |
+| ach_mud_100 | `/assets/steam/achievements/ach_mud_100.png` + `ach_mud_100_off.png` | PNG | 256x256 | Mud Lover: Drive into mud 100 times. | P2 | delivered |
+| ach_level_10 | `/assets/steam/achievements/ach_level_10.png` + `ach_level_10_off.png` | PNG | 256x256 | Level 10: Reach player level 10. | P2 | delivered |
+| ach_level_25 | `/assets/steam/achievements/ach_level_25.png` + `ach_level_25_off.png` | PNG | 256x256 | Level 25: Reach player level 25. | P2 | delivered |
+| ach_level_50 | `/assets/steam/achievements/ach_level_50.png` + `ach_level_50_off.png` | PNG | 256x256 | Max Level: Reach player level 50. | P2 | delivered |
+| ach_drivers_all | `/assets/steam/achievements/ach_drivers_all.png` + `ach_drivers_all_off.png` | PNG | 256x256 | Full Roster: Unlock all drivers. | P2 | delivered |
+| ach_karts_all | `/assets/steam/achievements/ach_karts_all.png` + `ach_karts_all_off.png` | PNG | 256x256 | Full Garage: Unlock all karts. | P2 | delivered |
+| ach_drivers_won_all | `/assets/steam/achievements/ach_drivers_won_all.png` + `ach_drivers_won_all_off.png` | PNG | 256x256 | Everyone Wins: Win a race with every driver. | P2 | delivered |
+| ach_stuck | `/assets/steam/achievements/ach_stuck.png` + `ach_stuck_off.png` | PNG | 256x256 | Stuck in the Mud: Get your kart stuck. | P2 | delivered |
+| ach_wrong_way | `/assets/steam/achievements/ach_wrong_way.png` + `ach_wrong_way_off.png` | PNG | 256x256 | Wrong Way, Go Back: Drive the wrong way. | P2 | delivered |
+| ach_playtime_10h | `/assets/steam/achievements/ach_playtime_10h.png` + `ach_playtime_10h_off.png` | PNG | 256x256 | Dedicated: Play 10 hours in races. | P2 | delivered |
 <!-- ACH_ICONS_END -->
 
 ### Batch 5 additions (props catalogue, extra VFX/UI, cosmetics)
@@ -476,26 +476,26 @@ Exact prop names per track are listed in `docs/` prompt batch 5 (project file `m
 
 | ID | Path | Format | Size | Style / notes | Prio | Status |
 |---|---|---|---|---|---|---|
-| ui_xp_star | `/assets/ui/ui_xp_star.png` | PNG transparent | 256x256 | XP star icon. | P2 | requested |
-| ui_level_badge | `/assets/ui/ui_level_badge.png` | PNG transparent | 256x256 | Level badge with free field for the number. | P2 | requested |
-| ui_check | `/assets/ui/ui_check.png` | PNG transparent | 128x128 | Check mark. | P3 | requested |
-| ui_arrow_left | `/assets/ui/ui_arrow_left.png` | PNG transparent | 128x128 | Selection arrow left. | P3 | requested |
-| ui_arrow_right | `/assets/ui/ui_arrow_right.png` | PNG transparent | 128x128 | Selection arrow right. | P3 | requested |
-| ui_stat_bar | `/assets/ui/ui_stat_bar.png` | PNG transparent | 512x64 | Stat bar frame for the garage menu, inside free. | P3 | requested |
-| ui_rarity_glow | `/assets/ui/ui_rarity_glow.png` | PNG transparent | 256x256 | Neutral white soft frame glow, tinted in code. | P3 | requested |
-| ui_cup_trophy | `/assets/ui/ui_cup_trophy.png` | PNG transparent | 512x512 | Neutral gold trophy. | P3 | requested |
-| ui_cup_icons | `/assets/ui/ui_cup_icon_<mud|ice|sand|night>.png` | PNG transparent | 256x256 | Cup symbols. | P3 | requested |
-| font_title | `/assets/ui/fonts/font_title.ttf` | TTF | — | OFL comic display font with umlauts; plus `LICENSE_font_title.txt`. | P2 | requested |
-| font_body | `/assets/ui/fonts/font_body.ttf` | TTF | — | OFL rounded body font with umlauts (optional `font_body_bold.ttf`); plus `LICENSE_font_body.txt`. | P2 | requested |
+| ui_xp_star | `/assets/ui/ui_xp_star.png` | PNG transparent | 256x256 | XP star icon. | P2 | delivered |
+| ui_level_badge | `/assets/ui/ui_level_badge.png` | PNG transparent | 256x256 | Level badge with free field for the number. | P2 | delivered |
+| ui_check | `/assets/ui/ui_check.png` | PNG transparent | 128x128 | Check mark. | P3 | delivered |
+| ui_arrow_left | `/assets/ui/ui_arrow_left.png` | PNG transparent | 128x128 | Selection arrow left. | P3 | delivered |
+| ui_arrow_right | `/assets/ui/ui_arrow_right.png` | PNG transparent | 128x128 | Selection arrow right. | P3 | delivered |
+| ui_stat_bar | `/assets/ui/ui_stat_bar.png` | PNG transparent | 512x64 | Stat bar frame for the garage menu, inside free. | P3 | delivered |
+| ui_rarity_glow | `/assets/ui/ui_rarity_glow.png` | PNG transparent | 256x256 | Neutral white soft frame glow, tinted in code. | P3 | delivered |
+| ui_cup_trophy | `/assets/ui/ui_cup_trophy.png` | PNG transparent | 512x512 | Neutral gold trophy. | P3 | delivered |
+| ui_cup_icons | `/assets/ui/ui_cup_icon_<mud|ice|sand|night>.png` | PNG transparent | 256x256 | Cup symbols. | P3 | delivered |
+| font_title | `/assets/ui/fonts/font_title.ttf` | TTF | — | OFL comic display font with umlauts; plus `LICENSE_font_title.txt`. | P2 | delivered |
+| font_body | `/assets/ui/fonts/font_body.ttf` | TTF | — | OFL rounded body font with umlauts (optional `font_body_bold.ttf`); plus `LICENSE_font_body.txt`. | P2 | delivered |
 | extra_vfx | `/assets/vfx/vfx_<sand_puff|leaf_swirl|rain_streak|snowflake>_sheet.png` + `.json` | PNG sprite sheet | 2048x1024 or 2048x2048 | Optional ambience sheets. | P3 | delivered |
 | extra_ono | `/assets/vfx/onomatopoeia/ono_<splosh|crunch|whack|zap>.png` | PNG transparent | 1024 wide | Optional lettering. | P3 | delivered |
 | extra_decals | `/assets/decals/decal_<leaf_litter|snow_patch|skid_mark_wet>.png` | PNG transparent | 512x512 | Optional decals. | P3 | delivered |
-| part_tires | `/assets/parts/part_tires_<default|offroad|slick|drift|spiked>.glb` | GLB, max 2k tris | — | Single wheel, origin at wheel centre, axis +X, dia ~0.5 m. | P3 | requested |
-| part_spoilers | `/assets/parts/part_spoiler_<default|wing|glider|turbo|rocket>.glb` | GLB, max 2k tris | — | Origin at rear mount, width ~1.2 m, neutral colours. | P3 | requested |
-| stickers | `/assets/parts/sticker_<checker|flame|star|skull>.png` | PNG transparent | 512x512 | Kart side stickers; optional lightning, mud_drop, number_1, wrench. | P3 | requested |
-| paint_jobs | `/assets/karts/<id>/kart_<id>_albedo_paint_<sunset|forest|ice>.png` | PNG | 2048x2048 | Alternative albedo, same UV as main texture. Optional. | P3 | requested |
-| detail_common | `/assets/tracks/common/prop_common_detail_<name>_<a|b>.glb` | GLB, max 300 tris | — | Scatter detail props (bottle, bottle_plastic, can, paper_cup, litter_bag, stone_small, stone_flat, stone_cluster, pebbles, twig, grass_tuft, weed, wrench, hammer, jerrycan, rope_coil, plank, tire_single, bucket, bolt_nut, mud_clump, feather, bone, sock), 2-3 variants, shared atlas. | P2 | requested |
-| detail_track | `/assets/tracks/<id>/prop_<id>_detail_<name>_<a|b>.glb` | GLB, max 300 tris | — | Per-track scatter details (min 6 per track, ideas in prompt batch 5 part J) plus `prop_<id>_detail_filler_<name>_<a|b>.glb` (max 1k tris roadside fillers). Shared 1024 atlas per track. | P2 | requested |
+| part_tires | `/assets/parts/part_tires_<default|offroad|slick|drift|spiked>.glb` | GLB, max 2k tris | — | Single wheel, origin at wheel centre, axis +X, dia ~0.5 m. | P3 | delivered |
+| part_spoilers | `/assets/parts/part_spoiler_<default|wing|glider|turbo|rocket>.glb` | GLB, max 2k tris | — | Origin at rear mount, width ~1.2 m, neutral colours. | P3 | delivered |
+| stickers | `/assets/parts/sticker_<checker|flame|star|skull>.png` | PNG transparent | 512x512 | Kart side stickers; optional lightning, mud_drop, number_1, wrench. | P3 | delivered |
+| paint_jobs | `/assets/karts/<id>/kart_<id>_albedo_paint_<sunset|forest|ice>.png` | PNG | 2048x2048 | Alternative albedo, same UV as main texture. Optional. | P3 | delivered |
+| detail_common | `/assets/tracks/common/prop_common_detail_<name>_<a|b>.glb` | GLB, max 300 tris | — | Scatter detail props (bottle, bottle_plastic, can, paper_cup, litter_bag, stone_small, stone_flat, stone_cluster, pebbles, twig, grass_tuft, weed, wrench, hammer, jerrycan, rope_coil, plank, tire_single, bucket, bolt_nut, mud_clump, feather, bone, sock), 2-3 variants, shared atlas. | P2 | delivered |
+| detail_track | `/assets/tracks/<id>/prop_<id>_detail_<name>_<a|b>.glb` | GLB, max 300 tris | — | Per-track scatter details (min 6 per track, ideas in prompt batch 5 part J) plus `prop_<id>_detail_filler_<name>_<a|b>.glb` (max 1k tris roadside fillers). Shared 1024 atlas per track. | P2 | delivered |
 | win_poses | `/assets/characters/<id>/char_<id>.glb` | GLB animations | — | Extra animations `pose_fist`, `pose_dance`, `pose_flex` on all 8 drivers. | P3 | delivered |
 
 ## M2: how assets are consumed (so the artist knows what shows up where)
@@ -546,9 +546,9 @@ Notes: the existing engine, surface, drift, item, countdown, UI and `music_<trac
 
 | ID | Path | Format | Size | Style / notes | Prio | Status |
 |---|---|---|---|---|---|---|
-| barn | `/assets/tracks/farm/prop_farm_barn.glb` | GLB, <6k tris | ~16x9x22 m | Red barn, static, origin at ground center. Placeholder box until delivered. | P1 | requested |
-| silo | `/assets/tracks/farm/prop_farm_silo.glb` | GLB, <3k tris | ~5x14x5 m | Metal silo, static. | P1 | requested |
-| tractor | `/assets/tracks/farm/prop_farm_tractor.glb` | GLB, <5k tris | ~2.4x2.6x4 m | Parked tractor, static decoration. | P2 | requested |
+| barn | `/assets/tracks/farm/prop_farm_barn.glb` | GLB, <6k tris | ~16x9x22 m | Red barn, static, origin at ground center. Placeholder box until delivered. | P1 | delivered |
+| silo | `/assets/tracks/farm/prop_farm_silo.glb` | GLB, <3k tris | ~5x14x5 m | Metal silo, static. | P1 | delivered |
+| tractor | `/assets/tracks/farm/prop_farm_tractor.glb` | GLB, <5k tris | ~2.4x2.6x4 m | Parked tractor, static decoration. | P2 | delivered |
 | puddle decal | `/assets/decals/decal_puddle.png` | PNG alpha | 512x512 | Muddy puddle with reflection highlight, shown when it rains. | P2 | requested |
 | rain loop | `/assets/audio/sfx_rain_loop.ogg` | OGG, loopable | — | Rain on gravel, layered by intensity (light/storm). | P2 | delivered (synth) |
 | thunder | `/assets/audio/sfx_thunder.ogg` | OGG | — | Distant thunder, storm laps. | P2 | delivered (synth) |
@@ -572,3 +572,643 @@ Missing per track (code falls back to flat colours and primitive boxes/cylinders
 | nordic | aurora sky, moose, snow drift mesh, pine trees |
 | savanna | animal herd (zebra/antelope), acacia tree, dry/rainy ground variants |
 | city | roadworks barrier, tram, buildings, street lamp |
+
+## Batch 5 delivery index
+
+Each path is relative to the repository root. The 2-second driver pose clips return to the starting pose. The existing win clip supplies the default victory pose. The UI uses Bangers and Fredoka (Regular and Bold). The achievement and menu illustrations incorporate Noto Color Emoji glyphs.
+
+### C · Driver victory poses
+
+| Path | Status |
+|---|---|
+| `/assets/characters/bella/char_bella.glb` | delivered |
+| `/assets/characters/bolt_9000/char_bolt_9000.glb` | delivered |
+| `/assets/characters/captain_kiesel/char_captain_kiesel.glb` | delivered |
+| `/assets/characters/kodiak/char_kodiak.glb` | delivered |
+| `/assets/characters/mia_matschbaum/char_mia_matschbaum.glb` | delivered |
+| `/assets/characters/opa_hubert/char_opa_hubert.glb` | delivered |
+| `/assets/characters/rusty/char_rusty.glb` | delivered |
+| `/assets/characters/schnitzel_sue/char_schnitzel_sue.glb` | delivered |
+
+### D · Track props
+
+| Path | Status |
+|---|---|
+| `/assets/tracks/canyon/prop_canyon_camel.glb` | delivered |
+| `/assets/tracks/canyon/prop_canyon_clay_pot.glb` | delivered |
+| `/assets/tracks/canyon/prop_canyon_clay_pot_broken.glb` | delivered |
+| `/assets/tracks/canyon/prop_canyon_dune.glb` | delivered |
+| `/assets/tracks/canyon/prop_canyon_market_stall.glb` | delivered |
+| `/assets/tracks/canyon/prop_canyon_market_stall_broken.glb` | delivered |
+| `/assets/tracks/canyon/prop_canyon_palm.glb` | delivered |
+| `/assets/tracks/canyon/prop_canyon_rock_arch.glb` | delivered |
+| `/assets/tracks/canyon/prop_canyon_rock_pillar.glb` | delivered |
+| `/assets/tracks/canyon/prop_canyon_sand_pole.glb` | delivered |
+| `/assets/tracks/canyon/prop_canyon_sand_pole_broken.glb` | delivered |
+| `/assets/tracks/canyon/prop_canyon_tent.glb` | delivered |
+| `/assets/tracks/city/prop_city_barrier_roadwork.glb` | delivered |
+| `/assets/tracks/city/prop_city_barrier_roadwork_broken.glb` | delivered |
+| `/assets/tracks/city/prop_city_bench_trash.glb` | delivered |
+| `/assets/tracks/city/prop_city_bench_trash_broken.glb` | delivered |
+| `/assets/tracks/city/prop_city_building_a.glb` | delivered |
+| `/assets/tracks/city/prop_city_building_b.glb` | delivered |
+| `/assets/tracks/city/prop_city_building_c.glb` | delivered |
+| `/assets/tracks/city/prop_city_bus_stop_sign.glb` | delivered |
+| `/assets/tracks/city/prop_city_construction_crane.glb` | delivered |
+| `/assets/tracks/city/prop_city_curb_stripe.glb` | delivered |
+| `/assets/tracks/city/prop_city_kiosk.glb` | delivered |
+| `/assets/tracks/city/prop_city_kiosk_broken.glb` | delivered |
+| `/assets/tracks/city/prop_city_traffic_light.glb` | delivered |
+| `/assets/tracks/city/prop_city_tram.glb` | delivered |
+| `/assets/tracks/city/prop_city_tram_stop.glb` | delivered |
+| `/assets/tracks/coast/prop_coast_boat.glb` | delivered |
+| `/assets/tracks/coast/prop_coast_bollard_rope.glb` | delivered |
+| `/assets/tracks/coast/prop_coast_cypress.glb` | delivered |
+| `/assets/tracks/coast/prop_coast_harbor_wall.glb` | delivered |
+| `/assets/tracks/coast/prop_coast_house_white.glb` | delivered |
+| `/assets/tracks/coast/prop_coast_house_white_b.glb` | delivered |
+| `/assets/tracks/coast/prop_coast_ice_cream_cart.glb` | delivered |
+| `/assets/tracks/coast/prop_coast_ice_cream_cart_broken.glb` | delivered |
+| `/assets/tracks/coast/prop_coast_lighthouse.glb` | delivered |
+| `/assets/tracks/coast/prop_coast_palm.glb` | delivered |
+| `/assets/tracks/coast/prop_coast_parasol.glb` | delivered |
+| `/assets/tracks/coast/prop_coast_parasol_broken.glb` | delivered |
+| `/assets/tracks/coast/prop_coast_railing.glb` | delivered |
+| `/assets/tracks/coast/prop_coast_railing_broken.glb` | delivered |
+| `/assets/tracks/farm/prop_farm_barn.glb` | delivered |
+| `/assets/tracks/farm/prop_farm_chicken_coop.glb` | delivered |
+| `/assets/tracks/farm/prop_farm_gate.glb` | delivered |
+| `/assets/tracks/farm/prop_farm_gate_broken.glb` | delivered |
+| `/assets/tracks/farm/prop_farm_hay_wagon.glb` | delivered |
+| `/assets/tracks/farm/prop_farm_hay_wagon_broken.glb` | delivered |
+| `/assets/tracks/farm/prop_farm_haystack_pile.glb` | delivered |
+| `/assets/tracks/farm/prop_farm_mailbox.glb` | delivered |
+| `/assets/tracks/farm/prop_farm_mailbox_broken.glb` | delivered |
+| `/assets/tracks/farm/prop_farm_puddle.glb` | delivered |
+| `/assets/tracks/farm/prop_farm_puddle_large.glb` | delivered |
+| `/assets/tracks/farm/prop_farm_rock_small.glb` | delivered |
+| `/assets/tracks/farm/prop_farm_scarecrow.glb` | delivered |
+| `/assets/tracks/farm/prop_farm_scarecrow_broken.glb` | delivered |
+| `/assets/tracks/farm/prop_farm_silo.glb` | delivered |
+| `/assets/tracks/farm/prop_farm_tractor.glb` | delivered |
+| `/assets/tracks/farm/prop_farm_tree_birch.glb` | delivered |
+| `/assets/tracks/farm/prop_farm_tree_oak.glb` | delivered |
+| `/assets/tracks/farm/prop_farm_trough.glb` | delivered |
+| `/assets/tracks/farm/prop_farm_trough_broken.glb` | delivered |
+| `/assets/tracks/farm/prop_farm_windmill.glb` | delivered |
+| `/assets/tracks/glacier/prop_glacier_cable_pylon.glb` | delivered |
+| `/assets/tracks/glacier/prop_glacier_hut.glb` | delivered |
+| `/assets/tracks/glacier/prop_glacier_ice_block.glb` | delivered |
+| `/assets/tracks/glacier/prop_glacier_ice_block_broken.glb` | delivered |
+| `/assets/tracks/glacier/prop_glacier_ice_bridge.glb` | delivered |
+| `/assets/tracks/glacier/prop_glacier_ice_spikes.glb` | delivered |
+| `/assets/tracks/glacier/prop_glacier_pine_snow.glb` | delivered |
+| `/assets/tracks/glacier/prop_glacier_rock_wall.glb` | delivered |
+| `/assets/tracks/glacier/prop_glacier_snow_pole.glb` | delivered |
+| `/assets/tracks/glacier/prop_glacier_snow_pole_broken.glb` | delivered |
+| `/assets/tracks/glacier/prop_glacier_snowman.glb` | delivered |
+| `/assets/tracks/glacier/prop_glacier_snowman_broken.glb` | delivered |
+| `/assets/tracks/harbor/prop_harbor_bollard.glb` | delivered |
+| `/assets/tracks/harbor/prop_harbor_container_crane.glb` | delivered |
+| `/assets/tracks/harbor/prop_harbor_container_single.glb` | delivered |
+| `/assets/tracks/harbor/prop_harbor_container_single_broken.glb` | delivered |
+| `/assets/tracks/harbor/prop_harbor_container_stack.glb` | delivered |
+| `/assets/tracks/harbor/prop_harbor_crane_hook_loose.glb` | delivered |
+| `/assets/tracks/harbor/prop_harbor_ferry.glb` | delivered |
+| `/assets/tracks/harbor/prop_harbor_forklift.glb` | delivered |
+| `/assets/tracks/harbor/prop_harbor_forklift_broken.glb` | delivered |
+| `/assets/tracks/harbor/prop_harbor_pallet_stack.glb` | delivered |
+| `/assets/tracks/harbor/prop_harbor_pallet_stack_broken.glb` | delivered |
+| `/assets/tracks/harbor/prop_harbor_rail_crossing.glb` | delivered |
+| `/assets/tracks/harbor/prop_harbor_rail_crossing_broken.glb` | delivered |
+| `/assets/tracks/harbor/prop_harbor_street_lamp.glb` | delivered |
+| `/assets/tracks/harbor/prop_harbor_warehouse.glb` | delivered |
+| `/assets/tracks/jungle/prop_jungle_bamboo.glb` | delivered |
+| `/assets/tracks/jungle/prop_jungle_bamboo_broken.glb` | delivered |
+| `/assets/tracks/jungle/prop_jungle_bridge.glb` | delivered |
+| `/assets/tracks/jungle/prop_jungle_fern.glb` | delivered |
+| `/assets/tracks/jungle/prop_jungle_ford_stones.glb` | delivered |
+| `/assets/tracks/jungle/prop_jungle_idol_statue.glb` | delivered |
+| `/assets/tracks/jungle/prop_jungle_idol_statue_broken.glb` | delivered |
+| `/assets/tracks/jungle/prop_jungle_rice_terrace.glb` | delivered |
+| `/assets/tracks/jungle/prop_jungle_root_arch.glb` | delivered |
+| `/assets/tracks/jungle/prop_jungle_stilt_hut.glb` | delivered |
+| `/assets/tracks/jungle/prop_jungle_temple_ruin.glb` | delivered |
+| `/assets/tracks/jungle/prop_jungle_tree_banyan.glb` | delivered |
+| `/assets/tracks/nordic/prop_nordic_birch_bare.glb` | delivered |
+| `/assets/tracks/nordic/prop_nordic_frozen_lake_edge.glb` | delivered |
+| `/assets/tracks/nordic/prop_nordic_ice_fishing_hole.glb` | delivered |
+| `/assets/tracks/nordic/prop_nordic_log_cabin.glb` | delivered |
+| `/assets/tracks/nordic/prop_nordic_moose.glb` | delivered |
+| `/assets/tracks/nordic/prop_nordic_sauna_hut.glb` | delivered |
+| `/assets/tracks/nordic/prop_nordic_sign_wood.glb` | delivered |
+| `/assets/tracks/nordic/prop_nordic_sign_wood_broken.glb` | delivered |
+| `/assets/tracks/nordic/prop_nordic_snow_drift.glb` | delivered |
+| `/assets/tracks/nordic/prop_nordic_snow_drift_large.glb` | delivered |
+| `/assets/tracks/nordic/prop_nordic_spruce.glb` | delivered |
+| `/assets/tracks/nordic/prop_nordic_spruce_small.glb` | delivered |
+| `/assets/tracks/quarry/prop_quarry_barrier_jersey.glb` | delivered |
+| `/assets/tracks/quarry/prop_quarry_barrier_jersey_broken.glb` | delivered |
+| `/assets/tracks/quarry/prop_quarry_conveyor.glb` | delivered |
+| `/assets/tracks/quarry/prop_quarry_crusher.glb` | delivered |
+| `/assets/tracks/quarry/prop_quarry_dump_truck.glb` | delivered |
+| `/assets/tracks/quarry/prop_quarry_excavator.glb` | delivered |
+| `/assets/tracks/quarry/prop_quarry_explosive_crate.glb` | delivered |
+| `/assets/tracks/quarry/prop_quarry_explosive_crate_broken.glb` | delivered |
+| `/assets/tracks/quarry/prop_quarry_floodlight_tower.glb` | delivered |
+| `/assets/tracks/quarry/prop_quarry_gravel_pile.glb` | delivered |
+| `/assets/tracks/quarry/prop_quarry_ramp.glb` | delivered |
+| `/assets/tracks/quarry/prop_quarry_rock_wall.glb` | delivered |
+| `/assets/tracks/quarry/prop_quarry_rock_wall_blasted.glb` | delivered |
+| `/assets/tracks/savanna/prop_savanna_acacia.glb` | delivered |
+| `/assets/tracks/savanna/prop_savanna_antelope.glb` | delivered |
+| `/assets/tracks/savanna/prop_savanna_baobab.glb` | delivered |
+| `/assets/tracks/savanna/prop_savanna_elephant.glb` | delivered |
+| `/assets/tracks/savanna/prop_savanna_grass_tuft.glb` | delivered |
+| `/assets/tracks/savanna/prop_savanna_grass_tuft_broken.glb` | delivered |
+| `/assets/tracks/savanna/prop_savanna_jeep_wreck.glb` | delivered |
+| `/assets/tracks/savanna/prop_savanna_jeep_wreck_broken.glb` | delivered |
+| `/assets/tracks/savanna/prop_savanna_rock_kopje.glb` | delivered |
+| `/assets/tracks/savanna/prop_savanna_safari_sign.glb` | delivered |
+| `/assets/tracks/savanna/prop_savanna_safari_sign_broken.glb` | delivered |
+| `/assets/tracks/savanna/prop_savanna_termite_mound.glb` | delivered |
+| `/assets/tracks/savanna/prop_savanna_waterhole.glb` | delivered |
+| `/assets/tracks/savanna/prop_savanna_zebra.glb` | delivered |
+| `/assets/tracks/village/prop_village_church.glb` | delivered |
+| `/assets/tracks/village/prop_village_firewood_stack.glb` | delivered |
+| `/assets/tracks/village/prop_village_firewood_stack_broken.glb` | delivered |
+| `/assets/tracks/village/prop_village_fountain.glb` | delivered |
+| `/assets/tracks/village/prop_village_hay_wagon.glb` | delivered |
+| `/assets/tracks/village/prop_village_house_timber.glb` | delivered |
+| `/assets/tracks/village/prop_village_house_timber_b.glb` | delivered |
+| `/assets/tracks/village/prop_village_lamp_post.glb` | delivered |
+| `/assets/tracks/village/prop_village_leaf_pile.glb` | delivered |
+| `/assets/tracks/village/prop_village_leaf_pile_broken.glb` | delivered |
+| `/assets/tracks/village/prop_village_market_stall.glb` | delivered |
+| `/assets/tracks/village/prop_village_market_stall_broken.glb` | delivered |
+| `/assets/tracks/village/prop_village_tractor.glb` | delivered |
+| `/assets/tracks/village/prop_village_tree_autumn.glb` | delivered |
+| `/assets/tracks/village/prop_village_tree_autumn_b.glb` | delivered |
+| `/assets/tracks/volcano/prop_volcano_ash_mound.glb` | delivered |
+| `/assets/tracks/volcano/prop_volcano_dead_tree.glb` | delivered |
+| `/assets/tracks/volcano/prop_volcano_lava_stream.glb` | delivered |
+| `/assets/tracks/volcano/prop_volcano_rock_arch.glb` | delivered |
+| `/assets/tracks/volcano/prop_volcano_steam_vent.glb` | delivered |
+| `/assets/tracks/volcano/prop_volcano_warning_sign.glb` | delivered |
+| `/assets/tracks/volcano/prop_volcano_warning_sign_broken.glb` | delivered |
+
+### E · Effects, lettering and decals
+
+| Path | Status |
+|---|---|
+| `/assets/decals/decal_leaf_litter.png` | delivered |
+| `/assets/decals/decal_mud_puddle.png` | delivered |
+| `/assets/decals/decal_oil_stain.png` | delivered |
+| `/assets/decals/decal_scorch.png` | delivered |
+| `/assets/decals/decal_skid_mark.png` | delivered |
+| `/assets/decals/decal_skid_mark_wet.png` | delivered |
+| `/assets/decals/decal_snow_patch.png` | delivered |
+| `/assets/dirt/dirt_mask_dust.png` | delivered |
+| `/assets/vfx/onomatopoeia/ono_crunch.png` | delivered |
+| `/assets/vfx/onomatopoeia/ono_splosh.png` | delivered |
+| `/assets/vfx/onomatopoeia/ono_vroom.png` | delivered |
+| `/assets/vfx/onomatopoeia/ono_whack.png` | delivered |
+| `/assets/vfx/onomatopoeia/ono_yeah.png` | delivered |
+| `/assets/vfx/onomatopoeia/ono_zap.png` | delivered |
+| `/assets/vfx/onomatopoeia/ono_zoom.png` | delivered |
+| `/assets/vfx/vfx_leaf_swirl_sheet.json` | delivered |
+| `/assets/vfx/vfx_leaf_swirl_sheet.png` | delivered |
+| `/assets/vfx/vfx_rain_streak_sheet.json` | delivered |
+| `/assets/vfx/vfx_rain_streak_sheet.png` | delivered |
+| `/assets/vfx/vfx_sand_puff_sheet.json` | delivered |
+| `/assets/vfx/vfx_sand_puff_sheet.png` | delivered |
+| `/assets/vfx/vfx_snow_puff_sheet.json` | delivered |
+| `/assets/vfx/vfx_snow_puff_sheet.png` | delivered |
+| `/assets/vfx/vfx_snowflake_sheet.json` | delivered |
+| `/assets/vfx/vfx_snowflake_sheet.png` | delivered |
+| `/assets/vfx/vfx_water_splash_sheet.json` | delivered |
+| `/assets/vfx/vfx_water_splash_sheet.png` | delivered |
+
+### F · Menu UI and typefaces
+
+| Path | Status |
+|---|---|
+| `/assets/ui/fonts/LICENSE_font_body.txt` | delivered |
+| `/assets/ui/fonts/LICENSE_font_title.txt` | delivered |
+| `/assets/ui/fonts/font_body.ttf` | delivered |
+| `/assets/ui/fonts/font_body_bold.ttf` | delivered |
+| `/assets/ui/fonts/font_title.ttf` | delivered |
+| `/assets/ui/ui_arrow_left.png` | delivered |
+| `/assets/ui/ui_arrow_right.png` | delivered |
+| `/assets/ui/ui_check.png` | delivered |
+| `/assets/ui/ui_coin.png` | delivered |
+| `/assets/ui/ui_cup_icon_ice.png` | delivered |
+| `/assets/ui/ui_cup_icon_mud.png` | delivered |
+| `/assets/ui/ui_cup_icon_night.png` | delivered |
+| `/assets/ui/ui_cup_icon_sand.png` | delivered |
+| `/assets/ui/ui_cup_trophy.png` | delivered |
+| `/assets/ui/ui_level_badge.png` | delivered |
+| `/assets/ui/ui_lock.png` | delivered |
+| `/assets/ui/ui_menu_bg.png` | delivered |
+| `/assets/ui/ui_rarity_glow.png` | delivered |
+| `/assets/ui/ui_slider_knob.png` | delivered |
+| `/assets/ui/ui_stat_bar.png` | delivered |
+| `/assets/ui/ui_xp_star.png` | delivered |
+
+### G · Garage cosmetics
+
+| Path | Status |
+|---|---|
+| `/assets/karts/bike/kart_bike_albedo_paint_forest.png` | delivered |
+| `/assets/karts/bike/kart_bike_albedo_paint_ice.png` | delivered |
+| `/assets/karts/bike/kart_bike_albedo_paint_sunset.png` | delivered |
+| `/assets/karts/buggy/kart_buggy_albedo_paint_forest.png` | delivered |
+| `/assets/karts/buggy/kart_buggy_albedo_paint_ice.png` | delivered |
+| `/assets/karts/buggy/kart_buggy_albedo_paint_sunset.png` | delivered |
+| `/assets/karts/coupe/kart_coupe_albedo_paint_forest.png` | delivered |
+| `/assets/karts/coupe/kart_coupe_albedo_paint_ice.png` | delivered |
+| `/assets/karts/coupe/kart_coupe_albedo_paint_sunset.png` | delivered |
+| `/assets/karts/default/kart_default_albedo_paint_forest.png` | delivered |
+| `/assets/karts/default/kart_default_albedo_paint_ice.png` | delivered |
+| `/assets/karts/default/kart_default_albedo_paint_sunset.png` | delivered |
+| `/assets/karts/quad/kart_quad_albedo_paint_forest.png` | delivered |
+| `/assets/karts/quad/kart_quad_albedo_paint_ice.png` | delivered |
+| `/assets/karts/quad/kart_quad_albedo_paint_sunset.png` | delivered |
+| `/assets/karts/truck/kart_truck_albedo_paint_forest.png` | delivered |
+| `/assets/karts/truck/kart_truck_albedo_paint_ice.png` | delivered |
+| `/assets/karts/truck/kart_truck_albedo_paint_sunset.png` | delivered |
+| `/assets/parts/part_spoiler_default.glb` | delivered |
+| `/assets/parts/part_spoiler_glider.glb` | delivered |
+| `/assets/parts/part_spoiler_rocket.glb` | delivered |
+| `/assets/parts/part_spoiler_turbo.glb` | delivered |
+| `/assets/parts/part_spoiler_wing.glb` | delivered |
+| `/assets/parts/part_tires_default.glb` | delivered |
+| `/assets/parts/part_tires_drift.glb` | delivered |
+| `/assets/parts/part_tires_offroad.glb` | delivered |
+| `/assets/parts/part_tires_slick.glb` | delivered |
+| `/assets/parts/part_tires_spiked.glb` | delivered |
+| `/assets/parts/sticker_checker.png` | delivered |
+| `/assets/parts/sticker_flame.png` | delivered |
+| `/assets/parts/sticker_lightning.png` | delivered |
+| `/assets/parts/sticker_mud_drop.png` | delivered |
+| `/assets/parts/sticker_number_1.png` | delivered |
+| `/assets/parts/sticker_skull.png` | delivered |
+| `/assets/parts/sticker_star.png` | delivered |
+| `/assets/parts/sticker_wrench.png` | delivered |
+
+### I · Steam achievements
+
+| Path | Status |
+|---|---|
+| `/assets/steam/achievements/ach_battle_first.png` | delivered |
+| `/assets/steam/achievements/ach_battle_first_off.png` | delivered |
+| `/assets/steam/achievements/ach_battle_wins_10.png` | delivered |
+| `/assets/steam/achievements/ach_battle_wins_10_off.png` | delivered |
+| `/assets/steam/achievements/ach_boosts_500.png` | delivered |
+| `/assets/steam/achievements/ach_boosts_500_off.png` | delivered |
+| `/assets/steam/achievements/ach_clean_win.png` | delivered |
+| `/assets/steam/achievements/ach_clean_win_off.png` | delivered |
+| `/assets/steam/achievements/ach_coins_5000.png` | delivered |
+| `/assets/steam/achievements/ach_coins_5000_off.png` | delivered |
+| `/assets/steam/achievements/ach_comeback.png` | delivered |
+| `/assets/steam/achievements/ach_comeback_off.png` | delivered |
+| `/assets/steam/achievements/ach_drifts_100.png` | delivered |
+| `/assets/steam/achievements/ach_drifts_100_off.png` | delivered |
+| `/assets/steam/achievements/ach_drifts_500.png` | delivered |
+| `/assets/steam/achievements/ach_drifts_500_off.png` | delivered |
+| `/assets/steam/achievements/ach_drivers_all.png` | delivered |
+| `/assets/steam/achievements/ach_drivers_all_off.png` | delivered |
+| `/assets/steam/achievements/ach_drivers_won_all.png` | delivered |
+| `/assets/steam/achievements/ach_drivers_won_all_off.png` | delivered |
+| `/assets/steam/achievements/ach_first_race.png` | delivered |
+| `/assets/steam/achievements/ach_first_race_off.png` | delivered |
+| `/assets/steam/achievements/ach_first_win.png` | delivered |
+| `/assets/steam/achievements/ach_first_win_off.png` | delivered |
+| `/assets/steam/achievements/ach_gp_all_gold.png` | delivered |
+| `/assets/steam/achievements/ach_gp_all_gold_off.png` | delivered |
+| `/assets/steam/achievements/ach_gp_first.png` | delivered |
+| `/assets/steam/achievements/ach_gp_first_off.png` | delivered |
+| `/assets/steam/achievements/ach_gp_gold.png` | delivered |
+| `/assets/steam/achievements/ach_gp_gold_off.png` | delivered |
+| `/assets/steam/achievements/ach_hits_100.png` | delivered |
+| `/assets/steam/achievements/ach_hits_100_off.png` | delivered |
+| `/assets/steam/achievements/ach_items_200.png` | delivered |
+| `/assets/steam/achievements/ach_items_200_off.png` | delivered |
+| `/assets/steam/achievements/ach_items_all.png` | delivered |
+| `/assets/steam/achievements/ach_items_all_off.png` | delivered |
+| `/assets/steam/achievements/ach_karts_all.png` | delivered |
+| `/assets/steam/achievements/ach_karts_all_off.png` | delivered |
+| `/assets/steam/achievements/ach_last_place.png` | delivered |
+| `/assets/steam/achievements/ach_last_place_off.png` | delivered |
+| `/assets/steam/achievements/ach_level_10.png` | delivered |
+| `/assets/steam/achievements/ach_level_10_off.png` | delivered |
+| `/assets/steam/achievements/ach_level_25.png` | delivered |
+| `/assets/steam/achievements/ach_level_25_off.png` | delivered |
+| `/assets/steam/achievements/ach_level_50.png` | delivered |
+| `/assets/steam/achievements/ach_level_50_off.png` | delivered |
+| `/assets/steam/achievements/ach_mirror_win.png` | delivered |
+| `/assets/steam/achievements/ach_mirror_win_off.png` | delivered |
+| `/assets/steam/achievements/ach_mud_100.png` | delivered |
+| `/assets/steam/achievements/ach_mud_100_off.png` | delivered |
+| `/assets/steam/achievements/ach_online_first.png` | delivered |
+| `/assets/steam/achievements/ach_online_first_off.png` | delivered |
+| `/assets/steam/achievements/ach_online_wins_5.png` | delivered |
+| `/assets/steam/achievements/ach_online_wins_5_off.png` | delivered |
+| `/assets/steam/achievements/ach_perfect_start.png` | delivered |
+| `/assets/steam/achievements/ach_perfect_start_off.png` | delivered |
+| `/assets/steam/achievements/ach_perfect_starts_25.png` | delivered |
+| `/assets/steam/achievements/ach_perfect_starts_25_off.png` | delivered |
+| `/assets/steam/achievements/ach_playtime_10h.png` | delivered |
+| `/assets/steam/achievements/ach_playtime_10h_off.png` | delivered |
+| `/assets/steam/achievements/ach_podiums_25.png` | delivered |
+| `/assets/steam/achievements/ach_podiums_25_off.png` | delivered |
+| `/assets/steam/achievements/ach_races_10.png` | delivered |
+| `/assets/steam/achievements/ach_races_10_off.png` | delivered |
+| `/assets/steam/achievements/ach_races_250.png` | delivered |
+| `/assets/steam/achievements/ach_races_250_off.png` | delivered |
+| `/assets/steam/achievements/ach_races_50.png` | delivered |
+| `/assets/steam/achievements/ach_races_50_off.png` | delivered |
+| `/assets/steam/achievements/ach_stuck.png` | delivered |
+| `/assets/steam/achievements/ach_stuck_off.png` | delivered |
+| `/assets/steam/achievements/ach_tracks_won_12.png` | delivered |
+| `/assets/steam/achievements/ach_tracks_won_12_off.png` | delivered |
+| `/assets/steam/achievements/ach_tracks_won_5.png` | delivered |
+| `/assets/steam/achievements/ach_tracks_won_5_off.png` | delivered |
+| `/assets/steam/achievements/ach_tricks_50.png` | delivered |
+| `/assets/steam/achievements/ach_tricks_50_off.png` | delivered |
+| `/assets/steam/achievements/ach_tt_first.png` | delivered |
+| `/assets/steam/achievements/ach_tt_first_off.png` | delivered |
+| `/assets/steam/achievements/ach_tt_record.png` | delivered |
+| `/assets/steam/achievements/ach_tt_record_off.png` | delivered |
+| `/assets/steam/achievements/ach_tt_records_10.png` | delivered |
+| `/assets/steam/achievements/ach_tt_records_10_off.png` | delivered |
+| `/assets/steam/achievements/ach_wins_10.png` | delivered |
+| `/assets/steam/achievements/ach_wins_100.png` | delivered |
+| `/assets/steam/achievements/ach_wins_100_off.png` | delivered |
+| `/assets/steam/achievements/ach_wins_10_off.png` | delivered |
+| `/assets/steam/achievements/ach_wins_50.png` | delivered |
+| `/assets/steam/achievements/ach_wins_50_off.png` | delivered |
+| `/assets/steam/achievements/ach_wrong_way.png` | delivered |
+| `/assets/steam/achievements/ach_wrong_way_off.png` | delivered |
+
+### J · Shared atlases and trackside details
+
+| Path | Status |
+|---|---|
+| `/assets/tracks/canyon/canyon_detail_atlas.png` | delivered |
+| `/assets/tracks/canyon/prop_canyon_detail_baby_cactus_a.glb` | delivered |
+| `/assets/tracks/canyon/prop_canyon_detail_baby_cactus_b.glb` | delivered |
+| `/assets/tracks/canyon/prop_canyon_detail_cattle_skull_a.glb` | delivered |
+| `/assets/tracks/canyon/prop_canyon_detail_cattle_skull_b.glb` | delivered |
+| `/assets/tracks/canyon/prop_canyon_detail_desert_plant_a.glb` | delivered |
+| `/assets/tracks/canyon/prop_canyon_detail_desert_plant_b.glb` | delivered |
+| `/assets/tracks/canyon/prop_canyon_detail_filler_brush_a.glb` | delivered |
+| `/assets/tracks/canyon/prop_canyon_detail_filler_brush_b.glb` | delivered |
+| `/assets/tracks/canyon/prop_canyon_detail_filler_stones_a.glb` | delivered |
+| `/assets/tracks/canyon/prop_canyon_detail_filler_stones_b.glb` | delivered |
+| `/assets/tracks/canyon/prop_canyon_detail_pot_shards_a.glb` | delivered |
+| `/assets/tracks/canyon/prop_canyon_detail_pot_shards_b.glb` | delivered |
+| `/assets/tracks/canyon/prop_canyon_detail_sandbag_a.glb` | delivered |
+| `/assets/tracks/canyon/prop_canyon_detail_sandbag_b.glb` | delivered |
+| `/assets/tracks/canyon/prop_canyon_detail_waterskin_a.glb` | delivered |
+| `/assets/tracks/canyon/prop_canyon_detail_waterskin_b.glb` | delivered |
+| `/assets/tracks/city/city_detail_atlas.png` | delivered |
+| `/assets/tracks/city/prop_city_detail_deposit_bottle_a.glb` | delivered |
+| `/assets/tracks/city/prop_city_detail_deposit_bottle_b.glb` | delivered |
+| `/assets/tracks/city/prop_city_detail_filler_brush_a.glb` | delivered |
+| `/assets/tracks/city/prop_city_detail_filler_brush_b.glb` | delivered |
+| `/assets/tracks/city/prop_city_detail_filler_stones_a.glb` | delivered |
+| `/assets/tracks/city/prop_city_detail_filler_stones_b.glb` | delivered |
+| `/assets/tracks/city/prop_city_detail_manhole_a.glb` | delivered |
+| `/assets/tracks/city/prop_city_detail_manhole_b.glb` | delivered |
+| `/assets/tracks/city/prop_city_detail_newspaper_a.glb` | delivered |
+| `/assets/tracks/city/prop_city_detail_newspaper_b.glb` | delivered |
+| `/assets/tracks/city/prop_city_detail_pizza_box_a.glb` | delivered |
+| `/assets/tracks/city/prop_city_detail_pizza_box_b.glb` | delivered |
+| `/assets/tracks/city/prop_city_detail_traffic_cone_a.glb` | delivered |
+| `/assets/tracks/city/prop_city_detail_traffic_cone_b.glb` | delivered |
+| `/assets/tracks/city/prop_city_detail_work_lamp_a.glb` | delivered |
+| `/assets/tracks/city/prop_city_detail_work_lamp_b.glb` | delivered |
+| `/assets/tracks/coast/coast_detail_atlas.png` | delivered |
+| `/assets/tracks/coast/prop_coast_detail_beach_ball_a.glb` | delivered |
+| `/assets/tracks/coast/prop_coast_detail_beach_ball_b.glb` | delivered |
+| `/assets/tracks/coast/prop_coast_detail_filler_brush_a.glb` | delivered |
+| `/assets/tracks/coast/prop_coast_detail_filler_brush_b.glb` | delivered |
+| `/assets/tracks/coast/prop_coast_detail_filler_stones_a.glb` | delivered |
+| `/assets/tracks/coast/prop_coast_detail_filler_stones_b.glb` | delivered |
+| `/assets/tracks/coast/prop_coast_detail_lifering_a.glb` | delivered |
+| `/assets/tracks/coast/prop_coast_detail_lifering_b.glb` | delivered |
+| `/assets/tracks/coast/prop_coast_detail_net_scrap_a.glb` | delivered |
+| `/assets/tracks/coast/prop_coast_detail_net_scrap_b.glb` | delivered |
+| `/assets/tracks/coast/prop_coast_detail_sandal_a.glb` | delivered |
+| `/assets/tracks/coast/prop_coast_detail_sandal_b.glb` | delivered |
+| `/assets/tracks/coast/prop_coast_detail_scallop_a.glb` | delivered |
+| `/assets/tracks/coast/prop_coast_detail_scallop_b.glb` | delivered |
+| `/assets/tracks/coast/prop_coast_detail_starfish_a.glb` | delivered |
+| `/assets/tracks/coast/prop_coast_detail_starfish_b.glb` | delivered |
+| `/assets/tracks/common/common_detail_atlas.png` | delivered |
+| `/assets/tracks/common/prop_common_detail_bolt_nut_a.glb` | delivered |
+| `/assets/tracks/common/prop_common_detail_bolt_nut_b.glb` | delivered |
+| `/assets/tracks/common/prop_common_detail_bone_a.glb` | delivered |
+| `/assets/tracks/common/prop_common_detail_bone_b.glb` | delivered |
+| `/assets/tracks/common/prop_common_detail_bottle_a.glb` | delivered |
+| `/assets/tracks/common/prop_common_detail_bottle_b.glb` | delivered |
+| `/assets/tracks/common/prop_common_detail_bottle_plastic_a.glb` | delivered |
+| `/assets/tracks/common/prop_common_detail_bottle_plastic_b.glb` | delivered |
+| `/assets/tracks/common/prop_common_detail_bucket_a.glb` | delivered |
+| `/assets/tracks/common/prop_common_detail_bucket_b.glb` | delivered |
+| `/assets/tracks/common/prop_common_detail_can_a.glb` | delivered |
+| `/assets/tracks/common/prop_common_detail_can_b.glb` | delivered |
+| `/assets/tracks/common/prop_common_detail_feather_a.glb` | delivered |
+| `/assets/tracks/common/prop_common_detail_feather_b.glb` | delivered |
+| `/assets/tracks/common/prop_common_detail_grass_tuft_a.glb` | delivered |
+| `/assets/tracks/common/prop_common_detail_grass_tuft_b.glb` | delivered |
+| `/assets/tracks/common/prop_common_detail_hammer_a.glb` | delivered |
+| `/assets/tracks/common/prop_common_detail_hammer_b.glb` | delivered |
+| `/assets/tracks/common/prop_common_detail_jerrycan_a.glb` | delivered |
+| `/assets/tracks/common/prop_common_detail_jerrycan_b.glb` | delivered |
+| `/assets/tracks/common/prop_common_detail_litter_bag_a.glb` | delivered |
+| `/assets/tracks/common/prop_common_detail_litter_bag_b.glb` | delivered |
+| `/assets/tracks/common/prop_common_detail_mud_clump_a.glb` | delivered |
+| `/assets/tracks/common/prop_common_detail_mud_clump_b.glb` | delivered |
+| `/assets/tracks/common/prop_common_detail_paper_cup_a.glb` | delivered |
+| `/assets/tracks/common/prop_common_detail_paper_cup_b.glb` | delivered |
+| `/assets/tracks/common/prop_common_detail_pebbles_a.glb` | delivered |
+| `/assets/tracks/common/prop_common_detail_pebbles_b.glb` | delivered |
+| `/assets/tracks/common/prop_common_detail_plank_a.glb` | delivered |
+| `/assets/tracks/common/prop_common_detail_plank_b.glb` | delivered |
+| `/assets/tracks/common/prop_common_detail_rope_coil_a.glb` | delivered |
+| `/assets/tracks/common/prop_common_detail_rope_coil_b.glb` | delivered |
+| `/assets/tracks/common/prop_common_detail_sock_a.glb` | delivered |
+| `/assets/tracks/common/prop_common_detail_sock_b.glb` | delivered |
+| `/assets/tracks/common/prop_common_detail_stone_cluster_a.glb` | delivered |
+| `/assets/tracks/common/prop_common_detail_stone_cluster_b.glb` | delivered |
+| `/assets/tracks/common/prop_common_detail_stone_flat_a.glb` | delivered |
+| `/assets/tracks/common/prop_common_detail_stone_flat_b.glb` | delivered |
+| `/assets/tracks/common/prop_common_detail_stone_small_a.glb` | delivered |
+| `/assets/tracks/common/prop_common_detail_stone_small_b.glb` | delivered |
+| `/assets/tracks/common/prop_common_detail_tire_single_a.glb` | delivered |
+| `/assets/tracks/common/prop_common_detail_tire_single_b.glb` | delivered |
+| `/assets/tracks/common/prop_common_detail_twig_a.glb` | delivered |
+| `/assets/tracks/common/prop_common_detail_twig_b.glb` | delivered |
+| `/assets/tracks/common/prop_common_detail_weed_a.glb` | delivered |
+| `/assets/tracks/common/prop_common_detail_weed_b.glb` | delivered |
+| `/assets/tracks/common/prop_common_detail_wrench_a.glb` | delivered |
+| `/assets/tracks/common/prop_common_detail_wrench_b.glb` | delivered |
+| `/assets/tracks/farm/farm_detail_atlas.png` | delivered |
+| `/assets/tracks/farm/prop_farm_detail_egg_basket_a.glb` | delivered |
+| `/assets/tracks/farm/prop_farm_detail_egg_basket_b.glb` | delivered |
+| `/assets/tracks/farm/prop_farm_detail_feed_bowl_a.glb` | delivered |
+| `/assets/tracks/farm/prop_farm_detail_feed_bowl_b.glb` | delivered |
+| `/assets/tracks/farm/prop_farm_detail_filler_brush_a.glb` | delivered |
+| `/assets/tracks/farm/prop_farm_detail_filler_brush_b.glb` | delivered |
+| `/assets/tracks/farm/prop_farm_detail_filler_stones_a.glb` | delivered |
+| `/assets/tracks/farm/prop_farm_detail_filler_stones_b.glb` | delivered |
+| `/assets/tracks/farm/prop_farm_detail_milk_can_a.glb` | delivered |
+| `/assets/tracks/farm/prop_farm_detail_milk_can_b.glb` | delivered |
+| `/assets/tracks/farm/prop_farm_detail_pitchfork_a.glb` | delivered |
+| `/assets/tracks/farm/prop_farm_detail_pitchfork_b.glb` | delivered |
+| `/assets/tracks/farm/prop_farm_detail_rubber_boot_a.glb` | delivered |
+| `/assets/tracks/farm/prop_farm_detail_rubber_boot_b.glb` | delivered |
+| `/assets/tracks/farm/prop_farm_detail_straw_bundle_a.glb` | delivered |
+| `/assets/tracks/farm/prop_farm_detail_straw_bundle_b.glb` | delivered |
+| `/assets/tracks/glacier/glacier_detail_atlas.png` | delivered |
+| `/assets/tracks/glacier/prop_glacier_detail_filler_brush_a.glb` | delivered |
+| `/assets/tracks/glacier/prop_glacier_detail_filler_brush_b.glb` | delivered |
+| `/assets/tracks/glacier/prop_glacier_detail_filler_stones_a.glb` | delivered |
+| `/assets/tracks/glacier/prop_glacier_detail_filler_stones_b.glb` | delivered |
+| `/assets/tracks/glacier/prop_glacier_detail_ice_shards_a.glb` | delivered |
+| `/assets/tracks/glacier/prop_glacier_detail_ice_shards_b.glb` | delivered |
+| `/assets/tracks/glacier/prop_glacier_detail_icicle_a.glb` | delivered |
+| `/assets/tracks/glacier/prop_glacier_detail_icicle_b.glb` | delivered |
+| `/assets/tracks/glacier/prop_glacier_detail_mitten_a.glb` | delivered |
+| `/assets/tracks/glacier/prop_glacier_detail_mitten_b.glb` | delivered |
+| `/assets/tracks/glacier/prop_glacier_detail_ski_pole_a.glb` | delivered |
+| `/assets/tracks/glacier/prop_glacier_detail_ski_pole_b.glb` | delivered |
+| `/assets/tracks/glacier/prop_glacier_detail_snow_clump_a.glb` | delivered |
+| `/assets/tracks/glacier/prop_glacier_detail_snow_clump_b.glb` | delivered |
+| `/assets/tracks/glacier/prop_glacier_detail_snow_shovel_a.glb` | delivered |
+| `/assets/tracks/glacier/prop_glacier_detail_snow_shovel_b.glb` | delivered |
+| `/assets/tracks/harbor/harbor_detail_atlas.png` | delivered |
+| `/assets/tracks/harbor/prop_harbor_detail_anchor_a.glb` | delivered |
+| `/assets/tracks/harbor/prop_harbor_detail_anchor_b.glb` | delivered |
+| `/assets/tracks/harbor/prop_harbor_detail_filler_brush_a.glb` | delivered |
+| `/assets/tracks/harbor/prop_harbor_detail_filler_brush_b.glb` | delivered |
+| `/assets/tracks/harbor/prop_harbor_detail_filler_stones_a.glb` | delivered |
+| `/assets/tracks/harbor/prop_harbor_detail_filler_stones_b.glb` | delivered |
+| `/assets/tracks/harbor/prop_harbor_detail_fish_crate_a.glb` | delivered |
+| `/assets/tracks/harbor/prop_harbor_detail_fish_crate_b.glb` | delivered |
+| `/assets/tracks/harbor/prop_harbor_detail_gull_a.glb` | delivered |
+| `/assets/tracks/harbor/prop_harbor_detail_gull_b.glb` | delivered |
+| `/assets/tracks/harbor/prop_harbor_detail_net_heap_a.glb` | delivered |
+| `/assets/tracks/harbor/prop_harbor_detail_net_heap_b.glb` | delivered |
+| `/assets/tracks/harbor/prop_harbor_detail_oil_drum_a.glb` | delivered |
+| `/assets/tracks/harbor/prop_harbor_detail_oil_drum_b.glb` | delivered |
+| `/assets/tracks/harbor/prop_harbor_detail_rope_tangle_a.glb` | delivered |
+| `/assets/tracks/harbor/prop_harbor_detail_rope_tangle_b.glb` | delivered |
+| `/assets/tracks/jungle/jungle_detail_atlas.png` | delivered |
+| `/assets/tracks/jungle/prop_jungle_detail_bamboo_cut_a.glb` | delivered |
+| `/assets/tracks/jungle/prop_jungle_detail_bamboo_cut_b.glb` | delivered |
+| `/assets/tracks/jungle/prop_jungle_detail_coconut_a.glb` | delivered |
+| `/assets/tracks/jungle/prop_jungle_detail_coconut_b.glb` | delivered |
+| `/assets/tracks/jungle/prop_jungle_detail_fern_leaf_a.glb` | delivered |
+| `/assets/tracks/jungle/prop_jungle_detail_fern_leaf_b.glb` | delivered |
+| `/assets/tracks/jungle/prop_jungle_detail_filler_brush_a.glb` | delivered |
+| `/assets/tracks/jungle/prop_jungle_detail_filler_brush_b.glb` | delivered |
+| `/assets/tracks/jungle/prop_jungle_detail_filler_stones_a.glb` | delivered |
+| `/assets/tracks/jungle/prop_jungle_detail_filler_stones_b.glb` | delivered |
+| `/assets/tracks/jungle/prop_jungle_detail_frog_a.glb` | delivered |
+| `/assets/tracks/jungle/prop_jungle_detail_frog_b.glb` | delivered |
+| `/assets/tracks/jungle/prop_jungle_detail_mushrooms_a.glb` | delivered |
+| `/assets/tracks/jungle/prop_jungle_detail_mushrooms_b.glb` | delivered |
+| `/assets/tracks/jungle/prop_jungle_detail_vine_a.glb` | delivered |
+| `/assets/tracks/jungle/prop_jungle_detail_vine_b.glb` | delivered |
+| `/assets/tracks/nordic/nordic_detail_atlas.png` | delivered |
+| `/assets/tracks/nordic/prop_nordic_detail_birch_logs_a.glb` | delivered |
+| `/assets/tracks/nordic/prop_nordic_detail_birch_logs_b.glb` | delivered |
+| `/assets/tracks/nordic/prop_nordic_detail_bird_feeder_a.glb` | delivered |
+| `/assets/tracks/nordic/prop_nordic_detail_bird_feeder_b.glb` | delivered |
+| `/assets/tracks/nordic/prop_nordic_detail_filler_brush_a.glb` | delivered |
+| `/assets/tracks/nordic/prop_nordic_detail_filler_brush_b.glb` | delivered |
+| `/assets/tracks/nordic/prop_nordic_detail_filler_stones_a.glb` | delivered |
+| `/assets/tracks/nordic/prop_nordic_detail_filler_stones_b.glb` | delivered |
+| `/assets/tracks/nordic/prop_nordic_detail_fishing_rod_a.glb` | delivered |
+| `/assets/tracks/nordic/prop_nordic_detail_fishing_rod_b.glb` | delivered |
+| `/assets/tracks/nordic/prop_nordic_detail_ice_stool_a.glb` | delivered |
+| `/assets/tracks/nordic/prop_nordic_detail_ice_stool_b.glb` | delivered |
+| `/assets/tracks/nordic/prop_nordic_detail_pinecone_a.glb` | delivered |
+| `/assets/tracks/nordic/prop_nordic_detail_pinecone_b.glb` | delivered |
+| `/assets/tracks/nordic/prop_nordic_detail_snow_heap_a.glb` | delivered |
+| `/assets/tracks/nordic/prop_nordic_detail_snow_heap_b.glb` | delivered |
+| `/assets/tracks/quarry/prop_quarry_detail_cable_coil_a.glb` | delivered |
+| `/assets/tracks/quarry/prop_quarry_detail_cable_coil_b.glb` | delivered |
+| `/assets/tracks/quarry/prop_quarry_detail_filler_brush_a.glb` | delivered |
+| `/assets/tracks/quarry/prop_quarry_detail_filler_brush_b.glb` | delivered |
+| `/assets/tracks/quarry/prop_quarry_detail_filler_stones_a.glb` | delivered |
+| `/assets/tracks/quarry/prop_quarry_detail_filler_stones_b.glb` | delivered |
+| `/assets/tracks/quarry/prop_quarry_detail_gravel_bucket_a.glb` | delivered |
+| `/assets/tracks/quarry/prop_quarry_detail_gravel_bucket_b.glb` | delivered |
+| `/assets/tracks/quarry/prop_quarry_detail_hard_hat_a.glb` | delivered |
+| `/assets/tracks/quarry/prop_quarry_detail_hard_hat_b.glb` | delivered |
+| `/assets/tracks/quarry/prop_quarry_detail_pickaxe_a.glb` | delivered |
+| `/assets/tracks/quarry/prop_quarry_detail_pickaxe_b.glb` | delivered |
+| `/assets/tracks/quarry/prop_quarry_detail_rubble_a.glb` | delivered |
+| `/assets/tracks/quarry/prop_quarry_detail_rubble_b.glb` | delivered |
+| `/assets/tracks/quarry/prop_quarry_detail_safety_cone_a.glb` | delivered |
+| `/assets/tracks/quarry/prop_quarry_detail_safety_cone_b.glb` | delivered |
+| `/assets/tracks/quarry/quarry_detail_atlas.png` | delivered |
+| `/assets/tracks/savanna/prop_savanna_detail_bone_a.glb` | delivered |
+| `/assets/tracks/savanna/prop_savanna_detail_bone_b.glb` | delivered |
+| `/assets/tracks/savanna/prop_savanna_detail_dry_bush_a.glb` | delivered |
+| `/assets/tracks/savanna/prop_savanna_detail_dry_bush_b.glb` | delivered |
+| `/assets/tracks/savanna/prop_savanna_detail_dung_cluster_a.glb` | delivered |
+| `/assets/tracks/savanna/prop_savanna_detail_dung_cluster_b.glb` | delivered |
+| `/assets/tracks/savanna/prop_savanna_detail_filler_brush_a.glb` | delivered |
+| `/assets/tracks/savanna/prop_savanna_detail_filler_brush_b.glb` | delivered |
+| `/assets/tracks/savanna/prop_savanna_detail_filler_stones_a.glb` | delivered |
+| `/assets/tracks/savanna/prop_savanna_detail_filler_stones_b.glb` | delivered |
+| `/assets/tracks/savanna/prop_savanna_detail_gourd_a.glb` | delivered |
+| `/assets/tracks/savanna/prop_savanna_detail_gourd_b.glb` | delivered |
+| `/assets/tracks/savanna/prop_savanna_detail_skull_a.glb` | delivered |
+| `/assets/tracks/savanna/prop_savanna_detail_skull_b.glb` | delivered |
+| `/assets/tracks/savanna/prop_savanna_detail_termite_clod_a.glb` | delivered |
+| `/assets/tracks/savanna/prop_savanna_detail_termite_clod_b.glb` | delivered |
+| `/assets/tracks/savanna/savanna_detail_atlas.png` | delivered |
+| `/assets/tracks/village/prop_village_detail_broom_a.glb` | delivered |
+| `/assets/tracks/village/prop_village_detail_broom_b.glb` | delivered |
+| `/assets/tracks/village/prop_village_detail_filler_brush_a.glb` | delivered |
+| `/assets/tracks/village/prop_village_detail_filler_brush_b.glb` | delivered |
+| `/assets/tracks/village/prop_village_detail_filler_stones_a.glb` | delivered |
+| `/assets/tracks/village/prop_village_detail_filler_stones_b.glb` | delivered |
+| `/assets/tracks/village/prop_village_detail_flower_pot_a.glb` | delivered |
+| `/assets/tracks/village/prop_village_detail_flower_pot_b.glb` | delivered |
+| `/assets/tracks/village/prop_village_detail_garden_gnome_a.glb` | delivered |
+| `/assets/tracks/village/prop_village_detail_garden_gnome_b.glb` | delivered |
+| `/assets/tracks/village/prop_village_detail_leaves_a.glb` | delivered |
+| `/assets/tracks/village/prop_village_detail_leaves_b.glb` | delivered |
+| `/assets/tracks/village/prop_village_detail_milk_can_a.glb` | delivered |
+| `/assets/tracks/village/prop_village_detail_milk_can_b.glb` | delivered |
+| `/assets/tracks/village/prop_village_detail_pumpkin_a.glb` | delivered |
+| `/assets/tracks/village/prop_village_detail_pumpkin_b.glb` | delivered |
+| `/assets/tracks/village/village_detail_atlas.png` | delivered |
+| `/assets/tracks/volcano/prop_volcano_detail_ash_heap_a.glb` | delivered |
+| `/assets/tracks/volcano/prop_volcano_detail_ash_heap_b.glb` | delivered |
+| `/assets/tracks/volcano/prop_volcano_detail_charred_branch_a.glb` | delivered |
+| `/assets/tracks/volcano/prop_volcano_detail_charred_branch_b.glb` | delivered |
+| `/assets/tracks/volcano/prop_volcano_detail_filler_brush_a.glb` | delivered |
+| `/assets/tracks/volcano/prop_volcano_detail_filler_brush_b.glb` | delivered |
+| `/assets/tracks/volcano/prop_volcano_detail_filler_stones_a.glb` | delivered |
+| `/assets/tracks/volcano/prop_volcano_detail_filler_stones_b.glb` | delivered |
+| `/assets/tracks/volcano/prop_volcano_detail_lava_chunk_a.glb` | delivered |
+| `/assets/tracks/volcano/prop_volcano_detail_lava_chunk_b.glb` | delivered |
+| `/assets/tracks/volcano/prop_volcano_detail_obsidian_shards_a.glb` | delivered |
+| `/assets/tracks/volcano/prop_volcano_detail_obsidian_shards_b.glb` | delivered |
+| `/assets/tracks/volcano/prop_volcano_detail_pumice_a.glb` | delivered |
+| `/assets/tracks/volcano/prop_volcano_detail_pumice_b.glb` | delivered |
+| `/assets/tracks/volcano/prop_volcano_detail_sulfur_crystals_a.glb` | delivered |
+| `/assets/tracks/volcano/prop_volcano_detail_sulfur_crystals_b.glb` | delivered |
+| `/assets/tracks/volcano/volcano_detail_atlas.png` | delivered |
+
+### H · Previously delivered
+
+The Hubert and Mia kart attachments, Mia’s acorn and Kiesel’s pebble are present at their Batch 3 and 4 paths.
