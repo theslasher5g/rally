@@ -77,7 +77,7 @@ Every track brief for the artist must follow this table. `TrackData` carries `su
 
 | # | Track (EN / DE) | Resource | Surfaces | Twist (id) | Twist |
 |---|---|---|---|---|---|
-| 1 | Muddy Farm / Matschige Farm | `farm` | mud, grass, gravel | `weather_cycle` | Weather changes every lap; rain makes the track deeper and more slippery. |
+| 1 | Muddy Farm / Matschige Farm | `farm` | mud, grass, gravel | `weather_cycle` | Weather changes every lap; rain makes the track deeper and more slippery. Redesigned in M6: 1.9 km, ford on the start straight, snail hairpin with a meadow shortcut behind a hay-bale gate, esses through a corn belt, farmyard loop. |
 | 2 | Volcano Rally (Iceland) / Vulkan-Rally (Island) | `volcano` | black_sand, rock, asphalt | `ash_fog_rockfall` | Fog and ash clouds cut visibility; rocks fall at fixed spots. |
 | 3 | Glacier Pass (Alps) / Gletscher-Pass (Alpen) | `glacier` | snow, ice, gravel | `day_night_freeze` | Day-night cycle: at night the track freezes and ice patches grow. |
 | 4 | Desert Canyon (Morocco) / Wüsten-Canyon (Marokko) | `canyon` | sand, rock, dust | `sandstorm_dunes` | Sandstorms come in waves; dunes shift the ideal line. |
