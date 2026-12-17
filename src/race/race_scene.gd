@@ -48,6 +48,10 @@ func _ready() -> void:
 	if _track_id == "graybox":
 		track = GrayboxTrack.new()
 		track.name = "GrayboxTrack"
+	elif TrackDefs.has(StringName(_track_id)):
+		track = RallyTrack.new(StringName(_track_id))
+		track.name = "RallyTrack"
+		half_width = (track as RallyTrack).half_width_for(StringName(_track_id))
 	else:
 		track = FarmTrack.new()
 		track.name = "FarmTrack"
@@ -113,6 +117,8 @@ func _ready() -> void:
 	race.populate_pickups()
 	if track is FarmTrack:
 		_add_weather_twist()
+	elif track is RallyTrack:
+		_add_track_twist()
 
 	for i in _players:
 		if viewed.has(i):
@@ -174,6 +180,17 @@ func _add_weather_twist() -> void:
 		weather.register_wet_material(m)
 	for p in farm.puddles:
 		weather.register_puddle(p["body"], p["mesh"])
+
+
+## Twist of an M5 track (see TwistRules); deterministic from the race seed.
+func _add_track_twist() -> void:
+	var rt := track as RallyTrack
+	var twist := TrackTwist.new()
+	twist.name = "TrackTwist"
+	add_child(twist)
+	twist.follow = player
+	twist.setup(race, _laps, _env, _sun, rt, rt.def["twist"],
+			int(NetSession.race_config.get("seed", 12345)) if _net_active else 12345)
 
 
 ## Respawn of a local kart. Online clients ask the host, which owns the checkpoint data.
@@ -356,11 +373,13 @@ func _build_environment() -> void:
 	sky.sky_material = sky_mat
 	env.sky = sky
 	var sky_path := AssetLoader.skybox_path("farm")
-	if _track_id != "graybox" and ResourceLoader.exists(sky_path):
+	if _track_id == "farm" and ResourceLoader.exists(sky_path):
 		var pano := PanoramaSkyMaterial.new()
 		pano.panorama = load(sky_path)
 		sky.sky_material = pano
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	if TrackDefs.has(StringName(_track_id)):
+		TrackDefs.apply_environment(TrackDefs.resolve(StringName(_track_id)), env, sun)
 	var we := WorldEnvironment.new()
 	we.environment = env
 	_env = env
