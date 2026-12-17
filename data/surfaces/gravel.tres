@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SurfaceType" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/surface_type.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"gravel"
+display_key = "SURFACE_GRAVEL"
+grip = 0.85
+speed_multiplier = 0.96
+acceleration_multiplier = 0.95
+drag = 0.15
+drift_factor = 1.15
+dirt_color = Color(0.5, 0.42, 0.32, 1)
+dirt_rate = 0.35
+rumble_strength = 0.35
+tire_track_decal = &"tire_track_mud"

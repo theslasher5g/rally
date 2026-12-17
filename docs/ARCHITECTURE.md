@@ -46,3 +46,9 @@ Host-authoritative. Kart physics will run in a deterministic fixed-step function
 - Items: `ItemPool.ACTIVE_IDS` (mud_bomb, nitro, oil_slick, homing_rocket, shield), weights per position from `ItemData`, rolled with a seeded RNG. `KartItems` handles the roulette. Projectiles extend `ItemProjectile` and hit by distance checks. Shield and stun live on `KartBody` (`apply_hit`).
 - HUD (`RaceHud`, `Minimap`) is built in code; icons go through `AssetLoader` so the batch 3 art drops in by file name.
 - CI: `tests` job runs a headless 1-lap race smoke test (`--autorace`).
+
+## Farm track and weather twist (`src/track`, `src/props`)
+- `TrackSpline` turns control points (closed Catmull-Rom) into an evenly spaced centerline; `FarmTrack` builds road stretches per surface (gravel, mud), fences, puddles, scenery and `DestructibleProp`s, plus a hay-bale shortcut across the sharpest bend (shorter than one gate span, so lap counting stays valid).
+- `Weather` holds the pure rules (seeded lap schedule, wetness stepping, blending a surface towards mud). `SurfaceRegistry.set_wetness` applies the wetness to every collider surface, so grip, speed, drag, drift and dirt follow the rain. `WeatherTwist` is the reusable node: sky/sun/fog, rain particles, wet materials, puddles (solid only when wet) and the HUD hint.
+- `DestructibleProp` (layer 5) swaps to the pre-fractured `_broken` model when a kart hits it above its break speed; debris is capped and fades after 6 s.
+- `race_scene.gd --track=farm|graybox` (default farm).

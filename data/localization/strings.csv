@@ -10,6 +10,7 @@ SURFACE_SAND,Sand,Sand
 SURFACE_ICE,Ice,Eis
 SURFACE_SNOW,Snow,Schnee
 SURFACE_WATER,Water,Wasser
+SURFACE_GRAVEL,Gravel,Schotter
 KART_DEFAULT,Mud Runner,Matsch-Flitzer
 DRIVER_DEFAULT,Rusty,Rusty
 ITEM_MUD_BOMB,Mud Bomb,Schlammbombe
@@ -98,3 +99,7 @@ HUD_ROCKET_START,ROCKET START!,RAKETENSTART!
 HUD_WHEELSPIN,WHEELSPIN!,DURCHDREHENDE RÄDER!
 HUD_FINISHED,FINISHED - PLACE,ZIEL - PLATZ
 HUD_NITRO,NITRO,NITRO
+WEATHER_SUNNY,Sunny skies!,Sonnenschein!
+WEATHER_CLOUDY,Clouds are rolling in...,Wolken ziehen auf...
+WEATHER_RAIN,Rain is coming! The track gets muddy!,Regen kommt! Die Strecke wird matschig!
+WEATHER_STORM,STORM! Hold on tight!,GEWITTER! Festhalten!
