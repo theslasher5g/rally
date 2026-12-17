@@ -103,3 +103,54 @@ WEATHER_SUNNY,Sunny skies!,Sonnenschein!
 WEATHER_CLOUDY,Clouds are rolling in...,Wolken ziehen auf...
 WEATHER_RAIN,Rain is coming! The track gets muddy!,Regen kommt! Die Strecke wird matschig!
 WEATHER_STORM,STORM! Hold on tight!,GEWITTER! Festhalten!
+PART_TIRES_DEFAULT,Standard Tires,Standardreifen
+PART_TIRES_OFFROAD,Offroad Tires,Geländereifen
+PART_TIRES_SLICK,Slick Tires,Slicks
+PART_TIRES_DRIFT,Drift Tires,Drift-Reifen
+PART_TIRES_SPIKED,Spiked Tires,Spikes-Reifen
+PART_SPOILER_DEFAULT,Standard Spoiler,Standard-Spoiler
+PART_SPOILER_WING,Racing Wing,Renn-Flügel
+PART_SPOILER_GLIDER,Glider,Gleiter
+PART_SPOILER_TURBO,Turbo Fin,Turbo-Flosse
+PART_SPOILER_ROCKET,Rocket Wing,Raketen-Flügel
+PART_PAINT_DEFAULT,Cream,Creme
+PART_PAINT_RED,Tomato Red,Tomatenrot
+PART_PAINT_BLUE,Splash Blue,Spritzblau
+PART_PAINT_YELLOW,Banana Yellow,Bananengelb
+PART_PAINT_CAMO,Swamp Camo,Sumpf-Tarnung
+PART_PAINT_GOLD,Golden Champion,Goldener Champion
+PART_STICKER_CHECKER,Checkerboard,Karomuster
+PART_STICKER_FLAME,Flames,Flammen
+PART_STICKER_STAR,Star,Stern
+PART_STICKER_SKULL,Skull,Totenkopf
+PART_HORN_DEFAULT,Beep,Hupe
+PART_HORN_COW,Moo,Muh-Kuh
+PART_HORN_CLOWN,Clown Honk,Clown-Tröte
+PART_HORN_TRUMPET,Victory Trumpet,Siegestrompete
+PART_POSE_DEFAULT,Thumbs Up,Daumen hoch
+PART_POSE_FIST,Fist Pump,Faustpumpe
+PART_POSE_DANCE,Mud Dance,Matsch-Tanz
+PART_POSE_FLEX,Flex,Muskelprotz
+PART_MODE_MIRROR,Mirror Mode,Spiegel-Modus
+KART_BUGGY,Dune Buggy,Dünen-Buggy
+KART_TRUCK,Mud Monster,Matsch-Monster
+SELECT_GARAGE,Garage,Garage
+SELECT_LEVEL,Lv,Lv
+GARAGE_TITLE,Garage,Garage
+GARAGE_TIRES,Tires,Reifen
+GARAGE_SPOILER,Spoiler / Glider,Spoiler / Gleiter
+GARAGE_PAINT,Paint,Lackierung
+GARAGE_STICKER,Sticker,Aufkleber
+GARAGE_HORN,Horn,Hupe
+GARAGE_POSE,Victory pose,Siegerpose
+GARAGE_EQUIP,Equip,Ausrüsten
+GARAGE_EQUIPPED,Equipped,Ausgerüstet
+GARAGE_NEED_LEVEL,Reach level %d,Erreiche Level %d
+GARAGE_NONE,None,Keiner
+GARAGE_HINT,Every part has trade-offs. Nothing is pay-to-win.,Jedes Teil hat Vor- und Nachteile. Nichts ist Pay-to-win.
+REWARD_TITLE,RACE REWARDS,RENNBELOHNUNG
+REWARD_COINS,Coins,Münzen
+REWARD_XP,XP,XP
+REWARD_LEVEL_UP,LEVEL UP! Level %d,LEVEL UP! Level %d
+REWARD_UNLOCKED,New unlock,Neu freigeschaltet
+REWARD_CONTINUE,Press any key to continue,Beliebige Taste drücken

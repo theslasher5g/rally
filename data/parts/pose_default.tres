@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="PartData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/part_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"pose_default"
+display_key = "PART_POSE_DEFAULT"
+slot = "pose"

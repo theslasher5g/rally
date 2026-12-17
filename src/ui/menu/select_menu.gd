@@ -127,6 +127,7 @@ func _build(root: Control) -> void:
 
 	_go_button = make_button("SELECT_START", _on_go, 640)
 	col.add_child(_go_button)
+	col.add_child(make_button("SELECT_GARAGE", func() -> void: go(GARAGE_MENU), 640))
 	col.add_child(make_button("MENU_BACK", _on_back, 640))
 
 	_refresh()
@@ -159,7 +160,8 @@ func _refresh() -> void:
 		_status.text = tr("SELECT_NO_DATA")
 		_go_button.disabled = true
 		return
-	_coins_label.text = "%s: %d" % [tr("SELECT_COINS"), int(SaveManager.data["coins"])]
+	_coins_label.text = "%s %d   %s: %d" % [tr("SELECT_LEVEL"), int(SaveManager.data["level"]),
+			tr("SELECT_COINS"), int(SaveManager.data["coins"])]
 	_driver_spinner.choices = _driver_labels()
 	_driver_spinner.index = _driver_index
 	_kart_spinner.choices = _kart_labels()

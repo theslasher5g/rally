@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="KartStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/kart_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"kart_buggy"
+display_key = "KART_BUGGY"
+top_speed = 36.0
+acceleration = 22.0
+mass = 0.8
+handling = 1.2
+grip = 0.9
+drift_boost = 1.1
+model_id = "buggy"
+unlock_cost = 300

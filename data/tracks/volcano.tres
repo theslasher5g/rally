@@ -9,3 +9,4 @@ display_key = "TRACK_VOLCANO"
 track_asset_id = "volcano"
 twist_key = "TWIST_VOLCANO"
 music_track = "volcano"
+unlock_level = 6

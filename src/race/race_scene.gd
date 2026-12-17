@@ -49,7 +49,7 @@ func _ready() -> void:
 	add_child(race)
 	race.setup(path, _laps)
 
-	var stats: KartStats = load("res://data/karts/kart_default.tres")
+	var stats: KartStats = KartBuild.from_save(SaveManager.data)
 	for slot in KART_COUNT:
 		var kart := KartBody.new()
 		kart.name = "Kart%d" % slot
@@ -167,7 +167,9 @@ func _process(delta: float) -> void:
 			get_tree().quit()
 
 
-func _on_race_finished(_kart_id: int, _place: int) -> void:
+func _on_race_finished(kart_id: int, place: int) -> void:
+	if player != null and kart_id == player.kart_id and not _autorace:
+		_award_player(place)
 	if _quit_on_finish and race.state != RaceManager.State.COUNTDOWN and _end_timer < 0.0:
 		# Wait until everybody is done (or the grace timer closes the race).
 		var all := true
@@ -178,6 +180,16 @@ func _on_race_finished(_kart_id: int, _place: int) -> void:
 			_end_timer = 0.5
 		else:
 			get_tree().create_timer(0.5).timeout.connect(_check_finish_later)
+
+
+## Pays out coins and XP for the human player and shows the reward overlay.
+func _award_player(place: int) -> void:
+	var reward := Progression.race_reward(place, race.racers.size(), player.coins)
+	var summary := Progression.apply_reward(SaveManager.data, reward, place, UnlockCatalog.entries())
+	summary["total_xp"] = int(SaveManager.data["xp"])
+	SaveManager.save_game()
+	get_tree().create_timer(2.5).timeout.connect(func() -> void:
+		add_child(RewardPanel.new(summary)))
 
 
 func _check_finish_later() -> void:

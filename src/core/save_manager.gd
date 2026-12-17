@@ -2,7 +2,7 @@ extends Node
 ## Versioned local save data (progression, unlocks, stats) with optional Steam Cloud sync.
 ## File: user://save.json. Steam Cloud syncs the same file when Steam is available.
 
-const SAVE_VERSION := 1
+const SAVE_VERSION := 2
 const SAVE_PATH := "user://save.json"
 const CLOUD_FILE_NAME := "save.json"
 
@@ -23,10 +23,25 @@ static func default_data() -> Dictionary:
 			"drivers": ["driver_default"],
 			"karts": ["kart_default"],
 			"tires": ["tires_default"],
-			"tracks": [],
-			"cups": [],
+			"tracks": ["farm"],
+			"cups": ["cup_mud"],
+			"spoilers": ["spoiler_default"],
+			"paints": ["paint_default"],
+			"stickers": [],
+			"horns": ["horn_default"],
+			"poses": ["pose_default"],
+			"modes": [],
 		},
 		"selected": {"driver": "driver_default", "kart": "kart_default"},
+		# Equipped kart parts and cosmetics (ids from data/parts). "" = nothing equipped.
+		"equipped": {
+			"tires": "tires_default",
+			"spoiler": "spoiler_default",
+			"paint": "paint_default",
+			"sticker": "",
+			"horn": "horn_default",
+			"pose": "pose_default",
+		},
 		"stats": {"races": 0, "wins": 0, "distance_m": 0.0},
 		"best_times": {},
 		"achievements": [],
@@ -60,8 +75,17 @@ func save_game() -> bool:
 static func migrate(raw: Dictionary) -> Dictionary:
 	var out := default_data()
 	var version: int = int(raw.get("version", 0))
-	# if version < 2: ... add migration steps for future versions here.
+	# v1 -> v2: new unlock categories and "equipped" come from the defaults via _merge.
+	var defaults := default_data()["unlocked"] as Dictionary
 	_merge(out, raw)
+	# Defaults must always stay unlocked, even if an older file stored a shorter list.
+	for category: String in defaults:
+		var list: Array = out["unlocked"].get(category, [])
+		for id: Variant in defaults[category]:
+			if not list.has(id):
+				list.append(id)
+		out["unlocked"][category] = list
+	out["level"] = Progression.level_for_xp(int(out["xp"]))
 	out["version"] = SAVE_VERSION
 	if version > SAVE_VERSION:
 		push_warning("Save file is from a newer game version (%d)." % version)
@@ -78,6 +102,15 @@ static func _merge(target: Dictionary, source: Dictionary) -> void:
 
 func add_coins(amount: int) -> void:
 	data["coins"] = maxi(0, int(data["coins"]) + amount)
+
+
+## Equips a part/cosmetic id in a slot ("tires", "spoiler", "paint", "sticker", "horn", "pose").
+func equip(slot: String, id: String) -> void:
+	data["equipped"][slot] = id
+
+
+func equipped(slot: String) -> String:
+	return str(data["equipped"].get(slot, ""))
 
 
 func unlock(category: String, id: String) -> bool:

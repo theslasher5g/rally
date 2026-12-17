@@ -52,3 +52,12 @@ Host-authoritative. Kart physics will run in a deterministic fixed-step function
 - `Weather` holds the pure rules (seeded lap schedule, wetness stepping, blending a surface towards mud). `SurfaceRegistry.set_wetness` applies the wetness to every collider surface, so grip, speed, drag, drift and dirt follow the rain. `WeatherTwist` is the reusable node: sky/sun/fog, rain particles, wet materials, puddles (solid only when wet) and the HUD hint.
 - `DestructibleProp` (layer 5) swaps to the pre-fractured `_broken` model when a kart hits it above its break speed; debris is capped and fades after 6 s.
 - `race_scene.gd --track=farm|graybox` (default farm).
+
+## Progression (save v2)
+
+- `Progression` (src/core/progression.gd): pure XP curve, race rewards, level rewards. Works on the save dictionary.
+- `UnlockCatalog`: scans `data/{drivers,karts,tracks,cups,parts}`. Rule per entry: cost 0/level 0 = default; cost 0/level N = free at level N; cost C = buyable (from level N if set).
+- `PartData` (data/parts): tires, spoiler, paint, sticker, horn, pose, mode. Performance parts must sum to ~0 (tested): no pay-to-win, no lootboxes.
+- `KartBuild`: body (`KartStats`) + tires + spoiler -> race stats. Drivers have no stats (cosmetic only).
+- `SaveManager` v2 adds `equipped`, new unlock categories; `migrate()` keeps v1 progress.
+- UI: `GarageMenu` (select menu -> Garage), `RewardPanel` after each race.

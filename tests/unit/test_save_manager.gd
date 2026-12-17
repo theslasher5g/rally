@@ -36,3 +36,10 @@ func test_coins_never_negative() -> void:
 	sm.add_coins(50)
 	sm.add_coins(-500)
 	assert_eq(sm.data["coins"], 0)
+
+
+func test_equip_stores_slot() -> void:
+	var sm: Node = autofree(load("res://src/core/save_manager.gd").new())
+	sm.data = SaveScript.default_data()
+	sm.equip("paint", "paint_red")
+	assert_eq(sm.equipped("paint"), "paint_red")

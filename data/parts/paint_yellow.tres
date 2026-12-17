@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="PartData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/part_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"paint_yellow"
+display_key = "PART_PAINT_YELLOW"
+slot = "paint"
+color = Color(0.98, 0.85, 0.15, 1)
+unlock_cost = 100
