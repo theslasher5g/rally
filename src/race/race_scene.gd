@@ -201,6 +201,9 @@ func _ready() -> void:
 		hud.race = race
 		hud.kart = player
 		add_child(hud)
+		var subtitles := Subtitles.new()
+		subtitles.name = "Subtitles"
+		add_child(subtitles)
 
 	var audio := RaceAudio.new()
 	audio.name = "RaceAudio"

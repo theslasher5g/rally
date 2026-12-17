@@ -159,7 +159,7 @@ func _update_item(r: RaceManager.Racer) -> void:
 func _update_nitro() -> void:
 	var f := kart.nitro.fraction()
 	_nitro_bar.size.x = 492.0 * f
-	_nitro_bar.color = Color(1.0, 0.6, 0.1) if kart.nitro.burning else Color(0.2, 0.6, 1.0)
+	_nitro_bar.color = Accessibility.nitro_color(kart.nitro.burning)
 	for i in 3:
 		var lit := kart.drift.active and kart.drift.level > i
 		_drift_pips[i].color = DriftSystem.spark_color(i + 1) if lit else Color(0, 0, 0, 0.45)

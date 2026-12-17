@@ -160,7 +160,9 @@ func _make_popup_node(word: StringName) -> Control:
 	# Generated fallback: bold outlined lettering.
 	var style: Array = WORD_STYLE.get(word, [String(word).to_upper() + "!", Color.WHITE, Color.BLACK])
 	var label := Label.new()
-	label.text = style[0]
+	var word_key := "WORD_" + String(word).to_upper()
+	var word_text := TranslationServer.translate(word_key)
+	label.text = style[0] if word_text == word_key else word_text
 	label.add_theme_font_size_override(&"font_size", 110)
 	label.add_theme_color_override(&"font_color", style[1])
 	label.add_theme_color_override(&"font_outline_color", style[2])

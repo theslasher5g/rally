@@ -81,11 +81,7 @@ func _update_particles() -> void:
 		var on := kart.wheel_contact[wheel] and speed > SPRAY_MIN_SPEED and _surface_sprays(s)
 		_sprays[k].apply_surface(s.id)
 		_sprays[k].set_state(on, s.dirt_color, intensity)
-	var spark_color := Color.WHITE
-	match kart.drift.level:
-		1: spark_color = Color(0.4, 0.7, 1.0)
-		2: spark_color = Color(1.0, 0.65, 0.2)
-		3: spark_color = Color(0.85, 0.4, 1.0)
+	var spark_color := DriftSystem.spark_color(kart.drift.level)
 	var sparking := kart.drift.active and kart.drift.level > 0
 	for sp in _sparks:
 		sp.set_state(sparking, spark_color, 1.0)

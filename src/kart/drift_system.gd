@@ -64,7 +64,7 @@ static func boost_time_for_level(lvl: int) -> float:
 
 
 static func spark_color(lvl: int) -> Color:
-	return COLORS[clampi(lvl, 0, COLORS.size() - 1)]
+	return Accessibility.drift_color(lvl)
 
 
 func _reset() -> void:
