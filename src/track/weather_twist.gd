@@ -15,6 +15,8 @@ var weather_seed := 4242
 var current: Weather.Kind = Weather.Kind.SUNNY
 var wetness := 0.0
 var lap := 1
+## Debug: when true the lap schedule is ignored (see `force_weather`).
+var forced := false
 
 var _race: RaceManager
 var _laps := 3
@@ -89,7 +91,7 @@ func _physics_process(delta: float) -> void:
 	if _race == null:
 		return
 	var new_lap := _leader_lap()
-	if new_lap != lap or _schedule.is_empty():
+	if not forced and (new_lap != lap or _schedule.is_empty()):
 		lap = new_lap
 		_set_weather(_schedule[clampi(lap - 1, 0, _schedule.size() - 1)])
 	wetness = Weather.step_wetness(wetness, current, delta)
@@ -102,6 +104,12 @@ func _physics_process(delta: float) -> void:
 		_hint.visible = _hint_time > 0.0
 	if _rain != null and _follow != null and is_instance_valid(_follow):
 		_rain.global_position = _follow.global_position + Vector3.UP * RAIN_HEIGHT
+
+
+## Debug: pins the weather to `kind` until the end of the race.
+func force_weather(kind: Weather.Kind) -> void:
+	forced = true
+	_set_weather(kind)
 
 
 func _leader_lap() -> int:

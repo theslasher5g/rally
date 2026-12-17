@@ -260,6 +260,30 @@ func _process(delta: float) -> void:
 			_dispatch(p["peer"], p["method"], p["data"])
 
 
+## Connection quality for the debug network overlay: {"rtt_ms", "loss_pct"} (-1 = unknown).
+## Host: average over all clients. Only ENet peers report statistics.
+func net_stats() -> Dictionary:
+	var out := {"rtt_ms": -1.0, "loss_pct": -1.0}
+	var peer := multiplayer.multiplayer_peer as ENetMultiplayerPeer
+	if peer == null or peer.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
+		return out
+	var ids: PackedInt32Array = multiplayer.get_peers() if is_host() else PackedInt32Array([1])
+	var rtt := 0.0
+	var loss := 0.0
+	var n := 0
+	for id in ids:
+		var pp := peer.get_peer(id)
+		if pp == null:
+			continue
+		rtt += pp.get_statistic(ENetPacketPeer.PEER_ROUND_TRIP_TIME)
+		loss += pp.get_statistic(ENetPacketPeer.PEER_PACKET_LOSS) / float(ENetPacketPeer.PACKET_LOSS_SCALE) * 100.0
+		n += 1
+	if n > 0:
+		out["rtt_ms"] = rtt / n
+		out["loss_pct"] = loss / n
+	return out
+
+
 func _dispatch(peer_id: int, method: StringName, data: PackedByteArray) -> void:
 	if not is_online() or multiplayer.multiplayer_peer == null:
 		return
