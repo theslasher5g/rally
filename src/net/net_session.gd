@@ -9,6 +9,8 @@ signal connection_succeeded
 signal connection_failed(reason: String)
 signal session_closed
 signal race_starting(config: Dictionary)
+signal pickups_received(data: PackedByteArray)
+signal battle_received(data: PackedByteArray)
 
 enum Mode { OFFLINE, HOST, CLIENT }
 
@@ -197,7 +199,7 @@ func all_ready() -> bool:
 # --- Race start ---
 
 ## Builds the race config: one entry per human with their grid slot. Pure, so it is testable.
-static func build_config(roster_data: Dictionary, seed_value: int, laps: int, track: String, mirror := false, driver_bonuses := false) -> Dictionary:
+static func build_config(roster_data: Dictionary, seed_value: int, laps: int, track: String, mirror := false, driver_bonuses := false, game_mode := GameMode.Kind.SINGLE_RACE) -> Dictionary:
 	var humans: Array = []
 	var ids := roster_data.keys()
 	ids.sort()
@@ -210,7 +212,7 @@ static func build_config(roster_data: Dictionary, seed_value: int, laps: int, tr
 			humans.append({"peer": id, "local": li, "name": str(roster_data[id]["name"]),
 				"slot": slot, "kart_id": kart_id_for_slot(slot), "driver": str(roster_data[id].get("driver", ""))})
 			next += 1
-	return {"seed": seed_value, "laps": laps, "track": track, "mirror": mirror, "driver_bonuses": driver_bonuses, "humans": humans}
+	return {"seed": seed_value, "laps": laps, "track": track, "mirror": mirror, "driver_bonuses": driver_bonuses, "mode": int(game_mode), "humans": humans}
 
 
 ## Same mapping as the offline race scene (slot 5 is kart 0).
@@ -218,10 +220,10 @@ static func kart_id_for_slot(slot: int) -> int:
 	return 0 if slot == 5 else (slot + 1 if slot < 5 else slot)
 
 
-func start_race(laps := 3, track := "farm", mirror := false, driver_bonuses := false) -> void:
+func start_race(laps := 3, track := "farm", mirror := false, driver_bonuses := false, game_mode := GameMode.Kind.SINGLE_RACE) -> void:
 	if not is_host():
 		return
-	var cfg := build_config(roster, int(Time.get_unix_time_from_system()), laps, track, mirror, driver_bonuses)
+	var cfg := build_config(roster, int(Time.get_unix_time_from_system()), laps, track, mirror, driver_bonuses, game_mode)
 	_cl_start.rpc(cfg)
 	_begin_race(cfg)
 
@@ -287,6 +289,18 @@ func net_snapshot(data: PackedByteArray) -> void:
 @rpc("authority", "call_remote", "unreliable_ordered")
 func net_projectiles(data: PackedByteArray) -> void:
 	projectiles_received.emit(data)
+
+
+## Host -> clients: collected state of item boxes and coins.
+@rpc("authority", "call_remote", "unreliable_ordered")
+func net_pickups(data: PackedByteArray) -> void:
+	pickups_received.emit(data)
+
+
+## Host -> clients: battle state (time, balloons, flags, team score).
+@rpc("authority", "call_remote", "unreliable_ordered")
+func net_battle(data: PackedByteArray) -> void:
+	battle_received.emit(data)
 
 
 ## Host -> clients: race events (item received/used, hits ...) re-emitted on the EventBus.

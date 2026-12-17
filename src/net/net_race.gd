@@ -11,11 +11,14 @@ extends Node
 ## The own kart is reconciled against the host state at the acknowledged input tick.
 
 const SNAPSHOT_EVERY := 2          # physics ticks between snapshots (60 / 2 = 30 Hz)
+const PICKUP_EVERY := 4             # 15 Hz
+const BATTLE_EVERY := 6             # 10 Hz
 const INPUT_REDUNDANCY := 4        # commands per packet, covers lost packets
 const FORWARDED_EVENTS: Array[StringName] = [&"item_received", &"item_used", &"kart_hit", &"kart_respawned",
 		&"item_effect_started"]
 
 var race: RaceManager
+var battle: BattleMode                   # set before setup() in battle modes
 var karts: Dictionary = {}               # kart_id -> KartBody
 var local_ids: Array[int] = []           # karts controlled on this machine
 var remote_owner: Dictionary = {}        # host only: kart_id -> peer id
@@ -54,6 +57,10 @@ func setup(race_manager: RaceManager, kart_map: Dictionary, local: Array[int], o
 		race.set_physics_process(false)
 		net.snapshot_received.connect(_on_snapshot)
 		net.projectiles_received.connect(_on_projectiles)
+		net.pickups_received.connect(_on_pickups)
+		net.battle_received.connect(_on_battle)
+		for pk in race.pickups:
+			pk.net_driven = true
 		net.event_received.connect(_on_event)
 		for id in karts:
 			if not local_ids.has(id):
@@ -85,6 +92,10 @@ func _host_step() -> void:
 	if tick % SNAPSHOT_EVERY == 0:
 		NetSession.send_unreliable(0, &"net_snapshot", NetCodec.encode_snapshot(_build_snapshot()))
 		NetSession.send_unreliable(0, &"net_projectiles", NetCodec.encode_projectiles(_build_projectiles()))
+	if tick % PICKUP_EVERY == 0 and not race.pickups.is_empty():
+		NetSession.send_unreliable(0, &"net_pickups", NetCodec.encode_pickups(race.pickups))
+	if battle != null and tick % BATTLE_EVERY == 0:
+		NetSession.send_unreliable(0, &"net_battle", battle.net_encode())
 
 
 func _build_snapshot() -> NetCodec.Snapshot:
@@ -251,6 +262,15 @@ func _reconcile(kart: KartBody, ks: NetCodec.KartState) -> void:
 		kart.global_transform = xf
 		kart.linear_velocity += dvel
 	rec.shift_history(dpos, dvel)
+
+
+func _on_pickups(data: PackedByteArray) -> void:
+	NetCodec.apply_pickups(data, race.pickups)
+
+
+func _on_battle(data: PackedByteArray) -> void:
+	if battle != null:
+		battle.net_apply(data)
 
 
 func _on_event(kind: StringName, kart_id: int, arg: StringName) -> void:

@@ -123,3 +123,28 @@ func test_build_config_assigns_slots() -> void:
 	for h in cfg["humans"]:
 		slots[h["slot"]] = true
 	assert_eq(slots.size(), 3, "unique slots")
+
+
+func test_build_config_carries_mode() -> void:
+	var roster := {1: {"name": "A", "locals": 1, "ready": true}}
+	var cfg := NetSession.build_config(roster, 1, 999, "arena", false, false, GameMode.Kind.BATTLE_CTF)
+	assert_eq(cfg["mode"], int(GameMode.Kind.BATTLE_CTF))
+
+
+func test_pickup_bits_roundtrip() -> void:
+	var list: Array[Pickup] = []
+	for i in 11:
+		list.append(Pickup.make(Pickup.Kind.ITEM_BOX, Vector3.ZERO))
+	list[0].collect()
+	list[9].collect()
+	var bytes := NetCodec.encode_pickups(list)
+	assert_eq(bytes.size(), 2)
+	var copy: Array[Pickup] = []
+	for i in 11:
+		copy.append(Pickup.make(Pickup.Kind.ITEM_BOX, Vector3.ZERO))
+	NetCodec.apply_pickups(bytes, copy)
+	assert_false(copy[0].active)
+	assert_true(copy[1].active)
+	assert_false(copy[9].active)
+	for p in list + copy:
+		p.free()
