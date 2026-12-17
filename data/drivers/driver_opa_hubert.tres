@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="DriverData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/driver_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"opa_hubert"
+display_key = "DRIVER_OPA_HUBERT"
+char_id = "opa_hubert"
+unlock_cost = 600
+voice_set = &"hubert"
+horn_set = &"hubert"
+gags = Array[StringName]([&"speech_overtake", &"sleep_when_leading"])

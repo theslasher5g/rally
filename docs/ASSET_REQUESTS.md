@@ -56,7 +56,7 @@ Living list of every asset the game needs. Hand this file 1:1 to the asset artis
 
 ### Character
 
-Drivers are purely cosmetic: they have no stats or abilities (see `docs/GAME_DESIGN.md`), so the briefs describe looks and personality only.
+Drivers are cosmetic (looks, gags, voice). Only a tiny optional passive (max +-3 %, off by default) exists, see `docs/GAME_DESIGN.md`. The briefs describe looks and personality.
 
 | ID | Path | Format | Size | Style / notes | Prio | Status |
 |---|---|---|---|---|---|---|
@@ -84,6 +84,22 @@ Drivers are purely cosmetic: they have no stats or abilities (see `docs/GAME_DES
 | frosty | `/assets/characters/frosty/char_frosty.glb` | GLB, max 8k tris | — | Cheerful ice-fisher in parka. Comic proportions (big head), seated pose in kart with hands on steering wheel + 3 poses: idle, win, lose (animations in GLB). | P2 | requested |
 | frosty | `/assets/characters/frosty/char_frosty_portrait.png` | PNG transparent | 512x512 | Portrait of frosty, comic ink outline, expressive face. | P2 | requested |
 | frosty | `/assets/characters/frosty/char_frosty_icon.png` | PNG transparent | 128x128 | Round head icon of frosty for HUD/minimap. | P2 | requested |
+| bolt_9000 | `/assets/characters/bolt_9000/char_bolt_9000.glb` | GLB, max 8k tris | — | Bolt-9000: Clunky workshop robot built from scrap parts, slightly rusty, flashlight eyes. Gags (animation `gag_*` + nodes): `Bolt Eyes` with `Eyes_Arrow` (eyes turn into arrows on boost), `OilDrip` (drips oil when hit), `EarPipe_L`/`EarPipe_R` (smoke on water item). Comic proportions (big head), seated pose in kart + animations `idle`, `win`, `lose`, `gag_*`. | P1 | requested |
+| bolt_9000 | `/assets/characters/bolt_9000/char_bolt_9000_portrait.png` | PNG transparent | 512x512 | Portrait of bolt_9000, comic ink outline, expressive face. | P1 | requested |
+| bolt_9000 | `/assets/characters/bolt_9000/char_bolt_9000_icon.png` | PNG transparent | 128x128 | Round head icon of bolt_9000 for HUD/minimap. | P1 | requested |
+| schnitzel_sue | `/assets/characters/schnitzel_sue/char_schnitzel_sue.glb` | GLB, max 8k tris | — | Schnitzel Sue: Stocky rally pig with aviator goggles and helmet, curly tail, confident. Nodes: `Sue Tail` (whirls in drift), `MudTub` (podium mud bath; win pose). Comic proportions (big head), seated pose in kart + animations `idle`, `win`, `lose`, `gag_*`. | P1 | requested |
+| schnitzel_sue | `/assets/characters/schnitzel_sue/char_schnitzel_sue_portrait.png` | PNG transparent | 512x512 | Portrait of schnitzel_sue, comic ink outline, expressive face. | P1 | requested |
+| schnitzel_sue | `/assets/characters/schnitzel_sue/char_schnitzel_sue_icon.png` | PNG transparent | 128x128 | Round head icon of schnitzel_sue for HUD/minimap. | P1 | requested |
+| opa_hubert | `/assets/characters/opa_hubert/char_opa_hubert.glb` | GLB, max 8k tris | — | Grandpa Hubert: Gnarled old farmer with flat cap, rubber boots and moustache; combine-harvester look on the kart. Node: `Hubert Horn` (honks constantly). Extra file: `deco_opa_hubert_combine.glb` (kart deco). Falls asleep briefly when leading (`gag_sleep`). Comic proportions (big head), seated pose in kart + animations `idle`, `win`, `lose`, `gag_*`. | P1 | requested |
+| opa_hubert | `/assets/characters/opa_hubert/char_opa_hubert_portrait.png` | PNG transparent | 512x512 | Portrait of opa_hubert, comic ink outline, expressive face. | P1 | requested |
+| opa_hubert | `/assets/characters/opa_hubert/char_opa_hubert_icon.png` | PNG transparent | 128x128 | Round head icon of opa_hubert for HUD/minimap. | P1 | requested |
+| captain_kiesel | `/assets/characters/captain_kiesel/char_captain_kiesel.glb` | GLB, max 8k tris | — | Captain Kiesel: Good-natured quarry giant of gravel and rock with hi-vis vest, hard hat and moustache. Nodes: `Kiesel Pebble_01`..`Kiesel Pebble_10` (pebbles crumble on hits and are picked up again). Extra file: `prop_kiesel_pebble.glb`. Comic proportions (big head), seated pose in kart + animations `idle`, `win`, `lose`, `gag_*`. | P1 | requested |
+| captain_kiesel | `/assets/characters/captain_kiesel/char_captain_kiesel_portrait.png` | PNG transparent | 512x512 | Portrait of captain_kiesel, comic ink outline, expressive face. | P1 | requested |
+| captain_kiesel | `/assets/characters/captain_kiesel/char_captain_kiesel_icon.png` | PNG transparent | 128x128 | Round head icon of captain_kiesel for HUD/minimap. | P1 | requested |
+| mia_matschbaum | `/assets/characters/mia_matschbaum/char_mia_matschbaum.glb` | GLB, max 8k tris | — | Mia Mudtree: Hyperactive forest ranger with pigtails, squirrel co-driver, kart decorated with branches. Nodes: `Mia Squirrel` (throws nuts as deco particles), `Rope` (squirrel pulls the kart free when stuck). Extra files: `deco_mia_branches.glb`, `prop_mia_nut.glb`. Comic proportions (big head), seated pose in kart + animations `idle`, `win`, `lose`, `gag_*`. | P1 | requested |
+| mia_matschbaum | `/assets/characters/mia_matschbaum/char_mia_matschbaum_portrait.png` | PNG transparent | 512x512 | Portrait of mia_matschbaum, comic ink outline, expressive face. | P1 | requested |
+| mia_matschbaum | `/assets/characters/mia_matschbaum/char_mia_matschbaum_icon.png` | PNG transparent | 128x128 | Round head icon of mia_matschbaum for HUD/minimap. | P1 | requested |
+| driver extras | `/assets/characters/<id>/deco_opa_hubert_combine.glb`, `deco_mia_branches.glb`, `prop_kiesel_pebble.glb`, `prop_mia_nut.glb` | GLB | — | Extra props named in the rows above. | P1 | requested |
 
 ### Track texture
 

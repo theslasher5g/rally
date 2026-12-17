@@ -10,6 +10,9 @@ const MODE_MENU := "res://scenes/menu/mode_menu.tscn"
 var active := false
 var mode: GameMode.Kind = GameMode.Kind.SINGLE_RACE
 var mirror := false
+## Lobby switch "Fahrer-Boni": driver passives (max +-3 %) apply only when true. Default OFF.
+## Deliberately not cleared by reset(); the lobby host syncs it to all peers.
+var driver_bonuses := false
 var cup: CupData
 var track: TrackData
 var track_index := 0
