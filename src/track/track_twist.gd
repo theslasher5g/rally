@@ -15,6 +15,8 @@ const HINT_SECONDS := 4.0
 var twist_id: StringName = &""
 var lap := 1
 var level := 0.0
+## Debug: >= 0 pins the twist level and ignores the lap schedule (see `force_level`).
+var forced_level := -1.0
 var wetness := 0.0
 ## Kart whose view is shown; its fog light item (`fx.fog` > 0) cuts the twist fog.
 var follow: KartBody
@@ -81,6 +83,8 @@ func _physics_process(delta: float) -> void:
 	if _race == null:
 		return
 	var new_lap := _leader_lap()
+	if forced_level >= 0.0:
+		new_lap = lap
 	if new_lap != lap:
 		lap = new_lap
 		var new_level := _levels[clampi(lap - 1, 0, _levels.size() - 1)]
@@ -99,6 +103,14 @@ func _physics_process(delta: float) -> void:
 		_hint_time -= delta
 		_hint.modulate.a = clampf(_hint_time, 0.0, 1.0)
 		_hint.visible = _hint_time > 0.0
+
+
+## Debug: pins the twist level (0 = calm, 1 = full effect).
+func force_level(value: float) -> void:
+	forced_level = clampf(value, 0.0, 1.0)
+	level = forced_level
+	_apply_level(false)
+	level_changed.emit(level, lap)
 
 
 func _leader_lap() -> int:

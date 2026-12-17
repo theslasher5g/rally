@@ -69,21 +69,6 @@ Drivers are cosmetic (looks, gags, voice). Only a tiny optional passive (max +-3
 | kodiak | `/assets/characters/kodiak/char_kodiak.glb` | GLB, max 8k tris | — | Huge bearded lumberjack. Comic proportions (big head), seated pose in kart with hands on steering wheel + 3 poses: idle, win, lose (animations in GLB). | P2 | delivered |
 | kodiak | `/assets/characters/kodiak/char_kodiak_portrait.png` | PNG transparent | 512x512 | Portrait of kodiak, comic ink outline, expressive face. | P2 | delivered |
 | kodiak | `/assets/characters/kodiak/char_kodiak_icon.png` | PNG transparent | 128x128 | Round head icon of kodiak for HUD/minimap. | P2 | delivered |
-| zippy | `/assets/characters/zippy/char_zippy.glb` | GLB, max 8k tris | — | Tiny hyperactive racer in oversized helmet. Comic proportions (big head), seated pose in kart with hands on steering wheel + 3 poses: idle, win, lose (animations in GLB). | P2 | requested |
-| zippy | `/assets/characters/zippy/char_zippy_portrait.png` | PNG transparent | 512x512 | Portrait of zippy, comic ink outline, expressive face. | P2 | requested |
-| zippy | `/assets/characters/zippy/char_zippy_icon.png` | PNG transparent | 128x128 | Round head icon of zippy for HUD/minimap. | P2 | requested |
-| nova | `/assets/characters/nova/char_nova.glb` | GLB, max 8k tris | — | Neon-city courier in futuristic jacket. Comic proportions (big head), seated pose in kart with hands on steering wheel + 3 poses: idle, win, lose (animations in GLB). | P2 | requested |
-| nova | `/assets/characters/nova/char_nova_portrait.png` | PNG transparent | 512x512 | Portrait of nova, comic ink outline, expressive face. | P2 | requested |
-| nova | `/assets/characters/nova/char_nova_icon.png` | PNG transparent | 128x128 | Round head icon of nova for HUD/minimap. | P2 | requested |
-| professor_gear | `/assets/characters/professor_gear/char_professor_gear.glb` | GLB, max 8k tris | — | Eccentric inventor, wild hair. Comic proportions (big head), seated pose in kart with hands on steering wheel + 3 poses: idle, win, lose (animations in GLB). | P2 | requested |
-| professor_gear | `/assets/characters/professor_gear/char_professor_gear_portrait.png` | PNG transparent | 512x512 | Portrait of professor_gear, comic ink outline, expressive face. | P2 | requested |
-| professor_gear | `/assets/characters/professor_gear/char_professor_gear_icon.png` | PNG transparent | 128x128 | Round head icon of professor_gear for HUD/minimap. | P2 | requested |
-| chief_tiki | `/assets/characters/chief_tiki/char_chief_tiki.glb` | GLB, max 8k tris | — | Jungle ruins guide with feather headdress. Comic proportions (big head), seated pose in kart with hands on steering wheel + 3 poses: idle, win, lose (animations in GLB). | P2 | requested |
-| chief_tiki | `/assets/characters/chief_tiki/char_chief_tiki_portrait.png` | PNG transparent | 512x512 | Portrait of chief_tiki, comic ink outline, expressive face. | P2 | requested |
-| chief_tiki | `/assets/characters/chief_tiki/char_chief_tiki_icon.png` | PNG transparent | 128x128 | Round head icon of chief_tiki for HUD/minimap. | P2 | requested |
-| frosty | `/assets/characters/frosty/char_frosty.glb` | GLB, max 8k tris | — | Cheerful ice-fisher in parka. Comic proportions (big head), seated pose in kart with hands on steering wheel + 3 poses: idle, win, lose (animations in GLB). | P2 | requested |
-| frosty | `/assets/characters/frosty/char_frosty_portrait.png` | PNG transparent | 512x512 | Portrait of frosty, comic ink outline, expressive face. | P2 | requested |
-| frosty | `/assets/characters/frosty/char_frosty_icon.png` | PNG transparent | 128x128 | Round head icon of frosty for HUD/minimap. | P2 | requested |
 | bolt_9000 | `/assets/characters/bolt_9000/char_bolt_9000.glb` | GLB, max 8k tris | — | Bolt-9000: Clunky workshop robot built from scrap parts, slightly rusty, flashlight eyes. Gags (animation `gag_*` + nodes): `Bolt Eyes` with `Eyes_Arrow` (eyes turn into arrows on boost), `OilDrip` (drips oil when hit), `EarPipe_L`/`EarPipe_R` (smoke on water item). Comic proportions (big head), seated pose in kart + animations `idle`, `win`, `lose`, `gag_*`. | P1 | requested |
 | bolt_9000 | `/assets/characters/bolt_9000/char_bolt_9000_portrait.png` | PNG transparent | 512x512 | Portrait of bolt_9000, comic ink outline, expressive face. | P1 | requested |
 | bolt_9000 | `/assets/characters/bolt_9000/char_bolt_9000_icon.png` | PNG transparent | 128x128 | Round head icon of bolt_9000 for HUD/minimap. | P1 | requested |
@@ -276,30 +261,30 @@ Full item list with categories, rarity and odds: `docs/GAME_DESIGN.md` (22 items
 
 | ID | Path | Format | Size | Style / notes | Prio | Status |
 |---|---|---|---|---|---|---|
-| engine_idle | `/assets/audio/sfx_engine_idle.ogg` | OGG Vorbis, 44.1 kHz | — | loopable engine idle. | P1 | requested |
-| engine_rev | `/assets/audio/sfx_engine_rev.ogg` | OGG Vorbis, 44.1 kHz | — | loopable engine at high rpm. | P1 | requested |
-| drift_loop | `/assets/audio/sfx_drift_loop.ogg` | OGG Vorbis, 44.1 kHz | — | tire squeal loop. | P1 | requested |
-| boost | `/assets/audio/sfx_boost.ogg` | OGG Vorbis, 44.1 kHz | — | boost whoosh. | P1 | requested |
-| mini_turbo | `/assets/audio/sfx_mini_turbo.ogg` | OGG Vorbis, 44.1 kHz | — | mini-turbo trigger. | P2 | requested |
-| item_pickup | `/assets/audio/sfx_item_pickup.ogg` | OGG Vorbis, 44.1 kHz | — | item box collected. | P2 | requested |
-| item_roulette | `/assets/audio/sfx_item_roulette.ogg` | OGG Vorbis, 44.1 kHz | — | item roulette tick. | P2 | requested |
-| hit | `/assets/audio/sfx_hit.ogg` | OGG Vorbis, 44.1 kHz | — | kart hit by item. | P1 | requested |
-| bump | `/assets/audio/sfx_bump.ogg` | OGG Vorbis, 44.1 kHz | — | kart-kart collision. | P2 | requested |
-| land | `/assets/audio/sfx_land.ogg` | OGG Vorbis, 44.1 kHz | — | landing thud. | P2 | requested |
-| splash | `/assets/audio/sfx_splash.ogg` | OGG Vorbis, 44.1 kHz | — | water splash. | P2 | requested |
-| mud_loop | `/assets/audio/sfx_mud_loop.ogg` | OGG Vorbis, 44.1 kHz | — | driving through mud loop. | P2 | requested |
-| sand_loop | `/assets/audio/sfx_sand_loop.ogg` | OGG Vorbis, 44.1 kHz | — | driving on sand loop. | P2 | requested |
-| gravel_loop | `/assets/audio/sfx_gravel_loop.ogg` | OGG Vorbis, 44.1 kHz | — | gravel loop. | P2 | requested |
-| asphalt_loop | `/assets/audio/sfx_asphalt_loop.ogg` | OGG Vorbis, 44.1 kHz | — | asphalt loop. | P2 | requested |
-| countdown_beep | `/assets/audio/sfx_countdown_beep.ogg` | OGG Vorbis, 44.1 kHz | — | countdown beep. | P2 | requested |
-| countdown_go | `/assets/audio/sfx_countdown_go.ogg` | OGG Vorbis, 44.1 kHz | — | countdown GO. | P2 | requested |
-| lap | `/assets/audio/sfx_lap.ogg` | OGG Vorbis, 44.1 kHz | — | lap completed. | P2 | requested |
-| win | `/assets/audio/sfx_win.ogg` | OGG Vorbis, 44.1 kHz | — | victory jingle. | P2 | requested |
-| ui_move | `/assets/audio/sfx_ui_move.ogg` | OGG Vorbis, 44.1 kHz | — | menu navigate. | P2 | requested |
-| ui_select | `/assets/audio/sfx_ui_select.ogg` | OGG Vorbis, 44.1 kHz | — | menu select. | P2 | requested |
-| ui_back | `/assets/audio/sfx_ui_back.ogg` | OGG Vorbis, 44.1 kHz | — | menu back. | P2 | requested |
-| crate_break | `/assets/audio/sfx_crate_break.ogg` | OGG Vorbis, 44.1 kHz | — | crate smash. | P2 | requested |
-| wash | `/assets/audio/sfx_wash.ogg` | OGG Vorbis, 44.1 kHz | — | water cannon wash. | P2 | requested |
+| engine_idle | `/assets/audio/sfx_engine_idle.ogg` | OGG Vorbis, 44.1 kHz | — | loopable engine idle. | P1 | delivered (synth) |
+| engine_rev | `/assets/audio/sfx_engine_rev.ogg` | OGG Vorbis, 44.1 kHz | — | loopable engine at high rpm. | P1 | delivered (synth) |
+| drift_loop | `/assets/audio/sfx_drift_loop.ogg` | OGG Vorbis, 44.1 kHz | — | tire squeal loop. | P1 | delivered (synth) |
+| boost | `/assets/audio/sfx_boost.ogg` | OGG Vorbis, 44.1 kHz | — | boost whoosh. | P1 | delivered (synth) |
+| mini_turbo | `/assets/audio/sfx_mini_turbo.ogg` | OGG Vorbis, 44.1 kHz | — | mini-turbo trigger. | P2 | delivered (synth) |
+| item_pickup | `/assets/audio/sfx_item_pickup.ogg` | OGG Vorbis, 44.1 kHz | — | item box collected. | P2 | delivered (synth) |
+| item_roulette | `/assets/audio/sfx_item_roulette.ogg` | OGG Vorbis, 44.1 kHz | — | item roulette tick. | P2 | delivered (synth) |
+| hit | `/assets/audio/sfx_hit.ogg` | OGG Vorbis, 44.1 kHz | — | kart hit by item. | P1 | delivered (synth) |
+| bump | `/assets/audio/sfx_bump.ogg` | OGG Vorbis, 44.1 kHz | — | kart-kart collision. | P2 | delivered (synth) |
+| land | `/assets/audio/sfx_land.ogg` | OGG Vorbis, 44.1 kHz | — | landing thud. | P2 | delivered (synth) |
+| splash | `/assets/audio/sfx_splash.ogg` | OGG Vorbis, 44.1 kHz | — | water splash. | P2 | delivered (synth) |
+| mud_loop | `/assets/audio/sfx_mud_loop.ogg` | OGG Vorbis, 44.1 kHz | — | driving through mud loop. | P2 | delivered (synth) |
+| sand_loop | `/assets/audio/sfx_sand_loop.ogg` | OGG Vorbis, 44.1 kHz | — | driving on sand loop. | P2 | delivered (synth) |
+| gravel_loop | `/assets/audio/sfx_gravel_loop.ogg` | OGG Vorbis, 44.1 kHz | — | gravel loop. | P2 | delivered (synth) |
+| asphalt_loop | `/assets/audio/sfx_asphalt_loop.ogg` | OGG Vorbis, 44.1 kHz | — | asphalt loop. | P2 | delivered (synth) |
+| countdown_beep | `/assets/audio/sfx_countdown_beep.ogg` | OGG Vorbis, 44.1 kHz | — | countdown beep. | P2 | delivered (synth) |
+| countdown_go | `/assets/audio/sfx_countdown_go.ogg` | OGG Vorbis, 44.1 kHz | — | countdown GO. | P2 | delivered (synth) |
+| lap | `/assets/audio/sfx_lap.ogg` | OGG Vorbis, 44.1 kHz | — | lap completed. | P2 | delivered (synth) |
+| win | `/assets/audio/sfx_win.ogg` | OGG Vorbis, 44.1 kHz | — | victory jingle. | P2 | delivered (synth) |
+| ui_move | `/assets/audio/sfx_ui_move.ogg` | OGG Vorbis, 44.1 kHz | — | menu navigate. | P2 | delivered (synth) |
+| ui_select | `/assets/audio/sfx_ui_select.ogg` | OGG Vorbis, 44.1 kHz | — | menu select. | P2 | delivered (synth) |
+| ui_back | `/assets/audio/sfx_ui_back.ogg` | OGG Vorbis, 44.1 kHz | — | menu back. | P2 | delivered (synth) |
+| crate_break | `/assets/audio/sfx_crate_break.ogg` | OGG Vorbis, 44.1 kHz | — | crate smash. | P2 | delivered (synth) |
+| wash | `/assets/audio/sfx_wash.ogg` | OGG Vorbis, 44.1 kHz | — | water cannon wash. | P2 | delivered (synth) |
 
 ### Audio music
 
@@ -485,6 +470,32 @@ Vehicles, items and characters are listed in their tables above. The tracks foll
 | ach_playtime_10h | `/assets/steam/achievements/ach_playtime_10h.png` + `ach_playtime_10h_off.png` | PNG | 256x256 | Dedicated: Play 10 hours in races. | P2 | requested |
 <!-- ACH_ICONS_END -->
 
+### Batch 5 additions (props catalogue, extra VFX/UI, cosmetics)
+
+Exact prop names per track are listed in `docs/` prompt batch 5 (project file `mudrush/chatgpt_asset_prompt_batch5_final.md`). Previously listed `prop_<track>_<name>.glb` rows stay valid. New entries:
+
+| ID | Path | Format | Size | Style / notes | Prio | Status |
+|---|---|---|---|---|---|---|
+| ui_xp_star | `/assets/ui/ui_xp_star.png` | PNG transparent | 256x256 | XP star icon. | P2 | requested |
+| ui_level_badge | `/assets/ui/ui_level_badge.png` | PNG transparent | 256x256 | Level badge with free field for the number. | P2 | requested |
+| ui_check | `/assets/ui/ui_check.png` | PNG transparent | 128x128 | Check mark. | P3 | requested |
+| ui_arrow_left | `/assets/ui/ui_arrow_left.png` | PNG transparent | 128x128 | Selection arrow left. | P3 | requested |
+| ui_arrow_right | `/assets/ui/ui_arrow_right.png` | PNG transparent | 128x128 | Selection arrow right. | P3 | requested |
+| ui_stat_bar | `/assets/ui/ui_stat_bar.png` | PNG transparent | 512x64 | Stat bar frame for the garage menu, inside free. | P3 | requested |
+| ui_rarity_glow | `/assets/ui/ui_rarity_glow.png` | PNG transparent | 256x256 | Neutral white soft frame glow, tinted in code. | P3 | requested |
+| ui_cup_trophy | `/assets/ui/ui_cup_trophy.png` | PNG transparent | 512x512 | Neutral gold trophy. | P3 | requested |
+| ui_cup_icons | `/assets/ui/ui_cup_icon_<mud|ice|sand|night>.png` | PNG transparent | 256x256 | Cup symbols. | P3 | requested |
+| font_title | `/assets/ui/fonts/font_title.ttf` | TTF | — | OFL comic display font with umlauts; plus `LICENSE_font_title.txt`. | P2 | requested |
+| font_body | `/assets/ui/fonts/font_body.ttf` | TTF | — | OFL rounded body font with umlauts (optional `font_body_bold.ttf`); plus `LICENSE_font_body.txt`. | P2 | requested |
+| extra_vfx | `/assets/vfx/vfx_<sand_puff|leaf_swirl|rain_streak|snowflake>_sheet.png` + `.json` | PNG sprite sheet | 2048x1024 or 2048x2048 | Optional ambience sheets. | P3 | requested |
+| extra_ono | `/assets/vfx/onomatopoeia/ono_<splosh|crunch|whack|zap>.png` | PNG transparent | 1024 wide | Optional lettering. | P3 | requested |
+| extra_decals | `/assets/decals/decal_<leaf_litter|snow_patch|skid_mark_wet>.png` | PNG transparent | 512x512 | Optional decals. | P3 | requested |
+| part_tires | `/assets/parts/part_tires_<default|offroad|slick|drift|spiked>.glb` | GLB, max 2k tris | — | Single wheel, origin at wheel centre, axis +X, dia ~0.5 m. | P3 | requested |
+| part_spoilers | `/assets/parts/part_spoiler_<default|wing|glider|turbo|rocket>.glb` | GLB, max 2k tris | — | Origin at rear mount, width ~1.2 m, neutral colours. | P3 | requested |
+| stickers | `/assets/parts/sticker_<checker|flame|star|skull>.png` | PNG transparent | 512x512 | Kart side stickers; optional lightning, mud_drop, number_1, wrench. | P3 | requested |
+| paint_jobs | `/assets/karts/<id>/kart_<id>_albedo_paint_<sunset|forest|ice>.png` | PNG | 2048x2048 | Alternative albedo, same UV as main texture. Optional. | P3 | requested |
+| win_poses | `/assets/characters/<id>/char_<id>.glb` | GLB animations | — | Extra animations `pose_fist`, `pose_dance`, `pose_flex` on all 8 drivers. | P3 | requested |
+
 ## M2: how assets are consumed (so the artist knows what shows up where)
 
 Everything below already renders with generated fallbacks; dropping the final file at the path is enough.
@@ -515,9 +526,9 @@ Audio is loaded by manifest name; until a file exists a generated placeholder to
 
 | ID | Path | Format | Size | Style / notes | Prio | Status |
 |---|---|---|---|---|---|---|
-| final_lap | `/assets/audio/sfx_final_lap.ogg` | OGG Vorbis, 44.1 kHz | — | Final-lap fanfare sting, ~1 s, urgent. | P2 | requested |
-| item_use | `/assets/audio/sfx_item_use.ogg` | OGG Vorbis, 44.1 kHz | — | Generic item use whoosh/launch, short. | P2 | requested |
-| coin | `/assets/audio/sfx_coin.ogg` | OGG Vorbis, 44.1 kHz | — | Coin pickup ping, very short. | P2 | requested |
+| final_lap | `/assets/audio/sfx_final_lap.ogg` | OGG Vorbis, 44.1 kHz | — | Final-lap fanfare sting, ~1 s, urgent. | P2 | delivered (synth) |
+| item_use | `/assets/audio/sfx_item_use.ogg` | OGG Vorbis, 44.1 kHz | — | Generic item use whoosh/launch, short. | P2 | delivered (synth) |
+| coin | `/assets/audio/sfx_coin.ogg` | OGG Vorbis, 44.1 kHz | — | Coin pickup ping, very short. | P2 | delivered (synth) |
 | voice_hit | `/assets/audio/voice_<driver>_hit_1.ogg` (1..3) | OGG Vorbis, 44.1 kHz | — | Per driver (default, bella, kodiak): comic yelp when hit. 3 variants. | P2 | requested |
 | voice_overtake | `/assets/audio/voice_<driver>_overtake_1.ogg` (1..3) | OGG Vorbis, 44.1 kHz | — | Triumphant shout after passing someone. | P2 | requested |
 | voice_overtaken | `/assets/audio/voice_<driver>_overtaken_1.ogg` (1..3) | OGG Vorbis, 44.1 kHz | — | Annoyed grunt when passed. | P3 | requested |
@@ -537,9 +548,9 @@ Notes: the existing engine, surface, drift, item, countdown, UI and `music_<trac
 | silo | `/assets/tracks/farm/prop_farm_silo.glb` | GLB, <3k tris | ~5x14x5 m | Metal silo, static. | P1 | requested |
 | tractor | `/assets/tracks/farm/prop_farm_tractor.glb` | GLB, <5k tris | ~2.4x2.6x4 m | Parked tractor, static decoration. | P2 | requested |
 | puddle decal | `/assets/decals/decal_puddle.png` | PNG alpha | 512x512 | Muddy puddle with reflection highlight, shown when it rains. | P2 | requested |
-| rain loop | `/assets/audio/sfx_rain_loop.ogg` | OGG, loopable | — | Rain on gravel, layered by intensity (light/storm). | P2 | requested |
-| thunder | `/assets/audio/sfx_thunder.ogg` | OGG | — | Distant thunder, storm laps. | P2 | requested |
-| prop break | `/assets/audio/sfx_prop_break.ogg` | OGG | — | Wood crack and straw thud for broken props (event `prop_break`). | P2 | requested |
+| rain loop | `/assets/audio/sfx_rain_loop.ogg` | OGG, loopable | — | Rain on gravel, layered by intensity (light/storm). | P2 | delivered (synth) |
+| thunder | `/assets/audio/sfx_thunder.ogg` | OGG | — | Distant thunder, storm laps. | P2 | delivered (synth) |
+| prop break | `/assets/audio/sfx_prop_break.ogg` | OGG | — | Wood crack and straw thud for broken props (event `prop_break`). | P2 | delivered (synth) |
 - Design canon: drivers have no abilities; five new vehicles (quad, buggy, bike, truck, coupe) replace the old buggy/truck/rocket requests; 22-item list with rarities (mini_tornado dropped, 13 new items); 12 tracks and 4 cups. Batch 4 above lists the new track assets. See `docs/GAME_DESIGN.md`.
 
 ### M5 tracks (batch 3/4 not delivered, graybox in use)

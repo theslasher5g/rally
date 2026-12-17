@@ -264,3 +264,22 @@ static func decode_projectiles(bytes: PackedByteArray) -> Array[ProjectileState]
 		p.yaw = b.get_float()
 		out.append(p)
 	return out
+
+
+# --- Pickups (item boxes and coins, host to clients) ---
+
+## One bit per pickup in `RaceManager.pickups` order (identical on all machines); 1 = collected.
+static func encode_pickups(pickups: Array[Pickup]) -> PackedByteArray:
+	var out := PackedByteArray()
+	out.resize((pickups.size() + 7) / 8)
+	for i in pickups.size():
+		if not pickups[i].active:
+			out[i >> 3] = out[i >> 3] | (1 << (i & 7))
+	return out
+
+
+static func apply_pickups(bytes: PackedByteArray, pickups: Array[Pickup]) -> void:
+	for i in pickups.size():
+		if (i >> 3) >= bytes.size():
+			break
+		pickups[i].active = (bytes[i >> 3] & (1 << (i & 7))) == 0

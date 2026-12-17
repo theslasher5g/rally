@@ -270,3 +270,51 @@ POST_REPLAY,Watch replay,Wiederholung ansehen
 POST_RESTART,Restart,Neustart
 POST_MENU,Main menu,Hauptmenü
 REPLAY_HINT,Replay - press any key to stop,Wiederholung - beliebige Taste zum Beenden
+TWISTHINT_ASH,Ash fog thickens - rocks fall!,Aschenebel wird dichter - Steinschlag!
+TWISTHINT_NIGHT,Night is falling - the track freezes!,Die Nacht bricht an - die Strecke gefriert!
+TWISTHINT_SAND,Sandstorm - the dunes have moved!,Sandsturm - die Dünen haben sich verschoben!
+TWISTHINT_FLOOD_OPEN,Water level changes - shortcut open,Pegel ändert sich - Abkürzung offen
+TWISTHINT_FLOOD_CLOSED,Water level changes - shortcut closed,Pegel ändert sich - Abkürzung gesperrt
+TWISTHINT_TIDES_OPEN,The tide turns - beach shortcut open,Die Gezeiten wechseln - Strandabkürzung offen
+TWISTHINT_TIDES_CLOSED,The tide turns - beach shortcut closed,Die Gezeiten wechseln - Strandabkürzung gesperrt
+TWISTHINT_BLAST,Blasting! The walls changed.,Sprengung! Die Wände haben sich verändert.
+TWISTHINT_LEAVES,More leaves on the road - watch the tractors!,Mehr Laub auf der Straße - Vorsicht vor den Traktoren!
+TWISTHINT_CRANES,Cranes and ferries block other paths.,Kräne und Fähren sperren andere Wege.
+TWISTHINT_AURORA,Snow drifts are growing - moose ahead!,Schneeverwehungen wachsen - Elche voraus!
+TWISTHINT_SEASON,The season changes - herds on the track!,Die Jahreszeit wechselt - Herden auf der Strecke!
+TWISTHINT_ROADWORKS,New roadworks - other lanes are closed!,Neue Baustelle - andere Spuren sind gesperrt!
+WORD_BAM,BAM!,BAMM!
+WORD_WHAM,WHAM!,WUMM!
+WORD_WHOOSH,WHOOSH!,WUSCH!
+WORD_SPLASH,SPLASH!,PLATSCH!
+WORD_SPLAT,SPLAT!,KLATSCH!
+WORD_BOOM,BOOM!,BUMM!
+WORD_POW,POW!,PENG!
+OPT_SUBTITLE_SIZE,Subtitle size,Untertitelgröße
+OPT_SIZE_SMALL,Small,Klein
+OPT_SIZE_MEDIUM,Medium,Mittel
+OPT_SIZE_LARGE,Large,Groß
+SUB_hit_1,Ouch!,Aua!
+SUB_hit_2,"Hey, watch it!","Hey, pass doch auf!"
+SUB_hit_3,That hurt!,Das hat wehgetan!
+SUB_overtake_1,See you later!,Bis später!
+SUB_overtake_2,Eat my dust!,Schluck meinen Staub!
+SUB_overtake_3,Coming through!,Ich komme durch!
+SUB_overtaken_1,Not so fast!,Nicht so schnell!
+SUB_overtaken_2,"Hey, wait for me!","Hey, warte auf mich!"
+SUB_overtaken_3,I'll get you back!,Das zahl ich dir heim!
+SUB_win_1,Yes! I did it!,Ja! Geschafft!
+SUB_win_2,Champion of the mud!,Champion des Matsches!
+SUB_win_3,Who's the best? Me!,Wer ist der Beste? Ich!
+SUB_lose_1,Next time!,Nächstes Mal!
+SUB_lose_2,Oh no...,Oh nein...
+SUB_lose_3,I want a rematch!,Ich will eine Revanche!
+SUB_boost_1,Woohoo!,Juhuu!
+SUB_boost_2,Hold on tight!,Festhalten!
+SUB_boost_3,Full speed ahead!,Volle Fahrt voraus!
+SUB_item_1,Let's see what I got!,"Mal sehen, was ich habe!"
+SUB_item_2,"Oh, nice one!","Oh, sehr schön!"
+SUB_item_3,This will be fun!,Das wird lustig!
+SUB_final_lap_1,Final lap!,Letzte Runde!
+SUB_final_lap_2,Last lap - give it all!,Letzte Runde - gib alles!
+SUB_final_lap_3,One more lap!,Noch eine Runde!

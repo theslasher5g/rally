@@ -100,8 +100,10 @@ func _ready() -> void:
 	var net_remote_owner: Dictionary = {}
 	var devices := LocalInput.assign_devices(_players, Input.get_connected_joypads())
 	for slot in KART_COUNT:
-		if not GameMode.has_bots(_mode) and slot != PLAYER_SLOT:
-			continue      # time trial: alone on the track
+		if not GameMode.has_bots(_mode):
+			# Time trial: no bots. Offline alone on the track, online only the human slots.
+			if (_net_active and not _net_slots.has(slot)) or (not _net_active and slot != PLAYER_SLOT):
+				continue
 		var kart := KartBody.new()
 		kart.name = "Kart%d" % slot
 		kart.kart_id = 0 if slot == PLAYER_SLOT else (slot + 1 if slot < PLAYER_SLOT else slot)
@@ -121,6 +123,8 @@ func _ready() -> void:
 			_gags.set_driver(kart.kart_id, kart.driver)
 			_gag_fx.set_driver(kart.kart_id, kart.driver)
 		kart.transform = race.grid_transform(slot)
+		if _mode == GameMode.Kind.TIME_TRIAL and _net_active:
+			kart.collision_mask = 1       # online time trial: karts ghost through each other
 		add_child(kart)
 		var visual := KartVisual.new()
 		visual.name = "Visual"
@@ -197,6 +201,9 @@ func _ready() -> void:
 		hud.race = race
 		hud.kart = player
 		add_child(hud)
+		var subtitles := Subtitles.new()
+		subtitles.name = "Subtitles"
+		add_child(subtitles)
 
 	var audio := RaceAudio.new()
 	audio.name = "RaceAudio"
@@ -216,6 +223,7 @@ func _ready() -> void:
 		_net = NetRace.new()
 		_net.name = "NetRace"
 		add_child(_net)
+		_net.battle = _battle
 		_net.setup(race, kart_by_id, net_local_ids, net_remote_owner, NetSession.is_host())
 	_start_sequence()
 
@@ -263,8 +271,8 @@ func _setup_net() -> void:
 	_autorace = false
 	_laps = int(cfg["laps"])
 	_track_id = str(cfg["track"])
-	_mode = GameMode.Kind.SINGLE_RACE
-	_mirror = bool(cfg.get("mirror", false))
+	_mode = int(cfg.get("mode", GameMode.Kind.SINGLE_RACE)) as GameMode.Kind
+	_mirror = bool(cfg.get("mirror", false)) and GameMode.supports_mirror(_mode)
 	var mine := 0
 	for h: Dictionary in cfg["humans"]:
 		_net_slots[int(h["slot"])] = h
@@ -486,6 +494,7 @@ func _setup_mode_nodes() -> void:
 		_battle.name = "BattleMode"
 		_battle.race = race
 		_battle.kind = _mode
+		_battle.net_client = _net_active and not NetSession.is_host()
 		add_child(_battle)
 	elif _mode == GameMode.Kind.TIME_TRIAL:
 		_recorder = GhostRecorder.new()

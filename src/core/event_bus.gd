@@ -36,6 +36,8 @@ signal voice_line_requested(driver_id: StringName, event_id: StringName)
 ## Local detection only (never networked): kart cannot move despite throttle.
 signal kart_stuck(kart_id: int, stuck: bool)
 signal driver_gag_requested(kart_id: int, gag_id: StringName)
+## Caption for the local player (accessibility). Keys are localization keys, resolved by Subtitles.
+signal subtitle_requested(speaker_key: String, text_key: String)
 
 # --- Achievements / progression ---
 ## Race scene tells the achievement system which kart belongs to the local player.

@@ -20,8 +20,12 @@ func _ready() -> void:
 	add_child(_label)
 	visible = false
 	set_process(false)
-	if not OS.is_debug_build():
+	if not DebugTools.is_enabled():
 		set_process_input(false)
+		return
+	var tools := DebugTools.new()
+	tools.name = "DebugTools"
+	get_tree().root.add_child.call_deferred(tools)   # own tree position: independent of the overlay visibility
 
 
 func _input(event: InputEvent) -> void:

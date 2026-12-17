@@ -17,18 +17,21 @@ const KNOWN := [&"ash_fog_rockfall", &"day_night_freeze", &"sandstorm_dunes", &"
 		&"blasting_traffic", &"leaves_farm_traffic", &"cranes_ferries", &"aurora_moose_drifts",
 		&"season_cycle_herds", &"roadworks_tram"]
 
+## Localization keys of the lap hints (strings.csv). Shortcut twists use <key>_OPEN / <key>_CLOSED.
+const SHORTCUT_HINTS := [&"flash_flood", &"tides"]
+
 const HINTS := {
-	&"ash_fog_rockfall": "Ash fog thickens - rocks fall!",
-	&"day_night_freeze": "Night is falling - the track freezes!",
-	&"sandstorm_dunes": "Sandstorm - the dunes have moved!",
-	&"flash_flood": "Water level changes - shortcut %s",
-	&"tides": "The tide turns - beach shortcut %s",
-	&"blasting_traffic": "Blasting! The walls changed.",
-	&"leaves_farm_traffic": "More leaves on the road - watch the tractors!",
-	&"cranes_ferries": "Cranes and ferries block other paths.",
-	&"aurora_moose_drifts": "Snow drifts are growing - moose ahead!",
-	&"season_cycle_herds": "The season changes - herds on the track!",
-	&"roadworks_tram": "New roadworks - other lanes are closed!",
+	&"ash_fog_rockfall": "TWISTHINT_ASH",
+	&"day_night_freeze": "TWISTHINT_NIGHT",
+	&"sandstorm_dunes": "TWISTHINT_SAND",
+	&"flash_flood": "TWISTHINT_FLOOD",
+	&"tides": "TWISTHINT_TIDES",
+	&"blasting_traffic": "TWISTHINT_BLAST",
+	&"leaves_farm_traffic": "TWISTHINT_LEAVES",
+	&"cranes_ferries": "TWISTHINT_CRANES",
+	&"aurora_moose_drifts": "TWISTHINT_AURORA",
+	&"season_cycle_herds": "TWISTHINT_SEASON",
+	&"roadworks_tram": "TWISTHINT_ROADWORKS",
 }
 
 
@@ -104,12 +107,18 @@ static func wetness(twist_id: StringName, level: float) -> float:
 	return 0.8 * level if twist_id == &"season_cycle_herds" else 0.0
 
 
-## Hint shown at the start of a lap (empty: none).
+## Localization key of the hint shown at the start of a lap (empty: none).
+static func hint_key(twist_id: StringName, level: float) -> String:
+	var key: String = HINTS.get(twist_id, "")
+	if key != "" and SHORTCUT_HINTS.has(twist_id):
+		key += "_OPEN" if shortcut_open(twist_id, level) else "_CLOSED"
+	return key
+
+
+## Translated hint text in the current locale (empty: none).
 static func hint(twist_id: StringName, level: float) -> String:
-	var text: String = HINTS.get(twist_id, "")
-	if text.contains("%s"):
-		text = text % ("open" if shortcut_open(twist_id, level) else "closed")
-	return text
+	var key := hint_key(twist_id, level)
+	return TranslationServer.translate(key) if key != "" else ""
 
 
 ## Object placements for a twist as dictionaries:

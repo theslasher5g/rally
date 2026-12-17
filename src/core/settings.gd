@@ -60,6 +60,7 @@ static func defaults() -> Dictionary:
 			"speedlines": true,
 			"colorblind_mode": "off",
 			"subtitles": true,
+			"subtitle_size": "medium",
 			"language": "en",
 		},
 		"bindings": {},

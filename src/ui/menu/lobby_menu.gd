@@ -10,6 +10,13 @@ var _lobby_box: VBoxContainer
 var _local_button: Button
 var _ready_button: Button
 var _start_button: Button
+## Modes the host can pick online (Grand Prix needs the offline cup flow).
+const ONLINE_MODES: Array[GameMode.Kind] = [
+	GameMode.Kind.SINGLE_RACE, GameMode.Kind.TIME_TRIAL,
+	GameMode.Kind.BATTLE_BALLOON, GameMode.Kind.BATTLE_CTF,
+]
+
+var _mode_spinner: OptionSpinner
 var _tracks: Array[TrackData] = []
 var _track_spinner: OptionSpinner
 var _mirror_spinner: OptionSpinner
@@ -78,7 +85,13 @@ func _build(root: Control) -> void:
 		var me: Dictionary = NetSession.roster.get(NetSession.my_id(), {})
 		NetSession.set_ready(not bool(me.get("ready", false))))
 	_lobby_box.add_child(_ready_button)
-	# Host options: track and mirror mode (online supports the race modes; battle and time trial are offline).
+	# Host options: mode, track and mirror (mirror and track only apply to race modes).
+	var mode_labels: Array[String] = []
+	for m in ONLINE_MODES:
+		mode_labels.append(tr(GameMode.name_key(m)))
+	_mode_spinner = OptionSpinner.new().setup(mode_labels, 0)
+	_mode_spinner.changed.connect(func(_i: int) -> void: _refresh())
+	_lobby_box.add_child(_mode_spinner)
 	_tracks = ModeMenu.load_tracks()
 	_track_spinner = OptionSpinner.new().setup(ModeMenu.track_labels(_tracks), 0)
 	_lobby_box.add_child(_track_spinner)
@@ -88,14 +101,22 @@ func _build(root: Control) -> void:
 	bonus_spinner.changed.connect(func(i: int) -> void: GameSession.driver_bonuses = i == 1)
 	_lobby_box.add_child(bonus_spinner)
 	_start_button = make_button("LOBBY_START", func() -> void:
+		var mode := _selected_mode()
+		if GameMode.is_battle(mode):
+			NetSession.start_race(999, GameMode.ARENA_TRACK_ID, false, GameSession.driver_bonuses, mode)
+			return
 		var td: TrackData = _tracks[_track_spinner.index] if not _tracks.is_empty() else null
 		var unlocked := td == null or SaveManager.is_unlocked("tracks", String(td.id))
 		if not unlocked:
 			return
-		var mirror := _mirror_spinner.index == 1 and GameSession.is_mirror_unlocked()
-		NetSession.start_race(td.laps if td != null else 3, String(td.id) if td != null else "farm", mirror, GameSession.driver_bonuses))
+		var mirror := _mirror_spinner.index == 1 and GameSession.is_mirror_unlocked() and GameMode.supports_mirror(mode)
+		NetSession.start_race(td.laps if td != null else 3, String(td.id) if td != null else "farm", mirror, GameSession.driver_bonuses, mode))
 	_lobby_box.add_child(_start_button)
 	_lobby_box.add_child(make_button("LOBBY_LEAVE", func() -> void: NetSession.close()))
+
+
+func _selected_mode() -> GameMode.Kind:
+	return ONLINE_MODES[_mode_spinner.index]
 
 
 func _first_focus() -> Control:
@@ -142,6 +163,8 @@ func _refresh() -> void:
 	_roster.text = "\n".join(lines)
 	_ready_button.visible = not NetSession.is_host()
 	_start_button.visible = NetSession.is_host()
-	_track_spinner.visible = NetSession.is_host()
-	_mirror_spinner.visible = NetSession.is_host()
+	var mode := _selected_mode()
+	_mode_spinner.visible = NetSession.is_host()
+	_track_spinner.visible = NetSession.is_host() and GameMode.is_race(mode)
+	_mirror_spinner.visible = NetSession.is_host() and GameMode.supports_mirror(mode)
 	_start_button.disabled = not NetSession.all_ready()
