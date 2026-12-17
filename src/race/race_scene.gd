@@ -37,15 +37,28 @@ var weather: WeatherTwist
 var _shots_taken := 0
 var _frame := 0
 var _end_timer := -1.0
+var _mode: GameMode.Kind = GameMode.Kind.SINGLE_RACE
+var _mirror := false
+var _battle: BattleMode
+var _recorder: GhostRecorder
+var _replay: ReplayRecorder
+var _reward_panel: RewardPanel
+var _post_started := false
+var _slowmo_token := 0
 var _stats := {"respawns": 0, "items_used": 0, "hits": 0, "nitro_charges": 0, "start_boosts": 0}
 
 
 func _ready() -> void:
+	_apply_session()
 	_parse_args()
 	_setup_net()
 	_build_environment()
 	var half_width := GrayboxTrack.ROAD_HALF_WIDTH
-	if _track_id == "graybox":
+	if _track_id == GameMode.ARENA_TRACK_ID:
+		track = BattleArena.new()
+		track.name = "BattleArena"
+		half_width = BattleArena.HALF_WIDTH
+	elif _track_id == "graybox":
 		track = GrayboxTrack.new()
 		track.name = "GrayboxTrack"
 	elif TrackDefs.has(StringName(_track_id)):
@@ -53,9 +66,14 @@ func _ready() -> void:
 		track.name = "RallyTrack"
 		half_width = (track as RallyTrack).half_width_for(StringName(_track_id))
 	else:
-		track = FarmTrack.new()
-		track.name = "FarmTrack"
-		half_width = FarmTrack.HALF_WIDTH
+		var scene_track := _instance_track_scene()
+		if scene_track != null:
+			track = scene_track
+			half_width = float(scene_track.get("half_width")) if "half_width" in scene_track else half_width
+		else:
+			track = FarmTrack.new()
+			track.name = "FarmTrack"
+			half_width = FarmTrack.HALF_WIDTH
 	add_child(track)
 
 	var path := TrackPath.new(track.centerline, half_width)
@@ -71,6 +89,8 @@ func _ready() -> void:
 	var net_remote_owner: Dictionary = {}
 	var devices := LocalInput.assign_devices(_players, Input.get_connected_joypads())
 	for slot in KART_COUNT:
+		if not GameMode.has_bots(_mode) and slot != PLAYER_SLOT:
+			continue      # time trial: alone on the track
 		var kart := KartBody.new()
 		kart.name = "Kart%d" % slot
 		kart.kart_id = 0 if slot == PLAYER_SLOT else (slot + 1 if slot < PLAYER_SLOT else slot)
@@ -101,6 +121,8 @@ func _ready() -> void:
 		elif human and _players > 1:
 			kart.local_input = LocalInput.new(devices[human_index])
 		race.add_racer(kart, level)
+		if human and _mirror and _players <= 1:
+			kart.mirror_steer = true
 		kart_by_id[kart.kart_id] = kart
 		if human and _net_active:
 			net_local_ids.append(kart.kart_id)
@@ -114,7 +136,8 @@ func _ready() -> void:
 		if slot == PLAYER_SLOT and not _net_active:
 			player = kart
 
-	race.populate_pickups()
+	if GameMode.has_items(_mode):
+		race.populate_pickups()
 	if track is FarmTrack:
 		_add_weather_twist()
 	elif track is RallyTrack:
@@ -155,6 +178,7 @@ func _ready() -> void:
 	audio.laps = _laps
 	add_child(audio)
 
+	_setup_mode_nodes()
 	EventBus.race_finished.connect(_on_race_finished)
 	EventBus.kart_respawned.connect(func(_id): _stats["respawns"] += 1)
 	EventBus.item_used.connect(func(_id, _item): _stats["items_used"] += 1)
@@ -166,7 +190,7 @@ func _ready() -> void:
 		_net.name = "NetRace"
 		add_child(_net)
 		_net.setup(race, kart_by_id, net_local_ids, net_remote_owner, NetSession.is_host())
-	race.start_countdown()
+	_start_sequence()
 
 
 ## Weather twist of the farm: changes every lap, rain makes the ground muddier.
@@ -212,6 +236,8 @@ func _setup_net() -> void:
 	_autorace = false
 	_laps = int(cfg["laps"])
 	_track_id = str(cfg["track"])
+	_mode = GameMode.Kind.SINGLE_RACE
+	_mirror = bool(cfg.get("mirror", false))
 	var mine := 0
 	for h: Dictionary in cfg["humans"]:
 		_net_slots[int(h["slot"])] = h
@@ -248,6 +274,9 @@ func _parse_args() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if has_meta(&"intro_skip"):
+		(get_meta(&"intro_skip") as Callable).call(event)
+		return
 	if event.is_action_pressed(&"reset_kart") and humans.size() <= 1:
 		_respawn_kart(player)
 	elif event.is_action_pressed(&"ui_cancel"):
@@ -259,6 +288,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	_frame += 1
 	_poll_split_resets()
+	_update_mode(delta)
 	if _screenshots and _shots_taken < SHOT_TIMES.size():
 		var t: float = SHOT_TIMES[_shots_taken]
 		var now := race.race_time if _shots_taken > 0 else (RaceManager.COUNTDOWN_SECONDS - race.countdown_left)
@@ -287,6 +317,8 @@ func _poll_split_resets() -> void:
 
 
 func _on_race_finished(kart_id: int, place: int) -> void:
+	if player != null and kart_id == player.kart_id and _is_cinematic():
+		_finish_cinematic()
 	if player != null and kart_id == player.kart_id and not _autorace:
 		_award_player(place)
 	if _quit_on_finish and race.state != RaceManager.State.COUNTDOWN and _end_timer < 0.0:
@@ -308,7 +340,8 @@ func _award_player(place: int) -> void:
 	summary["total_xp"] = int(SaveManager.data["xp"])
 	SaveManager.save_game()
 	get_tree().create_timer(2.5).timeout.connect(func() -> void:
-		add_child(RewardPanel.new(summary)))
+		_reward_panel = RewardPanel.new(summary)
+		add_child(_reward_panel))
 
 
 func _check_finish_later() -> void:
@@ -384,3 +417,196 @@ func _build_environment() -> void:
 	we.environment = env
 	_env = env
 	add_child(we)
+
+
+# --- game modes (M5) -------------------------------------------------------------------------
+
+## Takes mode, track, laps and mirror from the menu selection (GameSession). Command line
+## arguments are parsed afterwards and override it.
+func _apply_session() -> void:
+	if not GameSession.active:
+		return
+	_mode = GameSession.mode
+	_mirror = GameSession.mirror
+	_track_id = GameSession.track_id()
+	_laps = GameSession.laps
+
+
+## Track scene of the selected TrackData (added by the track threads); null = use the farm.
+func _instance_track_scene() -> Node3D:
+	var td: TrackData = GameSession.track if GameSession.active and not _net_active else null
+	if td == null and ResourceLoader.exists("res://data/tracks/%s.tres" % _track_id):
+		td = load("res://data/tracks/%s.tres" % _track_id) as TrackData
+	if td == null or td.scene == null or String(td.id) == "farm":
+		return null
+	var inst := td.scene.instantiate()
+	if inst is Node3D and "centerline" in inst:
+		return inst
+	inst.queue_free()
+	return null
+
+
+## Adds the nodes of the selected mode: battle rules, ghost, replay recording, mirror image.
+func _setup_mode_nodes() -> void:
+	_replay = ReplayRecorder.new()
+	_replay.name = "ReplayRecorder"
+	_replay.race = race
+	for r in race.racers:
+		_replay.karts.append(r.kart)
+	add_child(_replay)
+	if GameMode.is_battle(_mode):
+		_battle = BattleMode.new()
+		_battle.name = "BattleMode"
+		_battle.race = race
+		_battle.kind = _mode
+		add_child(_battle)
+	elif _mode == GameMode.Kind.TIME_TRIAL:
+		_recorder = GhostRecorder.new()
+		_recorder.name = "GhostRecorder"
+		_recorder.race = race
+		_recorder.kart = player
+		_recorder.track_id = _track_id
+		add_child(_recorder)
+		var samples := GhostStore.load_samples(_track_id)
+		if samples.size() >= 8:
+			var ghost := GhostPlayer.new()
+			ghost.name = "Ghost"
+			ghost.race = race
+			ghost.samples = samples
+			add_child(ghost)
+	if _mirror and humans.size() <= 1:
+		add_child(MirrorFx.new())
+
+
+func _is_cinematic() -> bool:
+	return not _autorace and not _net_active and not _screenshots and humans.size() <= 1
+
+
+## Track intro flyover (skippable), then the countdown.
+func _start_sequence() -> void:
+	if GameSession.active and _is_cinematic() and cam != null:
+		var fly := CinematicCamera.new()
+		fly.name = "IntroCamera"
+		add_child(fly)
+		fly.play_flyover(track.centerline, 6.0)
+		var skip_watch := func(event: InputEvent) -> void:
+			if event.is_action_pressed("ui_accept"):
+				fly.skip()
+		set_meta(&"intro_skip", skip_watch)
+		await fly.finished
+		remove_meta(&"intro_skip")
+		fly.queue_free()
+		cam.camera.make_current()
+	race.start_countdown()
+
+
+## Slow motion and an orbit shot when the player crosses the line.
+func _finish_cinematic() -> void:
+	if cam == null or _battle != null:
+		return
+	_slowmo_token += 1
+	var token := _slowmo_token
+	Engine.time_scale = 0.35
+	var orbit := CinematicCamera.new()
+	orbit.name = "FinishCamera"
+	add_child(orbit)
+	orbit.play_orbit(player, 2.4, 7.0, 2.2, 1.1)
+	await get_tree().create_timer(1.2, true, false, true).timeout
+	if token == _slowmo_token:
+		Engine.time_scale = 1.0
+	await orbit.finished
+	orbit.queue_free()
+	if _replay_director == null:
+		cam.camera.make_current()
+
+
+var _replay_director: ReplayDirector
+
+
+func _update_mode(_delta: float) -> void:
+	if _battle != null and cam != null and player != null:
+		var r := race.racer_for(player.kart_id)
+		if r != null and r.eliminated:
+			var t := _battle.spectate_target()
+			if t != null:
+				cam.target = t
+	if not _post_started and race.state == RaceManager.State.FINISHED and _is_cinematic():
+		_post_started = true
+		_end_of_race()
+
+
+## All karts are done: report to the session, show the podium, then the post-race menu.
+func _end_of_race() -> void:
+	var places := {}
+	var order: Array[int] = []
+	for r in race.racers:
+		places[r.kart.kart_id] = r.place - 1
+	var sorted_racers := race.racers.duplicate()
+	sorted_racers.sort_custom(func(a, b) -> bool: return a.place < b.place)
+	for r in sorted_racers:
+		order.append(r.kart.kart_id)
+	if GameSession.active:
+		GameSession.report_race(places)
+	await get_tree().create_timer(3.0, true, false, true).timeout   # let slow-mo and the reward panel appear
+	if _reward_panel != null and is_instance_valid(_reward_panel):
+		await _reward_panel.closed
+	Engine.time_scale = 1.0
+	if _mode != GameMode.Kind.TIME_TRIAL and order.size() >= 3:
+		var podium := Podium.new()
+		podium.name = "Podium"
+		add_child(podium)
+		var top: Array[int] = [order[0], order[1], order[2]]
+		podium.show_podium(top)
+		await podium.finished
+		cam.camera.make_current()
+	_show_post_menu()
+
+
+func _show_post_menu() -> void:
+	var lines := PackedStringArray()
+	if _mode == GameMode.Kind.TIME_TRIAL:
+		var r := race.racer_for(player.kart_id)
+		lines.append("%s %.2f s" % [tr("TT_TIME"), r.finish_time])
+		lines.append("%s %.2f s" % [tr("TT_BEST"), GhostStore.best_time(_track_id)])
+		if _recorder != null and _recorder.new_record:
+			lines.append(tr("TT_NEW_RECORD"))
+	elif _mode == GameMode.Kind.GRAND_PRIX:
+		lines.append("%s %d/%d" % [tr("GP_RACE"), GameSession.track_index + 1, GameSession.cup.tracks.size()])
+		for id in GameSession.standings.ranking():
+			var who := tr("GP_PLAYER") if id == player.kart_id else "%s %d" % [tr("GP_CPU"), id]
+			lines.append("%s  %d" % [who, GameSession.standings.points[id]])
+	var actions: Array = []
+	if _mode == GameMode.Kind.GRAND_PRIX and GameSession.has_next_race():
+		actions.append(["POST_NEXT", &"next"])
+	actions.append(["POST_REPLAY", &"replay"])
+	if _mode != GameMode.Kind.GRAND_PRIX:
+		actions.append(["POST_RESTART", &"restart"])
+	actions.append(["POST_MENU", &"menu"])
+	var menu := PostRaceMenu.new(lines, actions)
+	add_child(menu)
+	menu.chosen.connect(func(action: StringName) -> void:
+		menu.queue_free()
+		_on_post_choice(action))
+
+
+func _on_post_choice(action: StringName) -> void:
+	match action:
+		&"next":
+			GameSession.advance()
+			get_tree().reload_current_scene()
+		&"restart":
+			get_tree().reload_current_scene()
+		&"replay":
+			_replay_director = ReplayDirector.new()
+			_replay_director.name = "ReplayDirector"
+			_replay_director.recorder = _replay
+			_replay_director.track_points = track.centerline
+			_replay_director.player_kart_id = player.kart_id
+			add_child(_replay_director)
+			_replay_director.start(cam.camera)
+			_replay_director.finished.connect(func() -> void:
+				_replay_director = null
+				_show_post_menu())
+		_:
+			GameSession.reset()
+			get_tree().change_scene_to_file(GameSession.MAIN_MENU)

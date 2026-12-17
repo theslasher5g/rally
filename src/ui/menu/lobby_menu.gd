@@ -10,6 +10,9 @@ var _lobby_box: VBoxContainer
 var _local_button: Button
 var _ready_button: Button
 var _start_button: Button
+var _tracks: Array[TrackData] = []
+var _track_spinner: OptionSpinner
+var _mirror_spinner: OptionSpinner
 var _first: Control
 
 
@@ -75,7 +78,19 @@ func _build(root: Control) -> void:
 		var me: Dictionary = NetSession.roster.get(NetSession.my_id(), {})
 		NetSession.set_ready(not bool(me.get("ready", false))))
 	_lobby_box.add_child(_ready_button)
-	_start_button = make_button("LOBBY_START", func() -> void: NetSession.start_race())
+	# Host options: track and mirror mode (online supports the race modes; battle and time trial are offline).
+	_tracks = ModeMenu.load_tracks()
+	_track_spinner = OptionSpinner.new().setup(ModeMenu.track_labels(_tracks), 0)
+	_lobby_box.add_child(_track_spinner)
+	_mirror_spinner = OptionSpinner.new().setup([tr("MODE_MIRROR_OFF"), tr("MODE_MIRROR_ON")] as Array[String], 0)
+	_lobby_box.add_child(_mirror_spinner)
+	_start_button = make_button("LOBBY_START", func() -> void:
+		var td: TrackData = _tracks[_track_spinner.index] if not _tracks.is_empty() else null
+		var unlocked := td == null or SaveManager.is_unlocked("tracks", String(td.id))
+		if not unlocked:
+			return
+		var mirror := _mirror_spinner.index == 1 and GameSession.is_mirror_unlocked()
+		NetSession.start_race(td.laps if td != null else 3, String(td.id) if td != null else "farm", mirror))
 	_lobby_box.add_child(_start_button)
 	_lobby_box.add_child(make_button("LOBBY_LEAVE", func() -> void: NetSession.close()))
 
@@ -124,4 +139,6 @@ func _refresh() -> void:
 	_roster.text = "\n".join(lines)
 	_ready_button.visible = not NetSession.is_host()
 	_start_button.visible = NetSession.is_host()
+	_track_spinner.visible = NetSession.is_host()
+	_mirror_spinner.visible = NetSession.is_host()
 	_start_button.disabled = not NetSession.all_ready()

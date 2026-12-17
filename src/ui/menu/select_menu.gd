@@ -228,4 +228,4 @@ func _on_go() -> void:
 	SaveManager.data["selected"]["driver"] = String(_drivers[_driver_index].id)
 	SaveManager.data["selected"]["kart"] = String(_karts[_kart_index].id)
 	SaveManager.save_game()
-	go(RACE_SCENE)
+	go(MODE_MENU)

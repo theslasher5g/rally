@@ -193,7 +193,7 @@ func all_ready() -> bool:
 # --- Race start ---
 
 ## Builds the race config: one entry per human with their grid slot. Pure, so it is testable.
-static func build_config(roster_data: Dictionary, seed_value: int, laps: int, track: String) -> Dictionary:
+static func build_config(roster_data: Dictionary, seed_value: int, laps: int, track: String, mirror := false) -> Dictionary:
 	var humans: Array = []
 	var ids := roster_data.keys()
 	ids.sort()
@@ -206,7 +206,7 @@ static func build_config(roster_data: Dictionary, seed_value: int, laps: int, tr
 			humans.append({"peer": id, "local": li, "name": str(roster_data[id]["name"]),
 				"slot": slot, "kart_id": kart_id_for_slot(slot)})
 			next += 1
-	return {"seed": seed_value, "laps": laps, "track": track, "humans": humans}
+	return {"seed": seed_value, "laps": laps, "track": track, "mirror": mirror, "humans": humans}
 
 
 ## Same mapping as the offline race scene (slot 5 is kart 0).
@@ -214,10 +214,10 @@ static func kart_id_for_slot(slot: int) -> int:
 	return 0 if slot == 5 else (slot + 1 if slot < 5 else slot)
 
 
-func start_race(laps := 3, track := "farm") -> void:
+func start_race(laps := 3, track := "farm", mirror := false) -> void:
 	if not is_host():
 		return
-	var cfg := build_config(roster, int(Time.get_unix_time_from_system()), laps, track)
+	var cfg := build_config(roster, int(Time.get_unix_time_from_system()), laps, track, mirror)
 	_cl_start.rpc(cfg)
 	_begin_race(cfg)
 

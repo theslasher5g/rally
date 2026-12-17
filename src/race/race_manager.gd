@@ -34,6 +34,7 @@ class Racer extends RefCounted:
 	var tow_time := 0.0
 	var press_left := INF           # seconds before GO when the throttle was first pressed
 	var lap_times: Array[float] = []
+	var eliminated := false         # battle mode: out of the match, frozen and skipped
 
 const TOW_SECONDS := 4.0
 const CHAOS_SECONDS := 10.0
@@ -185,8 +186,9 @@ func _go() -> void:
 func _step_race(delta: float) -> void:
 	var order := _sorted()
 	for r in racers:
-		_update_racer(r, delta, order)
-		_update_tow(r, delta)
+		if not r.eliminated:
+			_update_racer(r, delta, order)
+			_update_tow(r, delta)
 	_update_pickups()
 	_update_places()
 	_check_race_end()
@@ -245,6 +247,18 @@ func _finish(r: Racer) -> void:
 		r.bot = BotDriver.new(BotDriver.Difficulty.NORMAL, 77)
 		r.autopilot = true
 		r.kart.use_local_input = false
+
+
+## Ends a match (battle modes): everybody still running finishes in `order` (kart ids, best first).
+func finish_in_order(order: Array[int]) -> void:
+	for id in order:
+		var r := racer_for(id)
+		if r != null and r.finish_time < 0.0:
+			_finish(r)
+	for r in _sorted():
+		if r.finish_time < 0.0:
+			_finish(r)
+	state = State.FINISHED
 
 
 func _update_wrong_way(r: Racer, delta: float) -> void:

@@ -53,6 +53,7 @@ var stun_time := 0.0     # >0: spinning out after a hit, no control
 var slip_time := 0.0     # >0: oil slick, almost no grip
 var stall_time := 0.0    # >0: wheelspin after a bad start, no acceleration
 var coins := 0
+var mirror_steer := false   # mirror mode: steering input is inverted (the image is flipped by MirrorFx)
 var drafting := false
 var fx := ItemStatus.new()   # timed item effects (M5)
 
@@ -178,7 +179,7 @@ func effective_brake() -> float:
 func effective_steer() -> float:
 	if stun_time > 0.0:
 		return 0.0
-	return -input.steer if fx.invert > 0.0 else input.steer
+	return -input.steer if (fx.invert > 0.0) != mirror_steer else input.steer
 
 
 func _physics_process(delta: float) -> void:
@@ -212,7 +213,7 @@ func _physics_process(delta: float) -> void:
 	# Drift state machine runs on the physics tick using the speeds from the last integration.
 	var earned := 0
 	if not input_locked and stun_time <= 0.0:
-		earned = drift.update(delta, input.drift, input.steer, forward_speed, grounded_wheels >= 2)
+		earned = drift.update(delta, input.drift, effective_steer() if stun_time <= 0.0 else input.steer, forward_speed, grounded_wheels >= 2)
 	if drift.active and grounded_wheels >= 2:
 		nitro.add(NitroTank.trickle_gain(drift.level) * delta * stats.drift_boost)
 	if drift.level != _last_drift_level:
