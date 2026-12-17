@@ -320,3 +320,4 @@ Everything below already renders with generated fallbacks; dropping the final fi
 - M1: P0 batch delivered; batch 2 (tire tracks, farm props, Steam branding) added.
 - M2: look implemented in code (see "M2: how assets are consumed" below); no new asset rows needed.
 - M2: batch 2 delivered and statuses updated; batch 3 (race gates, HUD, items, impact VFX, volcano) added.
+- M3: race, items and HUD implemented with generated fallbacks. Where batch 3 files will be picked up automatically (same names as listed above): `item_<id>_icon.png` (HUD slot), `item_<id>.glb` (projectile/placed object, ids: mud_bomb, oil_slick, homing_rocket; nitro and shield have no world model yet), `ui_*` for the HUD (the HUD still draws its own panels and does not read the `ui_*` files yet; wiring them is a small M3.1 task once delivered). New requests from M3: none. Not yet consumed: checkpoint arches, impact VFX sheets, volcano track.

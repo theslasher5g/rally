@@ -8,7 +8,7 @@ const MAIN_MENU := "res://scenes/menu/main_menu.tscn"
 const OPTIONS_MENU := "res://scenes/menu/options_menu.tscn"
 const SELECT_MENU := "res://scenes/menu/select_menu.tscn"
 ## Scene opened by "Start race". The M3 race flow replaces this single constant.
-const RACE_SCENE := "res://scenes/drive_test.tscn"
+const RACE_SCENE := "res://scenes/race_test.tscn"
 
 ## Scene to open when "back" is pressed. Empty = back does nothing (main menu).
 var back_scene := ""
