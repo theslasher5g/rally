@@ -296,8 +296,24 @@ Items (nitro, oil_slick, homing_rocket, shield, leader_hunter), HUD UI (item_slo
 | boulder | `/assets/tracks/volcano/prop_volcano_boulder.glb` | GLB, <1.5k tris | — | Round boulder ~2 m (falls onto the track); plus `prop_volcano_boulder_broken.glb` (pre-fractured). | P1 | requested |
 | bridge | `/assets/tracks/volcano/prop_volcano_bridge.glb` | GLB, <4k tris | — | Wooden plank bridge segment, 8 m long x 10 m wide, with rope rails, origin at the center of the deck surface. | P1 | requested |
 
+## M2: how assets are consumed (so the artist knows what shows up where)
+
+Everything below already renders with generated fallbacks; dropping the final file at the path is enough.
+
+| Asset | Used by | Notes for the artist |
+|---|---|---|
+| `kart_default_albedo/normal/orm.png` | Cel shader (`src/shaders/cel.gdshader`) | Delivered. Shader adds 3 light bands, halftone and rim light itself, so keep textures un-shaded. |
+| `dirt_mask_mud/sand/snow.png` | Dirt accumulation on karts | Delivered. White = dirt appears first, dirt grows from the bottom up. `dirt_mask_dust.png` (P3) is not used yet. |
+| `decal_tire_track_mud/sand/snow.png` | `TireTracks` (ring buffer of 120 decals) | Fallback is a generated double stripe. Texture length axis = V, 1 m per decal. |
+| `decal_mud_splat.png` | Screen mud splat (`ComicVfx`) | Fallback is a generated blob cluster. Shown full-screen at ~60 % opacity, so keep the centre fairly empty and put the mass at the edges. |
+| `vfx_mud_splash_sheet.png` + `.json` | Spray particles at the rear wheels | Used for all surfaces, tinted per surface. Separate `dust_puff`, `snow_puff`, `water_splash` sheets are requested but not yet picked per surface. |
+| `vfx_drift_spark_sheet.png`, `vfx_boost_flame_sheet.png` | Drift sparks (tinted blue/orange/purple) and boost flame | Fallback is a soft circle. Sprite sheets are not animated in code yet (only the spray reads the JSON). |
+| `vfx/onomatopoeia/ono_<word>.png` | `ComicVfx` popups | Words used now: bam, whoosh, splash, splat (also wham, boom, pow ready). Fallback is outlined text. |
+| `vfx_speedline_sheet.png`, `vfx_impact_star_sheet.png` | Not used | Speedlines are a shader; impact flash is a white screen flash. Sheets can be skipped (P1 to P3). |
+
 ## Changelog
 
 - M0: initial list created.
 - M1: P0 batch delivered; batch 2 (tire tracks, farm props, Steam branding) added.
+- M2: look implemented in code (see "M2: how assets are consumed" below); no new asset rows needed.
 - M2: batch 2 delivered and statuses updated; batch 3 (race gates, HUD, items, impact VFX, volcano) added.

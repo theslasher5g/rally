@@ -20,3 +20,7 @@ Thumbs.db
 .idea/
 __pycache__/
 export_presets.cfg
+
+# Godot import artefacts generated from assets (recreated by --import)
+assets/**/*.import
+assets/items/*_0.png

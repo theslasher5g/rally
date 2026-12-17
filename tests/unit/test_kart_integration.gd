@@ -62,3 +62,17 @@ func test_reset_returns_to_spawn() -> void:
 	kart.reset_to_spawn()
 	assert_almost_eq(kart.global_position, kart.spawn_transform.origin, Vector3(0.01, 0.01, 0.01))
 	assert_eq(kart.linear_velocity, Vector3.ZERO)
+
+
+func test_dirt_grows_on_mud_and_resets() -> void:
+	var seg := 14
+	var t := track.tangent_at(seg)
+	kart.global_transform = Transform3D(Basis.looking_at(t, Vector3.UP), track.centerline[seg] + Vector3.UP * 0.8)
+	await _run_physics(1.0)
+	assert_eq(kart.surface.id, &"mud")
+	kart.linear_velocity = t * 20.0
+	kart.input.throttle = 1.0
+	await _run_physics(0.5)
+	assert_gt(kart.dirt, 0.0)
+	kart.reset_to_spawn()
+	assert_eq(kart.dirt, 0.0)

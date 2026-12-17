@@ -36,7 +36,7 @@ var wheel_contact: Array[bool] = [false, false, false, false]
 var wheel_spring_length: Array[float] = [REST_LENGTH, REST_LENGTH, REST_LENGTH, REST_LENGTH]
 var surface: SurfaceType
 var boost_time := 0.0
-var dirt := 0.0          # 0..1, accumulated dirt (visual accumulation arrives in M2)
+var dirt := 0.0          # 0..1, accumulated dirt (rendered by the cel shader, see KartFx)
 var airtime := 0.0
 var spawn_transform := Transform3D.IDENTITY
 
@@ -76,6 +76,7 @@ func reset_to_spawn() -> void:
 	angular_velocity = Vector3.ZERO
 	global_transform = spawn_transform
 	boost_time = 0.0
+	dirt = 0.0
 	drift.cancel()
 
 
@@ -91,6 +92,8 @@ func _physics_process(delta: float) -> void:
 	if use_local_input:
 		input.poll_local()
 	boost_time = maxf(0.0, boost_time - delta)
+	if grounded_wheels > 0:
+		dirt = DirtModel.step(dirt, surface.dirt_rate, forward_speed, delta)
 	# Drift state machine runs on the physics tick using the speeds from the last integration.
 	var earned := drift.update(delta, input.drift, input.steer, forward_speed, grounded_wheels >= 2)
 	if drift.level != _last_drift_level:
@@ -155,6 +158,7 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 		eff_surface.drift_factor = surface_acc["drift"] / n
 		eff_surface.dirt_color = ground_surface.dirt_color
 		eff_surface.dirt_rate = ground_surface.dirt_rate
+		eff_surface.tire_track_decal = ground_surface.tire_track_decal
 		eff_surface.rumble_strength = ground_surface.rumble_strength
 		if eff_surface.id != _last_surface_id:
 			_last_surface_id = eff_surface.id

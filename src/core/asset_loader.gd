@@ -78,6 +78,20 @@ func load_texture(path: String, size := Vector2i(64, 64), color := Color.MAGENTA
 	return tex
 
 
+## Loads a texture or builds a fallback with `factory` (a Callable returning a Texture2D).
+func load_texture_or(path: String, factory: Callable) -> Texture2D:
+	if _cache.has(path):
+		return _cache[path]
+	var tex: Texture2D
+	if ResourceLoader.exists(path):
+		tex = load(path)
+	else:
+		_report_missing(path)
+		tex = factory.call()
+	_cache[path] = tex
+	return tex
+
+
 ## Loads a GLB/PackedScene and instantiates it, or builds a primitive placeholder.
 ## placeholder_size is the AABB size in meters (x width, y height, z length).
 func instantiate_model(path: String, placeholder_size := Vector3(1, 1, 1)) -> Node3D:

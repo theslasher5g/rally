@@ -4,7 +4,7 @@ Comic-style rally kart party racer for Steam. Godot 4.x, GDScript, GodotSteam.
 Detailed, physical world (mud, dirt, tire tracks) meets cel-shaded comic look.
 
 ## Status
-**Milestone M0 – project setup** (see `docs/ARCHITECTURE.md`). No gameplay yet; M1 adds driving feel.
+**Milestone M2 – comic look** (M0 setup and M1 driving feel done). Cel shader, outlines, dirt, splashes, tire tracks and comic VFX are in the driving test scene. See `docs/ARCHITECTURE.md` and `docs/KNOWN_LIMITATIONS_M2.md`.
 
 ## Quick start (editor)
 1. Install Godot 4.4+ (stable, standard build, not .NET).
