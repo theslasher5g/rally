@@ -1,0 +1,46 @@
+name: Render check
+# Runs the drive test with a software Vulkan driver to catch shader/material errors that the
+# headless test job cannot see, and stores screenshots as an artifact.
+on:
+  pull_request:
+    paths: ["src/**", "scenes/**", "data/**", "assets/**", "project.godot", ".github/workflows/render-check.yml"]
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.4.1
+          use-dotnet: false
+      - name: Install software Vulkan + virtual display
+        run: sudo apt-get update && sudo apt-get install -y xvfb mesa-vulkan-drivers libgl1 libxcursor1 libxinerama1 libxrandr2 libxi6
+      - name: Import project
+        run: godot --headless --import || true
+      - name: Run drive test with rendering
+        run: |
+          set -o pipefail
+          xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver vulkan --resolution 1280x720 -- --autodrive --screenshots 2>&1 | tee render.log
+      - name: Fail on shader or script errors
+        run: |
+          if grep -E "SHADER ERROR|SCRIPT ERROR|Parse Error|Condition \".*\" is true" render.log; then
+            echo "Errors found in render log"; exit 1
+          fi
+          grep -q "\[screenshot\]" render.log || { echo "No screenshots written"; exit 1; }
+      - name: Collect screenshots
+        if: always()
+        run: |
+          mkdir -p shots
+          find ~/.local/share/godot -name 'shot_*.png' -exec cp {} shots/ \; || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: render-check
+          path: |
+            shots/
+            render.log
+          retention-days: 14
