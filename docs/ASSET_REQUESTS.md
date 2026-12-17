@@ -276,30 +276,30 @@ Full item list with categories, rarity and odds: `docs/GAME_DESIGN.md` (22 items
 
 | ID | Path | Format | Size | Style / notes | Prio | Status |
 |---|---|---|---|---|---|---|
-| engine_idle | `/assets/audio/sfx_engine_idle.ogg` | OGG Vorbis, 44.1 kHz | — | loopable engine idle. | P1 | requested |
-| engine_rev | `/assets/audio/sfx_engine_rev.ogg` | OGG Vorbis, 44.1 kHz | — | loopable engine at high rpm. | P1 | requested |
-| drift_loop | `/assets/audio/sfx_drift_loop.ogg` | OGG Vorbis, 44.1 kHz | — | tire squeal loop. | P1 | requested |
-| boost | `/assets/audio/sfx_boost.ogg` | OGG Vorbis, 44.1 kHz | — | boost whoosh. | P1 | requested |
-| mini_turbo | `/assets/audio/sfx_mini_turbo.ogg` | OGG Vorbis, 44.1 kHz | — | mini-turbo trigger. | P2 | requested |
-| item_pickup | `/assets/audio/sfx_item_pickup.ogg` | OGG Vorbis, 44.1 kHz | — | item box collected. | P2 | requested |
-| item_roulette | `/assets/audio/sfx_item_roulette.ogg` | OGG Vorbis, 44.1 kHz | — | item roulette tick. | P2 | requested |
-| hit | `/assets/audio/sfx_hit.ogg` | OGG Vorbis, 44.1 kHz | — | kart hit by item. | P1 | requested |
-| bump | `/assets/audio/sfx_bump.ogg` | OGG Vorbis, 44.1 kHz | — | kart-kart collision. | P2 | requested |
-| land | `/assets/audio/sfx_land.ogg` | OGG Vorbis, 44.1 kHz | — | landing thud. | P2 | requested |
-| splash | `/assets/audio/sfx_splash.ogg` | OGG Vorbis, 44.1 kHz | — | water splash. | P2 | requested |
-| mud_loop | `/assets/audio/sfx_mud_loop.ogg` | OGG Vorbis, 44.1 kHz | — | driving through mud loop. | P2 | requested |
-| sand_loop | `/assets/audio/sfx_sand_loop.ogg` | OGG Vorbis, 44.1 kHz | — | driving on sand loop. | P2 | requested |
-| gravel_loop | `/assets/audio/sfx_gravel_loop.ogg` | OGG Vorbis, 44.1 kHz | — | gravel loop. | P2 | requested |
-| asphalt_loop | `/assets/audio/sfx_asphalt_loop.ogg` | OGG Vorbis, 44.1 kHz | — | asphalt loop. | P2 | requested |
-| countdown_beep | `/assets/audio/sfx_countdown_beep.ogg` | OGG Vorbis, 44.1 kHz | — | countdown beep. | P2 | requested |
-| countdown_go | `/assets/audio/sfx_countdown_go.ogg` | OGG Vorbis, 44.1 kHz | — | countdown GO. | P2 | requested |
-| lap | `/assets/audio/sfx_lap.ogg` | OGG Vorbis, 44.1 kHz | — | lap completed. | P2 | requested |
-| win | `/assets/audio/sfx_win.ogg` | OGG Vorbis, 44.1 kHz | — | victory jingle. | P2 | requested |
-| ui_move | `/assets/audio/sfx_ui_move.ogg` | OGG Vorbis, 44.1 kHz | — | menu navigate. | P2 | requested |
-| ui_select | `/assets/audio/sfx_ui_select.ogg` | OGG Vorbis, 44.1 kHz | — | menu select. | P2 | requested |
-| ui_back | `/assets/audio/sfx_ui_back.ogg` | OGG Vorbis, 44.1 kHz | — | menu back. | P2 | requested |
-| crate_break | `/assets/audio/sfx_crate_break.ogg` | OGG Vorbis, 44.1 kHz | — | crate smash. | P2 | requested |
-| wash | `/assets/audio/sfx_wash.ogg` | OGG Vorbis, 44.1 kHz | — | water cannon wash. | P2 | requested |
+| engine_idle | `/assets/audio/sfx_engine_idle.ogg` | OGG Vorbis, 44.1 kHz | — | loopable engine idle. | P1 | delivered (synth) |
+| engine_rev | `/assets/audio/sfx_engine_rev.ogg` | OGG Vorbis, 44.1 kHz | — | loopable engine at high rpm. | P1 | delivered (synth) |
+| drift_loop | `/assets/audio/sfx_drift_loop.ogg` | OGG Vorbis, 44.1 kHz | — | tire squeal loop. | P1 | delivered (synth) |
+| boost | `/assets/audio/sfx_boost.ogg` | OGG Vorbis, 44.1 kHz | — | boost whoosh. | P1 | delivered (synth) |
+| mini_turbo | `/assets/audio/sfx_mini_turbo.ogg` | OGG Vorbis, 44.1 kHz | — | mini-turbo trigger. | P2 | delivered (synth) |
+| item_pickup | `/assets/audio/sfx_item_pickup.ogg` | OGG Vorbis, 44.1 kHz | — | item box collected. | P2 | delivered (synth) |
+| item_roulette | `/assets/audio/sfx_item_roulette.ogg` | OGG Vorbis, 44.1 kHz | — | item roulette tick. | P2 | delivered (synth) |
+| hit | `/assets/audio/sfx_hit.ogg` | OGG Vorbis, 44.1 kHz | — | kart hit by item. | P1 | delivered (synth) |
+| bump | `/assets/audio/sfx_bump.ogg` | OGG Vorbis, 44.1 kHz | — | kart-kart collision. | P2 | delivered (synth) |
+| land | `/assets/audio/sfx_land.ogg` | OGG Vorbis, 44.1 kHz | — | landing thud. | P2 | delivered (synth) |
+| splash | `/assets/audio/sfx_splash.ogg` | OGG Vorbis, 44.1 kHz | — | water splash. | P2 | delivered (synth) |
+| mud_loop | `/assets/audio/sfx_mud_loop.ogg` | OGG Vorbis, 44.1 kHz | — | driving through mud loop. | P2 | delivered (synth) |
+| sand_loop | `/assets/audio/sfx_sand_loop.ogg` | OGG Vorbis, 44.1 kHz | — | driving on sand loop. | P2 | delivered (synth) |
+| gravel_loop | `/assets/audio/sfx_gravel_loop.ogg` | OGG Vorbis, 44.1 kHz | — | gravel loop. | P2 | delivered (synth) |
+| asphalt_loop | `/assets/audio/sfx_asphalt_loop.ogg` | OGG Vorbis, 44.1 kHz | — | asphalt loop. | P2 | delivered (synth) |
+| countdown_beep | `/assets/audio/sfx_countdown_beep.ogg` | OGG Vorbis, 44.1 kHz | — | countdown beep. | P2 | delivered (synth) |
+| countdown_go | `/assets/audio/sfx_countdown_go.ogg` | OGG Vorbis, 44.1 kHz | — | countdown GO. | P2 | delivered (synth) |
+| lap | `/assets/audio/sfx_lap.ogg` | OGG Vorbis, 44.1 kHz | — | lap completed. | P2 | delivered (synth) |
+| win | `/assets/audio/sfx_win.ogg` | OGG Vorbis, 44.1 kHz | — | victory jingle. | P2 | delivered (synth) |
+| ui_move | `/assets/audio/sfx_ui_move.ogg` | OGG Vorbis, 44.1 kHz | — | menu navigate. | P2 | delivered (synth) |
+| ui_select | `/assets/audio/sfx_ui_select.ogg` | OGG Vorbis, 44.1 kHz | — | menu select. | P2 | delivered (synth) |
+| ui_back | `/assets/audio/sfx_ui_back.ogg` | OGG Vorbis, 44.1 kHz | — | menu back. | P2 | delivered (synth) |
+| crate_break | `/assets/audio/sfx_crate_break.ogg` | OGG Vorbis, 44.1 kHz | — | crate smash. | P2 | delivered (synth) |
+| wash | `/assets/audio/sfx_wash.ogg` | OGG Vorbis, 44.1 kHz | — | water cannon wash. | P2 | delivered (synth) |
 
 ### Audio music
 
@@ -461,9 +461,9 @@ Audio is loaded by manifest name; until a file exists a generated placeholder to
 
 | ID | Path | Format | Size | Style / notes | Prio | Status |
 |---|---|---|---|---|---|---|
-| final_lap | `/assets/audio/sfx_final_lap.ogg` | OGG Vorbis, 44.1 kHz | — | Final-lap fanfare sting, ~1 s, urgent. | P2 | requested |
-| item_use | `/assets/audio/sfx_item_use.ogg` | OGG Vorbis, 44.1 kHz | — | Generic item use whoosh/launch, short. | P2 | requested |
-| coin | `/assets/audio/sfx_coin.ogg` | OGG Vorbis, 44.1 kHz | — | Coin pickup ping, very short. | P2 | requested |
+| final_lap | `/assets/audio/sfx_final_lap.ogg` | OGG Vorbis, 44.1 kHz | — | Final-lap fanfare sting, ~1 s, urgent. | P2 | delivered (synth) |
+| item_use | `/assets/audio/sfx_item_use.ogg` | OGG Vorbis, 44.1 kHz | — | Generic item use whoosh/launch, short. | P2 | delivered (synth) |
+| coin | `/assets/audio/sfx_coin.ogg` | OGG Vorbis, 44.1 kHz | — | Coin pickup ping, very short. | P2 | delivered (synth) |
 | voice_hit | `/assets/audio/voice_<driver>_hit_1.ogg` (1..3) | OGG Vorbis, 44.1 kHz | — | Per driver (default, bella, kodiak): comic yelp when hit. 3 variants. | P2 | requested |
 | voice_overtake | `/assets/audio/voice_<driver>_overtake_1.ogg` (1..3) | OGG Vorbis, 44.1 kHz | — | Triumphant shout after passing someone. | P2 | requested |
 | voice_overtaken | `/assets/audio/voice_<driver>_overtaken_1.ogg` (1..3) | OGG Vorbis, 44.1 kHz | — | Annoyed grunt when passed. | P3 | requested |
@@ -483,9 +483,9 @@ Notes: the existing engine, surface, drift, item, countdown, UI and `music_<trac
 | silo | `/assets/tracks/farm/prop_farm_silo.glb` | GLB, <3k tris | ~5x14x5 m | Metal silo, static. | P1 | requested |
 | tractor | `/assets/tracks/farm/prop_farm_tractor.glb` | GLB, <5k tris | ~2.4x2.6x4 m | Parked tractor, static decoration. | P2 | requested |
 | puddle decal | `/assets/decals/decal_puddle.png` | PNG alpha | 512x512 | Muddy puddle with reflection highlight, shown when it rains. | P2 | requested |
-| rain loop | `/assets/audio/sfx_rain_loop.ogg` | OGG, loopable | — | Rain on gravel, layered by intensity (light/storm). | P2 | requested |
-| thunder | `/assets/audio/sfx_thunder.ogg` | OGG | — | Distant thunder, storm laps. | P2 | requested |
-| prop break | `/assets/audio/sfx_prop_break.ogg` | OGG | — | Wood crack and straw thud for broken props (event `prop_break`). | P2 | requested |
+| rain loop | `/assets/audio/sfx_rain_loop.ogg` | OGG, loopable | — | Rain on gravel, layered by intensity (light/storm). | P2 | delivered (synth) |
+| thunder | `/assets/audio/sfx_thunder.ogg` | OGG | — | Distant thunder, storm laps. | P2 | delivered (synth) |
+| prop break | `/assets/audio/sfx_prop_break.ogg` | OGG | — | Wood crack and straw thud for broken props (event `prop_break`). | P2 | delivered (synth) |
 - Design canon: drivers have no abilities; five new vehicles (quad, buggy, bike, truck, coupe) replace the old buggy/truck/rocket requests; 22-item list with rarities (mini_tornado dropped, 13 new items); 12 tracks and 4 cups. Batch 4 above lists the new track assets. See `docs/GAME_DESIGN.md`.
 
 ### M5 tracks (batch 3/4 not delivered, graybox in use)
