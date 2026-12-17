@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="TrackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/track_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"farm"
+display_key = "TRACK_FARM"
+track_asset_id = "farm"
+twist_key = "TWIST_FARM"
+music_track = "farm"

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"homing_rocket"
+display_key = "ITEM_HOMING_ROCKET"
+asset_id = "homing_rocket"
+position_weights = PackedFloat32Array(1.0, 2.0, 3.0, 3.0, 3.0, 3.0, 2.0, 2.0)
