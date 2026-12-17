@@ -13,6 +13,11 @@ extends Resource
 @export var unlock_cost: int = 0
 @export var model_id: String = "default"                       # asset id in /assets/karts/
 
+## Acceleration in m/s^2, slightly reduced by mass (heavier = slower to accelerate).
+func accel_value() -> float:
+	return acceleration / lerpf(1.0, mass, 0.25)
+
+
 ## Combines the stats of body, tires and spoiler into one effective set.
 static func combine(parts: Array[KartStats]) -> KartStats:
 	var out := KartStats.new()

@@ -1,0 +1,168 @@
+class_name KartVisual
+extends Node3D
+## Visual representation of a KartBody: model (final GLB or generated placeholder), spring-driven
+## wheels, body roll/pitch wobble, swinging antenna and squash & stretch on landing.
+## The final GLB must contain nodes Wheel_FL/FR/RL/RR (pivot = wheel center) and Antenna
+## (pivot = base) as specified in docs/ASSET_REQUESTS.md; missing nodes are generated.
+
+const WHEEL_NAMES: Array[String] = ["Wheel_FL", "Wheel_FR", "Wheel_RL", "Wheel_RR"]
+const RIDE_HEIGHT := KartBody.REST_LENGTH - KartBody.SAG
+## Model origin sits on the ground (asset contract); the body origin is this high above it.
+const GROUND_OFFSET := -0.28
+
+@export var kart: KartBody
+@export var model_id: String = "default"
+
+var _model: Node3D
+var _wheels: Array[Node3D] = []
+var _wheel_rest_y: Array[float] = []
+var _wheel_roll: Array[float] = [0.0, 0.0, 0.0, 0.0]
+var _front_steer := 0.0
+var _antenna: Node3D
+var _antenna_angle := Vector2.ZERO
+var _antenna_vel := Vector2.ZERO
+var _roll := 0.0
+var _pitch := 0.0
+var _squash := 0.0
+var _last_velocity := Vector3.ZERO
+var _local_accel := Vector3.ZERO
+
+
+func _ready() -> void:
+	if kart == null:
+		kart = get_parent() as KartBody
+	_build_model()
+	EventBus.kart_landed.connect(_on_kart_landed)
+
+
+func _build_model() -> void:
+	var path := AssetLoader.kart_model_path(model_id)
+	var has_real := AssetLoader.has_asset(path)
+	_model = AssetLoader.instantiate_model(path, Vector3(1.1, 0.35, 1.9))
+	if not has_real:
+		_model.position.y = 0.35   # placeholder body sits on top of the wheels
+	var holder := Node3D.new()
+	holder.name = "ModelHolder"
+	holder.position.y = GROUND_OFFSET
+	add_child(holder)
+	holder.add_child(_model)
+	_holder = holder
+
+	for i in 4:
+		var wheel := _model.find_child(WHEEL_NAMES[i], true, false) as Node3D
+		if wheel == null:
+			wheel = _make_placeholder_wheel(i)
+			holder.add_child(wheel)
+		_wheels.append(wheel)
+		_wheel_rest_y.append(wheel.position.y)
+	_antenna = _model.find_child("Antenna", true, false) as Node3D
+	if _antenna == null:
+		_antenna = _make_placeholder_antenna()
+		holder.add_child(_antenna)
+
+
+var _holder: Node3D
+
+
+func _make_placeholder_wheel(index: int) -> Node3D:
+	var mount := KartBody.WHEEL_MOUNTS[index]
+	var pivot := Node3D.new()
+	pivot.name = WHEEL_NAMES[index]
+	pivot.position = Vector3(mount.x, KartBody.WHEEL_RADIUS, mount.z)
+	var mi := MeshInstance3D.new()
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = KartBody.WHEEL_RADIUS
+	cyl.bottom_radius = KartBody.WHEEL_RADIUS
+	cyl.height = 0.28
+	mi.mesh = cyl
+	mi.rotation.z = PI * 0.5   # cylinder axis along X
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.12, 0.12, 0.12)
+	mi.material_override = mat
+	# A light stripe so wheel rotation is visible on the placeholder.
+	var stripe := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = Vector3(0.3, 0.08, 0.5)
+	stripe.mesh = box
+	var smat := StandardMaterial3D.new()
+	smat.albedo_color = Color(0.9, 0.9, 0.9)
+	stripe.material_override = smat
+	pivot.add_child(mi)
+	pivot.add_child(stripe)
+	return pivot
+
+
+func _make_placeholder_antenna() -> Node3D:
+	var pivot := Node3D.new()
+	pivot.name = "Antenna"
+	pivot.position = Vector3(0.45, 0.6, 0.75)
+	var mast := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = Vector3(0.03, 0.9, 0.03)
+	mast.mesh = box
+	mast.position.y = 0.45
+	var flag := MeshInstance3D.new()
+	var fbox := BoxMesh.new()
+	fbox.size = Vector3(0.02, 0.18, 0.28)
+	flag.mesh = fbox
+	flag.position = Vector3(0, 0.82, 0.14)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(1.0, 0.85, 0.1)
+	mast.material_override = mat
+	flag.material_override = mat
+	pivot.add_child(mast)
+	pivot.add_child(flag)
+	return pivot
+
+
+func _physics_process(delta: float) -> void:
+	if kart == null or _wheels.is_empty():
+		return
+	var vel := kart.linear_velocity
+	var world_accel := (vel - _last_velocity) / maxf(delta, 0.0001)
+	_last_velocity = vel
+	_local_accel = _local_accel.lerp(kart.global_transform.basis.inverse() * world_accel, clampf(10.0 * delta, 0.0, 1.0))
+	_update_wheels(delta)
+	_update_body(delta)
+	_update_antenna(delta)
+
+
+func _update_wheels(delta: float) -> void:
+	var steer_target := -kart.input.steer * 0.45
+	_front_steer = lerpf(_front_steer, steer_target, clampf(12.0 * delta, 0.0, 1.0))
+	for i in 4:
+		var wheel := _wheels[i]
+		wheel.position.y = _wheel_rest_y[i] + (kart.wheel_spring_length[i] - RIDE_HEIGHT)
+		_wheel_roll[i] = fposmod(_wheel_roll[i] - kart.forward_speed * delta / KartBody.WHEEL_RADIUS, TAU)
+		var steer_angle := _front_steer if i < 2 else 0.0
+		wheel.basis = Basis(Vector3.UP, steer_angle) * Basis(Vector3.RIGHT, _wheel_roll[i])
+
+
+func _update_body(delta: float) -> void:
+	# Lean outwards in corners, nose dips under braking, squats when accelerating.
+	var target_roll := clampf(_local_accel.x * 0.012, -0.12, 0.12)
+	var target_pitch := clampf(-_local_accel.z * -0.006, -0.08, 0.08)
+	if kart.drift.active:
+		target_roll += -kart.drift.direction * 0.08
+	_roll = lerpf(_roll, target_roll, clampf(8.0 * delta, 0.0, 1.0))
+	_pitch = lerpf(_pitch, target_pitch, clampf(8.0 * delta, 0.0, 1.0))
+	_squash = lerpf(_squash, 0.0, clampf(9.0 * delta, 0.0, 1.0))
+	var sy := 1.0 - _squash
+	var sxz := 1.0 + _squash * 0.5
+	_holder.basis = Basis.from_euler(Vector3(_pitch, 0.0, _roll)).scaled(Vector3(sxz, sy, sxz))
+
+
+func _update_antenna(delta: float) -> void:
+	# Damped spring driven by the kart's acceleration (x = roll axis, y = pitch axis).
+	var drive := Vector2(_local_accel.x, _local_accel.z) * 0.02
+	var k := 60.0
+	var c := 5.0
+	_antenna_vel += (-k * _antenna_angle - c * _antenna_vel + drive * 60.0) * delta
+	_antenna_angle += _antenna_vel * delta
+	_antenna_angle = _antenna_angle.clamp(Vector2(-0.8, -0.8), Vector2(0.8, 0.8))
+	_antenna.rotation = Vector3(_antenna_angle.y, 0.0, -_antenna_angle.x)
+
+
+func _on_kart_landed(id: int, impact: float) -> void:
+	if kart and id == kart.kart_id:
+		_squash = clampf(impact * 0.03, 0.05, 0.3)
