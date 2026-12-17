@@ -2,7 +2,6 @@
 .godot/
 .import/
 *.translation
-export_presets.cfg
 export_credentials.cfg
 *.tmp
 # Addons are fetched by tools/setup_addons.sh
