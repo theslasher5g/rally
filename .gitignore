@@ -19,3 +19,4 @@ Thumbs.db
 .vscode/
 .idea/
 __pycache__/
+export_presets.cfg
