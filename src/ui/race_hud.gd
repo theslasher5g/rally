@@ -6,6 +6,9 @@ extends CanvasLayer
 
 var race: RaceManager
 var kart: KartBody
+## Design canvas of this HUD. Split screen sets a shorter height so the layout stays anchored
+## to the bottom of a smaller viewport (the SubViewport scales it to the real size).
+var canvas_size := Vector2(1920, 1080)
 
 var _position_label: Label
 var _total_label: Label
@@ -39,12 +42,12 @@ func _ready() -> void:
 	_coins_label = _make_label(root, 34, Vector2(36, 150))
 
 	# Lap + time (top right).
-	_lap_label = _make_label(root, 52, Vector2(1580, 14))
-	_time_label = _make_label(root, 34, Vector2(1620, 80))
+	_lap_label = _make_label(root, 52, Vector2(canvas_size.x - 340, 14))
+	_time_label = _make_label(root, 34, Vector2(canvas_size.x - 300, 80))
 
 	# Item slot (top centre-left).
 	_item_panel = Panel.new()
-	_item_panel.position = Vector2(880, 20)
+	_item_panel.position = Vector2(canvas_size.x * 0.5 - 80, 20)
 	_item_panel.size = Vector2(150, 150)
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.05, 0.05, 0.1, 0.65)
@@ -63,7 +66,7 @@ func _ready() -> void:
 
 	# Minimap (bottom left).
 	_minimap = Minimap.new()
-	_minimap.position = Vector2(30, 800)
+	_minimap.position = Vector2(30, canvas_size.y - 280)
 	_minimap.size = Vector2(240, 170)
 	_minimap.race = race
 	_minimap.player = kart
@@ -74,7 +77,7 @@ func _ready() -> void:
 	# Nitro tank + drift pips (bottom centre).
 	_nitro_back = ColorRect.new()
 	_nitro_back.color = Color(0, 0, 0, 0.6)
-	_nitro_back.position = Vector2(710, 980)
+	_nitro_back.position = Vector2(canvas_size.x * 0.5 - 250, canvas_size.y - 100)
 	_nitro_back.size = Vector2(500, 34)
 	root.add_child(_nitro_back)
 	_nitro_bar = ColorRect.new()
@@ -84,16 +87,16 @@ func _ready() -> void:
 	_nitro_back.add_child(_nitro_bar)
 	for i in 3:
 		var pip := ColorRect.new()
-		pip.position = Vector2(850 + i * 70, 930)
+		pip.position = Vector2(canvas_size.x * 0.5 - 110 + i * 70, canvas_size.y - 150)
 		pip.size = Vector2(56, 30)
 		root.add_child(pip)
 		_drift_pips.append(pip)
-	_drift_label = _make_label(root, 26, Vector2(1220, 978))
+	_drift_label = _make_label(root, 26, Vector2(canvas_size.x * 0.5 + 260, canvas_size.y - 102))
 	_drift_label.text = tr("HUD_NITRO")
 
-	_speed_label = _make_label(root, 56, Vector2(1620, 960))
-	_center_label = _make_label(root, 150, Vector2(0, 340))
-	_center_label.size = Vector2(1920, 200)
+	_speed_label = _make_label(root, 56, Vector2(canvas_size.x - 300, canvas_size.y - 120))
+	_center_label = _make_label(root, 150, Vector2(0, canvas_size.y * 0.31))
+	_center_label.size = Vector2(canvas_size.x, 200)
 	_center_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 	EventBus.race_countdown_tick.connect(_on_tick)

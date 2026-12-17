@@ -21,6 +21,9 @@ const HARD_LANDING_SPEED := 7.0
 const MUD_SPLAT_MIN_SPEED := 14.0
 
 @export var kart: KartBody
+## Split screen: only show popups that happen near this player's kart.
+@export var local_only := false
+const LOCAL_POPUP_RANGE := 30.0
 
 var speedlines_intensity := 0.0
 
@@ -62,7 +65,7 @@ func _ready() -> void:
 	_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_flash)
 
-	EventBus.comic_popup_requested.connect(show_popup)
+	EventBus.comic_popup_requested.connect(_on_popup_requested)
 	EventBus.kart_landed.connect(_on_landed)
 	EventBus.kart_hit.connect(_on_hit)
 	EventBus.kart_surface_changed.connect(_on_surface_changed)
@@ -106,6 +109,12 @@ func splat_mud(strength := 1.0) -> void:
 
 func active_popups() -> int:
 	return _popups.size()
+
+
+func _on_popup_requested(word: StringName, world_position: Vector3) -> void:
+	if local_only and kart != null and kart.global_position.distance_to(world_position) > LOCAL_POPUP_RANGE:
+		return
+	show_popup(word, world_position)
 
 
 ## Spawns a popup at `world_position` (projected through the current 3D camera).
