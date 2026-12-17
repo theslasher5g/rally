@@ -36,6 +36,11 @@ func _ready() -> void:
 	cam.make_current()
 	var args := OS.get_cmdline_user_args()
 	for a in args:
+		if a.begins_with("--hide="):
+			for pre in a.get_slice("=", 1).split(","):
+				for c in track.get_children():
+					if String(c.name).begins_with(pre):
+						c.visible = false
 		if a.begins_with("--shots="):
 			for f in a.get_slice("=", 1).split(","):
 				shots.append(f)
@@ -59,6 +64,22 @@ func _process(_delta: float) -> void:
 		var c := fld.get_aabb().get_center()
 		cam.global_position = c + Vector3(12, 5, 12)
 		cam.look_at(c)
+	elif spec.begins_with("side"):
+		var f2 := float(spec.substr(4))
+		var i2 := int(f2 * float(n)) % n
+		var p2 := track.centerline[i2]
+		var r2 := track.tangent_at(i2).cross(Vector3.UP).normalized()
+		cam.global_position = p2 + r2 * 38.0 + Vector3.UP * 3.0
+		cam.look_at(p2 + Vector3.UP * 1.0)
+		cam.fov = 75.0
+	elif spec.begins_with("obl"):
+		var f3 := float(spec.substr(3))
+		var i3 := int(f3 * float(n)) % n
+		var p3 := track.centerline[i3]
+		var r3 := track.tangent_at(i3).cross(Vector3.UP).normalized()
+		cam.global_position = p3 + r3 * 90.0 + Vector3.UP * 35.0
+		cam.look_at(p3)
+		cam.fov = 65.0
 	elif spec.begins_with("at"):
 		var q := spec.substr(2).split("_")
 		var tp := Vector3(float(q[0]), float(q[1]), float(q[2]))

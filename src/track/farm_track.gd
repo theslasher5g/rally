@@ -248,6 +248,7 @@ func _static_body(mesh: Mesh, material: Material, surface_id: StringName, node_n
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
 	mi.material_override = material
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	body.add_child(mi)
 	var cs := CollisionShape3D.new()
 	var shape := mesh.create_trimesh_shape()
@@ -333,6 +334,37 @@ func _raster_segment(a: Vector3, b: Vector3, bank_a: float, bank_b: float, hw: f
 				road_y[idx] = cy + ROAD_Y + lerpf(bank_a, bank_b, t) * lat
 
 
+## Gaussian-weighted average of the road heights around (x, z): the land rises and falls with the
+## road, so the lane sits on the hills instead of on a dyke. Fades out far from the road.
+func _smooth_road_height(x: float, z: float) -> float:
+	var sum_w := 0.0
+	var sum_h := 0.0
+	var inv := 1.0 / (2.0 * 55.0 * 55.0)
+	for c in centerline:
+		var dx := x - c.x
+		var dz := z - c.z
+		var d2 := dx * dx + dz * dz
+		if d2 > 40000.0:
+			continue
+		var w := exp(-d2 * inv)
+		sum_w += w
+		sum_h += w * c.y
+	if sum_w < 0.0001:
+		return 0.0
+	return sum_h / sum_w * smoothstep(0.2, 6.0, sum_w)
+
+
+func _coarse_road_height(x: float, z: float, grid: PackedFloat32Array, cw: int) -> float:
+	var fx := (x - TERRAIN_MIN.x) / 20.0
+	var fz := (z - TERRAIN_MIN.y) / 20.0
+	var ix := int(fx)
+	var iz := int(fz)
+	var tx := fx - float(ix)
+	var tz := fz - float(iz)
+	return lerpf(lerpf(grid[iz * cw + ix], grid[iz * cw + ix + 1], tx),
+			lerpf(grid[(iz + 1) * cw + ix], grid[(iz + 1) * cw + ix + 1], tx), tz)
+
+
 func _build_terrain() -> void:
 	var cell := TERRAIN_CELL
 	_gw = int((TERRAIN_MAX.x - TERRAIN_MIN.x) / cell) + 1
@@ -346,22 +378,27 @@ func _build_terrain() -> void:
 	var center_y := PackedFloat32Array()
 	center_y.resize(total)
 	var n := centerline.size()
-	var reach := 90.0
+	var reach := 32.0
 	for i in n:
 		_raster_segment(centerline[i], centerline[(i + 1) % n], _bank[i], _bank[(i + 1) % n], half_width, reach, dist, road_y, center_y)
 	var sa := _edge(shortcut_from, shortcut_side * 0.55)
 	var sb := _edge(shortcut_to, shortcut_side * 0.55)
 	_raster_segment(sa, sb, 0.0, 0.0, SHORTCUT_WIDTH * 0.5 + 1.0, reach, dist, road_y, center_y)
 	# Pass 1: meadows, road-following hills and the flat yard zones.
+	var cw := int((TERRAIN_MAX.x - TERRAIN_MIN.x) / 20.0) + 2
+	var cd := int((TERRAIN_MAX.y - TERRAIN_MIN.y) / 20.0) + 2
+	var coarse := PackedFloat32Array()
+	coarse.resize(cw * cd)
+	for cz in cd:
+		for cx in cw:
+			coarse[cz * cw + cx] = _smooth_road_height(TERRAIN_MIN.x + float(cx) * 20.0, TERRAIN_MIN.y + float(cz) * 20.0)
 	_hgrid.resize(total)
 	for gz in _gd:
 		for gx in _gw:
 			var idx := gz * _gw + gx
 			var x := TERRAIN_MIN.x + float(gx) * cell
 			var z := TERRAIN_MIN.y + float(gz) * cell
-			var h := _natural(x, z)
-			if dist[idx] < 1.0e8:
-				h += center_y[idx] * (1.0 - smoothstep(15.0, 85.0, dist[idx])) * 0.85
+			var h := _natural(x, z) + _coarse_road_height(x, z, coarse, cw)
 			for pl in PLATEAUS:
 				var ddx: float = x - float(pl[0])
 				var ddz: float = z - float(pl[1])
