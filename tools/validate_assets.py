@@ -38,13 +38,20 @@ RULES = [
     (rf"audio/sfx_{SNAKE}\.ogg", None),
     (rf"audio/music_{SNAKE}_{SNAKE}\.ogg", None),
     (rf"audio/voice_{SNAKE}_[0-9]+\.ogg", None),
+    (rf"steam/achievements/ach_{SNAKE}(_off)?\.png", (256, 256)),
+    (rf"parts/part_(tires|spoiler)_{SNAKE}\.glb", None),
+    (rf"parts/sticker_{SNAKE}\.png", (512, 512)),
+    (rf"karts/{SNAKE}/kart_{SNAKE}_albedo_paint_{SNAKE}\.png", None),
+    (r"ui/fonts/LICENSE_font_(title|body)\.txt", None),
 ]
-IGNORE_SUFFIXES = {".import", ".gitkeep", ".md", ".uid"}
+IGNORE_SUFFIXES = {".import", ".gitkeep", ".md", ".uid"}  # note: .txt only allowed via RULES
 
 
 def png_size(path: Path):
     with path.open("rb") as f:
         head = f.read(24)
+    if head.startswith(b"version https://git-lfs"):
+        return "lfs"  # pointer only (LFS content not checked out)
     if head[:8] != b"\x89PNG\r\n\x1a\n":
         return None
     return struct.unpack(">II", head[16:24])
@@ -62,7 +69,7 @@ def main() -> int:
             if re.fullmatch(pattern, rel):
                 if size and path.suffix == ".png":
                     actual = png_size(path)
-                    if actual != size:
+                    if actual != "lfs" and actual != size:
                         errors.append(f"{rel}: expected {size[0]}x{size[1]}, got {actual}")
                 break
         else:
