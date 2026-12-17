@@ -18,6 +18,8 @@ var _kart_last: Dictionary = {}     # kart_id -> time of last line (seconds)
 var _global_last := -100.0
 var _rng := RandomNumberGenerator.new()
 var _cache: Dictionary = {}
+var _names: Dictionary = {}         # kart_id -> driver display key (subtitle speaker)
+var _last_variant := 1              # variant picked by the last get_clip call
 
 
 func _ready() -> void:
@@ -31,8 +33,9 @@ func _ready() -> void:
 	EventBus.voice_line_requested.connect(_on_requested)
 
 
-func set_driver(kart_id: int, voice_set: StringName) -> void:
+func set_driver(kart_id: int, voice_set: StringName, display_key := "") -> void:
 	_sets[kart_id] = voice_set
+	_names[kart_id] = display_key
 
 
 func voice_set_for(kart_id: int) -> StringName:
@@ -47,13 +50,18 @@ static func voice_path(voice_set: StringName, event_id: StringName, variant: int
 ## Picks a clip: a real file for a random available variant, else a placeholder blip.
 func get_clip(voice_set: StringName, event_id: StringName) -> AudioStream:
 	var real: Array[AudioStream] = []
+	var variants: Array[int] = []
 	for v in range(1, MAX_VARIANTS + 1):
 		var path := voice_path(voice_set, event_id, v)
 		if ResourceLoader.exists(path):
 			real.append(load(path))
+			variants.append(v)
 	if not real.is_empty():
-		return real[_rng.randi() % real.size()]
+		var idx := _rng.randi() % real.size()
+		_last_variant = variants[idx]
+		return real[idx]
 	var variant := _rng.randi_range(1, MAX_VARIANTS)
+	_last_variant = variant
 	var key := "%s/%s/%d" % [voice_set, event_id, variant]
 	if not _cache.has(key):
 		_cache[key] = PlaceholderAudio.make_voice(voice_set, event_id, variant)
@@ -80,6 +88,9 @@ func say(kart_id: int, event_id: StringName) -> void:
 	_global_last = now
 	_kart_last[kart_id] = now
 	var clip := get_clip(voice_set_for(kart_id), event_id)
+	if local:
+		# Caption matches the clip variant: SUB_<event>_<n> (see strings.csv).
+		EventBus.subtitle_requested.emit(str(_names.get(kart_id, "")), "SUB_%s_%d" % [event_id, _last_variant])
 	var kart := RaceSfx.find_kart(kart_id, get_tree())
 	if local or kart == null:
 		AudioManager.play_oneshot(clip, "Voice")
@@ -113,4 +124,6 @@ func _on_finished(kart_id: int, place: int) -> void:
 
 func _on_requested(driver_id: StringName, event_id: StringName) -> void:
 	# Generic request by driver id (e.g. cutscenes): plays in 2D without cooldown.
-	AudioManager.play_oneshot(get_clip(driver_id, event_id), "Voice")
+	var clip := get_clip(driver_id, event_id)
+	EventBus.subtitle_requested.emit("", "SUB_%s_%d" % [event_id, _last_variant])
+	AudioManager.play_oneshot(clip, "Voice")

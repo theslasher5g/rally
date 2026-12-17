@@ -56,9 +56,9 @@ func _draw() -> void:
 		return
 	for r in race.racers:
 		var is_player := r.kart == player
-		var col := Color.from_hsv(float(r.kart.kart_id) * 0.13, 0.7, 1.0)
+		var col := Accessibility.racer_color(r.kart.kart_id)
 		if is_player:
-			col = Color(1.0, 0.9, 0.1)
+			col = Accessibility.player_marker()
 		var pos := to_map(r.kart.global_position)
 		draw_circle(pos, 8.0 if is_player else 5.5, Color.BLACK)
 		draw_circle(pos, 6.0 if is_player else 4.0, col)

@@ -6,7 +6,7 @@ const RESOLUTIONS: Array[Vector2i] = [
 	Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1920, 1080), Vector2i(2560, 1440), Vector2i(3840, 2160),
 ]
 const PRESET_ORDER: Array[String] = ["low", "medium", "high", "ultra"]
-const COLORBLIND_ORDER: Array[String] = ["off", "protanopia", "deuteranopia", "tritanopia"]
+const COLORBLIND_ORDER: Array[String] = Accessibility.MODES
 const LANGUAGES: Array[String] = ["en", "de"]
 const TABS: Array[String] = ["OPT_TAB_GRAPHICS", "OPT_TAB_AUDIO", "OPT_TAB_GAMEPLAY", "OPT_TAB_CONTROLS"]
 const ACTION_KEYS := {
@@ -187,6 +187,10 @@ func _fill_gameplay() -> void:
 	_toggle("OPT_VIBRATION", "gameplay", "vibration")
 	_toggle("OPT_RUBBERBAND", "gameplay", "rubberbanding")
 	_toggle("OPT_SUBTITLES", "gameplay", "subtitles")
+	var size_labels: Array[String] = [tr("OPT_SIZE_SMALL"), tr("OPT_SIZE_MEDIUM"), tr("OPT_SIZE_LARGE")]
+	_spinner("OPT_SUBTITLE_SIZE", size_labels,
+		maxi(Subtitles.SIZE_ORDER.find(Settings.get_value("gameplay", "subtitle_size")), 0),
+		func(i: int) -> void: Settings.set_value("gameplay", "subtitle_size", Subtitles.SIZE_ORDER[i]))
 	var cb_labels: Array[String] = []
 	for c in COLORBLIND_ORDER:
 		cb_labels.append(tr("OPT_CB_" + c.to_upper()))
