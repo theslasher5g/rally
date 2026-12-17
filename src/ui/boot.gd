@@ -19,7 +19,7 @@ func _ready() -> void:
 	var ok := _run_checks()
 	_log("")
 	_log("[b]%s[/b]" % ("M0 BOOT CHECK PASSED" if ok else "M0 BOOT CHECK FAILED"))
-	_log("Press F3 for the debug overlay, F4 for the free camera.")
+	_log("Press ENTER to open the driving test. F3 = debug overlay, F4 = free camera.")
 	if DisplayServer.get_name() == "headless":
 		get_tree().quit(0 if ok else 1)
 
@@ -61,3 +61,8 @@ func _run_checks() -> bool:
 func _log(text: String) -> void:
 	print(text.replace("[b]", "").replace("[/b]", ""))
 	_label.append_text(text + "\n")
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"ui_accept") and DisplayServer.get_name() != "headless":
+		get_tree().change_scene_to_file("res://scenes/drive_test.tscn")

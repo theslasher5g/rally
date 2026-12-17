@@ -28,6 +28,7 @@ RULES = [
     (rf"dirt/dirt_mask_{SNAKE}\.png", (1024, 1024)),
     (rf"ui/ui_{SNAKE}\.png", None),
     (rf"ui/fonts/[A-Za-z0-9_\-]+\.(ttf|otf)", None),
+    (rf"branding/steam_{SNAKE}_[0-9]+x[0-9]+\.png", None),
     (rf"items/item_{SNAKE}\.glb", None),
     (rf"items/item_{SNAKE}_icon\.png", (256, 256)),
     (rf"audio/sfx_{SNAKE}\.ogg", None),
