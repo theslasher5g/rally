@@ -82,11 +82,14 @@ func set_state(active: bool, color: Color, intensity: float) -> void:
 func _particle_texture() -> Texture2D:
 	var sheet_name: String = ["mud_splash", "drift_spark", "boost_flame"][kind]
 	var path := AssetLoader.vfx_sheet_path(sheet_name)
-	if kind == Kind.SPRAY and AssetLoader.has_asset(path):
+	if AssetLoader.has_asset(path):
 		var meta := _read_sheet_meta(sheet_name)
 		_draw_mat.particles_anim_h_frames = int(meta.get("frames_x", 1))
 		_draw_mat.particles_anim_v_frames = int(meta.get("frames_y", 1))
 		_draw_mat.particles_anim_loop = bool(meta.get("loop", false))
+		# One pass through the sheet over each particle's lifetime.
+		_process_mat.anim_speed_min = 1.0
+		_process_mat.anim_speed_max = 1.0
 	return AssetLoader.load_texture_or(path, func() -> Texture2D: return PlaceholderTextures.soft_circle())
 
 
