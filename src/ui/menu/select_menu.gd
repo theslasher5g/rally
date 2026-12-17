@@ -1,3 +1,4 @@
+class_name SelectMenu
 extends MenuScreen
 ## Character + vehicle selection with a rotating 3D preview. Only vehicles have stats (bars);
 ## drivers are cosmetic. Locked entries can be bought with coins.
