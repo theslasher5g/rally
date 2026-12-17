@@ -8,18 +8,25 @@ extends Node3D
 
 const KART_COUNT := 8
 const PLAYER_SLOT := 5
+## Grid slots of the local human players (player 1 first).
+const HUMAN_SLOTS := [5, 4, 6, 3]
 const SHOT_TIMES := [1.5, 14.0, 30.0]    # seconds of race time (first one during the countdown)
 
 var track: GrayboxTrack
 var race: RaceManager
 var player: KartBody
 var cam: ChaseCamera
+var split: SplitScreen
+## Local human karts in player order (player is humans[0]).
+var humans: Array[KartBody] = []
 
 var _autorace := false
 var _screenshots := false
 var _quit_on_finish := false
 var _difficulty := BotDriver.Difficulty.NORMAL
 var _laps := 3
+var _players := 1
+var _reset_held: Dictionary = {}
 var _shots_taken := 0
 var _frame := 0
 var _end_timer := -1.0
@@ -40,6 +47,8 @@ func _ready() -> void:
 	race.setup(path, _laps)
 
 	var stats: KartStats = load("res://data/karts/kart_default.tres")
+	var viewed: Dictionary = {}
+	var devices := LocalInput.assign_devices(_players, Input.get_connected_joypads())
 	for slot in KART_COUNT:
 		var kart := KartBody.new()
 		kart.name = "Kart%d" % slot
@@ -51,31 +60,50 @@ func _ready() -> void:
 		visual.name = "Visual"
 		visual.kart = kart
 		kart.add_child(visual)
-		var human := slot == PLAYER_SLOT and not _autorace
+		var human_index := HUMAN_SLOTS.find(slot)
+		var human := human_index >= 0 and human_index < _players and not _autorace
 		var level := -1
 		if not human:
 			level = _difficulty if slot != PLAYER_SLOT else BotDriver.Difficulty.HARD
+		elif _players > 1:
+			kart.local_input = LocalInput.new(devices[human_index])
 		race.add_racer(kart, level)
+		if human_index >= 0 and human_index < _players and _players > 1:
+			viewed[human_index] = kart
 		if slot == PLAYER_SLOT:
 			player = kart
 
 	race.populate_pickups()
 
-	cam = ChaseCamera.new()
-	cam.name = "ChaseCamera"
-	cam.target = player
-	add_child(cam)
+	for i in _players:
+		if viewed.has(i):
+			humans.append(viewed[i])
+	if _players > 1 and not humans.is_empty():
+		# Split screen: every player gets a viewport with camera, comic VFX and HUD.
+		player = humans[0]
+		var layer := CanvasLayer.new()
+		layer.name = "SplitLayer"
+		add_child(layer)
+		split = SplitScreen.new()
+		split.name = "SplitScreen"
+		layer.add_child(split)
+		split.setup(race, humans, Vector2(get_viewport().get_visible_rect().size))
+	else:
+		cam = ChaseCamera.new()
+		cam.name = "ChaseCamera"
+		cam.target = player
+		add_child(cam)
 
-	var comic := ComicVfx.new()
-	comic.name = "ComicVfx"
-	comic.kart = player
-	add_child(comic)
+		var comic := ComicVfx.new()
+		comic.name = "ComicVfx"
+		comic.kart = player
+		add_child(comic)
 
-	var hud := RaceHud.new()
-	hud.name = "RaceHud"
-	hud.race = race
-	hud.kart = player
-	add_child(hud)
+		var hud := RaceHud.new()
+		hud.name = "RaceHud"
+		hud.race = race
+		hud.kart = player
+		add_child(hud)
 
 	EventBus.race_finished.connect(_on_race_finished)
 	EventBus.kart_respawned.connect(func(_id): _stats["respawns"] += 1)
@@ -94,6 +122,8 @@ func _parse_args() -> void:
 			_screenshots = true
 		elif a == "--quit-on-finish":
 			_quit_on_finish = true
+		elif a.begins_with("--players="):
+			_players = clampi(int(a.get_slice("=", 1)), 1, SplitScreen.MAX_PLAYERS)
 		elif a.begins_with("--laps="):
 			_laps = maxi(1, int(a.get_slice("=", 1)))
 		elif a.begins_with("--timescale="):
@@ -110,7 +140,7 @@ func _parse_args() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"reset_kart"):
+	if event.is_action_pressed(&"reset_kart") and humans.size() <= 1:
 		var r := race.racer_for(player.kart_id)
 		if r != null:
 			race.respawn(r)
@@ -120,6 +150,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	_frame += 1
+	_poll_split_resets()
 	if _screenshots and _shots_taken < SHOT_TIMES.size():
 		var t: float = SHOT_TIMES[_shots_taken]
 		var now := race.race_time if _shots_taken > 0 else (RaceManager.COUNTDOWN_SECONDS - race.countdown_left)
@@ -133,6 +164,20 @@ func _process(delta: float) -> void:
 		if _end_timer <= 0.0:
 			_print_result()
 			get_tree().quit()
+
+
+## Split screen: each player resets with the reset button of their own device (hold-free).
+func _poll_split_resets() -> void:
+	for k in humans:
+		if k.local_input == null:
+			continue
+		var held := k.local_input.is_pressed(&"reset_kart")
+		var was: bool = _reset_held.get(k.kart_id, false)
+		_reset_held[k.kart_id] = held
+		if held and not was:
+			var r := race.racer_for(k.kart_id)
+			if r != null:
+				race.respawn(r)
 
 
 func _on_race_finished(_kart_id: int, _place: int) -> void:

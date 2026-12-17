@@ -26,6 +26,8 @@ const BASE_MASS := 150.0
 @export var stats: KartStats
 ## If true the kart polls the local InputMap each physics frame.
 @export var use_local_input: bool = true
+## Split screen: when set, this kart reads only that device instead of every device.
+var local_input: LocalInput = null
 
 var input := KartInput.new()
 var drift := DriftSystem.new()
@@ -159,7 +161,10 @@ func effective_steer() -> float:
 
 func _physics_process(delta: float) -> void:
 	if use_local_input:
-		input.poll_local()
+		if local_input != null:
+			local_input.poll(input)
+		else:
+			input.poll_local()
 	boost_time = maxf(0.0, boost_time - delta)
 	shield_time = maxf(0.0, shield_time - delta)
 	stun_time = maxf(0.0, stun_time - delta)
@@ -313,7 +318,10 @@ func _apply_rumble(s: SurfaceType) -> void:
 		return
 	if Engine.get_physics_frames() % 6 == 0:
 		var speed_scale := clampf(absf(forward_speed) / 30.0, 0.0, 1.0)
-		Input.start_joy_vibration(0, s.rumble_strength * 0.5 * speed_scale, s.rumble_strength * speed_scale, 0.12)
+		var pad := 0 if local_input == null else local_input.device
+		if pad < 0:
+			return
+		Input.start_joy_vibration(pad, s.rumble_strength * 0.5 * speed_scale, s.rumble_strength * speed_scale, 0.12)
 
 
 func _has_collision_shape() -> bool:
