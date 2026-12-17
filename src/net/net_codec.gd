@@ -1,0 +1,226 @@
+class_name NetCodec
+extends RefCounted
+## Binary wire format of the M4 netcode: client input packets and host snapshots.
+## Pure functions, no scene access, so the format is unit-testable.
+
+const FLAG_DRIFT := 1
+const FLAG_HANDBRAKE := 2
+const FLAG_LOOK_BACK := 4
+const FLAG_USE_ITEM := 8
+const FLAG_NITRO := 16
+const FLAG_TRICK := 32
+const NO_ITEM := 255
+## Status timers are sent in steps of 50 ms (one byte covers 12.75 s).
+const TIMER_STEP := 0.05
+
+
+## One input sample of one kart at a client tick.
+class InputCmd:
+	extends RefCounted
+	var tick := 0
+	var throttle := 0.0
+	var brake := 0.0
+	var steer := 0.0
+	var flags := 0
+
+	static func from_input(t: int, input: KartInput) -> InputCmd:
+		var c := InputCmd.new()
+		c.tick = t
+		c.throttle = input.throttle
+		c.brake = input.brake
+		c.steer = input.steer
+		c.flags = NetCodec.pack_flags(input)
+		return c
+
+
+## Replicated state of one kart (host to clients).
+class KartState:
+	extends RefCounted
+	var kart_id := 0
+	var ack_tick := 0               # last input tick of the owning client that the host applied
+	var position := Vector3.ZERO
+	var rotation := Quaternion.IDENTITY
+	var velocity := Vector3.ZERO
+	var boost := 0.0
+	var shield := 0.0
+	var stun := 0.0
+	var slip := 0.0
+	var dirt := 0.0
+	var drift_active := false
+	var drift_dir := 0.0
+	var drift_level := 0
+	var nitro_burning := false
+	var finished := false
+	var autopilot := false
+	var wrong_way := false
+	var grounded := 4
+	var place := 1
+	var lap := 1
+	var item_idx := NetCodec.NO_ITEM
+	var coins := 0
+
+
+class Snapshot:
+	extends RefCounted
+	var host_tick := 0
+	var race_time := 0.0
+	var state := 0
+	var countdown := 0.0
+	var karts: Array[KartState] = []
+
+
+static func pack_flags(input: KartInput) -> int:
+	var f := 0
+	if input.drift: f |= FLAG_DRIFT
+	if input.handbrake: f |= FLAG_HANDBRAKE
+	if input.look_back: f |= FLAG_LOOK_BACK
+	if input.use_item: f |= FLAG_USE_ITEM
+	if input.nitro: f |= FLAG_NITRO
+	if input.trick: f |= FLAG_TRICK
+	return f
+
+
+## Applies a command to a kart's input. Edge flags (item, trick) are OR-ed so a lost or late
+## packet never swallows a button press; the caller clears them after the physics step.
+static func apply_cmd(cmd: InputCmd, input: KartInput) -> void:
+	input.throttle = cmd.throttle
+	input.brake = cmd.brake
+	input.steer = cmd.steer
+	input.drift = cmd.flags & FLAG_DRIFT != 0
+	input.handbrake = cmd.flags & FLAG_HANDBRAKE != 0
+	input.look_back = cmd.flags & FLAG_LOOK_BACK != 0
+	input.nitro = cmd.flags & FLAG_NITRO != 0
+	input.use_item = input.use_item or cmd.flags & FLAG_USE_ITEM != 0
+	input.trick = input.trick or cmd.flags & FLAG_TRICK != 0
+
+
+# --- Input packets: kart_id, count, then `count` commands (oldest first, redundant history) ---
+
+static func encode_inputs(kart_id: int, cmds: Array[InputCmd]) -> PackedByteArray:
+	var b := StreamPeerBuffer.new()
+	b.put_u8(kart_id)
+	b.put_u8(cmds.size())
+	for c in cmds:
+		b.put_u32(c.tick)
+		b.put_u8(roundi(clampf(c.throttle, 0.0, 1.0) * 255.0))
+		b.put_u8(roundi(clampf(c.brake, 0.0, 1.0) * 255.0))
+		b.put_8(roundi(clampf(c.steer, -1.0, 1.0) * 127.0))
+		b.put_u8(c.flags)
+	return b.data_array
+
+
+## Returns {"kart_id": int, "cmds": Array[InputCmd]}.
+static func decode_inputs(bytes: PackedByteArray) -> Dictionary:
+	var b := StreamPeerBuffer.new()
+	b.data_array = bytes
+	var kart_id := b.get_u8()
+	var n := b.get_u8()
+	var cmds: Array[InputCmd] = []
+	for i in n:
+		var c := InputCmd.new()
+		c.tick = b.get_u32()
+		c.throttle = b.get_u8() / 255.0
+		c.brake = b.get_u8() / 255.0
+		c.steer = b.get_8() / 127.0
+		c.flags = b.get_u8()
+		cmds.append(c)
+	return {"kart_id": kart_id, "cmds": cmds}
+
+
+# --- Snapshots ---
+
+static func encode_snapshot(s: Snapshot) -> PackedByteArray:
+	var b := StreamPeerBuffer.new()
+	b.put_u32(s.host_tick)
+	b.put_float(s.race_time)
+	b.put_u8(s.state)
+	b.put_float(s.countdown)
+	b.put_u8(s.karts.size())
+	for k in s.karts:
+		b.put_u8(k.kart_id)
+		b.put_u32(k.ack_tick)
+		_put_v3(b, k.position)
+		b.put_float(k.rotation.x)
+		b.put_float(k.rotation.y)
+		b.put_float(k.rotation.z)
+		b.put_float(k.rotation.w)
+		_put_v3(b, k.velocity)
+		b.put_u8(_timer_byte(k.boost))
+		b.put_u8(_timer_byte(k.shield))
+		b.put_u8(_timer_byte(k.stun))
+		b.put_u8(_timer_byte(k.slip))
+		b.put_u8(roundi(clampf(k.dirt, 0.0, 1.0) * 255.0))
+		var f := 0
+		if k.drift_active: f |= 1
+		if k.drift_dir > 0.0: f |= 2
+		f |= (clampi(k.drift_level, 0, 3)) << 2
+		if k.nitro_burning: f |= 16
+		if k.finished: f |= 32
+		if k.autopilot: f |= 64
+		if k.wrong_way: f |= 128
+		b.put_u8(f)
+		b.put_u8(clampi(k.grounded, 0, 4))
+		b.put_u8(clampi(k.place, 0, 255))
+		b.put_u8(clampi(k.lap, 0, 255))
+		b.put_u8(k.item_idx)
+		b.put_u8(clampi(k.coins, 0, 255))
+	return b.data_array
+
+
+static func decode_snapshot(bytes: PackedByteArray) -> Snapshot:
+	var b := StreamPeerBuffer.new()
+	b.data_array = bytes
+	var s := Snapshot.new()
+	s.host_tick = b.get_u32()
+	s.race_time = b.get_float()
+	s.state = b.get_u8()
+	s.countdown = b.get_float()
+	var n := b.get_u8()
+	for i in n:
+		var k := KartState.new()
+		k.kart_id = b.get_u8()
+		k.ack_tick = b.get_u32()
+		k.position = _get_v3(b)
+		var qx := b.get_float()
+		var qy := b.get_float()
+		var qz := b.get_float()
+		var qw := b.get_float()
+		k.rotation = Quaternion(qx, qy, qz, qw)
+		k.velocity = _get_v3(b)
+		k.boost = b.get_u8() * TIMER_STEP
+		k.shield = b.get_u8() * TIMER_STEP
+		k.stun = b.get_u8() * TIMER_STEP
+		k.slip = b.get_u8() * TIMER_STEP
+		k.dirt = b.get_u8() / 255.0
+		var f := b.get_u8()
+		k.drift_active = f & 1 != 0
+		k.drift_dir = 1.0 if f & 2 != 0 else -1.0
+		k.drift_level = (f >> 2) & 3
+		k.nitro_burning = f & 16 != 0
+		k.finished = f & 32 != 0
+		k.autopilot = f & 64 != 0
+		k.wrong_way = f & 128 != 0
+		k.grounded = b.get_u8()
+		k.place = b.get_u8()
+		k.lap = b.get_u8()
+		k.item_idx = b.get_u8()
+		k.coins = b.get_u8()
+		s.karts.append(k)
+	return s
+
+
+static func _timer_byte(seconds: float) -> int:
+	return clampi(ceili(seconds / TIMER_STEP), 0, 255)
+
+
+static func _put_v3(b: StreamPeerBuffer, v: Vector3) -> void:
+	b.put_float(v.x)
+	b.put_float(v.y)
+	b.put_float(v.z)
+
+
+static func _get_v3(b: StreamPeerBuffer) -> Vector3:
+	var x := b.get_float()
+	var y := b.get_float()
+	var z := b.get_float()
+	return Vector3(x, y, z)

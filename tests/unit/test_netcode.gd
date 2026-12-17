@@ -1,0 +1,125 @@
+extends GutTest
+
+
+func _state(id: int, pos: Vector3) -> NetCodec.KartState:
+	var k := NetCodec.KartState.new()
+	k.kart_id = id
+	k.position = pos
+	k.velocity = Vector3(0, 0, -10)
+	k.ack_tick = 7
+	k.stun = 1.3
+	k.item_idx = 2
+	k.drift_active = true
+	k.drift_dir = -1.0
+	k.drift_level = 2
+	k.finished = true
+	return k
+
+
+func test_input_roundtrip() -> void:
+	var inp := KartInput.new()
+	inp.throttle = 1.0
+	inp.steer = -0.5
+	inp.drift = true
+	inp.use_item = true
+	var cmds: Array[NetCodec.InputCmd] = [NetCodec.InputCmd.from_input(41, inp), NetCodec.InputCmd.from_input(42, inp)]
+	var back := NetCodec.decode_inputs(NetCodec.encode_inputs(3, cmds))
+	assert_eq(back["kart_id"], 3)
+	assert_eq(back["cmds"].size(), 2)
+	assert_eq(back["cmds"][1].tick, 42)
+	assert_almost_eq(back["cmds"][0].steer, -0.5, 0.01)
+	assert_true(back["cmds"][0].flags & NetCodec.FLAG_USE_ITEM != 0)
+
+
+func test_apply_cmd_keeps_edge_flags() -> void:
+	var inp := KartInput.new()
+	inp.use_item = true
+	var c := NetCodec.InputCmd.new()
+	NetCodec.apply_cmd(c, inp)
+	assert_true(inp.use_item, "a newer command without the flag must not swallow the press")
+
+
+func test_snapshot_roundtrip() -> void:
+	var s := NetCodec.Snapshot.new()
+	s.host_tick = 99
+	s.race_time = 12.5
+	s.state = 2
+	s.karts = [_state(4, Vector3(1, 2, 3))]
+	var back := NetCodec.decode_snapshot(NetCodec.encode_snapshot(s))
+	assert_eq(back.host_tick, 99)
+	assert_eq(back.karts.size(), 1)
+	var k := back.karts[0]
+	assert_eq(k.kart_id, 4)
+	assert_eq(k.ack_tick, 7)
+	assert_eq(k.position, Vector3(1, 2, 3))
+	assert_almost_eq(k.stun, 1.3, 0.05)
+	assert_eq(k.item_idx, 2)
+	assert_true(k.drift_active and k.finished)
+	assert_eq(k.drift_dir, -1.0)
+	assert_eq(k.drift_level, 2)
+
+
+func _snap(tick: int, x: float) -> NetCodec.Snapshot:
+	var s := NetCodec.Snapshot.new()
+	s.host_tick = tick
+	s.karts = [_state(1, Vector3(x, 0, 0))]
+	return s
+
+
+func test_interpolation_between_snapshots() -> void:
+	var buf := NetInterp.new()
+	buf.delay = 0.1
+	buf.push(_snap(1, 0.0), 1.0)
+	buf.push(_snap(2, 10.0), 1.1)
+	buf.push(_snap(3, 20.0), 1.2)
+	var out := buf.sample(1.25)      # render time 1.15 -> halfway between snapshot 2 and 3
+	assert_almost_eq(out[1].position.x, 15.0, 0.01)
+
+
+func test_extrapolation_is_capped() -> void:
+	var buf := NetInterp.new()
+	buf.push(_snap(1, 0.0), 1.0)
+	var out := buf.sample(5.0)
+	assert_almost_eq(out[1].position.z, -10.0 * NetInterp.MAX_EXTRAPOLATION, 0.001)
+
+
+func test_interp_ignores_old_packets() -> void:
+	var buf := NetInterp.new()
+	buf.push(_snap(5, 0.0), 1.0)
+	buf.push(_snap(4, 9.0), 1.1)
+	assert_eq(buf.size(), 1)
+
+
+func test_reconcile_decisions() -> void:
+	assert_eq(NetReconcile.decide(0.01), NetReconcile.Action.NONE)
+	assert_eq(NetReconcile.decide(0.5), NetReconcile.Action.SMOOTH)
+	assert_eq(NetReconcile.decide(10.0), NetReconcile.Action.SNAP)
+
+
+func test_reconcile_corrects_once() -> void:
+	var rec := NetReconcile.new()
+	rec.record(7, Vector3.ZERO, Vector3.ZERO)
+	var auth := _state(1, Vector3(1, 0, 0))
+	auth.velocity = Vector3.ZERO
+	var res := rec.evaluate(auth)
+	assert_eq(res["action"], NetReconcile.Action.SMOOTH)
+	rec.shift_history(res["dpos"], res["dvel"])
+	var again := rec.evaluate(auth)
+	assert_lt(again["dpos"].length(), res["dpos"].length(), "the applied part is not corrected twice")
+
+
+func test_reconcile_without_sample_is_empty() -> void:
+	assert_true(NetReconcile.new().evaluate(_state(1, Vector3.ZERO)).is_empty())
+
+
+func test_build_config_assigns_slots() -> void:
+	var roster := {1: {"name": "A", "locals": 2, "ready": true}, 5: {"name": "B", "locals": 1, "ready": true}}
+	var cfg := NetSession.build_config(roster, 1, 3, "farm")
+	assert_eq(cfg["humans"].size(), 3)
+	assert_eq(cfg["humans"][0]["slot"], 5)
+	assert_eq(cfg["humans"][0]["kart_id"], 0)
+	assert_eq(cfg["humans"][2]["peer"], 5)
+	var slots := {}
+	for h in cfg["humans"]:
+		slots[h["slot"]] = true
+	assert_eq(slots.size(), 3, "unique slots")

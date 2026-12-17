@@ -23,6 +23,11 @@ func is_available() -> bool:
 	return _available
 
 
+## The raw GodotSteam singleton (null offline). Only the network layer should use this.
+func api() -> Object:
+	return _steam
+
+
 func get_persona_name() -> String:
 	return _steam.getPersonaName() if _available else "Player"
 

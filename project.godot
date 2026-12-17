@@ -17,6 +17,7 @@ SaveManager="*res://src/core/save_manager.gd"
 AudioManager="*res://src/core/audio_manager.gd"
 Pool="*res://src/core/pool.gd"
 DebugOverlay="*res://src/debug/debug_overlay.gd"
+NetSession="*res://src/net/net_session.gd"
 
 [display]
 window/size/viewport_width=1920

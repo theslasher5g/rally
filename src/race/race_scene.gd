@@ -26,6 +26,9 @@ var _quit_on_finish := false
 var _difficulty := BotDriver.Difficulty.NORMAL
 var _laps := 3
 var _players := 1
+var _net_active := false
+var _net_slots: Dictionary = {}      # grid slot -> human entry of the online race config
+var _net: NetRace
 var _reset_held: Dictionary = {}
 var _track_id := "farm"
 var _env: Environment
@@ -39,6 +42,7 @@ var _stats := {"respawns": 0, "items_used": 0, "hits": 0, "nitro_charges": 0, "s
 
 func _ready() -> void:
 	_parse_args()
+	_setup_net()
 	_build_environment()
 	var half_width := GrayboxTrack.ROAD_HALF_WIDTH
 	if _track_id == "graybox":
@@ -54,10 +58,13 @@ func _ready() -> void:
 	race = RaceManager.new()
 	race.name = "RaceManager"
 	add_child(race)
-	race.setup(path, _laps)
+	race.setup(path, _laps, int(NetSession.race_config.get("seed", 12345)) if _net_active else 12345)
 
 	var stats: KartStats = KartBuild.from_save(SaveManager.data)
 	var viewed: Dictionary = {}
+	var kart_by_id: Dictionary = {}
+	var net_local_ids: Array[int] = []
+	var net_remote_owner: Dictionary = {}
 	var devices := LocalInput.assign_devices(_players, Input.get_connected_joypads())
 	for slot in KART_COUNT:
 		var kart := KartBody.new()
@@ -72,15 +79,35 @@ func _ready() -> void:
 		kart.add_child(visual)
 		var human_index := HUMAN_SLOTS.find(slot)
 		var human := human_index >= 0 and human_index < _players and not _autorace
+		var remote_human := false
+		if _net_active:
+			# Online: the host's race config says who sits in which slot.
+			var nh: Dictionary = _net_slots.get(slot, {})
+			human_index = -1
+			human = false
+			if not nh.is_empty():
+				if int(nh["peer"]) == NetSession.my_id():
+					human_index = int(nh["local"])
+					human = true
+				else:
+					remote_human = true
 		var level := -1
-		if not human:
+		if not human and not remote_human:
 			level = _difficulty if slot != PLAYER_SLOT else BotDriver.Difficulty.HARD
-		elif _players > 1:
+		elif human and _players > 1:
 			kart.local_input = LocalInput.new(devices[human_index])
 		race.add_racer(kart, level)
+		kart_by_id[kart.kart_id] = kart
+		if human and _net_active:
+			net_local_ids.append(kart.kart_id)
+			if human_index == 0:
+				player = kart
+		elif remote_human:
+			kart.use_local_input = false
+			net_remote_owner[kart.kart_id] = int(_net_slots[slot]["peer"])
 		if human_index >= 0 and human_index < _players and _players > 1:
 			viewed[human_index] = kart
-		if slot == PLAYER_SLOT:
+		if slot == PLAYER_SLOT and not _net_active:
 			player = kart
 
 	race.populate_pickups()
@@ -128,6 +155,11 @@ func _ready() -> void:
 	EventBus.kart_hit.connect(func(_id, _src): _stats["hits"] += 1)
 	EventBus.nitro_charged.connect(func(_id, _f, _l): _stats["nitro_charges"] += 1)
 	EventBus.start_boost_result.connect(func(_id, kind): _stats["start_boosts"] += 1 if kind == &"perfect" else 0)
+	if _net_active:
+		_net = NetRace.new()
+		_net.name = "NetRace"
+		add_child(_net)
+		_net.setup(race, kart_by_id, net_local_ids, net_remote_owner, NetSession.is_host())
 	race.start_countdown()
 
 
@@ -142,6 +174,33 @@ func _add_weather_twist() -> void:
 		weather.register_wet_material(m)
 	for p in farm.puddles:
 		weather.register_puddle(p["body"], p["mesh"])
+
+
+## Respawn of a local kart. Online clients ask the host, which owns the checkpoint data.
+func _respawn_kart(k: KartBody) -> void:
+	if _net != null and not NetSession.is_host():
+		_net.request_respawn(k.kart_id)
+		return
+	var r := race.racer_for(k.kart_id)
+	if r != null:
+		race.respawn(r)
+
+
+## Online race: takes laps, track and the human slots from the config the host sent.
+func _setup_net() -> void:
+	if not NetSession.is_online() or NetSession.race_config.is_empty():
+		return
+	var cfg: Dictionary = NetSession.race_config
+	_net_active = true
+	_autorace = false
+	_laps = int(cfg["laps"])
+	_track_id = str(cfg["track"])
+	var mine := 0
+	for h: Dictionary in cfg["humans"]:
+		_net_slots[int(h["slot"])] = h
+		if int(h["peer"]) == NetSession.my_id():
+			mine += 1
+	_players = clampi(mine, 1, SplitScreen.MAX_PLAYERS)
 
 
 func _parse_args() -> void:
@@ -173,10 +232,10 @@ func _parse_args() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"reset_kart") and humans.size() <= 1:
-		var r := race.racer_for(player.kart_id)
-		if r != null:
-			race.respawn(r)
+		_respawn_kart(player)
 	elif event.is_action_pressed(&"ui_cancel"):
+		if NetSession.is_online():
+			NetSession.close()
 		get_tree().change_scene_to_file("res://scenes/boot.tscn")
 
 
@@ -207,9 +266,7 @@ func _poll_split_resets() -> void:
 		var was: bool = _reset_held.get(k.kart_id, false)
 		_reset_held[k.kart_id] = held
 		if held and not was:
-			var r := race.racer_for(k.kart_id)
-			if r != null:
-				race.respawn(r)
+			_respawn_kart(k)
 
 
 func _on_race_finished(kart_id: int, place: int) -> void:

@@ -26,6 +26,7 @@ func _build(root: Control) -> void:
 
 	_play_button = make_button("MENU_PLAY", func() -> void: go(SELECT_MENU))
 	buttons.add_child(_play_button)
+	buttons.add_child(make_button("MENU_ONLINE", func() -> void: go(LOBBY_MENU)))
 	buttons.add_child(make_button("MENU_OPTIONS", func() -> void: go(OPTIONS_MENU)))
 	buttons.add_child(make_button("MENU_QUIT", func() -> void: get_tree().quit()))
 
