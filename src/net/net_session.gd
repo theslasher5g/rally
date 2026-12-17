@@ -111,13 +111,17 @@ func _fail(reason: String) -> void:
 	connection_failed.emit(reason)
 
 
+func _my_driver() -> String:
+	return str(SaveManager.data.get("selected", {}).get("driver", ""))
+
+
 func _my_entry() -> Dictionary:
-	return {"name": local_name, "locals": local_players, "ready": false}
+	return {"name": local_name, "locals": local_players, "ready": false, "driver": _my_driver()}
 
 
 func _on_connected_to_server() -> void:
 	connection_succeeded.emit()
-	_srv_register.rpc_id(1, local_name, local_players)
+	_srv_register.rpc_id(1, local_name, local_players, _my_driver())
 
 
 func _on_peer_connected(_id: int) -> void:
@@ -133,7 +137,7 @@ func _on_peer_disconnected(id: int) -> void:
 # --- Lobby roster (host owns it) ---
 
 @rpc("any_peer", "call_remote", "reliable")
-func _srv_register(player_name: String, locals: int) -> void:
+func _srv_register(player_name: String, locals: int, driver := "") -> void:
 	if not is_host():
 		return
 	var id := multiplayer.get_remote_sender_id()
@@ -143,7 +147,7 @@ func _srv_register(player_name: String, locals: int) -> void:
 	if total > MAX_HUMANS or not race_config.is_empty():
 		multiplayer.multiplayer_peer.disconnect_peer(id)
 		return
-	roster[id] = {"name": player_name.left(24), "locals": clampi(locals, 1, SplitScreen.MAX_PLAYERS), "ready": false}
+	roster[id] = {"name": player_name.left(24), "locals": clampi(locals, 1, SplitScreen.MAX_PLAYERS), "ready": false, "driver": driver.left(40)}
 	_broadcast_roster()
 
 
@@ -193,7 +197,7 @@ func all_ready() -> bool:
 # --- Race start ---
 
 ## Builds the race config: one entry per human with their grid slot. Pure, so it is testable.
-static func build_config(roster_data: Dictionary, seed_value: int, laps: int, track: String, mirror := false) -> Dictionary:
+static func build_config(roster_data: Dictionary, seed_value: int, laps: int, track: String, mirror := false, driver_bonuses := false) -> Dictionary:
 	var humans: Array = []
 	var ids := roster_data.keys()
 	ids.sort()
@@ -204,9 +208,9 @@ static func build_config(roster_data: Dictionary, seed_value: int, laps: int, tr
 				break
 			var slot := HUMAN_SLOTS[next]
 			humans.append({"peer": id, "local": li, "name": str(roster_data[id]["name"]),
-				"slot": slot, "kart_id": kart_id_for_slot(slot)})
+				"slot": slot, "kart_id": kart_id_for_slot(slot), "driver": str(roster_data[id].get("driver", ""))})
 			next += 1
-	return {"seed": seed_value, "laps": laps, "track": track, "mirror": mirror, "humans": humans}
+	return {"seed": seed_value, "laps": laps, "track": track, "mirror": mirror, "driver_bonuses": driver_bonuses, "humans": humans}
 
 
 ## Same mapping as the offline race scene (slot 5 is kart 0).
@@ -214,10 +218,10 @@ static func kart_id_for_slot(slot: int) -> int:
 	return 0 if slot == 5 else (slot + 1 if slot < 5 else slot)
 
 
-func start_race(laps := 3, track := "farm", mirror := false) -> void:
+func start_race(laps := 3, track := "farm", mirror := false, driver_bonuses := false) -> void:
 	if not is_host():
 		return
-	var cfg := build_config(roster, int(Time.get_unix_time_from_system()), laps, track, mirror)
+	var cfg := build_config(roster, int(Time.get_unix_time_from_system()), laps, track, mirror, driver_bonuses)
 	_cl_start.rpc(cfg)
 	_begin_race(cfg)
 

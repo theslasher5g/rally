@@ -13,7 +13,8 @@ var _cam: CinematicCamera
 
 
 ## `top_ids`: kart ids of 1st, 2nd and 3rd place.
-func show_podium(top_ids: Array[int], seconds := 6.0) -> void:
+## `drivers`: optional kart_id -> DriverData; the winner plays its `win_pose` animation.
+func show_podium(top_ids: Array[int], seconds := 6.0, drivers: Dictionary = {}) -> void:
 	position = ORIGIN
 	var floor_mi := MeshInstance3D.new()
 	var fm := BoxMesh.new()
@@ -35,6 +36,10 @@ func show_podium(top_ids: Array[int], seconds := 6.0) -> void:
 		model.position = Vector3(STAND_X[i], STAND_HEIGHTS[i], 0)
 		model.rotation.y = PI * 0.5 * (1.0 if i != 1 else 0.0)
 		add_child(model)
+		var driver: DriverData = drivers.get(top_ids[i])
+		var ap := model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+		if driver != null and ap != null and i == 0 and ap.has_animation(driver.win_pose):
+			ap.play(driver.win_pose)
 	var light := DirectionalLight3D.new()
 	light.rotation_degrees = Vector3(-50, 30, 0)
 	add_child(light)

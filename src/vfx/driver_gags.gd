@@ -13,6 +13,7 @@ const OPA_LINES: Array[String] = [
 var _gags: Dictionary = {}          # kart_id -> Array[StringName]
 var _last_speech: Dictionary = {}   # kart_id -> seconds
 var _leader_since: Dictionary = {}  # kart_id -> seconds as leader
+var _next_honk: Dictionary = {}     # kart_id -> time of the next horn
 var _time := 0.0
 
 
@@ -21,6 +22,7 @@ func _ready() -> void:
 	EventBus.kart_boosted.connect(func(id, _l): _fire(id, &"on_boost"))
 	EventBus.item_effect_started.connect(_on_effect)
 	EventBus.kart_drift_level_changed.connect(func(id, l): if l > 0: _fire(id, &"on_drift"))
+	EventBus.kart_stuck.connect(func(id, st): if st: _fire(id, &"on_stuck"))
 	EventBus.position_changed.connect(_on_position)
 	EventBus.race_finished.connect(func(id, place): if place == 0: _fire(id, &"on_win"))
 
@@ -31,6 +33,12 @@ func set_driver(kart_id: int, driver: DriverData) -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	for id in _gags.keys():
+		if _has(id, &"horn_honk"):
+			_next_honk[id] = _next_honk.get(id, _time + 8.0)
+			if _time >= _next_honk[id]:
+				_next_honk[id] = _time + randf_range(10.0, 20.0)
+				EventBus.driver_gag_requested.emit(id, &"horn_honk")
 	for id in _leader_since.keys():
 		if _time - _leader_since[id] > 6.0 and _has(id, &"sleep_when_leading"):
 			_leader_since.erase(id)

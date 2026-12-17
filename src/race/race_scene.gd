@@ -29,6 +29,10 @@ var _players := 1
 var _net_active := false
 var _net_slots: Dictionary = {}      # grid slot -> human entry of the online race config
 var _net: NetRace
+var _drivers: Dictionary = {}        # kart_id -> DriverData (cosmetics + optional capped passive)
+var _bonuses_on := false
+var _gags: DriverGags
+var _gag_fx: DriverGagFx
 var _reset_held: Dictionary = {}
 var _track_id := "farm"
 var _env: Environment
@@ -83,6 +87,13 @@ func _ready() -> void:
 	race.setup(path, _laps, int(NetSession.race_config.get("seed", 12345)) if _net_active else 12345)
 
 	var stats: KartStats = KartBuild.from_save(SaveManager.data)
+	_bonuses_on = bool(NetSession.race_config.get("driver_bonuses", false)) if _net_active else GameSession.driver_bonuses
+	_gags = DriverGags.new()
+	_gags.name = "DriverGags"
+	add_child(_gags)
+	_gag_fx = DriverGagFx.new()
+	_gag_fx.name = "DriverGagFx"
+	add_child(_gag_fx)
 	var viewed: Dictionary = {}
 	var kart_by_id: Dictionary = {}
 	var net_local_ids: Array[int] = []
@@ -95,6 +106,20 @@ func _ready() -> void:
 		kart.name = "Kart%d" % slot
 		kart.kart_id = 0 if slot == PLAYER_SLOT else (slot + 1 if slot < PLAYER_SLOT else slot)
 		kart.stats = stats
+		kart.driver_bonuses_on = _bonuses_on
+		var driver_id := ""
+		if _net_active:
+			driver_id = str(_net_slots.get(slot, {}).get("driver", ""))
+		elif slot == PLAYER_SLOT:
+			driver_id = str(SaveManager.data.get("selected", {}).get("driver", ""))
+		var driver_res := "res://data/drivers/driver_%s.tres" % driver_id
+		if not ResourceLoader.exists(driver_res):
+			driver_res = "res://data/drivers/%s.tres" % driver_id
+		if driver_id != "" and ResourceLoader.exists(driver_res):
+			kart.driver = load(driver_res) as DriverData
+			_drivers[kart.kart_id] = kart.driver
+			_gags.set_driver(kart.kart_id, kart.driver)
+			_gag_fx.set_driver(kart.kart_id, kart.driver)
 		kart.transform = race.grid_transform(slot)
 		add_child(kart)
 		var visual := KartVisual.new()
@@ -556,7 +581,7 @@ func _end_of_race() -> void:
 		podium.name = "Podium"
 		add_child(podium)
 		var top: Array[int] = [order[0], order[1], order[2]]
-		podium.show_podium(top)
+		podium.show_podium(top, 6.0, _drivers)
 		await podium.finished
 		cam.camera.make_current()
 	_show_post_menu()

@@ -33,6 +33,8 @@ signal comic_popup_requested(word: StringName, world_position: Vector3)
 signal sfx_requested(sfx_id: StringName, world_position: Vector3)
 signal voice_line_requested(driver_id: StringName, event_id: StringName)
 ## Local-only cosmetic driver gag (never networked), see DriverGags.
+## Local detection only (never networked): kart cannot move despite throttle.
+signal kart_stuck(kart_id: int, stuck: bool)
 signal driver_gag_requested(kart_id: int, gag_id: StringName)
 
 # --- Meta / services ---
