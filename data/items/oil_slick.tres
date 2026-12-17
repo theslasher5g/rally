@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"oil_slick"
+display_key = "ITEM_OIL_SLICK"
+asset_id = "oil_slick"
+position_weights = PackedFloat32Array(3.0, 3.0, 2.0, 2.0, 1.0, 1.0, 0.0, 0.0)

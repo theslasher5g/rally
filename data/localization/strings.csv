@@ -1,0 +1,29 @@
+# key,en,de
+GAME_TITLE,MUD RUSH,MUD RUSH
+MENU_PLAY,Play,Spielen
+MENU_OPTIONS,Options,Optionen
+MENU_QUIT,Quit,Beenden
+SURFACE_ASPHALT,Asphalt,Asphalt
+SURFACE_GRASS,Grass,Gras
+SURFACE_MUD,Mud,Matsch
+SURFACE_SAND,Sand,Sand
+SURFACE_ICE,Ice,Eis
+SURFACE_SNOW,Snow,Schnee
+SURFACE_WATER,Water,Wasser
+KART_DEFAULT,Mud Runner,Matsch-Flitzer
+DRIVER_DEFAULT,Rusty,Rusty
+ITEM_MUD_BOMB,Mud Bomb,Schlammbombe
+ITEM_NITRO,Turbo Nitro,Turbo-Nitro
+ITEM_OIL_SLICK,Oil Slick,Ölfleck
+ITEM_HOMING_ROCKET,Homing Rocket,Ziel-Rakete
+ITEM_LEADER_HUNTER,Leader Hunter,Erster-Platz-Jäger
+ITEM_SHIELD,Shield Bubble,Schild-Blase
+ITEM_MAGNET,Magnet,Magnet
+ITEM_MINI_TORNADO,Mini Tornado,Mini-Tornado
+ITEM_TOW_ROPE,Tow Rope,Abschleppseil
+ITEM_WATER_CANNON,Water Cannon,Wasserkanone
+TRACK_FARM,Muddy Farm,Matschige Farm
+TRACK_VOLCANO,Volcano Rally,Vulkan-Rally
+TWIST_FARM,Weather changes every lap; rain makes the track muddier.,Das Wetter wechselt jede Runde; Regen macht die Strecke schlammiger.
+TWIST_VOLCANO,"Rising lava, falling rocks, a shortcut closes in lap 3.","Lava steigt, Steine fallen, ab Runde 3 ist eine Abkürzung gesperrt."
+CUP_MUD,Mud Cup,Matsch-Cup

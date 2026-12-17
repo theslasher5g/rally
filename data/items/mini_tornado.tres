@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"mini_tornado"
+display_key = "ITEM_MINI_TORNADO"
+asset_id = "mini_tornado"
+position_weights = PackedFloat32Array(0.0, 1.0, 1.0, 2.0, 2.0, 3.0, 3.0, 3.0)

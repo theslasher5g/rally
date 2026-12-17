@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SurfaceType" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/surface_type.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"water"
+display_key = "SURFACE_WATER"
+grip = 0.5
+speed_multiplier = 0.75
+acceleration_multiplier = 0.8
+drag = 1.0
+drift_factor = 1.4
+dirt_color = Color(0.3, 0.5, 0.8, 1)
+dirt_rate = -1.0
+rumble_strength = 0.4

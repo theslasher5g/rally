@@ -1,0 +1,105 @@
+extends Node
+## Versioned local save data (progression, unlocks, stats) with optional Steam Cloud sync.
+## File: user://save.json. Steam Cloud syncs the same file when Steam is available.
+
+const SAVE_VERSION := 1
+const SAVE_PATH := "user://save.json"
+const CLOUD_FILE_NAME := "save.json"
+
+var data: Dictionary = {}
+
+
+func _ready() -> void:
+	load_game()
+
+
+static func default_data() -> Dictionary:
+	return {
+		"version": SAVE_VERSION,
+		"coins": 0,
+		"xp": 0,
+		"level": 1,
+		"unlocked": {
+			"drivers": ["driver_default"],
+			"karts": ["kart_default"],
+			"tires": ["tires_default"],
+			"tracks": [],
+			"cups": [],
+		},
+		"selected": {"driver": "driver_default", "kart": "kart_default"},
+		"stats": {"races": 0, "wins": 0, "distance_m": 0.0},
+		"best_times": {},
+		"achievements": [],
+	}
+
+
+func load_game() -> void:
+	data = default_data()
+	var raw := _read_local()
+	if raw.is_empty() and SteamService.is_available():
+		raw = _parse(SteamService.cloud_read(CLOUD_FILE_NAME))
+	if raw.is_empty():
+		return
+	data = migrate(raw)
+
+
+func save_game() -> bool:
+	var text := JSON.stringify(data, "\t")
+	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if f == null:
+		push_error("Cannot write save file: %s" % error_string(FileAccess.get_open_error()))
+		return false
+	f.store_string(text)
+	f.close()
+	if SteamService.is_available():
+		SteamService.cloud_write(CLOUD_FILE_NAME, text.to_utf8_buffer())
+	return true
+
+
+## Upgrades old save dictionaries to SAVE_VERSION. Missing keys are filled from defaults.
+static func migrate(raw: Dictionary) -> Dictionary:
+	var out := default_data()
+	var version: int = int(raw.get("version", 0))
+	# if version < 2: ... add migration steps for future versions here.
+	_merge(out, raw)
+	out["version"] = SAVE_VERSION
+	if version > SAVE_VERSION:
+		push_warning("Save file is from a newer game version (%d)." % version)
+	return out
+
+
+static func _merge(target: Dictionary, source: Dictionary) -> void:
+	for key: Variant in source:
+		if target.has(key) and target[key] is Dictionary and source[key] is Dictionary:
+			_merge(target[key], source[key])
+		else:
+			target[key] = source[key]
+
+
+func add_coins(amount: int) -> void:
+	data["coins"] = maxi(0, int(data["coins"]) + amount)
+
+
+func unlock(category: String, id: String) -> bool:
+	var list: Array = data["unlocked"][category]
+	if list.has(id):
+		return false
+	list.append(id)
+	return true
+
+
+func is_unlocked(category: String, id: String) -> bool:
+	return data["unlocked"].get(category, []).has(id)
+
+
+func _read_local() -> Dictionary:
+	if not FileAccess.file_exists(SAVE_PATH):
+		return {}
+	return _parse(FileAccess.get_file_as_bytes(SAVE_PATH))
+
+
+static func _parse(bytes: PackedByteArray) -> Dictionary:
+	if bytes.is_empty():
+		return {}
+	var parsed: Variant = JSON.parse_string(bytes.get_string_from_utf8())
+	return parsed if parsed is Dictionary else {}
