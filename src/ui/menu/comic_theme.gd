@@ -10,7 +10,10 @@ const MUD_LIGHT := Color(0.45, 0.30, 0.18)
 const PAPER := Color(0.99, 0.95, 0.80)
 const YELLOW := Color(1.0, 0.82, 0.12)
 const RED := Color(0.9, 0.25, 0.12)
-const DISABLED := Color(0.55, 0.5, 0.45)
+const DISABLED := Color(0.62, 0.57, 0.52)
+## Tints that turn the cream UI textures into dark mud-brown so PAPER text has strong contrast.
+const BUTTON_TINT := Color(0.42, 0.30, 0.2)
+const PANEL_TINT := Color(0.30, 0.20, 0.13)
 
 
 static func make_box(fill: Color, border := INK, border_w := 5, radius := 14, shadow := 6) -> StyleBoxFlat:
@@ -30,12 +33,15 @@ static func make_box(fill: Color, border := INK, border_w := 5, radius := 14, sh
 
 
 ## Textured 9-slice box if the manifest texture exists, otherwise null.
-static func _textured(element: String, fallback: StyleBoxFlat) -> StyleBox:
+## `tint` multiplies the (light cream) texture so light text stays readable: the raw textures are
+## cream, which made the cream text unreadable (cream on cream).
+static func _textured(element: String, fallback: StyleBoxFlat, tint := Color.WHITE) -> StyleBox:
 	var path := AssetLoader.ui_path(element)
 	if not AssetLoader.has_asset(path):
 		return fallback
 	var tb := StyleBoxTexture.new()
 	tb.texture = load(path)
+	tb.modulate_color = tint
 	for side in [SIDE_LEFT, SIDE_RIGHT, SIDE_TOP, SIDE_BOTTOM]:
 		tb.set_texture_margin(side, 48)
 		tb.set_content_margin(side, 22)
@@ -51,7 +57,7 @@ static func build() -> Theme:
 	var title_font := _font("title")
 
 	# Buttons (also used by the option spinners through the "OptionRow" variation).
-	t.set_stylebox("normal", "Button", _textured("button", make_box(MUD_LIGHT)))
+	t.set_stylebox("normal", "Button", _textured("button", make_box(MUD_LIGHT), BUTTON_TINT))
 	t.set_stylebox("hover", "Button", _textured("button_focus", make_box(YELLOW.darkened(0.15))))
 	t.set_stylebox("focus", "Button", _textured("button_focus", make_box(YELLOW, INK, 6, 14, 10)))
 	t.set_stylebox("pressed", "Button", _textured("button_focus", make_box(RED)))
@@ -59,10 +65,19 @@ static func build() -> Theme:
 	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		t.set_color(state, "Button", PAPER if state == "font_color" else INK)
 	t.set_color("font_disabled_color", "Button", DISABLED)
+	t.set_color("font_hover_pressed_color", "Button", INK)
 	t.set_constant("outline_size", "Button", 0)
 
+	# Text input (lobby address): dark field, light text.
+	t.set_stylebox("normal", "LineEdit", make_box(INK.lightened(0.1), INK, 4, 10, 0))
+	t.set_stylebox("focus", "LineEdit", make_box(INK.lightened(0.1), YELLOW, 5, 10, 0))
+	t.set_color("font_color", "LineEdit", PAPER)
+	t.set_color("font_placeholder_color", "LineEdit", PAPER.darkened(0.4))
+	t.set_color("caret_color", "LineEdit", YELLOW)
+	t.set_color("selection_color", "LineEdit", Color(YELLOW, 0.45))
+
 	# Panels
-	t.set_stylebox("panel", "PanelContainer", _textured("panel", make_box(MUD, INK, 6, 22, 10)))
+	t.set_stylebox("panel", "PanelContainer", _textured("panel", make_box(MUD, INK, 6, 22, 10), PANEL_TINT))
 
 	# Labels
 	t.set_color("font_color", "Label", PAPER)
