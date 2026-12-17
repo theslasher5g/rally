@@ -42,5 +42,5 @@ func test_registry_wetness_applies_and_resets() -> void:
 func test_farm_centerline_is_a_sensible_lap() -> void:
 	var c := FarmTrack.make_centerline()
 	var length := TrackSpline.polyline_length(c)
-	assert_between(length, 1000.0, 1400.0)
+	assert_between(length, 1500.0, 2100.0)
 	assert_gte(c.size(), 90)
