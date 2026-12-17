@@ -175,4 +175,5 @@ func _report_missing(path: String) -> void:
 	if _missing.has(path):
 		return
 	_missing[path] = true
+	push_warning("[asset] fallback used for missing asset: %s" % path)
 	EventBus.asset_fallback_used.emit(path)

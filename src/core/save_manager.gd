@@ -13,6 +13,15 @@ func _ready() -> void:
 	load_game()
 
 
+## Tracks that are free from the start (cost 0, no level gate) come from the data resources.
+static func _default_tracks() -> Array:
+	var out: Array = ["farm"]
+	for e in UnlockCatalog.entries():
+		if e["category"] == "tracks" and UnlockCatalog.is_default(e) and not out.has(e["id"]):
+			out.append(e["id"])
+	return out
+
+
 static func default_data() -> Dictionary:
 	return {
 		"version": SAVE_VERSION,
@@ -23,7 +32,7 @@ static func default_data() -> Dictionary:
 			"drivers": ["driver_default"],
 			"karts": ["kart_default"],
 			"tires": ["tires_default"],
-			"tracks": ["farm"],
+			"tracks": _default_tracks(),
 			"cups": ["cup_mud"],
 			"spoilers": ["spoiler_default"],
 			"paints": ["paint_default"],
