@@ -24,7 +24,7 @@ Living list of every asset the game needs. Hand this file 1:1 to the asset artis
 
 | ID | Path | Format | Size | Style / notes | Prio | Status |
 |---|---|---|---|---|---|---|
-| default | `/assets/karts/default/kart_default.glb` | GLB, ~2 m long, max 15k tris | — | Comic/cel-shaded rally kart, chunky proportions, big wheels, visible suspension arms, exposed engine/exhaust, antenna with small flag (separate mesh 'antenna' for sway). Clean paint areas so the dirt-mask shader can accumulate mud. Separate nodes: Body, Wheel_FL/FR/RL/RR, Antenna, Spoiler. Origin at center of the four wheel contacts on the ground, forward = -Z, up = +Y. Balanced all-rounder, red/orange. | P0 | requested |
+| default | `/assets/karts/default/kart_default.glb` | GLB, ~2 m long, max 15k tris | — | Comic/cel-shaded rally kart, chunky proportions, big wheels, visible suspension arms, exposed engine/exhaust, antenna with small flag (separate mesh 'antenna' for sway). Clean paint areas so the dirt-mask shader can accumulate mud. Separate nodes: Body, Wheel_FL/FR/RL/RR, Antenna, Spoiler. Origin at center of the four wheel contacts on the ground, forward = -Z, up = +Y. Balanced all-rounder, red/orange. | P0 | delivered |
 | buggy | `/assets/karts/buggy/kart_buggy.glb` | GLB, ~2 m long, max 15k tris | — | Light fast sand buggy, open roll-cage. Same node layout as kart_default. | P2 | requested |
 | truck | `/assets/karts/truck/kart_truck.glb` | GLB, ~2 m long, max 15k tris | — | Heavy pickup-style kart, high ground clearance, big mud tires. Same node layout as kart_default. | P2 | requested |
 | rocket | `/assets/karts/rocket/kart_rocket.glb` | GLB, ~2 m long, max 15k tris | — | Low sleek kart with fins, speed-focused. Same node layout as kart_default. | P2 | requested |
@@ -33,17 +33,17 @@ Living list of every asset the game needs. Hand this file 1:1 to the asset artis
 
 | ID | Path | Format | Size | Style / notes | Prio | Status |
 |---|---|---|---|---|---|---|
-| default | `/assets/karts/default/kart_default_albedo.png` | PNG | 2048x2048 PNG sRGB | Texture for kart_default. Keep a neutral light base color on body so dirt overlays read well. | P0 | requested |
-| default | `/assets/karts/default/kart_default_normal.png` | PNG | 2048x2048 PNG, OpenGL (+Y) | Texture for kart_default. Keep a neutral light base color on body so dirt overlays read well. | P0 | requested |
-| default | `/assets/karts/default/kart_default_orm.png` | PNG | 2048x2048 PNG, R=AO G=Roughness B=Metallic | Texture for kart_default. Keep a neutral light base color on body so dirt overlays read well. | P0 | requested |
+| default | `/assets/karts/default/kart_default_albedo.png` | PNG | 2048x2048 PNG sRGB | Texture for kart_default. Keep a neutral light base color on body so dirt overlays read well. | P0 | delivered |
+| default | `/assets/karts/default/kart_default_normal.png` | PNG | 2048x2048 PNG, OpenGL (+Y) | Texture for kart_default. Keep a neutral light base color on body so dirt overlays read well. | P0 | delivered |
+| default | `/assets/karts/default/kart_default_orm.png` | PNG | 2048x2048 PNG, R=AO G=Roughness B=Metallic | Texture for kart_default. Keep a neutral light base color on body so dirt overlays read well. | P0 | delivered |
 
 ### Character
 
 | ID | Path | Format | Size | Style / notes | Prio | Status |
 |---|---|---|---|---|---|---|
-| rusty | `/assets/characters/rusty/char_rusty.glb` | GLB, max 8k tris | — | Grinning mechanic with goggles, all-rounder. Comic proportions (big head), seated pose in kart with hands on steering wheel + 3 poses: idle, win, lose (animations in GLB). | P0 | requested |
-| rusty | `/assets/characters/rusty/char_rusty_portrait.png` | PNG transparent | 512x512 | Portrait of rusty, comic ink outline, expressive face. | P0 | requested |
-| rusty | `/assets/characters/rusty/char_rusty_icon.png` | PNG transparent | 128x128 | Round head icon of rusty for HUD/minimap. | P0 | requested |
+| rusty | `/assets/characters/rusty/char_rusty.glb` | GLB, max 8k tris | — | Grinning mechanic with goggles, all-rounder. Comic proportions (big head), seated pose in kart with hands on steering wheel + 3 poses: idle, win, lose (animations in GLB). | P0 | delivered |
+| rusty | `/assets/characters/rusty/char_rusty_portrait.png` | PNG transparent | 512x512 | Portrait of rusty, comic ink outline, expressive face. | P0 | delivered |
+| rusty | `/assets/characters/rusty/char_rusty_icon.png` | PNG transparent | 128x128 | Round head icon of rusty for HUD/minimap. | P0 | delivered |
 | bella | `/assets/characters/bella/char_bella.glb` | GLB, max 8k tris | — | Fearless farm girl, braids, overalls. Comic proportions (big head), seated pose in kart with hands on steering wheel + 3 poses: idle, win, lose (animations in GLB). | P2 | requested |
 | bella | `/assets/characters/bella/char_bella_portrait.png` | PNG transparent | 512x512 | Portrait of bella, comic ink outline, expressive face. | P2 | requested |
 | bella | `/assets/characters/bella/char_bella_icon.png` | PNG transparent | 128x128 | Round head icon of bella for HUD/minimap. | P2 | requested |
@@ -154,9 +154,9 @@ Living list of every asset the game needs. Hand this file 1:1 to the asset artis
 
 | ID | Path | Format | Size | Style / notes | Prio | Status |
 |---|---|---|---|---|---|---|
-| mud | `/assets/dirt/dirt_mask_mud.png` | PNG grayscale tiling | 1024x1024 | Grayscale noise/splatter pattern controlling where mud accumulates; white = dirt appears first. | P1 | requested |
-| sand | `/assets/dirt/dirt_mask_sand.png` | PNG grayscale tiling | 1024x1024 | Grayscale noise/splatter pattern controlling where sand accumulates; white = dirt appears first. | P1 | requested |
-| snow | `/assets/dirt/dirt_mask_snow.png` | PNG grayscale tiling | 1024x1024 | Grayscale noise/splatter pattern controlling where snow accumulates; white = dirt appears first. | P1 | requested |
+| mud | `/assets/dirt/dirt_mask_mud.png` | PNG grayscale tiling | 1024x1024 | Grayscale noise/splatter pattern controlling where mud accumulates; white = dirt appears first. | P1 | delivered |
+| sand | `/assets/dirt/dirt_mask_sand.png` | PNG grayscale tiling | 1024x1024 | Grayscale noise/splatter pattern controlling where sand accumulates; white = dirt appears first. | P1 | delivered |
+| snow | `/assets/dirt/dirt_mask_snow.png` | PNG grayscale tiling | 1024x1024 | Grayscale noise/splatter pattern controlling where snow accumulates; white = dirt appears first. | P1 | delivered |
 | dust | `/assets/dirt/dirt_mask_dust.png` | PNG grayscale tiling | 1024x1024 | Grayscale noise/splatter pattern controlling where dust accumulates; white = dirt appears first. | P3 | requested |
 
 ### UI
@@ -185,8 +185,8 @@ Living list of every asset the game needs. Hand this file 1:1 to the asset artis
 
 | ID | Path | Format | Size | Style / notes | Prio | Status |
 |---|---|---|---|---|---|---|
-| mud_bomb | `/assets/items/item_mud_bomb.glb` | GLB, max 3k tris | — | Mud bomb: lumpy brown sphere with fuse. ~0.5 m, origin at center. | P0 | requested |
-| mud_bomb | `/assets/items/item_mud_bomb_icon.png` | PNG transparent | 256x256 | HUD icon for mud_bomb, bold outline. | P0 | requested |
+| mud_bomb | `/assets/items/item_mud_bomb.glb` | GLB, max 3k tris | — | Mud bomb: lumpy brown sphere with fuse. ~0.5 m, origin at center. | P0 | delivered |
+| mud_bomb | `/assets/items/item_mud_bomb_icon.png` | PNG transparent | 256x256 | HUD icon for mud_bomb, bold outline. | P0 | delivered |
 | nitro | `/assets/items/item_nitro.glb` | GLB, max 3k tris | — | Nitro canister with blue flame decals. ~0.5 m, origin at center. | P1 | requested |
 | nitro | `/assets/items/item_nitro_icon.png` | PNG transparent | 256x256 | HUD icon for nitro, bold outline. | P1 | requested |
 | oil_slick | `/assets/items/item_oil_slick.glb` | GLB, max 3k tris | — | Oil can / flat puddle model. ~0.5 m, origin at center. | P1 | requested |
@@ -205,8 +205,8 @@ Living list of every asset the game needs. Hand this file 1:1 to the asset artis
 | tow_rope | `/assets/items/item_tow_rope_icon.png` | PNG transparent | 256x256 | HUD icon for tow_rope, bold outline. | P1 | requested |
 | water_cannon | `/assets/items/item_water_cannon.glb` | GLB, max 3k tris | — | Chunky water cannon / hose nozzle. ~0.5 m, origin at center. | P1 | requested |
 | water_cannon | `/assets/items/item_water_cannon_icon.png` | PNG transparent | 256x256 | HUD icon for water_cannon, bold outline. | P1 | requested |
-| item_box | `/assets/items/item_box.glb` | GLB, max 2k tris | — | Floating item box with '?' (comic, rotating idle). | P0 | requested |
-| item_box | `/assets/items/item_box_icon.png` | PNG transparent | 256x256 | Item box icon. | P1 | requested |
+| item_box | `/assets/items/item_box.glb` | GLB, max 2k tris | — | Floating item box with '?' (comic, rotating idle). | P0 | delivered |
+| item_box | `/assets/items/item_box_icon.png` | PNG transparent | 256x256 | Item box icon. | P1 | delivered |
 
 ### Audio SFX
 
@@ -248,6 +248,27 @@ Living list of every asset the game needs. Hand this file 1:1 to the asset artis
 | volcano_drums | `/assets/audio/music_volcano_drums.ogg` | OGG Vorbis, loopable, same BPM/length across layers | — | Stem layer 'drums' for volcano track (all layers start in sync; lead/drums fade in at last lap). | P2 | requested |
 | volcano_lead | `/assets/audio/music_volcano_lead.ogg` | OGG Vorbis, loopable, same BPM/length across layers | — | Stem layer 'lead' for volcano track (all layers start in sync; lead/drums fade in at last lap). | P2 | requested |
 
+
+### Batch 2 additions (M2 look + farm track + branding)
+
+| ID | Path | Format | Size | Style / notes | Prio | Status |
+|---|---|---|---|---|---|---|
+| tire_track_mud | `/assets/decals/decal_tire_track_mud.png` | PNG transparent, tileable along length | 256x1024 | Double tire track in wet mud, raised edges, comic-detailed | P1 | requested |
+| tire_track_sand | `/assets/decals/decal_tire_track_sand.png` | PNG transparent, tileable along length | 256x1024 | Soft, shallow tire track in sand | P1 | requested |
+| tire_track_snow | `/assets/decals/decal_tire_track_snow.png` | PNG transparent, tileable along length | 256x1024 | Compressed tire track in snow | P1 | requested |
+| hay_bale | `/assets/tracks/farm/prop_farm_hay_bale.glb` | GLB, <2k tris | — | Round hay bale ~1.5 m; plus `prop_farm_hay_bale_broken.glb` (pre-fractured) | P1 | requested |
+| fence | `/assets/tracks/farm/prop_farm_fence.glb` | GLB, <1.5k tris | — | Wooden fence segment, 3 m wide; plus `prop_farm_fence_broken.glb` | P1 | requested |
+| barrel | `/assets/tracks/farm/prop_farm_barrel.glb` | GLB, <1.5k tris | — | Barrel ~0.9 m; plus `prop_farm_barrel_broken.glb` | P1 | requested |
+| crate | `/assets/tracks/farm/prop_farm_crate.glb` | GLB, <1k tris | — | Wooden crate 1 m; plus `prop_farm_crate_broken.glb` | P1 | requested |
+| steam_capsule_main | `/assets/branding/steam_capsule_main_616x353.png` | PNG | 616x353 | Main capsule: logo + kart in mud action, comic style | P2 | requested |
+| steam_header | `/assets/branding/steam_header_460x215.png` | PNG | 460x215 | Header capsule | P2 | requested |
+| steam_small | `/assets/branding/steam_small_231x87.png` | PNG | 231x87 | Small capsule (logo readable) | P2 | requested |
+| steam_vertical | `/assets/branding/steam_vertical_374x448.png` | PNG | 374x448 | Vertical capsule | P2 | requested |
+| steam_library_capsule | `/assets/branding/steam_library_capsule_600x900.png` | PNG | 600x900 | Library capsule (portrait) | P2 | requested |
+| steam_library_hero | `/assets/branding/steam_library_hero_3840x1240.png` | PNG | 3840x1240 | Library hero, no logo text | P2 | requested |
+| steam_library_logo | `/assets/branding/steam_library_logo_1280x720.png` | PNG transparent | 1280x720 | Logo only, transparent | P2 | requested |
+
 ## Changelog
 
 - M0: initial list created.
+- M1: P0 batch delivered; batch 2 (tire tracks, farm props, Steam branding) added.
