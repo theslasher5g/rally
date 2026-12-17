@@ -115,8 +115,7 @@ func test_vehicles_have_stats_and_drivers_do_not() -> void:
 	assert_lt(bike.mass, 1.0)
 	var truck := load("res://data/karts/kart_truck.tres") as KartStats
 	assert_gt(truck.mass, bike.mass)
-	for prop in DriverData.new().get_property_list():
-		assert_false(String(prop["name"]).ends_with("_bonus"), "drivers have no stat bonuses")
+	assert_true(DriverBonus.is_valid(DriverData.new()), "default driver has no passive")
 
 
 func test_tracks_and_cups_follow_the_canon() -> void:

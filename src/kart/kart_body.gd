@@ -48,6 +48,9 @@ var boost_time := 0.0
 var dirt := 0.0          # 0..1, accumulated dirt (rendered by the cel shader, see KartFx)
 var airtime := 0.0
 var spawn_transform := Transform3D.IDENTITY
+## Optional driver passive (see DriverBonus); null/off = no effect.
+var driver: DriverData
+var driver_bonuses_on := false
 var shield_time := 0.0   # >0: the next hit is absorbed
 var stun_time := 0.0     # >0: spinning out after a hit, no control
 var slip_time := 0.0     # >0: oil slick, almost no grip
@@ -271,7 +274,7 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	if grounded_wheels > 0:
 		var n := float(grounded_wheels)
 		eff_surface.id = ground_surface.id
-		eff_surface.grip = surface_acc["grip"] / n
+		eff_surface.grip = surface_acc["grip"] / n * DriverBonus.multiplier(driver, driver_bonuses_on, &"grip", ground_surface.id)
 		eff_surface.speed_multiplier = surface_acc["speed"] / n
 		eff_surface.acceleration_multiplier = surface_acc["accel"] / n
 		eff_surface.drag = surface_acc["drag"] / n

@@ -29,6 +29,16 @@ TWIST_VOLCANO,Fog and ash clouds cut visibility; rocks fall at fixed spots.,"Neb
 CUP_MUD,Mud Cup,Matsch-Cup
 DRIVER_BELLA,Bella,Bella
 DRIVER_KODIAK,Kodiak,Kodiak
+DRIVER_BOLT_9000,Bolt-9000,Bolt-9000
+DRIVER_SCHNITZEL_SUE,Schnitzel Sue,Schnitzel-Sue
+DRIVER_OPA_HUBERT,Grandpa Hubert,Opa Hubert
+DRIVER_CAPTAIN_KIESEL,Captain Kiesel,Captain Kiesel
+DRIVER_MIA_MATSCHBAUM,Mia Mudtree,Mia Matschbaum
+OPA_LINE_1,"In my day there were no boost mushrooms!","Zu meiner Zeit gab's keine Boost-Pilze!"
+OPA_LINE_2,"Slow down, you whippersnapper!","Fahr langsamer, Bursche!"
+OPA_LINE_3,"Mind my crops!","Pass auf meine Ernte auf!"
+LOBBY_DRIVER_BONUSES_OFF,Driver bonuses: off,Fahrer-Boni: aus
+LOBBY_DRIVER_BONUSES_ON,Driver bonuses: on,Fahrer-Boni: an
 SURFACE_GRAVEL,Gravel,Schotter
 SURFACE_BLACK_SAND,Black Sand,Schwarzer Sand
 SURFACE_COBBLESTONE,Cobblestone,Kopfsteinpflaster

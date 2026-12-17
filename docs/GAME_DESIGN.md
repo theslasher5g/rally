@@ -2,9 +2,20 @@
 
 **Binding reference.** Content here comes from the project owner's design canon. Resources in `data/` must match it; change this file together with the data. All 22 items are live since M5 (`ItemPool.ACTIVE_IDS`). Timed effects live in `ItemStatus` (`KartBody.fx`); thrown objects are `ItemProjectile` subclasses.
 
-## 1. Drivers have no abilities
+## 1. Drivers: cosmetic, tiny optional passive
 
-Drivers (`DriverData`) are cosmetic: model, portrait, icon, voice set, unlock price. They have **no stats, bonuses or abilities**. All performance comes from the **vehicle** (`KartStats`). The selection menu shows stat bars for the vehicle only. Bots never used driver stats; they read `kart.stats` of whatever vehicle they drive.
+Drivers (`DriverData`) are cosmetic: model, portrait, icon, voice set, horn, win pose, gags, unlock price. Performance (speed, accel, weight, handling, grip) comes from the **vehicle** (`KartStats`). Gags are visual/audio only (`DriverGags`, local, never networked, no effect on physics, items or position).
+
+Optional passive: at most one value, max **+-3 %** (`DriverBonus.MAX_PERCENT`), default 0. It applies only if the lobby switch **"Fahrer-Boni"** (`GameSession.driver_bonuses`, default OFF) is on. Limit is enforced by `DriverBonus` and tested in `tests/unit/test_driver_bonus.gd`. There must never be a "best driver".
+
+| Driver | id | Gags | Passive |
+|---|---|---|---|
+| Rusty, Bella, Kodiak | `default`, `bella`, `kodiak` | none | none |
+| Bolt-9000 (robot) | `bolt_9000` | oil drip on hit, smoke from ears on water item, arrow eyes on boost | none |
+| Schnitzel-Sue (pig) | `schnitzel_sue` | tail whirls in drift, mud bath on podium | +2 % grip on mud |
+| Opa Hubert (farmer) | `opa_hubert` | constant horn, speech bubbles on overtake, naps when leading | none |
+| Captain Kiesel (quarry giant) | `captain_kiesel` | pebbles crumble on hit and are collected again | none |
+| Mia Matschbaum (ranger) | `mia_matschbaum` | squirrel throws nuts, pulls kart free when stuck | none |
 
 ## 2. Vehicles
 

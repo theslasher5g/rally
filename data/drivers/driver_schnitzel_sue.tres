@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="DriverData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/driver_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"schnitzel_sue"
+display_key = "DRIVER_SCHNITZEL_SUE"
+char_id = "schnitzel_sue"
+unlock_cost = 500
+voice_set = &"sue"
+horn_set = &"sue"
+gags = Array[StringName]([&"tail_whirl", &"mud_bath_pose"])
+passive_stat = &"grip"
+passive_surface = &"mud"
+passive_percent = 2.0

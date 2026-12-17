@@ -32,6 +32,8 @@ signal item_effect_started(kart_id: int, effect: StringName)
 signal comic_popup_requested(word: StringName, world_position: Vector3)
 signal sfx_requested(sfx_id: StringName, world_position: Vector3)
 signal voice_line_requested(driver_id: StringName, event_id: StringName)
+## Local-only cosmetic driver gag (never networked), see DriverGags.
+signal driver_gag_requested(kart_id: int, gag_id: StringName)
 
 # --- Meta / services ---
 signal settings_changed(section: StringName, key: StringName)

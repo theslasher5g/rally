@@ -17,6 +17,7 @@ var _mode_spinner: OptionSpinner
 var _cup_spinner: OptionSpinner
 var _track_spinner: OptionSpinner
 var _mirror_spinner: OptionSpinner
+var _bonus_spinner: OptionSpinner
 var _start: Button
 var _info: Label
 
@@ -71,6 +72,11 @@ func _build(root: Control) -> void:
 	_mirror_spinner = OptionSpinner.new().setup([tr("MODE_MIRROR_OFF"), tr("MODE_MIRROR_ON")] as Array[String], 0)
 	_mirror_spinner.changed.connect(func(_i: int) -> void: _refresh())
 	col.add_child(_mirror_spinner)
+
+	# Lobby switch for tiny driver passives (default off, keeps online matches fair).
+	_bonus_spinner = OptionSpinner.new().setup([tr("LOBBY_DRIVER_BONUSES_OFF"), tr("LOBBY_DRIVER_BONUSES_ON")] as Array[String], 1 if GameSession.driver_bonuses else 0)
+	_bonus_spinner.changed.connect(func(i: int) -> void: GameSession.driver_bonuses = i == 1)
+	col.add_child(_bonus_spinner)
 
 	_info = Label.new()
 	col.add_child(_info)

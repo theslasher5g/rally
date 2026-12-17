@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="DriverData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/driver_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"captain_kiesel"
+display_key = "DRIVER_CAPTAIN_KIESEL"
+char_id = "captain_kiesel"
+unlock_cost = 600
+voice_set = &"kiesel"
+horn_set = &"kiesel"
+gags = Array[StringName]([&"pebbles_drop", &"pebbles_collect"])
