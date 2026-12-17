@@ -28,6 +28,7 @@ var shortcut_from := 0
 var shortcut_to := 0
 var shortcut_side := -1.0
 var shortcut_gate: StaticBody3D
+var floor_level := -2.0
 var water_y := -INF                    # surface of the lake / sea, -INF without water
 var feature_mask := PackedByteArray()  # segments with a kicker or tunnel (no shortcut / banking there)
 var _gate_mesh: MeshInstance3D
@@ -360,10 +361,15 @@ func _build_terrain() -> void:
 	var ridge_max: float = cfg.get("ridge_max", 40.0)
 	var terrace: float = cfg.get("terrace", 0.0)
 	var floor_y: float = cfg.get("floor", -2.0)
+	var low_y := 1.0e6
+	for p in centerline:
+		low_y = minf(low_y, p.y)
+	floor_y = minf(floor_y, low_y - 10.0)
 	var bowl: float = cfg.get("bowl", 34.0)
+	floor_level = floor_y
 	var water: Dictionary = dress.get("water", {})
 	if not water.is_empty():
-		water_y = float(water["y"])
+		water_y = low_y - 1.2 + float(water.get("lift", 0.0))
 		floor_y = water_y - 3.0
 	var tint_a: Color = cfg.get("tint", Color.WHITE)
 	var tint_b: Color = cfg.get("tint2", tint_a)
@@ -378,7 +384,7 @@ func _build_terrain() -> void:
 			var x := _gx0 + float(ix) * TERRAIN_CELL
 			var z := _gz0 + float(iz) * TERRAIN_CELL
 			var dd := _gd[idx]
-			var road_level := gry[idx] - 0.28
+			var road_level := gry[idx] - 0.8
 			var h := road_level
 			var nz := noise.get_noise_2d(x, z)
 			if dd > 0.0:
@@ -451,11 +457,11 @@ func _build_terrain() -> void:
 			var c := a + _gnx
 			var d := c + 1
 			indices[w] = a
-			indices[w + 1] = c
-			indices[w + 2] = b
+			indices[w + 1] = b
+			indices[w + 2] = c
 			indices[w + 3] = b
-			indices[w + 4] = c
-			indices[w + 5] = d
+			indices[w + 4] = d
+			indices[w + 5] = c
 			w += 6
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
@@ -491,12 +497,14 @@ func _build_terrain() -> void:
 		var wm := MeshInstance3D.new()
 		wm.name = "Water"
 		var pm := PlaneMesh.new()
-		pm.size = Vector2(big, big)
+		pm.size = Vector2((mx.x - mn.x) + 2.0 * margin + 400.0, (mx.y - mn.y) + 2.0 * margin + 400.0)
+		pm.subdivide_width = 16
+		pm.subdivide_depth = 16
 		wm.mesh = pm
 		wm.position = Vector3((mn.x + mx.x) * 0.5, water_y, (mn.y + mx.y) * 0.5)
 		var wmat := StandardMaterial3D.new()
 		wmat.albedo_color = water.get("color", Color(0.15, 0.45, 0.7, 0.85))
-		wmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA if wmat.albedo_color.a < 1.0 else BaseMaterial3D.TRANSPARENCY_DISABLED
+		wmat.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
 		wmat.roughness = 0.12
 		wmat.metallic = 0.1
 		wmat.metallic_specular = 0.9

@@ -817,9 +817,11 @@ func _backdrop(cfg: Dictionary) -> void:
 	var kind: String = cfg.get("kind", "mountains")
 	var hr: Array = cfg.get("h", [60.0, 130.0])
 	var wr: Array = cfg.get("w", [110.0, 220.0])
-	var col: Color = cfg.get("color", Color(0.4, 0.5, 0.6))
-	var peak: Color = cfg.get("peak", Color.WHITE)
-	var base_y := _t.water_y - 3.5 if _t.water_y > -1.0e5 else float(_t.dress.get("terrain", {}).get("floor", -2.0))
+	var col: Color = (cfg.get("color", Color(0.4, 0.5, 0.6)) as Color) * 0.62
+	col.a = 1.0
+	var peak: Color = (cfg.get("peak", Color.WHITE) as Color) * 0.7
+	peak.a = 1.0
+	var base_y := _t.floor_level - 1.0
 	var holder := Node3D.new()
 	holder.name = "Backdrop"
 	add_child(holder)
@@ -848,6 +850,7 @@ func _backdrop(cfg: Dictionary) -> void:
 		mi.rotation.y = _rng.randf() * TAU
 		if kind == "skyline":
 			mi.scale = Vector3(w * 0.25, h * 0.6, w * 0.25)
+			mi.position.y += h * 0.3
 		else:
 			mi.scale = Vector3(w, h, w * _rng.randf_range(0.8, 1.2))
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -919,7 +922,6 @@ func _mesa_mesh(col: Color, peak: Color, h: float) -> Mesh:
 func _building_mesh() -> Mesh:
 	var bm := BoxMesh.new()
 	bm.size = Vector3(1, 1, 1)
-	bm.center_offset = Vector3(0, 0.5, 0)
 	return bm
 
 

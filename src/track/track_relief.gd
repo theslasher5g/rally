@@ -29,6 +29,12 @@ static func heights(rel: Dictionary, n: int) -> PackedFloat32Array:
 		for k in KICK.size():
 			var idx := posmod(i0 + k, n)
 			out[idx] += KICK[k] * float(j[1])
+	# Lift the whole road so its lowest point is y = 0 (the race code respawns karts below y = -10).
+	var low := 1.0e9
+	for v in out:
+		low = minf(low, v)
+	for i in n:
+		out[i] -= low
 	return out
 
 
