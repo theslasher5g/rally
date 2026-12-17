@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="TrackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/track_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"canyon"
+display_key = "TRACK_CANYON"
+track_asset_id = "canyon"
+twist_key = "TWIST_CANYON"
+music_track = "canyon"
+region = "Morocco"
+surfaces = PackedStringArray("sand", "rock", "dust")
+twist_id = &"sandstorm_dunes"
+time_of_day = &"day"
+variant_of = &""

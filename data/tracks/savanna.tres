@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="TrackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/track_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"savanna"
+display_key = "TRACK_SAVANNA"
+track_asset_id = "savanna"
+twist_key = "TWIST_SAVANNA"
+music_track = "savanna"
+region = "East Africa"
+surfaces = PackedStringArray("clay", "sand", "grass")
+twist_id = &"season_cycle_herds"
+time_of_day = &"day"
+variant_of = &""

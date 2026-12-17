@@ -7,7 +7,4 @@ script = ExtResource("1")
 id = &"driver_bella"
 display_key = "DRIVER_BELLA"
 char_id = "bella"
-speed_bonus = 0.05
-accel_bonus = -0.03
-handling_bonus = 0.02
 unlock_cost = 400

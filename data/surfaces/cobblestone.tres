@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SurfaceType" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/surface_type.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"cobblestone"
+display_key = "SURFACE_COBBLESTONE"
+grip = 0.85
+speed_multiplier = 0.95
+acceleration_multiplier = 0.95
+drag = 0.2
+drift_factor = 1.05
+dirt_color = Color(0.55, 0.53, 0.5, 1)
+dirt_rate = 0.1
+rumble_strength = 0.8

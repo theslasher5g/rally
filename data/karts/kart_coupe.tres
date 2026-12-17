@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="KartStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/kart_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"kart_coupe"
+display_key = "KART_COUPE"
+top_speed = 48.0
+acceleration = 15.0
+mass = 1.15
+handling = 0.9
+grip = 0.9
+drift_boost = 1.5
+unlock_cost = 900
+model_id = "coupe"
+vehicle_class = &"coupe"
+wheel_count = 4
+lean_max_deg = 0.0
+ground_clearance = 0.3
+off_road_resistance = 0.3
+knockback_multiplier = 0.9

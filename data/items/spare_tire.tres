@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"spare_tire"
+display_key = "ITEM_SPARE_TIRE"
+asset_id = "spare_tire"
+uses = 1
+category = &"defense"
+rarity = 0
+team_only = false
+position_weights = PackedFloat32Array(7.75, 6.875, 6.0, 5.25, 4.5, 3.75, 3.25, 2.75)
