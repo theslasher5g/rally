@@ -1,0 +1,219 @@
+class_name TrackTwist
+extends Node
+## Reusable twist component for the M5 tracks: builds the hazards of `TwistRules` on a
+## `RallyTrack` and drives them. Everything depends only on the seed, the leader's lap and the
+## race clock (`RaceManager.race_time`), never on global randomness, so every peer in an online
+## race sees the same twist without extra network messages.
+
+signal level_changed(level: float, lap: int)
+
+const EASE_SPEED := 2.5          # activation per second of blockers and patches
+const LEVEL_FADE := 0.2          # visual fade speed of fog, sun and sky between laps
+const WET_RATE := 0.05
+const HINT_SECONDS := 4.0
+
+var twist_id: StringName = &""
+var lap := 1
+var level := 0.0
+var wetness := 0.0
+## Kart whose view is shown; its fog light item (`fx.fog` > 0) cuts the twist fog.
+var follow: KartBody
+
+var _race: RaceManager
+var _track: RallyTrack
+var _env: Environment
+var _sun: DirectionalLight3D
+var _laps := 3
+var _seed := 12345
+var _levels: Array[float] = []
+var _objects: Array[Dictionary] = []     # {spec, body, shape, base, right, active}
+var _level_visual := 0.0
+var _base_fog := 0.0
+var _base_fog_color := Color.WHITE
+var _base_sun := 1.0
+var _base_top := Color.WHITE
+var _base_hor := Color.WHITE
+var _sky: ProceduralSkyMaterial
+var _hint: Label
+var _hint_layer: CanvasLayer
+var _hint_time := 0.0
+
+
+func setup(race: RaceManager, laps: int, env: Environment, sun: DirectionalLight3D, track: RallyTrack,
+		twist: StringName, seed_value := 12345) -> void:
+	_race = race
+	_laps = laps
+	_env = env
+	_sun = sun
+	_track = track
+	twist_id = twist
+	_seed = seed_value
+	_levels = TwistRules.levels(twist_id, seed_value, laps)
+	level = _levels[0]
+	_level_visual = level
+	if env != null:
+		_base_fog = env.fog_density if env.fog_enabled else 0.0
+		_base_fog_color = env.fog_light_color
+		if env.sky != null and env.sky.sky_material is ProceduralSkyMaterial:
+			_sky = env.sky.sky_material
+			_base_top = _sky.sky_top_color
+			_base_hor = _sky.sky_horizon_color
+	_base_sun = sun.light_energy if sun != null else 1.0
+	_build_objects()
+	_build_hint()
+	_apply_level(true)
+
+
+func _exit_tree() -> void:
+	SurfaceRegistry.set_wetness(0.0)      # global state: never leak it into the next scene
+
+
+## Lap levels (for tests and the HUD).
+func lap_levels() -> Array[float]:
+	return _levels
+
+
+func object_count() -> int:
+	return _objects.size()
+
+
+func _physics_process(delta: float) -> void:
+	if _race == null:
+		return
+	var new_lap := _leader_lap()
+	if new_lap != lap:
+		lap = new_lap
+		var new_level := _levels[clampi(lap - 1, 0, _levels.size() - 1)]
+		if not is_equal_approx(new_level, level) or lap == 1:
+			level = new_level
+			_apply_level(false)
+		level_changed.emit(level, lap)
+	var clock := _race.race_time
+	_level_visual = move_toward(_level_visual, level, delta * LEVEL_FADE)
+	_update_environment(clock)
+	wetness = move_toward(wetness, TwistRules.wetness(twist_id, level), delta * WET_RATE)
+	SurfaceRegistry.set_wetness(wetness)
+	for o in _objects:
+		_update_object(o, clock, delta)
+	if _hint_time > 0.0:
+		_hint_time -= delta
+		_hint.modulate.a = clampf(_hint_time, 0.0, 1.0)
+		_hint.visible = _hint_time > 0.0
+
+
+func _leader_lap() -> int:
+	var best := 1
+	for r in _race.racers:
+		best = maxi(best, r.progress.current_lap())
+	return mini(best, _laps)
+
+
+func _apply_level(initial: bool) -> void:
+	if _track != null and _track.shortcut_gate != null:
+		_track.set_shortcut_open(TwistRules.shortcut_open(twist_id, level))
+	var text := TwistRules.hint(twist_id, level)
+	if text != "" and (not initial or twist_id == &"tides" or twist_id == &"flash_flood"):
+		_hint.text = text
+		_hint_time = HINT_SECONDS
+
+
+# --- Objects -------------------------------------------------------------------------------
+
+func _build_objects() -> void:
+	for spec in TwistRules.placements(twist_id, _seed, _track.half_width):
+		var frac: float = spec["frac"]
+		var size: Vector3 = spec["size"]
+		var body := AnimatableBody3D.new()
+		body.sync_to_physics = true
+		body.collision_layer = 1
+		body.set_meta(&"surface_id", spec["surface"])
+		var mesh := BoxMesh.new()
+		mesh.size = size
+		var mi := MeshInstance3D.new()
+		mi.mesh = mesh
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = spec["color"]
+		mat.roughness = 0.85
+		mi.material_override = mat
+		body.add_child(mi)
+		var cs := CollisionShape3D.new()
+		var shape := BoxShape3D.new()
+		shape.size = size
+		cs.shape = shape
+		body.add_child(cs)
+		var dir := _track.dir_at(frac)
+		var right := dir.cross(Vector3.UP).normalized()
+		var base := _track.point_at(frac, 0.0)
+		body.name = "%s_%d" % [spec["type"], _objects.size()]
+		# Long axis along the crossing direction for crossers, along the road otherwise.
+		var look := right if spec["type"] == &"crosser" else dir
+		body.transform = Transform3D(Basis.looking_at(look, Vector3.UP), base)
+		_track.add_child(body)
+		_objects.append({"spec": spec, "body": body, "shape": cs, "base": base, "right": right,
+				"look": look, "active": 0.0 if spec["type"] != &"crosser" else 1.0})
+		if spec["type"] != &"crosser":
+			cs.disabled = true
+			body.visible = false
+
+
+func _update_object(o: Dictionary, clock: float, delta: float) -> void:
+	var spec: Dictionary = o["spec"]
+	var body: AnimatableBody3D = o["body"]
+	var size: Vector3 = spec["size"]
+	var base: Vector3 = o["base"]
+	var right: Vector3 = o["right"]
+	var look: Vector3 = o["look"]
+	match spec["type"]:
+		&"crosser":
+			var lat := TwistRules.crosser_lateral(spec["period"], spec["phase"], _track.half_width, clock)
+			body.global_transform = Transform3D(Basis.looking_at(look, Vector3.UP),
+					base + right * lat + Vector3.UP * (size.y * 0.5))
+		_:
+			var want := 1.0 if TwistRules.active(spec, level) else 0.0
+			var a := move_toward(float(o["active"]), want, delta * EASE_SPEED)
+			o["active"] = a
+			(o["shape"] as CollisionShape3D).disabled = a < 0.99
+			body.visible = a > 0.01
+			var lat := TwistRules.patch_lateral(spec, _level_visual) if spec["type"] == &"patch" \
+					else float(spec["lateral"])
+			var rest := size.y * 0.5 + (RallyTrack.ROAD_Y + 0.01 if spec["type"] == &"patch" else 0.0)
+			var y := rest + float(spec["from_y"]) * (1.0 - a)
+			body.global_transform = Transform3D(Basis.looking_at(look, Vector3.UP),
+					base + right * lat + Vector3.UP * y)
+
+
+# --- Environment ---------------------------------------------------------------------------
+
+func _update_environment(clock: float) -> void:
+	if _env == null:
+		return
+	var e := TwistRules.environment(twist_id, _level_visual, clock, _seed)
+	var fog: float = _base_fog + float(e["fog"])
+	if follow != null and is_instance_valid(follow) and float(follow.fx.fog) > 0.0:
+		fog *= 0.3
+	_env.fog_enabled = fog > 0.0
+	_env.fog_density = fog
+	_env.fog_light_color = _base_fog_color.lerp(e["fog_color"], clampf(float(e["fog"]) * 80.0, 0.0, 1.0))
+	if _sun != null:
+		_sun.light_energy = _base_sun * float(e["sun_scale"])
+	if _sky != null:
+		var amount: float = e["tint_amount"]
+		_sky.sky_top_color = _base_top.lerp(e["sky_tint"], amount)
+		_sky.sky_horizon_color = _base_hor.lerp(e["sky_tint"], amount * 0.7)
+
+
+func _build_hint() -> void:
+	_hint_layer = CanvasLayer.new()
+	_hint_layer.layer = 20
+	add_child(_hint_layer)
+	_hint = Label.new()
+	_hint.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_hint.offset_top = 90.0
+	_hint.offset_left = -300.0
+	_hint.offset_right = 300.0
+	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hint.add_theme_font_size_override("font_size", 28)
+	_hint.add_theme_color_override("font_outline_color", Color.BLACK)
+	_hint.add_theme_constant_override("outline_size", 8)
+	_hint.visible = false
+	_hint_layer.add_child(_hint)

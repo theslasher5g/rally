@@ -471,3 +471,21 @@ Notes: the existing engine, surface, drift, item, countdown, UI and `music_<trac
 | thunder | `/assets/audio/sfx_thunder.ogg` | OGG | — | Distant thunder, storm laps. | P2 | requested |
 | prop break | `/assets/audio/sfx_prop_break.ogg` | OGG | — | Wood crack and straw thud for broken props (event `prop_break`). | P2 | requested |
 - Design canon: drivers have no abilities; five new vehicles (quad, buggy, bike, truck, coupe) replace the old buggy/truck/rocket requests; 22-item list with rarities (mini_tornado dropped, 13 new items); 12 tracks and 4 cups. Batch 4 above lists the new track assets. See `docs/GAME_DESIGN.md`.
+
+### M5 tracks (batch 3/4 not delivered, graybox in use)
+
+Missing per track (code falls back to flat colours and primitive boxes/cylinders). Path scheme `/assets/tracks/{id}/`: ground, road and secondary textures (PBR, ORM), skybox, 6-10 props, and the twist objects below.
+
+| Track id | Twist objects needed (GLB) |
+|---|---|
+| volcano | falling rock, ash cloud sprite, lava glow decal |
+| glacier | ice patch decal, ice crystal props, night sky |
+| canyon | dune mesh, sandstorm sprite sheet, rock arches |
+| jungle | river ford water mesh, wooden bridge, shortcut gate (flood water) |
+| coast | tide water plane, beach shortcut props, harbour houses |
+| quarry | rock pile (3 variants), excavator, dump truck, floodlight tower |
+| village | leaf decal, tractor, hay wagon, half-timbered houses |
+| harbor | container (3 colours), crane arm, ferry, street lamp |
+| nordic | aurora sky, moose, snow drift mesh, pine trees |
+| savanna | animal herd (zebra/antelope), acacia tree, dry/rainy ground variants |
+| city | roadworks barrier, tram, buildings, street lamp |

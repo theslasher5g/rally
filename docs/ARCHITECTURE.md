@@ -52,7 +52,12 @@ Host-authoritative. Kart physics will run in a deterministic fixed-step function
 - `TrackSpline` turns control points (closed Catmull-Rom) into an evenly spaced centerline; `FarmTrack` builds road stretches per surface (gravel, mud), fences, puddles, scenery and `DestructibleProp`s, plus a hay-bale shortcut across the sharpest bend (shorter than one gate span, so lap counting stays valid).
 - `Weather` holds the pure rules (seeded lap schedule, wetness stepping, blending a surface towards mud). `SurfaceRegistry.set_wetness` applies the wetness to every collider surface, so grip, speed, drag, drift and dirt follow the rain. `WeatherTwist` is the reusable node: sky/sun/fog, rain particles, wet materials, puddles (solid only when wet) and the HUD hint.
 - `DestructibleProp` (layer 5) swaps to the pre-fractured `_broken` model when a kart hits it above its break speed; debris is capped and fades after 6 s.
-- `race_scene.gd --track=farm|graybox` (default farm).
+- `race_scene.gd --track=farm|graybox|<M5 track id>` (default farm).
+
+## M5 tracks and twists (`src/track`)
+- `TrackDefs`: data of the 11 graybox tracks plus 3 variants (city_night, quarry_floodlight, village_fog): star-shaped spline (cannot self-cross), surface stretches, colours, time of day (sky/sun/fog presets).
+- `RallyTrack`: generic builder (road per surface, ground, walls, MultiMesh scenery, lamps at night, optional shortcut with a gate). No textures yet: colours from the surface table.
+- `TwistRules` (pure, seeded) defines lap levels (0..1), environment modifiers and object placements (crosser, blocker, patch) for the 11 twists. `TrackTwist` builds them as AnimatableBody3D on the track and drives them from the leader lap and `RaceManager.race_time`, so all peers match without net messages. Fog light item (`fx.fog`) cuts the twist fog for the viewed kart.
 
 ## Progression (save v2)
 
