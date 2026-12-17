@@ -14,3 +14,4 @@ drift_factor = 1.3
 dirt_color = Color(0.35, 0.22, 0.12, 1)
 dirt_rate = 1.0
 rumble_strength = 0.6
+tire_track_decal = &"tire_track_mud"
