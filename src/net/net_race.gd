@@ -26,6 +26,8 @@ var is_host := false
 var tick := 0
 
 var _interp := NetInterp.new()
+## Debug network overlay: prediction corrections of the local karts since the race started.
+var debug_stats := {"ignored": 0, "smoothed": 0, "snapped": 0, "last_error": 0.0}
 var _recon: Dictionary = {}              # kart_id -> NetReconcile
 var _history: Dictionary = {}            # kart_id -> Array[InputCmd]
 var _last_cmd: Dictionary = {}           # host: kart_id -> last applied input tick
@@ -248,9 +250,18 @@ func _apply_local_status(kart: KartBody, ks: NetCodec.KartState) -> void:
 func _reconcile(kart: KartBody, ks: NetCodec.KartState) -> void:
 	var rec: NetReconcile = _recon[kart.kart_id]
 	var res := rec.evaluate(ks)
-	if res.is_empty() or res["action"] == NetReconcile.Action.NONE:
+	if res.is_empty():
+		return
+	if res["action"] == NetReconcile.Action.NONE:
+		debug_stats["ignored"] += 1
 		return
 	var dpos: Vector3 = res["dpos"]
+	if res["action"] == NetReconcile.Action.SNAP:
+		debug_stats["snapped"] += 1
+		debug_stats["last_error"] = dpos.length()
+	else:
+		debug_stats["smoothed"] += 1
+		debug_stats["last_error"] = dpos.length() / NetReconcile.SMOOTH_FACTOR
 	var dvel: Vector3 = res["dvel"]
 	var xf := kart.global_transform
 	xf.origin += dpos
