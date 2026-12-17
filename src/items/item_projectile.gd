@@ -21,6 +21,8 @@ var _dead := false
 
 
 func _ready() -> void:
+	if item_id in [&"oil_slick", &"tire_stack", &"mud_bomb"]:
+		add_to_group(&"bot_hazards")    # bots steer around these
 	add_child(_build_visual())
 
 
