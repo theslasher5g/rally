@@ -7,15 +7,16 @@ extends RigidBody3D
 signal boosted(level: int)
 
 const WHEEL_COUNT := 4
-const WHEEL_RADIUS := 0.3
+const WHEEL_RADIUS := 0.27
+const MOUNT_Y := 0.35
 const REST_LENGTH := 0.45
 const SAG := 0.12
 const DAMPING_RATIO := 0.55
 const GROUND_MASK := 1
 ## Local wheel mount points: FL, FR, RL, RR (-Z is forward).
 const WHEEL_MOUNTS: Array[Vector3] = [
-	Vector3(-0.65, 0.35, -0.75), Vector3(0.65, 0.35, -0.75),
-	Vector3(-0.65, 0.35, 0.75), Vector3(0.65, 0.35, 0.75),
+	Vector3(-0.55, MOUNT_Y, -0.61), Vector3(0.55, MOUNT_Y, -0.61),
+	Vector3(-0.55, MOUNT_Y, 0.61), Vector3(0.55, MOUNT_Y, 0.61),
 ]
 const BASE_MASS := 150.0
 
@@ -223,7 +224,7 @@ func _has_collision_shape() -> bool:
 func _add_default_collision() -> void:
 	var cs := CollisionShape3D.new()
 	var box := BoxShape3D.new()
-	box.size = Vector3(1.3, 0.5, 2.0)
+	box.size = Vector3(1.15, 0.5, 2.0)
 	cs.shape = box
 	cs.position = Vector3(0, 0.55, 0)
 	add_child(cs)

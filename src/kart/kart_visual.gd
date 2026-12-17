@@ -8,7 +8,7 @@ extends Node3D
 const WHEEL_NAMES: Array[String] = ["Wheel_FL", "Wheel_FR", "Wheel_RL", "Wheel_RR"]
 const RIDE_HEIGHT := KartBody.REST_LENGTH - KartBody.SAG
 ## Model origin sits on the ground (asset contract); the body origin is this high above it.
-const GROUND_OFFSET := -0.28
+const GROUND_OFFSET := KartBody.MOUNT_Y - RIDE_HEIGHT - KartBody.WHEEL_RADIUS
 
 @export var kart: KartBody
 @export var model_id: String = "default"
