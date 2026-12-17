@@ -44,12 +44,12 @@ Living list of every asset the game needs. Hand this file 1:1 to the asset artis
 | rusty | `/assets/characters/rusty/char_rusty.glb` | GLB, max 8k tris | — | Grinning mechanic with goggles, all-rounder. Comic proportions (big head), seated pose in kart with hands on steering wheel + 3 poses: idle, win, lose (animations in GLB). | P0 | delivered |
 | rusty | `/assets/characters/rusty/char_rusty_portrait.png` | PNG transparent | 512x512 | Portrait of rusty, comic ink outline, expressive face. | P0 | delivered |
 | rusty | `/assets/characters/rusty/char_rusty_icon.png` | PNG transparent | 128x128 | Round head icon of rusty for HUD/minimap. | P0 | delivered |
-| bella | `/assets/characters/bella/char_bella.glb` | GLB, max 8k tris | — | Fearless farm girl, braids, overalls. Comic proportions (big head), seated pose in kart with hands on steering wheel + 3 poses: idle, win, lose (animations in GLB). | P2 | requested |
-| bella | `/assets/characters/bella/char_bella_portrait.png` | PNG transparent | 512x512 | Portrait of bella, comic ink outline, expressive face. | P2 | requested |
-| bella | `/assets/characters/bella/char_bella_icon.png` | PNG transparent | 128x128 | Round head icon of bella for HUD/minimap. | P2 | requested |
-| kodiak | `/assets/characters/kodiak/char_kodiak.glb` | GLB, max 8k tris | — | Huge bearded lumberjack, heavy. Comic proportions (big head), seated pose in kart with hands on steering wheel + 3 poses: idle, win, lose (animations in GLB). | P2 | requested |
-| kodiak | `/assets/characters/kodiak/char_kodiak_portrait.png` | PNG transparent | 512x512 | Portrait of kodiak, comic ink outline, expressive face. | P2 | requested |
-| kodiak | `/assets/characters/kodiak/char_kodiak_icon.png` | PNG transparent | 128x128 | Round head icon of kodiak for HUD/minimap. | P2 | requested |
+| bella | `/assets/characters/bella/char_bella.glb` | GLB, max 8k tris | — | Fearless farm girl, braids, overalls. Comic proportions (big head), seated pose in kart with hands on steering wheel + 3 poses: idle, win, lose (animations in GLB). | P2 | delivered |
+| bella | `/assets/characters/bella/char_bella_portrait.png` | PNG transparent | 512x512 | Portrait of bella, comic ink outline, expressive face. | P2 | delivered |
+| bella | `/assets/characters/bella/char_bella_icon.png` | PNG transparent | 128x128 | Round head icon of bella for HUD/minimap. | P2 | delivered |
+| kodiak | `/assets/characters/kodiak/char_kodiak.glb` | GLB, max 8k tris | — | Huge bearded lumberjack, heavy. Comic proportions (big head), seated pose in kart with hands on steering wheel + 3 poses: idle, win, lose (animations in GLB). | P2 | delivered |
+| kodiak | `/assets/characters/kodiak/char_kodiak_portrait.png` | PNG transparent | 512x512 | Portrait of kodiak, comic ink outline, expressive face. | P2 | delivered |
+| kodiak | `/assets/characters/kodiak/char_kodiak_icon.png` | PNG transparent | 128x128 | Round head icon of kodiak for HUD/minimap. | P2 | delivered |
 | zippy | `/assets/characters/zippy/char_zippy.glb` | GLB, max 8k tris | — | Tiny hyperactive racer in oversized helmet, light. Comic proportions (big head), seated pose in kart with hands on steering wheel + 3 poses: idle, win, lose (animations in GLB). | P2 | requested |
 | zippy | `/assets/characters/zippy/char_zippy_portrait.png` | PNG transparent | 512x512 | Portrait of zippy, comic ink outline, expressive face. | P2 | requested |
 | zippy | `/assets/characters/zippy/char_zippy_icon.png` | PNG transparent | 128x128 | Round head icon of zippy for HUD/minimap. | P2 | requested |
@@ -70,10 +70,10 @@ Living list of every asset the game needs. Hand this file 1:1 to the asset artis
 
 | ID | Path | Format | Size | Style / notes | Prio | Status |
 |---|---|---|---|---|---|---|
-| farm | `/assets/tracks/farm/farm_road_asphalt.png` | PNG tiling | 2048x2048 | Seamless tiling PBR albedo, comic painted style, theme: Muddy farm: barn, silo, hay bales, fences, tractor, puddles, trees, crates, barrels. (Provide matching _normal/_orm with same base name if possible.) | P1 | requested |
-| farm | `/assets/tracks/farm/farm_ground_main.png` | PNG tiling | 2048x2048 | Seamless tiling PBR albedo, comic painted style, theme: Muddy farm: barn, silo, hay bales, fences, tractor, puddles, trees, crates, barrels. (Provide matching _normal/_orm with same base name if possible.) | P1 | requested |
-| farm | `/assets/tracks/farm/farm_ground_secondary.png` | PNG tiling | 2048x2048 | Seamless tiling PBR albedo, comic painted style, theme: Muddy farm: barn, silo, hay bales, fences, tractor, puddles, trees, crates, barrels. (Provide matching _normal/_orm with same base name if possible.) | P1 | requested |
-| farm | `/assets/tracks/farm/farm_ground_wet.png` | PNG tiling | 2048x2048 | Seamless tiling PBR albedo, comic painted style, theme: Muddy farm: barn, silo, hay bales, fences, tractor, puddles, trees, crates, barrels. (Provide matching _normal/_orm with same base name if possible.) | P1 | requested |
+| farm | `/assets/tracks/farm/farm_road_asphalt.png` | PNG tiling | 2048x2048 | Seamless tiling PBR albedo, comic painted style, theme: Muddy farm: barn, silo, hay bales, fences, tractor, puddles, trees, crates, barrels. (Provide matching _normal/_orm with same base name if possible.) | P1 | delivered |
+| farm | `/assets/tracks/farm/farm_ground_main.png` | PNG tiling | 2048x2048 | Seamless tiling PBR albedo, comic painted style, theme: Muddy farm: barn, silo, hay bales, fences, tractor, puddles, trees, crates, barrels. (Provide matching _normal/_orm with same base name if possible.) | P1 | delivered |
+| farm | `/assets/tracks/farm/farm_ground_secondary.png` | PNG tiling | 2048x2048 | Seamless tiling PBR albedo, comic painted style, theme: Muddy farm: barn, silo, hay bales, fences, tractor, puddles, trees, crates, barrels. (Provide matching _normal/_orm with same base name if possible.) | P1 | delivered |
+| farm | `/assets/tracks/farm/farm_ground_wet.png` | PNG tiling | 2048x2048 | Seamless tiling PBR albedo, comic painted style, theme: Muddy farm: barn, silo, hay bales, fences, tractor, puddles, trees, crates, barrels. (Provide matching _normal/_orm with same base name if possible.) | P1 | delivered |
 | volcano | `/assets/tracks/volcano/volcano_road_asphalt.png` | PNG tiling | 2048x2048 | Seamless tiling PBR albedo, comic painted style, theme: Volcano rally: rock spires, lava rocks, obsidian, lava river, bridge, falling boulders. (Provide matching _normal/_orm with same base name if possible.) | P1 | requested |
 | volcano | `/assets/tracks/volcano/volcano_ground_main.png` | PNG tiling | 2048x2048 | Seamless tiling PBR albedo, comic painted style, theme: Volcano rally: rock spires, lava rocks, obsidian, lava river, bridge, falling boulders. (Provide matching _normal/_orm with same base name if possible.) | P1 | requested |
 | volcano | `/assets/tracks/volcano/volcano_ground_secondary.png` | PNG tiling | 2048x2048 | Seamless tiling PBR albedo, comic painted style, theme: Volcano rally: rock spires, lava rocks, obsidian, lava river, bridge, falling boulders. (Provide matching _normal/_orm with same base name if possible.) | P1 | requested |
@@ -83,7 +83,7 @@ Living list of every asset the game needs. Hand this file 1:1 to the asset artis
 
 | ID | Path | Format | Size | Style / notes | Prio | Status |
 |---|---|---|---|---|---|---|
-| farm | `/assets/tracks/farm/skybox_farm.png` | PNG equirectangular | 4096x2048 | Stylized comic sky for farm. | P1 | requested |
+| farm | `/assets/tracks/farm/skybox_farm.png` | PNG equirectangular | 4096x2048 | Stylized comic sky for farm. | P1 | delivered |
 | volcano | `/assets/tracks/volcano/skybox_volcano.png` | PNG equirectangular | 4096x2048 | Stylized comic sky for volcano. | P1 | requested |
 
 ### Track props
@@ -97,45 +97,45 @@ Living list of every asset the game needs. Hand this file 1:1 to the asset artis
 
 | ID | Path | Format | Size | Style / notes | Prio | Status |
 |---|---|---|---|---|---|---|
-| mud_splash | `/assets/vfx/vfx_mud_splash_sheet.png` | PNG transparent sprite sheet | 2048x1024 or 2048x2048 | Brown mud splash burst. Frame grid: 8x4 frames, 24 fps. | P1 | requested |
+| mud_splash | `/assets/vfx/vfx_mud_splash_sheet.png` | PNG transparent sprite sheet | 2048x1024 or 2048x2048 | Brown mud splash burst. Frame grid: 8x4 frames, 24 fps. | P1 | delivered |
 | water_splash | `/assets/vfx/vfx_water_splash_sheet.png` | PNG transparent sprite sheet | 2048x1024 or 2048x2048 | Water splash with droplets. Frame grid: 8x4, 24 fps. | P2 | requested |
-| dust_puff | `/assets/vfx/vfx_dust_puff_sheet.png` | PNG transparent sprite sheet | 2048x1024 or 2048x2048 | Beige dust cloud. Frame grid: 8x4, 24 fps. | P1 | requested |
+| dust_puff | `/assets/vfx/vfx_dust_puff_sheet.png` | PNG transparent sprite sheet | 2048x1024 or 2048x2048 | Beige dust cloud. Frame grid: 8x4, 24 fps. | P1 | delivered |
 | snow_puff | `/assets/vfx/vfx_snow_puff_sheet.png` | PNG transparent sprite sheet | 2048x1024 or 2048x2048 | White snow puff. Frame grid: 8x4, 24 fps. | P2 | requested |
-| boost_flame | `/assets/vfx/vfx_boost_flame_sheet.png` | PNG transparent sprite sheet | 2048x1024 or 2048x2048 | Exhaust flame/boost, loopable. Frame grid: 8x2, 30 fps. | P1 | requested |
-| drift_spark | `/assets/vfx/vfx_drift_spark_sheet.png` | PNG transparent sprite sheet | 2048x1024 or 2048x2048 | Drift sparks (white; tinted blue/orange/purple in code). Frame grid: 4x4, 30 fps. | P1 | requested |
-| impact_star | `/assets/vfx/vfx_impact_star_sheet.png` | PNG transparent sprite sheet | 2048x1024 or 2048x2048 | Comic hit star burst. Frame grid: 4x4, 30 fps. | P2 | requested |
-| speedline | `/assets/vfx/vfx_speedline_sheet.png` | PNG transparent sprite sheet | 2048x1024 or 2048x2048 | Radial comic speedlines overlay (tileable animated). Frame grid: 4x4, 30 fps. | P1 | requested |
-| explosion | `/assets/vfx/vfx_explosion_sheet.png` | PNG transparent sprite sheet | 2048x1024 or 2048x2048 | Comic explosion. Frame grid: 8x4, 24 fps. | P2 | requested |
-| smoke_puff | `/assets/vfx/vfx_smoke_puff_sheet.png` | PNG transparent sprite sheet | 2048x1024 or 2048x2048 | Grey smoke puff. Frame grid: 8x4, 24 fps. | P2 | requested |
+| boost_flame | `/assets/vfx/vfx_boost_flame_sheet.png` | PNG transparent sprite sheet | 2048x1024 or 2048x2048 | Exhaust flame/boost, loopable. Frame grid: 8x2, 30 fps. | P1 | delivered |
+| drift_spark | `/assets/vfx/vfx_drift_spark_sheet.png` | PNG transparent sprite sheet | 2048x1024 or 2048x2048 | Drift sparks (white; tinted blue/orange/purple in code). Frame grid: 4x4, 30 fps. | P1 | delivered |
+| impact_star | `/assets/vfx/vfx_impact_star_sheet.png` | PNG transparent sprite sheet | 2048x1024 or 2048x2048 | Comic hit star burst. Frame grid: 4x4, 30 fps. | P1 | requested |
+| speedline | `/assets/vfx/vfx_speedline_sheet.png` | PNG transparent sprite sheet | 2048x1024 or 2048x2048 | Radial comic speedlines overlay (tileable animated). Frame grid: 4x4, 30 fps. | P1 | delivered |
+| explosion | `/assets/vfx/vfx_explosion_sheet.png` | PNG transparent sprite sheet | 2048x1024 or 2048x2048 | Comic explosion. Frame grid: 8x4, 24 fps. | P1 | requested |
+| smoke_puff | `/assets/vfx/vfx_smoke_puff_sheet.png` | PNG transparent sprite sheet | 2048x1024 or 2048x2048 | Grey smoke puff. Frame grid: 8x4, 24 fps. | P1 | requested |
 
 ### VFX meta
 
 | ID | Path | Format | Size | Style / notes | Prio | Status |
 |---|---|---|---|---|---|---|
-| mud_splash | `/assets/vfx/vfx_mud_splash_sheet.json` | JSON | — | {"frames_x":N,"frames_y":N,"frame_count":N,"fps":N,"loop":true|false} | P1 | requested |
+| mud_splash | `/assets/vfx/vfx_mud_splash_sheet.json` | JSON | — | {"frames_x":N,"frames_y":N,"frame_count":N,"fps":N,"loop":true|false} | P1 | delivered |
 | water_splash | `/assets/vfx/vfx_water_splash_sheet.json` | JSON | — | {"frames_x":N,"frames_y":N,"frame_count":N,"fps":N,"loop":true|false} | P2 | requested |
-| dust_puff | `/assets/vfx/vfx_dust_puff_sheet.json` | JSON | — | {"frames_x":N,"frames_y":N,"frame_count":N,"fps":N,"loop":true|false} | P1 | requested |
+| dust_puff | `/assets/vfx/vfx_dust_puff_sheet.json` | JSON | — | {"frames_x":N,"frames_y":N,"frame_count":N,"fps":N,"loop":true|false} | P1 | delivered |
 | snow_puff | `/assets/vfx/vfx_snow_puff_sheet.json` | JSON | — | {"frames_x":N,"frames_y":N,"frame_count":N,"fps":N,"loop":true|false} | P2 | requested |
-| boost_flame | `/assets/vfx/vfx_boost_flame_sheet.json` | JSON | — | {"frames_x":N,"frames_y":N,"frame_count":N,"fps":N,"loop":true|false} | P1 | requested |
-| drift_spark | `/assets/vfx/vfx_drift_spark_sheet.json` | JSON | — | {"frames_x":N,"frames_y":N,"frame_count":N,"fps":N,"loop":true|false} | P1 | requested |
-| impact_star | `/assets/vfx/vfx_impact_star_sheet.json` | JSON | — | {"frames_x":N,"frames_y":N,"frame_count":N,"fps":N,"loop":true|false} | P2 | requested |
-| speedline | `/assets/vfx/vfx_speedline_sheet.json` | JSON | — | {"frames_x":N,"frames_y":N,"frame_count":N,"fps":N,"loop":true|false} | P1 | requested |
-| explosion | `/assets/vfx/vfx_explosion_sheet.json` | JSON | — | {"frames_x":N,"frames_y":N,"frame_count":N,"fps":N,"loop":true|false} | P2 | requested |
-| smoke_puff | `/assets/vfx/vfx_smoke_puff_sheet.json` | JSON | — | {"frames_x":N,"frames_y":N,"frame_count":N,"fps":N,"loop":true|false} | P2 | requested |
+| boost_flame | `/assets/vfx/vfx_boost_flame_sheet.json` | JSON | — | {"frames_x":N,"frames_y":N,"frame_count":N,"fps":N,"loop":true|false} | P1 | delivered |
+| drift_spark | `/assets/vfx/vfx_drift_spark_sheet.json` | JSON | — | {"frames_x":N,"frames_y":N,"frame_count":N,"fps":N,"loop":true|false} | P1 | delivered |
+| impact_star | `/assets/vfx/vfx_impact_star_sheet.json` | JSON | — | {"frames_x":N,"frames_y":N,"frame_count":N,"fps":N,"loop":true|false} | P1 | requested |
+| speedline | `/assets/vfx/vfx_speedline_sheet.json` | JSON | — | {"frames_x":N,"frames_y":N,"frame_count":N,"fps":N,"loop":true|false} | P1 | delivered |
+| explosion | `/assets/vfx/vfx_explosion_sheet.json` | JSON | — | {"frames_x":N,"frames_y":N,"frame_count":N,"fps":N,"loop":true|false} | P1 | requested |
+| smoke_puff | `/assets/vfx/vfx_smoke_puff_sheet.json` | JSON | — | {"frames_x":N,"frames_y":N,"frame_count":N,"fps":N,"loop":true|false} | P1 | requested |
 
 ### Onomatopoeia
 
 | ID | Path | Format | Size | Style / notes | Prio | Status |
 |---|---|---|---|---|---|---|
-| bam | `/assets/vfx/onomatopoeia/ono_bam.png` | PNG transparent | 1024 wide | Comic lettering 'BAM!' with thick outline, bold colors, slight tilt. | P1 | requested |
-| wham | `/assets/vfx/onomatopoeia/ono_wham.png` | PNG transparent | 1024 wide | Comic lettering 'WHAM!' with thick outline, bold colors, slight tilt. | P2 | requested |
-| whoosh | `/assets/vfx/onomatopoeia/ono_whoosh.png` | PNG transparent | 1024 wide | Comic lettering 'WHOOSH!' with thick outline, bold colors, slight tilt. | P1 | requested |
-| splash | `/assets/vfx/onomatopoeia/ono_splash.png` | PNG transparent | 1024 wide | Comic lettering 'SPLASH!' with thick outline, bold colors, slight tilt. | P1 | requested |
-| boom | `/assets/vfx/onomatopoeia/ono_boom.png` | PNG transparent | 1024 wide | Comic lettering 'BOOM!' with thick outline, bold colors, slight tilt. | P2 | requested |
+| bam | `/assets/vfx/onomatopoeia/ono_bam.png` | PNG transparent | 1024 wide | Comic lettering 'BAM!' with thick outline, bold colors, slight tilt. | P1 | delivered |
+| wham | `/assets/vfx/onomatopoeia/ono_wham.png` | PNG transparent | 1024 wide | Comic lettering 'WHAM!' with thick outline, bold colors, slight tilt. | P1 | requested |
+| whoosh | `/assets/vfx/onomatopoeia/ono_whoosh.png` | PNG transparent | 1024 wide | Comic lettering 'WHOOSH!' with thick outline, bold colors, slight tilt. | P1 | delivered |
+| splash | `/assets/vfx/onomatopoeia/ono_splash.png` | PNG transparent | 1024 wide | Comic lettering 'SPLASH!' with thick outline, bold colors, slight tilt. | P1 | delivered |
+| boom | `/assets/vfx/onomatopoeia/ono_boom.png` | PNG transparent | 1024 wide | Comic lettering 'BOOM!' with thick outline, bold colors, slight tilt. | P1 | requested |
 | zoom | `/assets/vfx/onomatopoeia/ono_zoom.png` | PNG transparent | 1024 wide | Comic lettering 'ZOOM!' with thick outline, bold colors, slight tilt. | P2 | requested |
-| crash | `/assets/vfx/onomatopoeia/ono_crash.png` | PNG transparent | 1024 wide | Comic lettering 'CRASH!' with thick outline, bold colors, slight tilt. | P2 | requested |
-| splat | `/assets/vfx/onomatopoeia/ono_splat.png` | PNG transparent | 1024 wide | Comic lettering 'SPLAT!' with thick outline, bold colors, slight tilt. | P1 | requested |
-| pow | `/assets/vfx/onomatopoeia/ono_pow.png` | PNG transparent | 1024 wide | Comic lettering 'POW!' with thick outline, bold colors, slight tilt. | P2 | requested |
+| crash | `/assets/vfx/onomatopoeia/ono_crash.png` | PNG transparent | 1024 wide | Comic lettering 'CRASH!' with thick outline, bold colors, slight tilt. | P1 | requested |
+| splat | `/assets/vfx/onomatopoeia/ono_splat.png` | PNG transparent | 1024 wide | Comic lettering 'SPLAT!' with thick outline, bold colors, slight tilt. | P1 | delivered |
+| pow | `/assets/vfx/onomatopoeia/ono_pow.png` | PNG transparent | 1024 wide | Comic lettering 'POW!' with thick outline, bold colors, slight tilt. | P1 | requested |
 | vroom | `/assets/vfx/onomatopoeia/ono_vroom.png` | PNG transparent | 1024 wide | Comic lettering 'VROOM!' with thick outline, bold colors, slight tilt. | P2 | requested |
 | yeah | `/assets/vfx/onomatopoeia/ono_yeah.png` | PNG transparent | 1024 wide | Comic lettering 'YEAH!' with thick outline, bold colors, slight tilt. | P2 | requested |
 
@@ -143,7 +143,7 @@ Living list of every asset the game needs. Hand this file 1:1 to the asset artis
 
 | ID | Path | Format | Size | Style / notes | Prio | Status |
 |---|---|---|---|---|---|---|
-| mud_splat | `/assets/decals/decal_mud_splat.png` | PNG transparent | 512x512 (mud_splat 2048x2048) | Screen mud splat (sight obstruction) 2048x2048, comic-detailed. | P1 | requested |
+| mud_splat | `/assets/decals/decal_mud_splat.png` | PNG transparent | 512x512 (mud_splat 2048x2048) | Screen mud splat (sight obstruction) 2048x2048, comic-detailed. | P1 | delivered |
 | tire_track | `/assets/decals/decal_tire_track.png` | PNG transparent | 512x512 (mud_splat 2048x2048) | Tire track strip, tileable along length, comic-detailed. | P1 | requested |
 | mud_puddle | `/assets/decals/decal_mud_puddle.png` | PNG transparent | 512x512 (mud_splat 2048x2048) | Puddle blob, comic-detailed. | P2 | requested |
 | scorch | `/assets/decals/decal_scorch.png` | PNG transparent | 512x512 (mud_splat 2048x2048) | Burn mark, comic-detailed. | P2 | requested |
@@ -166,11 +166,11 @@ Living list of every asset the game needs. Hand this file 1:1 to the asset artis
 | panel | `/assets/ui/ui_panel.png` | PNG transparent | 512x512 | Comic speech-bubble panel, 9-slice friendly. | P2 | requested |
 | button | `/assets/ui/ui_button.png` | PNG transparent | 512x128 | Menu button, normal state. | P2 | requested |
 | button_focus | `/assets/ui/ui_button_focus.png` | PNG transparent | 512x128 | Menu button, focused/pressed. | P2 | requested |
-| logo | `/assets/ui/ui_logo.png` | PNG transparent | 2048x1024 | MUD RUSH logo with mud drips. | P2 | requested |
-| minimap_frame | `/assets/ui/ui_minimap_frame.png` | PNG transparent | 512x512 | Minimap frame. | P2 | requested |
-| item_slot | `/assets/ui/ui_item_slot.png` | PNG transparent | 256x256 | Item slot frame. | P2 | requested |
-| position_badge | `/assets/ui/ui_position_badge.png` | PNG transparent | 2048x256 | Race position badges 1-8 in one sheet. | P2 | requested |
-| lap_banner | `/assets/ui/ui_lap_banner.png` | PNG transparent | 512x128 | Lap counter banner. | P2 | requested |
+| logo | `/assets/ui/ui_logo.png` | PNG transparent | 2048x1024 | MUD RUSH logo with mud drips. | P2 | delivered |
+| minimap_frame | `/assets/ui/ui_minimap_frame.png` | PNG transparent | 512x512 | Minimap frame. | P1 | requested |
+| item_slot | `/assets/ui/ui_item_slot.png` | PNG transparent | 256x256 | Item slot frame. | P1 | requested |
+| position_badge | `/assets/ui/ui_position_badge.png` | PNG transparent | 2048x256 | Race position badges 1-8 in one sheet. | P1 | requested |
+| lap_banner | `/assets/ui/ui_lap_banner.png` | PNG transparent | 512x128 | Lap counter banner. | P1 | requested |
 | coin | `/assets/ui/ui_coin.png` | PNG transparent | 128x128 | Coin icon. | P2 | requested |
 | speed_bubble | `/assets/ui/ui_speed_bubble.png` | PNG transparent | 512x512 | Speech-bubble for popups. | P2 | requested |
 
@@ -253,22 +253,51 @@ Living list of every asset the game needs. Hand this file 1:1 to the asset artis
 
 | ID | Path | Format | Size | Style / notes | Prio | Status |
 |---|---|---|---|---|---|---|
-| tire_track_mud | `/assets/decals/decal_tire_track_mud.png` | PNG transparent, tileable along length | 256x1024 | Double tire track in wet mud, raised edges, comic-detailed | P1 | requested |
-| tire_track_sand | `/assets/decals/decal_tire_track_sand.png` | PNG transparent, tileable along length | 256x1024 | Soft, shallow tire track in sand | P1 | requested |
-| tire_track_snow | `/assets/decals/decal_tire_track_snow.png` | PNG transparent, tileable along length | 256x1024 | Compressed tire track in snow | P1 | requested |
-| hay_bale | `/assets/tracks/farm/prop_farm_hay_bale.glb` | GLB, <2k tris | — | Round hay bale ~1.5 m; plus `prop_farm_hay_bale_broken.glb` (pre-fractured) | P1 | requested |
-| fence | `/assets/tracks/farm/prop_farm_fence.glb` | GLB, <1.5k tris | — | Wooden fence segment, 3 m wide; plus `prop_farm_fence_broken.glb` | P1 | requested |
-| barrel | `/assets/tracks/farm/prop_farm_barrel.glb` | GLB, <1.5k tris | — | Barrel ~0.9 m; plus `prop_farm_barrel_broken.glb` | P1 | requested |
-| crate | `/assets/tracks/farm/prop_farm_crate.glb` | GLB, <1k tris | — | Wooden crate 1 m; plus `prop_farm_crate_broken.glb` | P1 | requested |
-| steam_capsule_main | `/assets/branding/steam_capsule_main_616x353.png` | PNG | 616x353 | Main capsule: logo + kart in mud action, comic style | P2 | requested |
-| steam_header | `/assets/branding/steam_header_460x215.png` | PNG | 460x215 | Header capsule | P2 | requested |
-| steam_small | `/assets/branding/steam_small_231x87.png` | PNG | 231x87 | Small capsule (logo readable) | P2 | requested |
-| steam_vertical | `/assets/branding/steam_vertical_374x448.png` | PNG | 374x448 | Vertical capsule | P2 | requested |
-| steam_library_capsule | `/assets/branding/steam_library_capsule_600x900.png` | PNG | 600x900 | Library capsule (portrait) | P2 | requested |
-| steam_library_hero | `/assets/branding/steam_library_hero_3840x1240.png` | PNG | 3840x1240 | Library hero, no logo text | P2 | requested |
-| steam_library_logo | `/assets/branding/steam_library_logo_1280x720.png` | PNG transparent | 1280x720 | Logo only, transparent | P2 | requested |
+| tire_track_mud | `/assets/decals/decal_tire_track_mud.png` | PNG transparent, tileable along length | 256x1024 | Double tire track in wet mud, raised edges, comic-detailed | P1 | delivered |
+| tire_track_sand | `/assets/decals/decal_tire_track_sand.png` | PNG transparent, tileable along length | 256x1024 | Soft, shallow tire track in sand | P1 | delivered |
+| tire_track_snow | `/assets/decals/decal_tire_track_snow.png` | PNG transparent, tileable along length | 256x1024 | Compressed tire track in snow | P1 | delivered |
+| hay_bale | `/assets/tracks/farm/prop_farm_hay_bale.glb` | GLB, <2k tris | — | Round hay bale ~1.5 m; plus `prop_farm_hay_bale_broken.glb` (pre-fractured) | P1 | delivered |
+| fence | `/assets/tracks/farm/prop_farm_fence.glb` | GLB, <1.5k tris | — | Wooden fence segment, 3 m wide; plus `prop_farm_fence_broken.glb` | P1 | delivered |
+| barrel | `/assets/tracks/farm/prop_farm_barrel.glb` | GLB, <1.5k tris | — | Barrel ~0.9 m; plus `prop_farm_barrel_broken.glb` | P1 | delivered |
+| crate | `/assets/tracks/farm/prop_farm_crate.glb` | GLB, <1k tris | — | Wooden crate 1 m; plus `prop_farm_crate_broken.glb` | P1 | delivered |
+| steam_capsule_main | `/assets/branding/steam_capsule_main_616x353.png` | PNG | 616x353 | Main capsule: logo + kart in mud action, comic style | P2 | delivered |
+| steam_header | `/assets/branding/steam_header_460x215.png` | PNG | 460x215 | Header capsule | P2 | delivered |
+| steam_small | `/assets/branding/steam_small_231x87.png` | PNG | 231x87 | Small capsule (logo readable) | P2 | delivered |
+| steam_vertical | `/assets/branding/steam_vertical_374x448.png` | PNG | 374x448 | Vertical capsule | P2 | delivered |
+| steam_library_capsule | `/assets/branding/steam_library_capsule_600x900.png` | PNG | 600x900 | Library capsule (portrait) | P2 | delivered |
+| steam_library_hero | `/assets/branding/steam_library_hero_3840x1240.png` | PNG | 3840x1240 | Library hero, no logo text | P2 | delivered |
+| steam_library_logo | `/assets/branding/steam_library_logo_1280x720.png` | PNG transparent | 1280x720 | Logo only, transparent | P2 | delivered |
+
+### Batch 3 additions (M3 race, HUD, items + second track volcano)
+
+Items (nitro, oil_slick, homing_rocket, shield, leader_hunter), HUD UI (item_slot, position_badge, lap_banner, minimap_frame, panel, button, button_focus, speed_bubble), VFX (impact_star, explosion, smoke_puff), onomatopoeia (boom, wham, pow, crash) and the volcano textures/skybox/props are already listed above (priorities raised where needed for M3). New entries:
+
+| ID | Path | Format | Size | Style / notes | Prio | Status |
+|---|---|---|---|---|---|---|
+| checkpoint_gate | `/assets/tracks/common/prop_common_checkpoint_gate.glb` | GLB, <3k tris | — | Checkpoint arch over the track: two posts + top bar, inner opening 10 m wide x 5 m high, total ~12 m wide. Comic look, neutral light colors (code tints it per team/state), small flag on top. Origin on the ground, centered. Collision is handled in code. | P1 | requested |
+| start_gate | `/assets/tracks/common/prop_common_start_gate.glb` | GLB, <4k tris | — | Start/finish arch with checkered banner and 'START' lettering, opening 12 m wide x 5 m high. Origin on the ground, centered. | P1 | requested |
+| arrow_sign | `/assets/tracks/common/prop_common_arrow_sign.glb` | GLB, <1k tris | — | Big chevron direction sign on two posts, ~2 m wide, pointing right (code mirrors it for left). Bold yellow/black. | P1 | requested |
+| tire_stack | `/assets/tracks/common/prop_common_tire_stack.glb` | GLB, <1k tris | — | Stack of 3 tires ~0.9 m high as track border, plus `prop_common_tire_stack_broken.glb` (pre-fractured). | P1 | requested |
+| cone | `/assets/tracks/common/prop_common_cone.glb` | GLB, <500 tris | — | Traffic cone ~0.7 m, plus `prop_common_cone_broken.glb`. | P1 | requested |
+| boost_pad | `/assets/decals/decal_boost_pad.png` | PNG transparent | 512x1024 | Boost pad: row of glowing chevron arrows pointing up (= driving direction), emissive-friendly (bright cores). | P1 | requested |
+| start_line | `/assets/decals/decal_start_line.png` | PNG transparent, tileable horizontally | 2048x256 | Checkered start/finish line strip. | P1 | requested |
+| countdown_3 | `/assets/ui/ui_countdown_3.png` | PNG transparent | 512x512 | Comic number '3' with thick outline. | P1 | requested |
+| countdown_2 | `/assets/ui/ui_countdown_2.png` | PNG transparent | 512x512 | Comic number '2'. | P1 | requested |
+| countdown_1 | `/assets/ui/ui_countdown_1.png` | PNG transparent | 512x512 | Comic number '1'. | P1 | requested |
+| countdown_go | `/assets/ui/ui_countdown_go.png` | PNG transparent | 1024x512 | Comic 'GO!' burst. | P1 | requested |
+| wrong_way | `/assets/ui/ui_wrong_way.png` | PNG transparent | 1024x256 | Comic warning banner 'WRONG WAY!'. | P1 | requested |
+| finish_banner | `/assets/ui/ui_finish_banner.png` | PNG transparent | 1024x256 | Comic banner 'FINISH!'. | P1 | requested |
+| ember | `/assets/vfx/vfx_ember_sheet.png` | PNG transparent sprite sheet | 2048x1024 or 2048x2048 | Glowing embers/sparks rising (volcano ambience). Frame grid: 8x4, 24 fps, loopable. | P2 | requested |
+| ember | `/assets/vfx/vfx_ember_sheet.json` | JSON | — | Meta file as for the other sheets. | P2 | requested |
+| volcano_lava | `/assets/tracks/volcano/volcano_lava.png` | PNG tiling | 2048x2048 | Seamless lava albedo, bright orange/yellow cracks on dark crust, emissive-friendly. Also `_normal` and `_orm`. | P1 | requested |
+| rock_spire | `/assets/tracks/volcano/prop_volcano_rock_spire.glb` | GLB, <3k tris | — | Tall jagged rock spire ~6 m, stylized, origin on the ground. | P1 | requested |
+| lava_rock | `/assets/tracks/volcano/prop_volcano_lava_rock.glb` | GLB, <1.5k tris | — | Dark rock with glowing cracks ~1.2 m. | P1 | requested |
+| obsidian | `/assets/tracks/volcano/prop_volcano_obsidian.glb` | GLB, <1.5k tris | — | Cluster of black glassy crystals ~1.5 m. | P2 | requested |
+| boulder | `/assets/tracks/volcano/prop_volcano_boulder.glb` | GLB, <1.5k tris | — | Round boulder ~2 m (falls onto the track); plus `prop_volcano_boulder_broken.glb` (pre-fractured). | P1 | requested |
+| bridge | `/assets/tracks/volcano/prop_volcano_bridge.glb` | GLB, <4k tris | — | Wooden plank bridge segment, 8 m long x 10 m wide, with rope rails, origin at the center of the deck surface. | P1 | requested |
 
 ## Changelog
 
 - M0: initial list created.
 - M1: P0 batch delivered; batch 2 (tire tracks, farm props, Steam branding) added.
+- M2: batch 2 delivered and statuses updated; batch 3 (race gates, HUD, items, impact VFX, volcano) added.
