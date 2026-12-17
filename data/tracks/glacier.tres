@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="TrackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/track_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"glacier"
+display_key = "TRACK_GLACIER"
+track_asset_id = "glacier"
+twist_key = "TWIST_GLACIER"
+music_track = "glacier"
+region = "Alps"
+surfaces = PackedStringArray("snow", "ice", "gravel")
+twist_id = &"day_night_freeze"
+time_of_day = &"dusk"
+variant_of = &""

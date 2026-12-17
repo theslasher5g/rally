@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="TrackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/track_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"coast"
+display_key = "TRACK_COAST"
+track_asset_id = "coast"
+twist_key = "TWIST_COAST"
+music_track = "coast"
+region = "Mediterranean"
+surfaces = PackedStringArray("asphalt", "sand", "cobblestone")
+twist_id = &"tides"
+time_of_day = &"day"
+variant_of = &""

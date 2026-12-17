@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="KartStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/kart_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"kart_bike"
+display_key = "KART_BIKE"
+top_speed = 40.0
+acceleration = 24.0
+mass = 0.55
+handling = 1.6
+grip = 0.8
+drift_boost = 1.4
+unlock_cost = 600
+model_id = "bike"
+vehicle_class = &"bike"
+wheel_count = 2
+lean_max_deg = 35.0
+ground_clearance = 0.7
+off_road_resistance = 0.7
+knockback_multiplier = 1.8

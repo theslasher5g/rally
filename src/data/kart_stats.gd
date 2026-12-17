@@ -13,6 +13,19 @@ extends Resource
 @export var unlock_cost: int = 0
 @export var unlock_level: int = 0                       # 0 = not level-gated; see UnlockCatalog
 @export var model_id: String = "default"                       # asset id in /assets/karts/
+@export_group("Vehicle type")
+## Vehicle family: kart, quad, buggy, bike, truck, coupe (see docs/GAME_DESIGN.md).
+@export var vehicle_class: StringName = &"kart"
+## 2 = motorbike (lean model), 4 = everything else.
+@export_range(2, 4) var wheel_count: int = 4
+## Maximum visual and physical lean angle in degrees (bikes only, 0 = no lean).
+@export_range(0.0, 50.0) var lean_max_deg: float = 0.0
+## Ground clearance in metres (affects water depth, rocks and mud; not applied by KartPhysics yet).
+@export_range(0.1, 1.5) var ground_clearance: float = 0.5
+## 0..1 share of the off-road speed penalty that is ignored (not applied by KartPhysics yet).
+@export_range(0.0, 1.0) var off_road_resistance: float = 0.5
+## Multiplier on knock-back when hit by items or other vehicles (not applied yet).
+@export_range(0.2, 3.0) var knockback_multiplier: float = 1.0
 
 ## Acceleration in m/s^2, slightly reduced by mass (heavier = slower to accelerate).
 func accel_value() -> float:

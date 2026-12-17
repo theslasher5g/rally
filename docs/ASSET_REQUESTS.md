@@ -25,9 +25,11 @@ Living list of every asset the game needs. Hand this file 1:1 to the asset artis
 | ID | Path | Format | Size | Style / notes | Prio | Status |
 |---|---|---|---|---|---|---|
 | default | `/assets/karts/default/kart_default.glb` | GLB, ~2 m long, max 15k tris | — | Comic/cel-shaded rally kart, chunky proportions, big wheels, visible suspension arms, exposed engine/exhaust, antenna with small flag (separate mesh 'antenna' for sway). Clean paint areas so the dirt-mask shader can accumulate mud. Separate nodes: Body, Wheel_FL/FR/RL/RR, Antenna, Spoiler. Origin at center of the four wheel contacts on the ground, forward = -Z, up = +Y. Balanced all-rounder, red/orange. | P0 | delivered |
-| buggy | `/assets/karts/buggy/kart_buggy.glb` | GLB, ~2 m long, max 15k tris | — | Light fast sand buggy, open roll-cage. Same node layout as kart_default. | P2 | requested |
-| truck | `/assets/karts/truck/kart_truck.glb` | GLB, ~2 m long, max 15k tris | — | Heavy pickup-style kart, high ground clearance, big mud tires. Same node layout as kart_default. | P2 | requested |
-| rocket | `/assets/karts/rocket/kart_rocket.glb` | GLB, ~2 m long, max 15k tris | — | Low sleek kart with fins, speed-focused. Same node layout as kart_default. | P2 | requested |
+| buggy | `/assets/karts/buggy/kart_buggy.glb` | GLB, ~2 m long, max 15k tris | — | Dune Hopper (buggy): Light sand buggy: open tubular roll cage, long-travel suspension, big rear paddle tyres, bucket seat. Light sand/orange paint. Same node layout as kart_default (Body, Wheel_FL/FR/RL/RR, Antenna, Spoiler). Clean light paint areas for dirt accumulation; origin at the center of the wheel contacts, forward -Z. | P2 | requested |
+| quad | `/assets/karts/quad/kart_quad.glb` | GLB, ~2 m long, max 15k tris | — | Mud Crab (quad / ATV): Wide four-wheel ATV: fat knobby tyres, handlebars, front and rear racks, mud guards. Light neutral paint. Same node layout as kart_default (Body, Wheel_FL/FR/RL/RR, Antenna, Spoiler). Clean light paint areas for dirt accumulation; origin at the center of the wheel contacts, forward -Z. | P2 | requested |
+| bike | `/assets/karts/bike/kart_bike.glb` | GLB, ~2 m long, max 15k tris | — | Dirt Hornet (enduro motorbike): Enduro motorbike with rider seat position matching the character pose (seated, hands on handlebar), knobby tyres, high fender, number plate. Nodes: Body, Wheel_F, Wheel_R, Handlebar, Antenna. Lean is done in code (rotate the whole model).  Clean light paint areas for dirt accumulation; origin at the center of the wheel contacts, forward -Z. | P2 | requested |
+| truck | `/assets/karts/truck/kart_truck.glb` | GLB, ~2 m long, max 15k tris | — | Iron Bull (trophy truck): Heavy pickup-style trophy truck: roll cage, high ground clearance, big mud tyres, roof lights, spare tyre on the bed. Light paint. Same node layout as kart_default (Body, Wheel_FL/FR/RL/RR, Antenna, Spoiler). Clean light paint areas for dirt accumulation; origin at the center of the wheel contacts, forward -Z. | P2 | requested |
+| coupe | `/assets/karts/coupe/kart_coupe.glb` | GLB, ~2 m long, max 15k tris | — | Gravel Fury (rally coupe): Rear-wheel-drive gravel rally coupe in classic Group B style: boxy flares, wide arches, roof scoop, auxiliary lamps, rally mudflaps. Light paint with space for sponsor decals. Same node layout as kart_default (Body, Wheel_FL/FR/RL/RR, Antenna, Spoiler). Clean light paint areas for dirt accumulation; origin at the center of the wheel contacts, forward -Z. | P2 | requested |
 
 ### Kart texture
 
@@ -36,33 +38,50 @@ Living list of every asset the game needs. Hand this file 1:1 to the asset artis
 | default | `/assets/karts/default/kart_default_albedo.png` | PNG | 2048x2048 PNG sRGB | Texture for kart_default. Keep a neutral light base color on body so dirt overlays read well. | P0 | delivered |
 | default | `/assets/karts/default/kart_default_normal.png` | PNG | 2048x2048 PNG, OpenGL (+Y) | Texture for kart_default. Keep a neutral light base color on body so dirt overlays read well. | P0 | delivered |
 | default | `/assets/karts/default/kart_default_orm.png` | PNG | 2048x2048 PNG, R=AO G=Roughness B=Metallic | Texture for kart_default. Keep a neutral light base color on body so dirt overlays read well. | P0 | delivered |
+| buggy | `/assets/karts/buggy/kart_buggy_albedo.png` | PNG | 2048x2048 PNG sRGB | Texture for kart_buggy. Neutral light base color so dirt overlays read well. | P2 | requested |
+| buggy | `/assets/karts/buggy/kart_buggy_normal.png` | PNG | 2048x2048 PNG, OpenGL (+Y) | Texture for kart_buggy. Neutral light base color so dirt overlays read well. | P2 | requested |
+| buggy | `/assets/karts/buggy/kart_buggy_orm.png` | PNG | 2048x2048 PNG, R=AO G=Roughness B=Metallic | Texture for kart_buggy. Neutral light base color so dirt overlays read well. | P2 | requested |
+| quad | `/assets/karts/quad/kart_quad_albedo.png` | PNG | 2048x2048 PNG sRGB | Texture for kart_quad. Neutral light base color so dirt overlays read well. | P2 | requested |
+| quad | `/assets/karts/quad/kart_quad_normal.png` | PNG | 2048x2048 PNG, OpenGL (+Y) | Texture for kart_quad. Neutral light base color so dirt overlays read well. | P2 | requested |
+| quad | `/assets/karts/quad/kart_quad_orm.png` | PNG | 2048x2048 PNG, R=AO G=Roughness B=Metallic | Texture for kart_quad. Neutral light base color so dirt overlays read well. | P2 | requested |
+| bike | `/assets/karts/bike/kart_bike_albedo.png` | PNG | 2048x2048 PNG sRGB | Texture for kart_bike. Neutral light base color so dirt overlays read well. | P2 | requested |
+| bike | `/assets/karts/bike/kart_bike_normal.png` | PNG | 2048x2048 PNG, OpenGL (+Y) | Texture for kart_bike. Neutral light base color so dirt overlays read well. | P2 | requested |
+| bike | `/assets/karts/bike/kart_bike_orm.png` | PNG | 2048x2048 PNG, R=AO G=Roughness B=Metallic | Texture for kart_bike. Neutral light base color so dirt overlays read well. | P2 | requested |
+| truck | `/assets/karts/truck/kart_truck_albedo.png` | PNG | 2048x2048 PNG sRGB | Texture for kart_truck. Neutral light base color so dirt overlays read well. | P2 | requested |
+| truck | `/assets/karts/truck/kart_truck_normal.png` | PNG | 2048x2048 PNG, OpenGL (+Y) | Texture for kart_truck. Neutral light base color so dirt overlays read well. | P2 | requested |
+| truck | `/assets/karts/truck/kart_truck_orm.png` | PNG | 2048x2048 PNG, R=AO G=Roughness B=Metallic | Texture for kart_truck. Neutral light base color so dirt overlays read well. | P2 | requested |
+| coupe | `/assets/karts/coupe/kart_coupe_albedo.png` | PNG | 2048x2048 PNG sRGB | Texture for kart_coupe. Neutral light base color so dirt overlays read well. | P2 | requested |
+| coupe | `/assets/karts/coupe/kart_coupe_normal.png` | PNG | 2048x2048 PNG, OpenGL (+Y) | Texture for kart_coupe. Neutral light base color so dirt overlays read well. | P2 | requested |
+| coupe | `/assets/karts/coupe/kart_coupe_orm.png` | PNG | 2048x2048 PNG, R=AO G=Roughness B=Metallic | Texture for kart_coupe. Neutral light base color so dirt overlays read well. | P2 | requested |
 
 ### Character
 
+Drivers are purely cosmetic: they have no stats or abilities (see `docs/GAME_DESIGN.md`), so the briefs describe looks and personality only.
+
 | ID | Path | Format | Size | Style / notes | Prio | Status |
 |---|---|---|---|---|---|---|
-| rusty | `/assets/characters/rusty/char_rusty.glb` | GLB, max 8k tris | — | Grinning mechanic with goggles, all-rounder. Comic proportions (big head), seated pose in kart with hands on steering wheel + 3 poses: idle, win, lose (animations in GLB). | P0 | delivered |
+| rusty | `/assets/characters/rusty/char_rusty.glb` | GLB, max 8k tris | — | Grinning mechanic with goggles. Comic proportions (big head), seated pose in kart with hands on steering wheel + 3 poses: idle, win, lose (animations in GLB). | P0 | delivered |
 | rusty | `/assets/characters/rusty/char_rusty_portrait.png` | PNG transparent | 512x512 | Portrait of rusty, comic ink outline, expressive face. | P0 | delivered |
 | rusty | `/assets/characters/rusty/char_rusty_icon.png` | PNG transparent | 128x128 | Round head icon of rusty for HUD/minimap. | P0 | delivered |
 | bella | `/assets/characters/bella/char_bella.glb` | GLB, max 8k tris | — | Fearless farm girl, braids, overalls. Comic proportions (big head), seated pose in kart with hands on steering wheel + 3 poses: idle, win, lose (animations in GLB). | P2 | delivered |
 | bella | `/assets/characters/bella/char_bella_portrait.png` | PNG transparent | 512x512 | Portrait of bella, comic ink outline, expressive face. | P2 | delivered |
 | bella | `/assets/characters/bella/char_bella_icon.png` | PNG transparent | 128x128 | Round head icon of bella for HUD/minimap. | P2 | delivered |
-| kodiak | `/assets/characters/kodiak/char_kodiak.glb` | GLB, max 8k tris | — | Huge bearded lumberjack, heavy. Comic proportions (big head), seated pose in kart with hands on steering wheel + 3 poses: idle, win, lose (animations in GLB). | P2 | delivered |
+| kodiak | `/assets/characters/kodiak/char_kodiak.glb` | GLB, max 8k tris | — | Huge bearded lumberjack. Comic proportions (big head), seated pose in kart with hands on steering wheel + 3 poses: idle, win, lose (animations in GLB). | P2 | delivered |
 | kodiak | `/assets/characters/kodiak/char_kodiak_portrait.png` | PNG transparent | 512x512 | Portrait of kodiak, comic ink outline, expressive face. | P2 | delivered |
 | kodiak | `/assets/characters/kodiak/char_kodiak_icon.png` | PNG transparent | 128x128 | Round head icon of kodiak for HUD/minimap. | P2 | delivered |
-| zippy | `/assets/characters/zippy/char_zippy.glb` | GLB, max 8k tris | — | Tiny hyperactive racer in oversized helmet, light. Comic proportions (big head), seated pose in kart with hands on steering wheel + 3 poses: idle, win, lose (animations in GLB). | P2 | requested |
+| zippy | `/assets/characters/zippy/char_zippy.glb` | GLB, max 8k tris | — | Tiny hyperactive racer in oversized helmet. Comic proportions (big head), seated pose in kart with hands on steering wheel + 3 poses: idle, win, lose (animations in GLB). | P2 | requested |
 | zippy | `/assets/characters/zippy/char_zippy_portrait.png` | PNG transparent | 512x512 | Portrait of zippy, comic ink outline, expressive face. | P2 | requested |
 | zippy | `/assets/characters/zippy/char_zippy_icon.png` | PNG transparent | 128x128 | Round head icon of zippy for HUD/minimap. | P2 | requested |
 | nova | `/assets/characters/nova/char_nova.glb` | GLB, max 8k tris | — | Neon-city courier in futuristic jacket. Comic proportions (big head), seated pose in kart with hands on steering wheel + 3 poses: idle, win, lose (animations in GLB). | P2 | requested |
 | nova | `/assets/characters/nova/char_nova_portrait.png` | PNG transparent | 512x512 | Portrait of nova, comic ink outline, expressive face. | P2 | requested |
 | nova | `/assets/characters/nova/char_nova_icon.png` | PNG transparent | 128x128 | Round head icon of nova for HUD/minimap. | P2 | requested |
-| professor_gear | `/assets/characters/professor_gear/char_professor_gear.glb` | GLB, max 8k tris | — | Eccentric inventor, wild hair, drift specialist. Comic proportions (big head), seated pose in kart with hands on steering wheel + 3 poses: idle, win, lose (animations in GLB). | P2 | requested |
+| professor_gear | `/assets/characters/professor_gear/char_professor_gear.glb` | GLB, max 8k tris | — | Eccentric inventor, wild hair. Comic proportions (big head), seated pose in kart with hands on steering wheel + 3 poses: idle, win, lose (animations in GLB). | P2 | requested |
 | professor_gear | `/assets/characters/professor_gear/char_professor_gear_portrait.png` | PNG transparent | 512x512 | Portrait of professor_gear, comic ink outline, expressive face. | P2 | requested |
 | professor_gear | `/assets/characters/professor_gear/char_professor_gear_icon.png` | PNG transparent | 128x128 | Round head icon of professor_gear for HUD/minimap. | P2 | requested |
 | chief_tiki | `/assets/characters/chief_tiki/char_chief_tiki.glb` | GLB, max 8k tris | — | Jungle ruins guide with feather headdress. Comic proportions (big head), seated pose in kart with hands on steering wheel + 3 poses: idle, win, lose (animations in GLB). | P2 | requested |
 | chief_tiki | `/assets/characters/chief_tiki/char_chief_tiki_portrait.png` | PNG transparent | 512x512 | Portrait of chief_tiki, comic ink outline, expressive face. | P2 | requested |
 | chief_tiki | `/assets/characters/chief_tiki/char_chief_tiki_icon.png` | PNG transparent | 128x128 | Round head icon of chief_tiki for HUD/minimap. | P2 | requested |
-| frosty | `/assets/characters/frosty/char_frosty.glb` | GLB, max 8k tris | — | Cheerful ice-fisher in parka, high grip. Comic proportions (big head), seated pose in kart with hands on steering wheel + 3 poses: idle, win, lose (animations in GLB). | P2 | requested |
+| frosty | `/assets/characters/frosty/char_frosty.glb` | GLB, max 8k tris | — | Cheerful ice-fisher in parka. Comic proportions (big head), seated pose in kart with hands on steering wheel + 3 poses: idle, win, lose (animations in GLB). | P2 | requested |
 | frosty | `/assets/characters/frosty/char_frosty_portrait.png` | PNG transparent | 512x512 | Portrait of frosty, comic ink outline, expressive face. | P2 | requested |
 | frosty | `/assets/characters/frosty/char_frosty_icon.png` | PNG transparent | 128x128 | Round head icon of frosty for HUD/minimap. | P2 | requested |
 
@@ -186,6 +205,8 @@ Living list of every asset the game needs. Hand this file 1:1 to the asset artis
 
 ### Item
 
+Full item list with categories, rarity and odds: `docs/GAME_DESIGN.md` (22 items; `mini_tornado` was dropped, its rows are removed).
+
 | ID | Path | Format | Size | Style / notes | Prio | Status |
 |---|---|---|---|---|---|---|
 | mud_bomb | `/assets/items/item_mud_bomb.glb` | GLB, max 3k tris | — | Mud bomb: lumpy brown sphere with fuse. ~0.5 m, origin at center. | P0 | delivered |
@@ -194,20 +215,44 @@ Living list of every asset the game needs. Hand this file 1:1 to the asset artis
 | nitro | `/assets/items/item_nitro_icon.png` | PNG transparent | 256x256 | HUD icon for nitro, bold outline. | P1 | requested |
 | oil_slick | `/assets/items/item_oil_slick.glb` | GLB, max 3k tris | — | Oil can / flat puddle model. ~0.5 m, origin at center. | P1 | requested |
 | oil_slick | `/assets/items/item_oil_slick_icon.png` | PNG transparent | 256x256 | HUD icon for oil_slick, bold outline. | P1 | requested |
-| homing_rocket | `/assets/items/item_homing_rocket.glb` | GLB, max 3k tris | — | Cartoon rocket with eyes on nose. ~0.5 m, origin at center. | P1 | requested |
+| homing_rocket | `/assets/items/item_homing_rocket.glb` | GLB, max 3k tris | — | Signal rocket: red/white flare rocket (realistic shape, comic proportions). ~0.5 m, origin at center. | P1 | requested |
 | homing_rocket | `/assets/items/item_homing_rocket_icon.png` | PNG transparent | 256x256 | HUD icon for homing_rocket, bold outline. | P1 | requested |
-| leader_hunter | `/assets/items/item_leader_hunter.glb` | GLB, max 3k tris | — | Winged spiky shell-like projectile (blue). ~0.5 m, origin at center. | P1 | requested |
+| leader_hunter | `/assets/items/item_leader_hunter.glb` | GLB, max 3k tris | — | Blue flare shell (Leuchtgeschoss) with a light-trail tail, hunts the 1st place kart. ~0.5 m, origin at center. | P1 | requested |
 | leader_hunter | `/assets/items/item_leader_hunter_icon.png` | PNG transparent | 256x256 | HUD icon for leader_hunter, bold outline. | P1 | requested |
 | shield | `/assets/items/item_shield.glb` | GLB, max 3k tris | — | Translucent bubble shell (unlit-friendly). ~0.5 m, origin at center. | P1 | requested |
 | shield | `/assets/items/item_shield_icon.png` | PNG transparent | 256x256 | HUD icon for shield, bold outline. | P1 | requested |
 | magnet | `/assets/items/item_magnet.glb` | GLB, max 3k tris | — | Red/silver horseshoe magnet. ~0.5 m, origin at center. | P1 | requested |
 | magnet | `/assets/items/item_magnet_icon.png` | PNG transparent | 256x256 | HUD icon for magnet, bold outline. | P1 | requested |
-| mini_tornado | `/assets/items/item_mini_tornado.glb` | GLB, max 3k tris | — | Small swirling tornado, stylized. ~0.5 m, origin at center. | P1 | requested |
-| mini_tornado | `/assets/items/item_mini_tornado_icon.png` | PNG transparent | 256x256 | HUD icon for mini_tornado, bold outline. | P1 | requested |
 | tow_rope | `/assets/items/item_tow_rope.glb` | GLB, max 3k tris | — | Rope with hook. ~0.5 m, origin at center. | P1 | requested |
 | tow_rope | `/assets/items/item_tow_rope_icon.png` | PNG transparent | 256x256 | HUD icon for tow_rope, bold outline. | P1 | requested |
 | water_cannon | `/assets/items/item_water_cannon.glb` | GLB, max 3k tris | — | Chunky water cannon / hose nozzle. ~0.5 m, origin at center. | P1 | requested |
 | water_cannon | `/assets/items/item_water_cannon_icon.png` | PNG transparent | 256x256 | HUD icon for water_cannon, bold outline. | P1 | requested |
+| tire_stack | `/assets/items/item_tire_stack.glb` | GLB, max 3k tris | — | Stack of 4 tyres tied with a strap, ~0.6 m, rolls like a barrel. ~0.5 m, origin at center. Rarity: common. | P2 | requested |
+| tire_stack | `/assets/items/item_tire_stack_icon.png` | PNG transparent | 256x256 | HUD icon for tire_stack, bold outline; rarity frame colour is added in code. | P2 | requested |
+| rock_cannon | `/assets/items/item_rock_cannon.glb` | GLB, max 3k tris | — | Small rugged mortar/cannon on a tripod loaded with grey rocks. ~0.5 m, origin at center. Rarity: epic. | P2 | requested |
+| rock_cannon | `/assets/items/item_rock_cannon_icon.png` | PNG transparent | 256x256 | HUD icon for rock_cannon, bold outline; rarity frame colour is added in code. | P2 | requested |
+| spare_tire | `/assets/items/item_spare_tire.glb` | GLB, max 3k tris | — | Spare wheel with tyre and rim, ~0.6 m, rear-mount bracket. ~0.5 m, origin at center. Rarity: common. | P2 | requested |
+| spare_tire | `/assets/items/item_spare_tire_icon.png` | PNG transparent | 256x256 | HUD icon for spare_tire, bold outline; rarity frame colour is added in code. | P2 | requested |
+| fog_light | `/assets/items/item_fog_light.glb` | GLB, max 3k tris | — | Round yellow rally auxiliary lamp on a bracket with light cone mesh. ~0.5 m, origin at center. Rarity: common. | P2 | requested |
+| fog_light | `/assets/items/item_fog_light_icon.png` | PNG transparent | 256x256 | HUD icon for fog_light, bold outline; rarity frame colour is added in code. | P2 | requested |
+| mud_armor | `/assets/items/item_mud_armor.glb` | GLB, max 3k tris | — | Chunky plate-like armour shell of caked brown mud with rivets, wraps around a kart; dirt colour is tinted in code. ~0.5 m, origin at center. Rarity: epic. | P2 | requested |
+| mud_armor | `/assets/items/item_mud_armor_icon.png` | PNG transparent | 256x256 | HUD icon for mud_armor, bold outline; rarity frame colour is added in code. | P2 | requested |
+| jump_ramp | `/assets/items/item_jump_ramp.glb` | GLB, max 3k tris | — | Folding wooden/steel kicker ramp, ~2 m wide, deploys flat on the ground (origin at the ground, ramp pointing -Z). ~0.5 m, origin at center. Rarity: common. | P2 | requested |
+| jump_ramp | `/assets/items/item_jump_ramp_icon.png` | PNG transparent | 256x256 | HUD icon for jump_ramp, bold outline; rarity frame colour is added in code. | P2 | requested |
+| slipstream_capsule | `/assets/items/item_slipstream_capsule.glb` | GLB, max 3k tris | — | Aerodynamic streamlined pod with swirling air streaks (stylised). ~0.5 m, origin at center. Rarity: rare. | P2 | requested |
+| slipstream_capsule | `/assets/items/item_slipstream_capsule_icon.png` | PNG transparent | 256x256 | HUD icon for slipstream_capsule, bold outline; rarity frame colour is added in code. | P2 | requested |
+| workshop_boost | `/assets/items/item_workshop_boost.glb` | GLB, max 3k tris | — | Spray gun / pressure washer lance with soap suds and a wrench badge. ~0.5 m, origin at center. Rarity: rare. | P2 | requested |
+| workshop_boost | `/assets/items/item_workshop_boost_icon.png` | PNG transparent | 256x256 | HUD icon for workshop_boost, bold outline; rarity frame colour is added in code. | P2 | requested |
+| nitro_triple | `/assets/items/item_nitro_triple.glb` | GLB, max 3k tris | — | Three nitro canisters in a rack with blue flame decals. ~0.5 m, origin at center. Rarity: epic. | P2 | requested |
+| nitro_triple | `/assets/items/item_nitro_triple_icon.png` | PNG transparent | 256x256 | HUD icon for nitro_triple, bold outline; rarity frame colour is added in code. | P2 | requested |
+| compass | `/assets/items/item_compass.glb` | GLB, max 3k tris | — | Brass compass with a stopwatch fused on top. ~0.5 m, origin at center. Rarity: common. | P2 | requested |
+| compass | `/assets/items/item_compass_icon.png` | PNG transparent | 256x256 | HUD icon for compass, bold outline; rarity frame colour is added in code. | P2 | requested |
+| rear_reflector | `/assets/items/item_rear_reflector.glb` | GLB, max 3k tris | — | Round convex rear-view mirror with chrome rim and a shine highlight. ~0.5 m, origin at center. Rarity: rare. | P2 | requested |
+| rear_reflector | `/assets/items/item_rear_reflector_icon.png` | PNG transparent | 256x256 | HUD icon for rear_reflector, bold outline; rarity frame colour is added in code. | P2 | requested |
+| radio_call | `/assets/items/item_radio_call.glb` | GLB, max 3k tris | — | Handheld rally radio with a coiled antenna and speech-bubble waves. ~0.5 m, origin at center. Rarity: rare. | P2 | requested |
+| radio_call | `/assets/items/item_radio_call_icon.png` | PNG transparent | 256x256 | HUD icon for radio_call, bold outline; rarity frame colour is added in code. | P2 | requested |
+| chaos_dice | `/assets/items/item_chaos_dice.glb` | GLB, max 3k tris | — | Big six-sided die ~0.7 m with different glowing symbols (small tyre, huge tyre, swirl), gold and purple, legendary look; glow and sparkle in code. ~0.5 m, origin at center. Rarity: legendary. | P2 | requested |
+| chaos_dice | `/assets/items/item_chaos_dice_icon.png` | PNG transparent | 256x256 | HUD icon for chaos_dice, bold outline; rarity frame colour is added in code. | P2 | requested |
 | item_box | `/assets/items/item_box.glb` | GLB, max 2k tris | — | Floating item box with '?' (comic, rotating idle). | P0 | delivered |
 | item_box | `/assets/items/item_box_icon.png` | PNG transparent | 256x256 | Item box icon. | P1 | delivered |
 
@@ -309,6 +354,66 @@ All optional: missing files fall back to placeholders (colored boxes / silence).
 - P3 Horns (OGG, 0.5-1.5 s): `horn_default|cow|clown|trumpet`.
 - P3 Victory poses (animations on every driver): `pose_default|fist|dance|flex`.
 - P3 UI: icons for coins, XP star, level badge, lock (256x256 PNG).
+### Batch 4b additions (new vehicles, items, ten new tracks)
+
+Vehicles, items and characters are listed in their tables above. The tracks follow `docs/GAME_DESIGN.md` (surfaces and twists are binding). Per track: three ground textures (`ground_main`, `ground_secondary`, `ground_wet` = the state the twist switches to, e.g. wet, frozen, flooded; each with `_normal` and `_orm`), one skybox and a props set. Variants (`city_night`, `quarry_floodlight`, `village_fog`) reuse the base assets and need only their skyboxes.
+
+| ID | Path | Format | Size | Style / notes | Prio | Status |
+|---|---|---|---|---|---|---|
+| glacier | `/assets/tracks/glacier/glacier_ground_main.png` | PNG tiling | 2048x2048 | Seamless tiling PBR albedo, comic painted style: main surface of the alpine glacier pass: snow, ice, grey gravel. Plus `_normal` and `_orm`. | P2 | requested |
+| glacier | `/assets/tracks/glacier/glacier_ground_secondary.png` | PNG tiling | 2048x2048 | Seamless tiling PBR albedo, comic painted style: secondary surface of the alpine glacier pass: snow, ice, grey gravel. Plus `_normal` and `_orm`. | P2 | requested |
+| glacier | `/assets/tracks/glacier/glacier_ground_wet.png` | PNG tiling | 2048x2048 | Seamless tiling PBR albedo, comic painted style: ice fully frozen and glossy (night state). Plus `_normal` and `_orm`. | P2 | requested |
+| glacier | `/assets/tracks/glacier/skybox_glacier.png` | PNG equirectangular | 4096x2048 | Stylized comic sky for the alpine glacier pass: snow, ice, grey gravel. | P2 | requested |
+| glacier | `/assets/tracks/glacier/prop_glacier_<name>.glb` | GLB, <5k tris each | — | Props: ice blocks, pine trees, wooden hut, snow poles, rock walls, ice bridge, mountain cable car pylon. Destructible ones as separate GLB plus `*_broken` variant. | P2 | requested |
+| canyon | `/assets/tracks/canyon/canyon_ground_main.png` | PNG tiling | 2048x2048 | Seamless tiling PBR albedo, comic painted style: main surface of the Moroccan desert canyon: sand, red rock, dust track. Plus `_normal` and `_orm`. | P2 | requested |
+| canyon | `/assets/tracks/canyon/canyon_ground_secondary.png` | PNG tiling | 2048x2048 | Seamless tiling PBR albedo, comic painted style: secondary surface of the Moroccan desert canyon: sand, red rock, dust track. Plus `_normal` and `_orm`. | P2 | requested |
+| canyon | `/assets/tracks/canyon/canyon_ground_wet.png` | PNG tiling | 2048x2048 | Seamless tiling PBR albedo, comic painted style: sand-blown track with drifting dune ripples. Plus `_normal` and `_orm`. | P2 | requested |
+| canyon | `/assets/tracks/canyon/skybox_canyon.png` | PNG equirectangular | 4096x2048 | Stylized comic sky for the Moroccan desert canyon: sand, red rock, dust track. | P2 | requested |
+| canyon | `/assets/tracks/canyon/prop_canyon_<name>.glb` | GLB, <5k tris each | — | Props: dunes, rock arches, palm trees, market stall, camels (static), tent, sandstorm banner posts. Destructible ones as separate GLB plus `*_broken` variant. | P2 | requested |
+| jungle | `/assets/tracks/jungle/jungle_ground_main.png` | PNG tiling | 2048x2048 | Seamless tiling PBR albedo, comic painted style: main surface of the Southeast-Asian jungle: clay, roots, wooden bridges, river fords. Plus `_normal` and `_orm`. | P2 | requested |
+| jungle | `/assets/tracks/jungle/jungle_ground_secondary.png` | PNG tiling | 2048x2048 | Seamless tiling PBR albedo, comic painted style: secondary surface of the Southeast-Asian jungle: clay, roots, wooden bridges, river fords. Plus `_normal` and `_orm`. | P2 | requested |
+| jungle | `/assets/tracks/jungle/jungle_ground_wet.png` | PNG tiling | 2048x2048 | Seamless tiling PBR albedo, comic painted style: flooded track with muddy water. Plus `_normal` and `_orm`. | P2 | requested |
+| jungle | `/assets/tracks/jungle/skybox_jungle.png` | PNG equirectangular | 4096x2048 | Stylized comic sky for the Southeast-Asian jungle: clay, roots, wooden bridges, river fords. | P2 | requested |
+| jungle | `/assets/tracks/jungle/prop_jungle_<name>.glb` | GLB, <5k tris each | — | Props: wooden bridge, stilt hut, bamboo, giant ferns, temple ruins, roots, rice terraces. Destructible ones as separate GLB plus `*_broken` variant. | P2 | requested |
+| coast | `/assets/tracks/coast/coast_ground_main.png` | PNG tiling | 2048x2048 | Seamless tiling PBR albedo, comic painted style: main surface of the Mediterranean coast road: asphalt, beach sand, cobblestones. Plus `_normal` and `_orm`. | P2 | requested |
+| coast | `/assets/tracks/coast/coast_ground_secondary.png` | PNG tiling | 2048x2048 | Seamless tiling PBR albedo, comic painted style: secondary surface of the Mediterranean coast road: asphalt, beach sand, cobblestones. Plus `_normal` and `_orm`. | P2 | requested |
+| coast | `/assets/tracks/coast/coast_ground_wet.png` | PNG tiling | 2048x2048 | Seamless tiling PBR albedo, comic painted style: wet beach (tide in). Plus `_normal` and `_orm`. | P2 | requested |
+| coast | `/assets/tracks/coast/skybox_coast.png` | PNG equirectangular | 4096x2048 | Stylized comic sky for the Mediterranean coast road: asphalt, beach sand, cobblestones. | P2 | requested |
+| coast | `/assets/tracks/coast/prop_coast_<name>.glb` | GLB, <5k tris each | — | Props: white houses, harbour wall, palm trees, parasols, sea railings, small boats, lighthouse. Destructible ones as separate GLB plus `*_broken` variant. | P2 | requested |
+| quarry | `/assets/tracks/quarry/quarry_ground_main.png` | PNG tiling | 2048x2048 | Seamless tiling PBR albedo, comic painted style: main surface of the quarry / open-pit mine: gravel, dust, ramps. Plus `_normal` and `_orm`. | P2 | requested |
+| quarry | `/assets/tracks/quarry/quarry_ground_secondary.png` | PNG tiling | 2048x2048 | Seamless tiling PBR albedo, comic painted style: secondary surface of the quarry / open-pit mine: gravel, dust, ramps. Plus `_normal` and `_orm`. | P2 | requested |
+| quarry | `/assets/tracks/quarry/quarry_ground_wet.png` | PNG tiling | 2048x2048 | Seamless tiling PBR albedo, comic painted style: blast-dusted track with fresh rubble. Plus `_normal` and `_orm`. | P2 | requested |
+| quarry | `/assets/tracks/quarry/skybox_quarry.png` | PNG equirectangular | 4096x2048 | Stylized comic sky for the quarry / open-pit mine: gravel, dust, ramps. | P2 | requested |
+| quarry | `/assets/tracks/quarry/prop_quarry_<name>.glb` | GLB, <5k tris each | — | Props: excavator, dump truck, rock walls, explosive crates, ramps, floodlight tower, conveyor belt. Destructible ones as separate GLB plus `*_broken` variant. | P2 | requested |
+| village | `/assets/tracks/village/village_ground_main.png` | PNG tiling | 2048x2048 | Seamless tiling PBR albedo, comic painted style: main surface of the alpine village in autumn: wet leaves, wet asphalt, cobblestone. Plus `_normal` and `_orm`. | P2 | requested |
+| village | `/assets/tracks/village/village_ground_secondary.png` | PNG tiling | 2048x2048 | Seamless tiling PBR albedo, comic painted style: secondary surface of the alpine village in autumn: wet leaves, wet asphalt, cobblestone. Plus `_normal` and `_orm`. | P2 | requested |
+| village | `/assets/tracks/village/village_ground_wet.png` | PNG tiling | 2048x2048 | Seamless tiling PBR albedo, comic painted style: thick wet leaf carpet. Plus `_normal` and `_orm`. | P2 | requested |
+| village | `/assets/tracks/village/skybox_village.png` | PNG equirectangular | 4096x2048 | Stylized comic sky for the alpine village in autumn: wet leaves, wet asphalt, cobblestone. | P2 | requested |
+| village | `/assets/tracks/village/prop_village_<name>.glb` | GLB, <5k tris each | — | Props: half-timbered houses, church, tractor, hay wagon, stacked firewood, autumn trees, fountain. Destructible ones as separate GLB plus `*_broken` variant. | P2 | requested |
+| harbor | `/assets/tracks/harbor/harbor_ground_main.png` | PNG tiling | 2048x2048 | Seamless tiling PBR albedo, comic painted style: main surface of the harbour city at night: asphalt, rails, quay. Plus `_normal` and `_orm`. | P2 | requested |
+| harbor | `/assets/tracks/harbor/harbor_ground_secondary.png` | PNG tiling | 2048x2048 | Seamless tiling PBR albedo, comic painted style: secondary surface of the harbour city at night: asphalt, rails, quay. Plus `_normal` and `_orm`. | P2 | requested |
+| harbor | `/assets/tracks/harbor/harbor_ground_wet.png` | PNG tiling | 2048x2048 | Seamless tiling PBR albedo, comic painted style: wet reflective quay after rain. Plus `_normal` and `_orm`. | P2 | requested |
+| harbor | `/assets/tracks/harbor/skybox_harbor.png` | PNG equirectangular | 4096x2048 | Stylized comic sky for the harbour city at night: asphalt, rails, quay. | P2 | requested |
+| harbor | `/assets/tracks/harbor/prop_harbor_<name>.glb` | GLB, <5k tris each | — | Props: container stacks, container crane, ferry, bollards, street lamps, warehouses, rail crossing. Destructible ones as separate GLB plus `*_broken` variant. | P2 | requested |
+| nordic | `/assets/tracks/nordic/nordic_ground_main.png` | PNG tiling | 2048x2048 | Seamless tiling PBR albedo, comic painted style: main surface of the Scandinavian winter forest: packed snow, ice. Plus `_normal` and `_orm`. | P2 | requested |
+| nordic | `/assets/tracks/nordic/nordic_ground_secondary.png` | PNG tiling | 2048x2048 | Seamless tiling PBR albedo, comic painted style: secondary surface of the Scandinavian winter forest: packed snow, ice. Plus `_normal` and `_orm`. | P2 | requested |
+| nordic | `/assets/tracks/nordic/nordic_ground_wet.png` | PNG tiling | 2048x2048 | Seamless tiling PBR albedo, comic painted style: deep snow drift state. Plus `_normal` and `_orm`. | P2 | requested |
+| nordic | `/assets/tracks/nordic/skybox_nordic.png` | PNG equirectangular | 4096x2048 | Stylized comic sky for the Scandinavian winter forest: packed snow, ice. | P2 | requested |
+| nordic | `/assets/tracks/nordic/prop_nordic_<name>.glb` | GLB, <5k tris each | — | Props: spruce trees, log cabin, moose (static), snow drifts, aurora sky, wooden signs, frozen lake edge. Destructible ones as separate GLB plus `*_broken` variant. | P2 | requested |
+| savanna | `/assets/tracks/savanna/savanna_ground_main.png` | PNG tiling | 2048x2048 | Seamless tiling PBR albedo, comic painted style: main surface of the savanna safari rally: red earth, dry riverbed, grass. Plus `_normal` and `_orm`. | P2 | requested |
+| savanna | `/assets/tracks/savanna/savanna_ground_secondary.png` | PNG tiling | 2048x2048 | Seamless tiling PBR albedo, comic painted style: secondary surface of the savanna safari rally: red earth, dry riverbed, grass. Plus `_normal` and `_orm`. | P2 | requested |
+| savanna | `/assets/tracks/savanna/savanna_ground_wet.png` | PNG tiling | 2048x2048 | Seamless tiling PBR albedo, comic painted style: rainy-season mud and standing water. Plus `_normal` and `_orm`. | P2 | requested |
+| savanna | `/assets/tracks/savanna/skybox_savanna.png` | PNG equirectangular | 4096x2048 | Stylized comic sky for the savanna safari rally: red earth, dry riverbed, grass. | P2 | requested |
+| savanna | `/assets/tracks/savanna/prop_savanna_<name>.glb` | GLB, <5k tris each | — | Props: acacia trees, termite mounds, safari jeep wreck, zebra/antelope herd (static), watering hole, rocks, grass tufts. Destructible ones as separate GLB plus `*_broken` variant. | P2 | requested |
+| city | `/assets/tracks/city/city_ground_main.png` | PNG tiling | 2048x2048 | Seamless tiling PBR albedo, comic painted style: main surface of the city-centre circuit: asphalt, curbs, cobblestone. Plus `_normal` and `_orm`. | P2 | requested |
+| city | `/assets/tracks/city/city_ground_secondary.png` | PNG tiling | 2048x2048 | Seamless tiling PBR albedo, comic painted style: secondary surface of the city-centre circuit: asphalt, curbs, cobblestone. Plus `_normal` and `_orm`. | P2 | requested |
+| city | `/assets/tracks/city/city_ground_wet.png` | PNG tiling | 2048x2048 | Seamless tiling PBR albedo, comic painted style: wet asphalt. Plus `_normal` and `_orm`. | P2 | requested |
+| city | `/assets/tracks/city/skybox_city.png` | PNG equirectangular | 4096x2048 | Stylized comic sky for the city-centre circuit: asphalt, curbs, cobblestone. | P2 | requested |
+| city | `/assets/tracks/city/prop_city_<name>.glb` | GLB, <5k tris each | — | Props: tram, tram stop, construction barriers, traffic lights, buildings, shop fronts, curbs with red/white stripes, crane. Destructible ones as separate GLB plus `*_broken` variant. | P2 | requested |
+| city_night | `/assets/tracks/city_night/skybox_city_night.png` | PNG equirectangular | 4096x2048 | Stylized comic sky: night sky over the city, street glow. | P2 | requested |
+| quarry_floodlight | `/assets/tracks/quarry_floodlight/skybox_quarry_floodlight.png` | PNG equirectangular | 4096x2048 | Stylized comic sky: night sky with floodlight haze over the mine. | P2 | requested |
+| village_fog | `/assets/tracks/village_fog/skybox_village_fog.png` | PNG equirectangular | 4096x2048 | Stylized comic sky: flat milky fog sky, mountains barely visible. | P2 | requested |
+| volcano | `/assets/tracks/volcano/volcano_ground_secondary.png` | — | — | Volcano canon: black sand, cooled lava fields, asphalt; fog and ash clouds (code), rockfall at fixed spots. Textures above stay valid; ground_secondary should read as black sand. | P1 | requested |
 
 ## M2: how assets are consumed (so the artist knows what shows up where)
 
@@ -365,3 +470,4 @@ Notes: the existing engine, surface, drift, item, countdown, UI and `music_<trac
 | rain loop | `/assets/audio/sfx_rain_loop.ogg` | OGG, loopable | — | Rain on gravel, layered by intensity (light/storm). | P2 | requested |
 | thunder | `/assets/audio/sfx_thunder.ogg` | OGG | — | Distant thunder, storm laps. | P2 | requested |
 | prop break | `/assets/audio/sfx_prop_break.ogg` | OGG | — | Wood crack and straw thud for broken props (event `prop_break`). | P2 | requested |
+- Design canon: drivers have no abilities; five new vehicles (quad, buggy, bike, truck, coupe) replace the old buggy/truck/rocket requests; 22-item list with rarities (mini_tornado dropped, 13 new items); 12 tracks and 4 cups. Batch 4 above lists the new track assets. See `docs/GAME_DESIGN.md`.

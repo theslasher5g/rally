@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="KartStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/kart_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"kart_quad"
+display_key = "KART_QUAD"
+top_speed = 32.0
+acceleration = 20.0
+mass = 0.9
+handling = 1.0
+grip = 1.35
+drift_boost = 0.8
+unlock_cost = 300
+model_id = "quad"
+vehicle_class = &"quad"
+wheel_count = 4
+lean_max_deg = 0.0
+ground_clearance = 0.6
+off_road_resistance = 0.85
+knockback_multiplier = 0.9

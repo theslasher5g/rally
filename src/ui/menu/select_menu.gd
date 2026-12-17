@@ -1,5 +1,6 @@
 extends MenuScreen
-## Character + kart selection with a rotating 3D preview. Locked entries can be bought with coins.
+## Character + vehicle selection with a rotating 3D preview. Only vehicles have stats (bars);
+## drivers are cosmetic. Locked entries can be bought with coins.
 ## The choice is stored in SaveManager (`selected.driver` / `selected.kart`).
 
 const DRIVER_DIR := "res://data/drivers"
@@ -13,7 +14,6 @@ var _kart_index := 0
 var _preview: PreviewStage
 var _driver_spinner: OptionSpinner
 var _kart_spinner: OptionSpinner
-var _driver_bars: VBoxContainer
 var _kart_bars: VBoxContainer
 var _status: Label
 var _go_button: Button
@@ -51,11 +51,6 @@ static func _index_of_id(list: Array, id: String) -> int:
 		if String(list[i].id) == id:
 			return i
 	return -1
-
-
-## 0..1 bar value for a stat bonus in [-0.2, 0.2].
-static func bonus_ratio(bonus: float) -> float:
-	return clampf(0.5 + bonus * 2.5, 0.0, 1.0)
 
 
 static func kart_ratios(k: KartStats) -> Dictionary:
@@ -102,8 +97,6 @@ func _build(root: Control) -> void:
 		_refresh())
 	_driver_spinner.focus_entered.connect(func() -> void: _preview.show_driver(_drivers[_driver_index].char_id))
 	col.add_child(_driver_spinner)
-	_driver_bars = VBoxContainer.new()
-	col.add_child(_driver_bars)
 
 	col.add_child(make_label("SELECT_KART"))
 	_kart_spinner = OptionSpinner.new().setup(_kart_labels(), _kart_index)
@@ -166,11 +159,6 @@ func _refresh() -> void:
 	_driver_spinner.index = _driver_index
 	_kart_spinner.choices = _kart_labels()
 	_kart_spinner.index = _kart_index
-	_fill_bars(_driver_bars, {
-		"STAT_SPEED": bonus_ratio(_drivers[_driver_index].speed_bonus),
-		"STAT_ACCEL": bonus_ratio(_drivers[_driver_index].accel_bonus),
-		"STAT_HANDLING": bonus_ratio(_drivers[_driver_index].handling_bonus),
-	})
 	_fill_bars(_kart_bars, kart_ratios(_karts[_kart_index]))
 	if _driver_spinner.has_focus():
 		_preview.show_driver(_drivers[_driver_index].char_id)

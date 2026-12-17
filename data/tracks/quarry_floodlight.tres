@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="TrackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/track_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"quarry_floodlight"
+display_key = "TRACK_QUARRY_FLOODLIGHT"
+track_asset_id = "quarry"
+twist_key = "TWIST_QUARRY"
+music_track = "quarry"
+region = "Quarry"
+surfaces = PackedStringArray("gravel", "dust")
+twist_id = &"blasting_traffic"
+time_of_day = &"night"
+variant_of = &"quarry"

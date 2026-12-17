@@ -16,6 +16,7 @@ EventBus -> Settings -> Localization -> AssetLoader -> SteamService -> SaveManag
 | DebugOverlay | F3 stats, F4 free cam, NetSim settings |
 
 ## Data-driven content
+The binding content canon (vehicles, surfaces, 12 tracks, 4 cups, 22 items with rarity odds) is `docs/GAME_DESIGN.md`. Drivers are cosmetic and have no stats; only `KartStats` (vehicles) carry performance.
 `SurfaceType`, `KartStats`, `DriverData`, `ItemData`, `TrackData`, `CupData` are Resource classes in `src/data`; instances live in `data/`.
 Surfaces carry grip, speed, acceleration, drag, drift factor, dirt colour/rate, particles, decal, audio and rumble.
 Track collision shapes will reference a `SurfaceType` through node metadata `surface_id` (M1).
@@ -29,7 +30,7 @@ Track collision shapes will reference a `SurfaceType` through node metadata `sur
 
 ## Menus (`src/ui/menu`, `scenes/menu`)
 - `MenuScreen` is the base for every menu: applies `ComicTheme`, draws `ComicBackdrop`, plays UI sounds, handles Back (ui_cancel / B), restores controller focus and rebuilds on `locale_changed`. Scenes are just a root `Control` with a script; the UI is built in code.
-- `main_menu` (Play / Options / Quit), `options_menu` (tabs Graphics, Audio, Gameplay, Controls; LB/RB or PageUp/PageDown switch tabs; every row is bound to `Settings`, saved on exit; key and gamepad rebinding via `Settings.rebind_action`), `select_menu` (driver + kart with `PreviewStage` 3D turntable, stat bars from `DriverData`/`KartStats`, locked entries can be unlocked with coins, choice stored in `SaveManager.data.selected`).
+- `main_menu` (Play / Options / Quit), `options_menu` (tabs Graphics, Audio, Gameplay, Controls; LB/RB or PageUp/PageDown switch tabs; every row is bound to `Settings`, saved on exit; key and gamepad rebinding via `Settings.rebind_action`), `select_menu` (driver + kart with `PreviewStage` 3D turntable, stat bars from `KartStats` (drivers have none), locked entries can be unlocked with coins, choice stored in `SaveManager.data.selected`).
 - `MenuScreen.RACE_SCENE` is the single place that decides which scene starts after selection (currently `drive_test.tscn`; M3 swaps it for the race flow).
 - Final `ui_panel`, `ui_button`, `ui_button_focus` textures (9-slice, margin 48) are picked up automatically when present; otherwise flat comic styleboxes are used.
 

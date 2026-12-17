@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SurfaceType" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/surface_type.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"black_sand"
+display_key = "SURFACE_BLACK_SAND"
+grip = 0.65
+speed_multiplier = 0.78
+acceleration_multiplier = 0.78
+drag = 1.0
+drift_factor = 1.25
+dirt_color = Color(0.15, 0.15, 0.17, 1)
+dirt_rate = 0.7
+rumble_strength = 0.4
+tire_track_decal = &"tire_track_sand"

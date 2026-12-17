@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="TrackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/track_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"city_night"
+display_key = "TRACK_CITY_NIGHT"
+track_asset_id = "city"
+twist_key = "TWIST_CITY"
+music_track = "city"
+region = "City"
+surfaces = PackedStringArray("asphalt", "curb", "cobblestone")
+twist_id = &"roadworks_tram"
+time_of_day = &"night"
+variant_of = &"city"

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="TrackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/track_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"harbor"
+display_key = "TRACK_HARBOR"
+track_asset_id = "harbor"
+twist_key = "TWIST_HARBOR"
+music_track = "harbor"
+region = "Harbor city"
+surfaces = PackedStringArray("asphalt", "rails")
+twist_id = &"cranes_ferries"
+time_of_day = &"night"
+variant_of = &""
