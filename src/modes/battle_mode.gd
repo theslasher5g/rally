@@ -20,6 +20,8 @@ var balloons: Dictionary = {}           # kart_id -> balloons left
 var elimination_order: Array[int] = []  # first out first
 var team_score := [0, 0]
 var ended := false
+## Online client: rules run on the host, state arrives through `net_apply`.
+var net_client := false
 
 var _protect: Dictionary = {}           # kart_id -> seconds of protection left
 var _balloon_nodes: Dictionary = {}     # kart_id -> Node3D
@@ -53,6 +55,8 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if net_client:
+		return
 	if ended or race == null or race.state != RaceManager.State.RACING:
 		return
 	time_left -= delta
@@ -74,6 +78,8 @@ func _physics_process(delta: float) -> void:
 # --- balloon battle ------------------------------------------------------------------------
 
 func _on_kart_hit(kart_id: int, _source: StringName) -> void:
+	if net_client:
+		return
 	if ended or race == null or race.state != RaceManager.State.RACING:
 		return
 	if kind == GameMode.Kind.BATTLE_CTF:
@@ -258,6 +264,59 @@ func _end_ctf() -> void:
 	winners.sort()
 	losers.sort()
 	_finish(winners + losers)
+
+
+# --- online ---------------------------------------------------------------------------------
+
+## Host: battle state for the clients (about 10 Hz, absolute values so a lost packet does not matter).
+func net_encode() -> PackedByteArray:
+	var b := StreamPeerBuffer.new()
+	b.put_float(time_left)
+	b.put_u8(1 if ended else 0)
+	b.put_u8(team_score[0])
+	b.put_u8(team_score[1])
+	b.put_u8(balloons.size())
+	for id: int in balloons:
+		b.put_u8(id)
+		b.put_u8(int(balloons[id]))
+	b.put_u8(_flags.size())
+	for f: Flag in _flags:
+		b.put_8(f.carrier)
+		var p := f.node.global_position
+		b.put_float(p.x)
+		b.put_float(p.y)
+		b.put_float(p.z)
+	return b.data_array
+
+
+## Client: applies a host packet (balloons, eliminations, flags, score, clock).
+func net_apply(bytes: PackedByteArray) -> void:
+	var b := StreamPeerBuffer.new()
+	b.data_array = bytes
+	time_left = b.get_float()
+	ended = b.get_u8() == 1
+	team_score = [b.get_u8(), b.get_u8()]
+	for i in b.get_u8():
+		var id := b.get_u8()
+		var left := b.get_u8()
+		if not balloons.has(id) or left >= int(balloons[id]):
+			continue
+		balloons[id] = left
+		var r := race.racer_for(id)
+		if r == null:
+			continue
+		EventBus.comic_popup_requested.emit(&"pow", r.kart.global_position + Vector3.UP * 2.0)
+		_refresh_balloons(r.kart)
+		if left <= 0:
+			_eliminate(id)
+	for i in b.get_u8():
+		var carrier := b.get_8()
+		var pos := Vector3(b.get_float(), b.get_float(), b.get_float())
+		if i < _flags.size():
+			var f: Flag = _flags[i]
+			f.carrier = carrier
+			f.node.global_position = pos
+	_update_hud()
 
 
 # --- common ---------------------------------------------------------------------------------

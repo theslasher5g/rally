@@ -9,6 +9,8 @@ var kind: Kind = Kind.ITEM_BOX
 var radius := 2.2
 var respawn_time := 4.0
 var active := true
+## Online client: `active` comes from host packets, no local respawn timer.
+var net_driven := false
 
 var _timer := 0.0
 var _visual: Node3D
@@ -38,6 +40,8 @@ func _process(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if net_driven:
+		return
 	if not active:
 		_timer -= delta
 		if _timer <= 0.0:
