@@ -290,12 +290,12 @@ Full item list with categories, rarity and odds: `docs/GAME_DESIGN.md` (22 items
 
 | ID | Path | Format | Size | Style / notes | Prio | Status |
 |---|---|---|---|---|---|---|
-| farm_base | `/assets/audio/music_farm_base.ogg` | OGG Vorbis, loopable, same BPM/length across layers | — | Stem layer 'base' for farm track (all layers start in sync; lead/drums fade in at last lap). | P2 | requested |
-| farm_drums | `/assets/audio/music_farm_drums.ogg` | OGG Vorbis, loopable, same BPM/length across layers | — | Stem layer 'drums' for farm track (all layers start in sync; lead/drums fade in at last lap). | P2 | requested |
-| farm_lead | `/assets/audio/music_farm_lead.ogg` | OGG Vorbis, loopable, same BPM/length across layers | — | Stem layer 'lead' for farm track (all layers start in sync; lead/drums fade in at last lap). | P2 | requested |
-| volcano_base | `/assets/audio/music_volcano_base.ogg` | OGG Vorbis, loopable, same BPM/length across layers | — | Stem layer 'base' for volcano track (all layers start in sync; lead/drums fade in at last lap). | P2 | requested |
-| volcano_drums | `/assets/audio/music_volcano_drums.ogg` | OGG Vorbis, loopable, same BPM/length across layers | — | Stem layer 'drums' for volcano track (all layers start in sync; lead/drums fade in at last lap). | P2 | requested |
-| volcano_lead | `/assets/audio/music_volcano_lead.ogg` | OGG Vorbis, loopable, same BPM/length across layers | — | Stem layer 'lead' for volcano track (all layers start in sync; lead/drums fade in at last lap). | P2 | requested |
+| farm_base | `/assets/audio/music_farm_base.ogg` | OGG Vorbis, loopable, same BPM/length across layers | — | Stem layer 'base' for farm track (all layers start in sync; lead/drums fade in at last lap). | P2 | delivered (ElevenLabs Music, 1 loop per track, layers = filtered versions) |
+| farm_drums | `/assets/audio/music_farm_drums.ogg` | OGG Vorbis, loopable, same BPM/length across layers | — | Stem layer 'drums' for farm track (all layers start in sync; lead/drums fade in at last lap). | P2 | delivered (ElevenLabs Music, 1 loop per track, layers = filtered versions) |
+| farm_lead | `/assets/audio/music_farm_lead.ogg` | OGG Vorbis, loopable, same BPM/length across layers | — | Stem layer 'lead' for farm track (all layers start in sync; lead/drums fade in at last lap). | P2 | delivered (ElevenLabs Music, 1 loop per track, layers = filtered versions) |
+| volcano_base | `/assets/audio/music_volcano_base.ogg` | OGG Vorbis, loopable, same BPM/length across layers | — | Stem layer 'base' for volcano track (all layers start in sync; lead/drums fade in at last lap). | P2 | delivered (ElevenLabs Music, 1 loop per track, layers = filtered versions) |
+| volcano_drums | `/assets/audio/music_volcano_drums.ogg` | OGG Vorbis, loopable, same BPM/length across layers | — | Stem layer 'drums' for volcano track (all layers start in sync; lead/drums fade in at last lap). | P2 | delivered (ElevenLabs Music, 1 loop per track, layers = filtered versions) |
+| volcano_lead | `/assets/audio/music_volcano_lead.ogg` | OGG Vorbis, loopable, same BPM/length across layers | — | Stem layer 'lead' for volcano track (all layers start in sync; lead/drums fade in at last lap). | P2 | delivered (ElevenLabs Music, 1 loop per track, layers = filtered versions) |
 
 
 ### Batch 2 additions (M2 look + farm track + branding)

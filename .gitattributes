@@ -9,3 +9,5 @@
 assets/audio/sfx_*.ogg -filter -diff -merge -text
 # EN driver voice lines (ElevenLabs), plain blobs, not LFS
 assets/audio/voice_*.ogg -filter -diff -merge -text
+# Music loops (ElevenLabs Music), plain blobs, not LFS
+assets/audio/music_*.ogg -filter -diff -merge -text
