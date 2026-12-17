@@ -590,6 +590,19 @@ Each path is relative to the repository root. The 2-second driver pose clips ret
 | `/assets/characters/rusty/char_rusty.glb` | delivered |
 | `/assets/characters/schnitzel_sue/char_schnitzel_sue.glb` | delivered |
 
+Godot uses the following per-driver import settings for continuous playback of all three named pose clips.
+
+| Import settings | Status |
+|---|---|
+| `/assets/characters/bella/char_bella.glb.import` | delivered |
+| `/assets/characters/bolt_9000/char_bolt_9000.glb.import` | delivered |
+| `/assets/characters/captain_kiesel/char_captain_kiesel.glb.import` | delivered |
+| `/assets/characters/kodiak/char_kodiak.glb.import` | delivered |
+| `/assets/characters/mia_matschbaum/char_mia_matschbaum.glb.import` | delivered |
+| `/assets/characters/opa_hubert/char_opa_hubert.glb.import` | delivered |
+| `/assets/characters/rusty/char_rusty.glb.import` | delivered |
+| `/assets/characters/schnitzel_sue/char_schnitzel_sue.glb.import` | delivered |
+
 ### D · Track props
 
 | Path | Status |
