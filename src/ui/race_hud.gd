@@ -27,6 +27,7 @@ var _drift_label: Label
 var _minimap: Minimap
 var _message_time := 0.0
 var _last_item_id: StringName = &"_"
+var _last_rolling := false
 
 
 func _ready() -> void:
@@ -157,10 +158,11 @@ func _process(delta: float) -> void:
 func _update_item(r: RaceManager.Racer) -> void:
 	var shown: ItemData = r.items.display
 	var id: StringName = shown.id if shown != null else &""
-	if id == _last_item_id:
+	if id == _last_item_id and r.items.rolling == _last_rolling:
 		_item_panel.modulate = Color(1, 1, 1, 1.0 if id != &"" else 0.55)
 		return
 	_last_item_id = id
+	_last_rolling = r.items.rolling
 	if id == &"":
 		_item_icon.texture = null
 		_item_name.text = ""

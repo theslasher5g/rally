@@ -16,6 +16,15 @@ var _cam: CinematicCamera
 ## `drivers`: optional kart_id -> DriverData; the winner plays its `win_pose` animation.
 func show_podium(top_ids: Array[int], seconds := 6.0, drivers: Dictionary = {}) -> void:
 	position = ORIGIN
+	var light := DirectionalLight3D.new()
+	light.rotation_degrees = Vector3(-50, 30, 0)
+	add_child(light)
+	_cam = CinematicCamera.new()
+	add_child(_cam)
+	_cam.play_orbit(null, seconds, 11.0, 3.5, 0.35, ORIGIN + Vector3(0, 1.0, 0))
+	_cam.finished.connect(func() -> void:
+		finished.emit()
+		queue_free())
 	var floor_mi := MeshInstance3D.new()
 	var fm := BoxMesh.new()
 	fm.size = Vector3(30, 0.4, 30)
@@ -33,27 +42,21 @@ func show_podium(top_ids: Array[int], seconds := 6.0, drivers: Dictionary = {}) 
 		stand.material_override = m
 		add_child(stand)
 		var model := AssetLoader.instantiate_model(AssetLoader.kart_model_path("default"), Vector3(1.8, 0.9, 3.2))
-		model.position = Vector3(STAND_X[i], STAND_HEIGHTS[i], 0)
-		model.rotation.y = PI * 0.5 * (1.0 if i != 1 else 0.0)
-		add_child(model)
+		if model != null:
+			model.position = Vector3(STAND_X[i], STAND_HEIGHTS[i], 0)
+			model.rotation.y = PI * 0.5 * (1.0 if i != 1 else 0.0)
+			add_child(model)
 		var driver: DriverData = drivers.get(top_ids[i])
 		if driver != null:
 			_add_driver(driver, i, top_ids[i] == 0)
-	var light := DirectionalLight3D.new()
-	light.rotation_degrees = Vector3(-50, 30, 0)
-	add_child(light)
-	_cam = CinematicCamera.new()
-	add_child(_cam)
-	_cam.play_orbit(null, seconds, 11.0, 3.5, 0.35, ORIGIN + Vector3(0, 1.0, 0))
-	_cam.finished.connect(func() -> void:
-		finished.emit()
-		queue_free())
 
 
 ## Places the driver character on its kart and loops the place-dependent animation:
 ## winner = equipped pose (local player) or the driver's win_pose, 2nd = idle, 3rd = lose.
 func _add_driver(driver: DriverData, place: int, is_local_player: bool) -> void:
 	var model := AssetLoader.instantiate_model(AssetLoader.character_model_path(driver.char_id), Vector3(0.6, 1.2, 0.6))
+	if model == null:
+		return
 	model.position = Vector3(STAND_X[place], STAND_HEIGHTS[place] + 0.35, 0.1)
 	add_child(model)
 	var ap := model.find_child("AnimationPlayer", true, false) as AnimationPlayer

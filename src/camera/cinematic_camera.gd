@@ -16,6 +16,7 @@ var _radius := 9.0
 var _height := 3.0
 var _spin := 0.8
 var _center := Vector3.ZERO
+var _flyover_started := false
 
 
 func _ready() -> void:
@@ -30,6 +31,7 @@ func play_flyover(points: PackedVector3Array, duration: float, altitude := 22.0)
 	_duration = duration
 	_t = 0.0
 	_shot = Shot.FLYOVER
+	_flyover_started = false
 	make_current()
 
 
@@ -87,9 +89,24 @@ func _step_flyover() -> void:
 	var n := _points.size()
 	if n < 4:
 		return
+	# Continuous (fractional) sampling for position and look target, then orientation smoothing,
+	# so the camera glides instead of jumping from point to point.
 	var f := clampf(_t / _duration, 0.0, 1.0) * float(n)
-	var i := int(f) % n
-	var p := _points[i].lerp(_points[(i + 1) % n], f - floorf(f))
-	var ahead := _points[(i + 8) % n]
-	global_position = p + Vector3.UP * (_height + 6.0 * sin(_t * 1.3))
-	look_at(ahead + Vector3.UP * 1.0, Vector3.UP)
+	var p := _sample(f)
+	var ahead := _sample(f + 10.0)
+	var pos := p + Vector3.UP * (_height + 6.0 * sin(_t * 1.3))
+	global_position = pos
+	var look := Transform3D(Basis(), pos).looking_at(ahead + Vector3.UP * 1.0, Vector3.UP)
+	if _flyover_started:
+		var w := 1.0 - exp(-4.0 * get_process_delta_time() / maxf(Engine.time_scale, 0.05))
+		basis = basis.orthonormalized().slerp(look.basis, clampf(w, 0.0, 1.0))
+	else:
+		basis = look.basis
+		_flyover_started = true
+
+
+func _sample(f: float) -> Vector3:
+	var n := _points.size()
+	var i := int(floorf(f))
+	var fr := f - floorf(f)
+	return _points[posmod(i, n)].lerp(_points[posmod(i + 1, n)], fr)
