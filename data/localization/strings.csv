@@ -237,3 +237,26 @@ LOBBY_START,Start race,Rennen starten
 LOBBY_LEAVE,Leave lobby,Lobby verlassen
 LOBBY_CONNECTING,Connecting...,Verbinde...
 LOBBY_STEAM_MISSING,Steam is not available,Steam ist nicht verfügbar
+MODE_TITLE,Game mode,Spielmodus
+MODE_GRAND_PRIX,Grand Prix,Grand Prix
+MODE_SINGLE_RACE,Single race,Einzelrennen
+MODE_TIME_TRIAL,Time trial,Zeitfahren
+MODE_BATTLE_BALLOON,Battle: balloons,Battle: Ballons
+MODE_BATTLE_CTF,Battle: capture the flag,Battle: Flagge erobern
+MODE_MIRROR_OFF,Mirror: off,Spiegelmodus: aus
+MODE_MIRROR_ON,Mirror: on,Spiegelmodus: an
+MODE_LOCKED_CUP,This cup is still locked,Dieser Cup ist noch gesperrt
+MODE_LOCKED_TRACK,This track is still locked,Diese Strecke ist noch gesperrt
+MODE_LOCKED_MIRROR,Mirror mode unlocks at level 10,Spiegelmodus wird mit Level 10 frei
+BATTLE_ALIVE,Alive:,Übrig:
+GP_RACE,Race,Rennen
+GP_PLAYER,You,Du
+GP_CPU,CPU,CPU
+TT_TIME,Time,Zeit
+TT_BEST,Best,Bestzeit
+TT_NEW_RECORD,NEW RECORD!,NEUER REKORD!
+POST_NEXT,Next race,Nächstes Rennen
+POST_REPLAY,Watch replay,Wiederholung ansehen
+POST_RESTART,Restart,Neustart
+POST_MENU,Main menu,Hauptmenü
+REPLAY_HINT,Replay - press any key to stop,Wiederholung - beliebige Taste zum Beenden

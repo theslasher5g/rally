@@ -44,6 +44,7 @@ static func default_data() -> Dictionary:
 		},
 		"stats": {"races": 0, "wins": 0, "distance_m": 0.0},
 		"best_times": {},
+		"ghosts": {},
 		"achievements": [],
 	}
 
