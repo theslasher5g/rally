@@ -299,6 +299,17 @@ Items (nitro, oil_slick, homing_rocket, shield, leader_hunter), HUD UI (item_slo
 | boulder | `/assets/tracks/volcano/prop_volcano_boulder.glb` | GLB, <1.5k tris | — | Round boulder ~2 m (falls onto the track); plus `prop_volcano_boulder_broken.glb` (pre-fractured). | P1 | requested |
 | bridge | `/assets/tracks/volcano/prop_volcano_bridge.glb` | GLB, <4k tris | — | Wooden plank bridge segment, 8 m long x 10 m wide, with rope rails, origin at the center of the deck surface. | P1 | requested |
 
+### Batch 4 additions (progression, kart builder, cosmetics)
+
+All optional: missing files fall back to placeholders (colored boxes / silence).
+
+- P2 Kart bodies: `assets/karts/buggy/` and `assets/karts/truck/` (same layout as `default`; Dune Buggy = light and agile, Mud Monster = heavy truck).
+- P2 Tires and spoilers (visible on the kart): ids `tires_offroad|slick|drift|spiked`, `spoiler_wing|glider|turbo|rocket` (small GLB each, socketed at wheels / rear).
+- P2 Stickers (decals 512x512 PNG with alpha): `sticker_checker|flame|star|skull`.
+- P3 Horns (OGG, 0.5-1.5 s): `horn_default|cow|clown|trumpet`.
+- P3 Victory poses (animations on every driver): `pose_default|fist|dance|flex`.
+- P3 UI: icons for coins, XP star, level badge, lock (256x256 PNG).
+
 ## M2: how assets are consumed (so the artist knows what shows up where)
 
 Everything below already renders with generated fallbacks; dropping the final file at the path is enough.

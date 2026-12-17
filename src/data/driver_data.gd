@@ -9,4 +9,5 @@ extends Resource
 @export_range(-0.2, 0.2) var accel_bonus: float = 0.0
 @export_range(-0.2, 0.2) var handling_bonus: float = 0.0
 @export var unlock_cost: int = 0
+@export var unlock_level: int = 0                       # 0 = not level-gated; see UnlockCatalog
 @export var voice_set: StringName = &"default"

@@ -11,6 +11,7 @@ extends Resource
 @export_range(0.2, 2.0) var grip: float = 1.0
 @export_range(0.0, 2.0) var drift_boost: float = 1.0           # mini-turbo strength
 @export var unlock_cost: int = 0
+@export var unlock_level: int = 0                       # 0 = not level-gated; see UnlockCatalog
 @export var model_id: String = "default"                       # asset id in /assets/karts/
 
 ## Acceleration in m/s^2, slightly reduced by mass (heavier = slower to accelerate).

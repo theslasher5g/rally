@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PartData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/part_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"spoiler_glider"
+display_key = "PART_SPOILER_GLIDER"
+slot = "spoiler"
+accel_mod = -0.12
+drift_mod = 0.12
+mass_mod = -0.05
+unlock_level = 6

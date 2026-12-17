@@ -11,3 +11,4 @@ extends Resource
 @export var twist_script: Script                        # reusable twist component (later milestones)
 @export var music_track: String = "farm"
 @export var unlock_cost: int = 0
+@export var unlock_level: int = 0                       # 0 = not level-gated; see UnlockCatalog

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PartData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/part_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"tires_slick"
+display_key = "PART_TIRES_SLICK"
+slot = "tires"
+speed_mod = 0.08
+grip_mod = -0.08
+mass_mod = -0.05
+unlock_cost = 300

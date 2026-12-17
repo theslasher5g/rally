@@ -6,6 +6,7 @@ extends Resource
 @export var display_key: String = "CUP_MUD"
 @export var tracks: Array[TrackData] = []
 @export var unlock_cost: int = 0
+@export var unlock_level: int = 0                       # 0 = not level-gated; see UnlockCatalog
 @export var points_table: PackedInt32Array = PackedInt32Array([15, 12, 10, 8, 6, 4, 2, 1])
 
 
