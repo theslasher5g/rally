@@ -342,3 +342,15 @@ Audio is loaded by manifest name; until a file exists a generated placeholder to
 | voice_final_lap | `/assets/audio/voice_<driver>_final_lap_1.ogg` (1..3) | OGG Vorbis, 44.1 kHz | — | "Last lap!" shout. | P3 | requested |
 
 Notes: the existing engine, surface, drift, item, countdown, UI and `music_<track>_<base|drums|lead>` entries above are now wired up. All music stems of one track must have identical length and BPM (they start in sync and loop together).
+
+### Farm track additions (weather twist)
+
+| ID | Path | Format | Size | Style / notes | Prio | Status |
+|---|---|---|---|---|---|---|
+| barn | `/assets/tracks/farm/prop_farm_barn.glb` | GLB, <6k tris | ~16x9x22 m | Red barn, static, origin at ground center. Placeholder box until delivered. | P1 | requested |
+| silo | `/assets/tracks/farm/prop_farm_silo.glb` | GLB, <3k tris | ~5x14x5 m | Metal silo, static. | P1 | requested |
+| tractor | `/assets/tracks/farm/prop_farm_tractor.glb` | GLB, <5k tris | ~2.4x2.6x4 m | Parked tractor, static decoration. | P2 | requested |
+| puddle decal | `/assets/decals/decal_puddle.png` | PNG alpha | 512x512 | Muddy puddle with reflection highlight, shown when it rains. | P2 | requested |
+| rain loop | `/assets/audio/sfx_rain_loop.ogg` | OGG, loopable | — | Rain on gravel, layered by intensity (light/storm). | P2 | requested |
+| thunder | `/assets/audio/sfx_thunder.ogg` | OGG | — | Distant thunder, storm laps. | P2 | requested |
+| prop break | `/assets/audio/sfx_prop_break.ogg` | OGG | — | Wood crack and straw thud for broken props (event `prop_break`). | P2 | requested |

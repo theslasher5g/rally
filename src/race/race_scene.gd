@@ -10,7 +10,7 @@ const KART_COUNT := 8
 const PLAYER_SLOT := 5
 const SHOT_TIMES := [1.5, 14.0, 30.0]    # seconds of race time (first one during the countdown)
 
-var track: GrayboxTrack
+var track: Node3D                 # GrayboxTrack or FarmTrack (both expose `centerline`)
 var race: RaceManager
 var player: KartBody
 var cam: ChaseCamera
@@ -20,6 +20,10 @@ var _screenshots := false
 var _quit_on_finish := false
 var _difficulty := BotDriver.Difficulty.NORMAL
 var _laps := 3
+var _track_id := "farm"
+var _env: Environment
+var _sun: DirectionalLight3D
+var weather: WeatherTwist
 var _shots_taken := 0
 var _frame := 0
 var _end_timer := -1.0
@@ -29,11 +33,17 @@ var _stats := {"respawns": 0, "items_used": 0, "hits": 0, "nitro_charges": 0, "s
 func _ready() -> void:
 	_parse_args()
 	_build_environment()
-	track = GrayboxTrack.new()
-	track.name = "GrayboxTrack"
+	var half_width := GrayboxTrack.ROAD_HALF_WIDTH
+	if _track_id == "graybox":
+		track = GrayboxTrack.new()
+		track.name = "GrayboxTrack"
+	else:
+		track = FarmTrack.new()
+		track.name = "FarmTrack"
+		half_width = FarmTrack.HALF_WIDTH
 	add_child(track)
 
-	var path := TrackPath.new(track.centerline, GrayboxTrack.ROAD_HALF_WIDTH)
+	var path := TrackPath.new(track.centerline, half_width)
 	race = RaceManager.new()
 	race.name = "RaceManager"
 	add_child(race)
@@ -60,6 +70,8 @@ func _ready() -> void:
 			player = kart
 
 	race.populate_pickups()
+	if track is FarmTrack:
+		_add_weather_twist()
 
 	cam = ChaseCamera.new()
 	cam.name = "ChaseCamera"
@@ -91,6 +103,19 @@ func _ready() -> void:
 	race.start_countdown()
 
 
+## Weather twist of the farm: changes every lap, rain makes the ground muddier.
+func _add_weather_twist() -> void:
+	weather = WeatherTwist.new()
+	weather.name = "WeatherTwist"
+	add_child(weather)
+	weather.setup(race, _laps, _env, _sun, player)
+	var farm := track as FarmTrack
+	for m in farm.materials:
+		weather.register_wet_material(m)
+	for p in farm.puddles:
+		weather.register_puddle(p["body"], p["mesh"])
+
+
 func _parse_args() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a == "--autorace":
@@ -99,6 +124,8 @@ func _parse_args() -> void:
 			_screenshots = true
 		elif a == "--quit-on-finish":
 			_quit_on_finish = true
+		elif a.begins_with("--track="):
+			_track_id = a.get_slice("=", 1)
 		elif a.begins_with("--laps="):
 			_laps = maxi(1, int(a.get_slice("=", 1)))
 		elif a.begins_with("--timescale="):
@@ -205,6 +232,7 @@ func _build_environment() -> void:
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 120.0
 	add_child(sun)
+	_sun = sun
 	var env := Environment.new()
 	env.background_mode = Environment.BG_SKY
 	var sky := Sky.new()
@@ -213,7 +241,13 @@ func _build_environment() -> void:
 	sky_mat.sky_horizon_color = Color(0.75, 0.88, 1.0)
 	sky.sky_material = sky_mat
 	env.sky = sky
+	var sky_path := AssetLoader.skybox_path("farm")
+	if _track_id != "graybox" and ResourceLoader.exists(sky_path):
+		var pano := PanoramaSkyMaterial.new()
+		pano.panorama = load(sky_path)
+		sky.sky_material = pano
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	var we := WorldEnvironment.new()
 	we.environment = env
+	_env = env
 	add_child(we)

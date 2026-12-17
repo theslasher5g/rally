@@ -41,6 +41,6 @@ jobs:
       - name: Race smoke test (8 karts, bots, items, 1 lap)
         run: |
           set -o pipefail
-          godot --headless --path . res://scenes/race_test.tscn -- --autorace --laps=1 --timescale=6 --quit-on-finish 2>&1 | tee race.log
+          godot --headless --path . res://scenes/race_test.tscn -- --autorace --track=graybox --laps=1 --timescale=6 --quit-on-finish 2>&1 | tee race.log
           grep -E "SCRIPT ERROR|Parse Error" race.log && exit 1 || true
           grep -q "\[race\] RESULT finished=8/8" race.log
