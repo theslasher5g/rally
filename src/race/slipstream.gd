@@ -15,7 +15,7 @@ var cooldown := 0.0
 
 
 ## True if `pos` (moving along `fwd`) sits in the wake of the other kart.
-static func in_draft(pos: Vector3, fwd: Vector3, other_pos: Vector3, other_fwd: Vector3, other_speed: float) -> bool:
+static func in_draft(pos: Vector3, fwd: Vector3, other_pos: Vector3, other_fwd: Vector3, other_speed: float, max_angle_deg := MAX_ANGLE_DEG) -> bool:
 	if other_speed < MIN_SPEED:
 		return false
 	var to_other := other_pos - pos
@@ -23,7 +23,7 @@ static func in_draft(pos: Vector3, fwd: Vector3, other_pos: Vector3, other_fwd: 
 	if dist > MAX_DISTANCE or dist < MIN_DISTANCE:
 		return false
 	var dir := to_other / dist
-	if dir.dot(fwd) < cos(deg_to_rad(MAX_ANGLE_DEG)):
+	if dir.dot(fwd) < cos(deg_to_rad(max_angle_deg)):
 		return false
 	# The leader must drive roughly the same way.
 	return other_fwd.dot(fwd) > 0.7

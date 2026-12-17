@@ -87,6 +87,7 @@ static func blend(a: NetCodec.KartState, b: NetCodec.KartState, f: float) -> Net
 	s.lap = src.lap
 	s.item_idx = src.item_idx
 	s.coins = src.coins
+	s.fx = src.fx
 	return s
 
 

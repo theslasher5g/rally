@@ -9,6 +9,7 @@ func _init() -> void:
 	item_id = &"oil_slick"
 	color = Color(0.08, 0.08, 0.12)
 	lifetime = 25.0
+	reflectable = false
 	hit_radius = 1.9
 	owner_grace = 1.0
 
@@ -23,9 +24,7 @@ func _step(_delta: float) -> void:
 
 
 func _on_kart_hit(kart: KartBody) -> void:
-	if kart.shield_time > 0.0:
-		kart.shield_time = 0.0
-		EventBus.comic_popup_requested.emit(&"pow", kart.global_position + Vector3.UP * 1.5)
+	if kart.try_absorb_hit():
 		_explode()
 		return
 	kart.slip_time = SLIP_SECONDS

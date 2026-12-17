@@ -54,6 +54,7 @@ var slip_time := 0.0     # >0: oil slick, almost no grip
 var stall_time := 0.0    # >0: wheelspin after a bad start, no acceleration
 var coins := 0
 var drafting := false
+var fx := ItemStatus.new()   # timed item effects (M5)
 
 var _stiffness := 0.0
 var _damping := 0.0
@@ -125,12 +126,32 @@ func grant_boost(seconds: float) -> void:
 	boost_time = maxf(boost_time, seconds)
 
 
+## Shield, Spare Tire and Mud Armor absorb a hit (in that order). True if the hit was absorbed.
+func try_absorb_hit() -> bool:
+	var pos := global_position + Vector3.UP * 1.5
+	if shield_time > 0.0:
+		shield_time = 0.0
+		EventBus.comic_popup_requested.emit(&"pow", pos)
+		return true
+	if fx.spare > 0.0:
+		fx.spare = 0.0
+		fx.grip_bonus = 4.0
+		EventBus.comic_popup_requested.emit(&"pow", pos)
+		return true
+	if fx.armor > 0.0 and fx.armor_hits > 0:
+		fx.armor_hits -= 1
+		dirt = maxf(0.0, dirt - 0.25)       # every absorbed hit strips dirt
+		if fx.armor_hits <= 0:
+			fx.armor = 0.0
+		EventBus.comic_popup_requested.emit(&"pow", pos)
+		return true
+	return false
+
+
 ## A weapon hit. A shield absorbs it; otherwise the kart spins out for a moment.
 ## Returns true if the hit went through.
 func apply_hit(source_item_id: StringName, stun_seconds := 1.3) -> bool:
-	if shield_time > 0.0:
-		shield_time = 0.0
-		EventBus.comic_popup_requested.emit(&"pow", global_position + Vector3.UP * 1.5)
+	if try_absorb_hit():
 		return false
 	stun_time = stun_seconds
 	_stun_spin = 9.0 if randf() < 0.5 else -9.0
@@ -157,7 +178,7 @@ func effective_brake() -> float:
 func effective_steer() -> float:
 	if stun_time > 0.0:
 		return 0.0
-	return input.steer
+	return -input.steer if fx.invert > 0.0 else input.steer
 
 
 func _physics_process(delta: float) -> void:
@@ -167,6 +188,12 @@ func _physics_process(delta: float) -> void:
 		else:
 			input.poll_local()
 	boost_time = maxf(0.0, boost_time - delta)
+	fx.update(delta)
+	# Turbo Nitro x3: spend a stored charge when nitro is pressed and no boost is running.
+	if fx.nitro_charges > 0 and input.nitro and boost_time <= 0.0 and not input_locked and stun_time <= 0.0:
+		fx.nitro_charges -= 1
+		grant_boost(2.2)
+		EventBus.kart_boosted.emit(kart_id, 3)
 	shield_time = maxf(0.0, shield_time - delta)
 	stun_time = maxf(0.0, stun_time - delta)
 	slip_time = maxf(0.0, slip_time - delta)
@@ -285,6 +312,16 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 		# --- Drive ---
 		if slip_time > 0.0:
 			eff_surface.grip *= 0.25
+		if fx.mini > 0.0:
+			eff_surface.grip *= 0.6
+			eff_surface.speed_multiplier *= 0.75
+		if fx.giant > 0.0:
+			# Giant wheels: off-road barely matters, but the kart is heavy and turns wide.
+			eff_surface.speed_multiplier = maxf(eff_surface.speed_multiplier, 1.0)
+			eff_surface.drag = minf(eff_surface.drag, 0.0)
+			eff_surface.grip = maxf(eff_surface.grip, 0.9)
+		if fx.grip_bonus > 0.0:
+			eff_surface.grip *= 1.25
 		var a := KartPhysics.longitudinal_accel(forward_speed, effective_throttle(), effective_brake(),
 			stats, eff_surface, is_boosting(), dirt)
 		if stun_time > 0.0:
@@ -300,7 +337,7 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 		var steer := effective_steer()
 		if drift.active:
 			steer = KartPhysics.drift_steer(drift.direction, steer)
-		var target_yaw := KartPhysics.yaw_rate(steer, forward_speed, stats, eff_surface)
+		var target_yaw := KartPhysics.yaw_rate(steer, forward_speed, stats, eff_surface) * (0.7 if fx.giant > 0.0 else 1.0)
 		if stun_time > 0.0:
 			target_yaw = _stun_spin * clampf(stun_time / 0.6, 0.0, 1.0)
 		var w := state.angular_velocity

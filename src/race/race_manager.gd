@@ -29,8 +29,14 @@ class Racer extends RefCounted:
 	var stuck_time := 0.0
 	var flipped_time := 0.0
 	var finish_time := -1.0
+	var team := -1                  # team index in team modes, -1 = solo
+	var tow_target: Racer = null    # Tow Rope: kart being followed
+	var tow_time := 0.0
 	var press_left := INF           # seconds before GO when the throttle was first pressed
 	var lap_times: Array[float] = []
+
+const TOW_SECONDS := 4.0
+const CHAOS_SECONDS := 10.0
 
 var state: State = State.WAITING
 var path: TrackPath
@@ -38,6 +44,10 @@ var laps := 3
 var race_time := 0.0
 var countdown_left := 0.0
 var racers: Array[Racer] = []
+## Team modes roll team-only items (Radio Call). Set by the mode before the race starts.
+var team_mode := false
+var projectiles: Array[ItemProjectile] = []   # live thrown items (host), replicated to clients
+var _next_proj_id := 1
 var pickups: Array[Pickup] = []
 var rng := RandomNumberGenerator.new()
 
@@ -176,6 +186,7 @@ func _step_race(delta: float) -> void:
 	var order := _sorted()
 	for r in racers:
 		_update_racer(r, delta, order)
+		_update_tow(r, delta)
 	_update_pickups()
 	_update_places()
 	_check_race_end()
@@ -289,11 +300,12 @@ func _update_slipstream(r: Racer, delta: float) -> void:
 		if o == r:
 			continue
 		var of := -o.kart.global_transform.basis.z
-		if Slipstream.in_draft(kart.global_position, fwd, o.kart.global_position, of, o.kart.forward_speed):
+		if Slipstream.in_draft(kart.global_position, fwd, o.kart.global_position, of, o.kart.forward_speed,
+				Slipstream.MAX_ANGLE_DEG * (2.0 if kart.fx.draft > 0.0 else 1.0)):
 			drafting = true
 			break
 	kart.drafting = drafting
-	var boost := kart.slipstream.update(delta, drafting and state == State.RACING)
+	var boost := kart.slipstream.update(delta * (3.0 if kart.fx.draft > 0.0 else 1.0), drafting and state == State.RACING)
 	if boost > 0.0:
 		kart.grant_boost(boost)
 		EventBus.kart_boosted.emit(kart.kart_id, 1)
@@ -306,7 +318,8 @@ func _update_pickups() -> void:
 		for r in racers:
 			var d := r.kart.global_position - p.global_position
 			d.y = 0.0
-			if d.length() > p.radius or absf(r.kart.global_position.y - p.global_position.y) > 3.0:
+			var reach := 25.0 if (r.kart.fx.magnet > 0.0 and not r.progress.finished) else p.radius
+			if d.length() > reach or absf(r.kart.global_position.y - p.global_position.y) > 3.0:
 				continue
 			if p.kind == Pickup.Kind.COIN:
 				r.kart.coins += 1
@@ -314,7 +327,7 @@ func _update_pickups() -> void:
 				p.collect()
 				break
 			elif r.items.can_receive() and r.progress.finished == false:
-				var item := ItemPool.roll(r.place - 1, rng)
+				var item := ItemPool.roll(r.place - 1, rng, team_mode)
 				if item != null and r.items.receive(item):
 					EventBus.item_received.emit(r.kart.kart_id, item.id)
 					p.collect()
@@ -350,14 +363,142 @@ func _use_item(r: Racer, item: ItemData) -> void:
 			if idx > 0:
 				rocket.target = order[idx - 1].kart
 			_spawn(rocket, r, kart.global_position + fwd * 2.6 + Vector3.UP * 0.8)
+		&"tire_stack":
+			var stack := TireStack.new()
+			stack.direction = -fwd
+			_spawn(stack, r, kart.global_position - fwd * 2.8 + Vector3.UP * 0.5)
+		&"leader_hunter":
+			var flare := FlareShell.new()
+			flare.direction = fwd
+			var lead := _sorted()[0]
+			if lead != r:
+				flare.target = lead.kart
+			_spawn(flare, r, kart.global_position + fwd * 2.6 + Vector3.UP * 0.8)
+		&"rock_cannon":
+			for angle in [-0.22, 0.0, 0.22]:
+				var rock := RockProjectile.new()
+				rock.direction = fwd.rotated(Vector3.UP, angle)
+				_spawn(rock, r, kart.global_position + fwd * 3.0 + Vector3.UP * 0.8)
+		&"jump_ramp":
+			_spawn(JumpRamp.new(), r, kart.global_position + fwd * 7.0)
+		&"water_cannon":
+			_water_cannon(r, fwd)
+		&"spare_tire":
+			kart.fx.spare = 25.0
+		&"mud_armor":
+			kart.fx.armor = 20.0
+			kart.fx.armor_hits = 1 + int(round(kart.dirt * 3.0))   # 1 (clean) .. 4 (caked in mud)
+		&"fog_light":
+			kart.fx.fog = 15.0
+			EventBus.item_effect_started.emit(kart.kart_id, &"fog_light")
+		&"slipstream_capsule":
+			kart.fx.draft = 8.0
+		&"workshop_boost":
+			var cleaned := kart.dirt
+			kart.dirt = 0.0
+			kart.grant_boost(0.8 + 2.4 * cleaned)       # boost scales with the dirt removed
+			EventBus.kart_boosted.emit(kart.kart_id, 3)
+		&"nitro_triple":
+			kart.grant_boost(2.2)
+			kart.fx.nitro_charges = 2                   # two more charges, spent with the nitro button
+			EventBus.kart_boosted.emit(kart.kart_id, 3)
+		&"tow_rope":
+			var order2 := _sorted()
+			var i2 := order2.find(r)
+			if i2 > 0 and order2[i2 - 1].kart.global_position.distance_to(kart.global_position) < 90.0:
+				r.tow_target = order2[i2 - 1]
+				r.tow_time = TOW_SECONDS
+		&"compass":
+			kart.fx.compass = 15.0
+			EventBus.item_effect_started.emit(kart.kart_id, &"compass")
+		&"magnet":
+			kart.fx.magnet = 10.0
+			EventBus.item_effect_started.emit(kart.kart_id, &"magnet")
+		&"rear_reflector":
+			kart.fx.reflect = 8.0
+		&"radio_call":
+			_radio_call(r)
+		&"chaos_dice":
+			_chaos_dice(r)
 	EventBus.item_used.emit(kart.kart_id, item.id)
 
 
 func _spawn(proj: ItemProjectile, r: Racer, pos: Vector3) -> void:
 	proj.owner_id = r.kart.kart_id
 	proj.karts = _karts
+	proj.net_id = _next_proj_id
+	_next_proj_id += 1
+	projectiles.append(proj)
+	proj.tree_exited.connect(func() -> void: projectiles.erase(proj))
 	add_child(proj)
 	proj.global_position = pos
+
+
+## Water Cannon: hoses the kart directly ahead (within 40 m): slows it, washes its dirt off and
+## weakens Mud Armor.
+func _water_cannon(r: Racer, fwd: Vector3) -> void:
+	var best: KartBody = null
+	var best_d := 40.0
+	for o in racers:
+		if o == r:
+			continue
+		var to := o.kart.global_position - r.kart.global_position
+		var d := to.length()
+		if d < best_d and d > 0.1 and to.normalized().dot(fwd) > 0.85:
+			best = o.kart
+			best_d = d
+	if best == null:
+		return
+	best.dirt = maxf(0.0, best.dirt - 0.7)
+	best.linear_velocity *= 0.8
+	if best.fx.armor > 0.0:
+		best.fx.armor_hits = maxi(0, best.fx.armor_hits - 1)
+	EventBus.comic_popup_requested.emit(&"splash", best.global_position + Vector3.UP * 1.5)
+	EventBus.kart_hit.emit(best.kart_id, &"water_cannon")
+
+
+## Tow Rope: pulls the kart towards the one that was ahead when the item was used.
+func _update_tow(r: Racer, delta: float) -> void:
+	if r.tow_target == null:
+		return
+	r.tow_time -= delta
+	var kart := r.kart
+	var to := r.tow_target.kart.global_position - kart.global_position
+	to.y = 0.0
+	if r.tow_time <= 0.0 or to.length() < 4.0 or r.tow_target.finish_time >= 0.0:
+		r.tow_target = null
+		return
+	kart.apply_central_force(to.normalized() * kart.mass * 28.0)
+	kart.grant_boost(0.1)
+
+
+## Radio Call (team modes): the teammate ahead gets a short boost, everybody sees the ping.
+func _radio_call(r: Racer) -> void:
+	for o in racers:
+		if o != r and r.team >= 0 and o.team == r.team:
+			o.kart.grant_boost(2.0)
+			EventBus.item_effect_started.emit(o.kart.kart_id, &"radio_ping")
+	EventBus.item_effect_started.emit(r.kart.kart_id, &"radio_ping")
+
+
+## Chaos Dice: one of three field effects, chosen with the race's seeded RNG.
+func _chaos_dice(r: Racer) -> void:
+	var ahead: Array[Racer] = []
+	for o in racers:
+		if o != r and o.place < r.place:
+			ahead.append(o)
+	match rng.randi_range(0, 2):
+		0:
+			for o in ahead:
+				o.kart.fx.mini = CHAOS_SECONDS
+			EventBus.item_effect_started.emit(r.kart.kart_id, &"chaos_mini")
+		1:
+			r.kart.fx.giant = CHAOS_SECONDS
+			EventBus.item_effect_started.emit(r.kart.kart_id, &"chaos_giant")
+		2:
+			for o in ahead:
+				o.kart.fx.invert = CHAOS_SECONDS
+			EventBus.item_effect_started.emit(r.kart.kart_id, &"chaos_invert")
 
 
 ## Ranking: finished karts by finish time, everybody else by progress.

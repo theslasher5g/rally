@@ -57,6 +57,7 @@ class KartState:
 	var place := 1
 	var lap := 1
 	var item_idx := NetCodec.NO_ITEM
+	var fx := 0                     # ItemStatus flags
 	var coins := 0
 
 
@@ -164,6 +165,7 @@ static func encode_snapshot(s: Snapshot) -> PackedByteArray:
 		b.put_u8(clampi(k.lap, 0, 255))
 		b.put_u8(k.item_idx)
 		b.put_u8(clampi(k.coins, 0, 255))
+		b.put_u16(k.fx)
 	return b.data_array
 
 
@@ -205,6 +207,7 @@ static func decode_snapshot(bytes: PackedByteArray) -> Snapshot:
 		k.lap = b.get_u8()
 		k.item_idx = b.get_u8()
 		k.coins = b.get_u8()
+		k.fx = b.get_u16()
 		s.karts.append(k)
 	return s
 
@@ -224,3 +227,40 @@ static func _get_v3(b: StreamPeerBuffer) -> Vector3:
 	var y := b.get_float()
 	var z := b.get_float()
 	return Vector3(x, y, z)
+
+
+# --- Projectiles (thrown items, host to clients, M5) ---
+
+class ProjectileState:
+	extends RefCounted
+	var id := 0
+	var type := 0                   # index into ItemPool.PROJECTILE_IDS
+	var position := Vector3.ZERO
+	var yaw := 0.0
+
+
+static func encode_projectiles(list: Array[ProjectileState]) -> PackedByteArray:
+	var b := StreamPeerBuffer.new()
+	b.put_u8(mini(list.size(), 255))
+	for i in mini(list.size(), 255):
+		var p := list[i]
+		b.put_u16(p.id & 0xFFFF)
+		b.put_u8(p.type)
+		_put_v3(b, p.position)
+		b.put_float(p.yaw)
+	return b.data_array
+
+
+static func decode_projectiles(bytes: PackedByteArray) -> Array[ProjectileState]:
+	var b := StreamPeerBuffer.new()
+	b.data_array = bytes
+	var out: Array[ProjectileState] = []
+	var n := b.get_u8()
+	for i in n:
+		var p := ProjectileState.new()
+		p.id = b.get_u16()
+		p.type = b.get_u8()
+		p.position = _get_v3(b)
+		p.yaw = b.get_float()
+		out.append(p)
+	return out

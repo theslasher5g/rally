@@ -26,7 +26,7 @@ Host-authoritative. `NetSession` (autoload) owns connection, roster and race sta
 ## Known limitations (M4)
 - Written without running tests (project rule: testing resumes at M6). Nothing of M4b has been run in the cloud; expect fixes at the first test.
 - Steam lobbies use the GodotSteam API from memory of the 4.x docs and the `SteamMultiplayerPeer` extension; they need a first test with two Steam accounts (app id 480).
-- Projectiles (rockets, mud bombs, oil slicks) and item box state are only simulated on the host and are not shown on clients yet. Their effects (stun, slip, shield) arrive through the kart state.
+- Projectiles (all thrown/placed items) are simulated only on the host. Positions go out at 30 Hz (`net_projectiles`, `NetCodec.encode_projectiles`); clients show visual-only copies (`visual_only`) and drop them when they vanish from the packet. Timed item effects (invert, giant, mini, reflect, spare, armor, fog, magnet, compass, draft, extra nitro charges) are one `fx` bit field per kart in the snapshot (`ItemStatus.flags`) so own-kart prediction matches. Tow Rope, Water Cannon, Chaos Dice (uses the seeded race RNG) and Radio Call run on the host; `item_effect_started` is forwarded reliably. Item box state is not replicated yet.
 - Kart-to-kart collisions are resolved by the host; the client sees them as a correction.
 - No host migration, no reconnect, no voice or chat.
 - Everything starts a race with the default 3 laps on the farm track; track and lap selection in the lobby come with the cup flow.
