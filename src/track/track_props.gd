@@ -18,13 +18,13 @@ static var _mesh_cache: Dictionary = {}     # file path -> Array[{"mesh": Mesh, 
 ## Builds the dressing node for a track. `is_blocked(seg, side) -> bool` (optional) keeps the
 ## shortcut clear. Returns an empty node if no assets exist.
 static func build(track_id: StringName, centerline: PackedVector3Array, half_width: float,
-		seed_value: int, landmarks := false, is_blocked := Callable()) -> Node3D:
+		seed_value: int, landmarks := false, is_blocked := Callable(), ground_y := Callable()) -> Node3D:
 	var root := Node3D.new()
 	root.name = "TrackProps"
 	var base := String(TrackDefs.base_id(track_id))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
-	_scatter_details(root, base, centerline, half_width, rng, is_blocked)
+	_scatter_details(root, base, centerline, half_width, rng, is_blocked, ground_y)
 	if landmarks:
 		_place_landmarks(root, base, centerline, half_width, rng, is_blocked)
 	return root
@@ -59,7 +59,7 @@ static func detail_families(base: String) -> Dictionary:
 
 
 static func _scatter_details(root: Node3D, base: String, cl: PackedVector3Array, half_width: float,
-		rng: RandomNumberGenerator, is_blocked: Callable) -> void:
+		rng: RandomNumberGenerator, is_blocked: Callable, ground_y := Callable()) -> void:
 	var fam := detail_families(base)
 	if fam.is_empty() or cl.size() < 4:
 		return
@@ -80,6 +80,8 @@ static func _scatter_details(root: Node3D, base: String, cl: PackedVector3Array,
 		origin.y = cl[seg].y
 		for file: String in fam[stem]:
 			var pos := origin + tdir * rng.randf_range(-1.2, 1.2) + right * side * rng.randf_range(0.0, 0.8)
+			if ground_y.is_valid():
+				pos.y = float(ground_y.call(pos.x, pos.z))
 			var s := rng.randf_range(0.9, 1.25)
 			var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * s)
 			if not xforms.has(file):
