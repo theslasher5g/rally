@@ -295,26 +295,26 @@ OPT_SIZE_SMALL,Small,Klein
 OPT_SIZE_MEDIUM,Medium,Mittel
 OPT_SIZE_LARGE,Large,Groß
 SUB_hit_1,Ouch!,Aua!
-SUB_hit_2,"Hey, watch it!","Hey, pass doch auf!"
-SUB_hit_3,That hurt!,Das hat wehgetan!
-SUB_overtake_1,See you later!,Bis später!
-SUB_overtake_2,Eat my dust!,Schluck meinen Staub!
-SUB_overtake_3,Coming through!,Ich komme durch!
-SUB_overtaken_1,Not so fast!,Nicht so schnell!
-SUB_overtaken_2,"Hey, wait for me!","Hey, warte auf mich!"
-SUB_overtaken_3,I'll get you back!,Das zahl ich dir heim!
-SUB_win_1,Yes! I did it!,Ja! Geschafft!
-SUB_win_2,Champion of the mud!,Champion des Matsches!
-SUB_win_3,Who's the best? Me!,Wer ist der Beste? Ich!
-SUB_lose_1,Next time!,Nächstes Mal!
-SUB_lose_2,Oh no...,Oh nein...
-SUB_lose_3,I want a rematch!,Ich will eine Revanche!
+SUB_hit_2,Waaah!,Waaah!
+SUB_hit_3,"Hey, not cool!","Hey, nicht cool!"
+SUB_overtake_1,Eat my dust!,Schluck meinen Staub!
+SUB_overtake_2,See ya!,Man sieht sich!
+SUB_overtake_3,Too slow!,Zu langsam!
+SUB_overtaken_1,Hey!,Hey!
+SUB_overtaken_2,"Grr, not again!","Grr, nicht schon wieder!"
+SUB_overtaken_3,Oh come on!,Ach komm schon!
+SUB_win_1,Yeah! I did it!,Yeah! Geschafft!
+SUB_win_2,"Woohoo, champion!","Juhu, Champion!"
+SUB_win_3,"Number one, baby!","Nummer eins, Baby!"
+SUB_lose_1,"Aww, man...",Ach Mann...
+SUB_lose_2,Next time!,Nächstes Mal!
+SUB_lose_3,"Ugh, I was robbed!","Uff, ich wurde betrogen!"
 SUB_boost_1,Woohoo!,Juhuu!
-SUB_boost_2,Hold on tight!,Festhalten!
-SUB_boost_3,Full speed ahead!,Volle Fahrt voraus!
-SUB_item_1,Let's see what I got!,"Mal sehen, was ich habe!"
-SUB_item_2,"Oh, nice one!","Oh, sehr schön!"
-SUB_item_3,This will be fun!,Das wird lustig!
+SUB_boost_2,Hang on!,Festhalten!
+SUB_boost_3,Zoooom!,Zoooom!
+SUB_item_1,"Ooh, shiny!","Ooh, glänzend!"
+SUB_item_2,Let's go!,Los geht's!
+SUB_item_3,Gotcha!,Erwischt!
 SUB_final_lap_1,Final lap!,Letzte Runde!
-SUB_final_lap_2,Last lap - give it all!,Letzte Runde - gib alles!
-SUB_final_lap_3,One more lap!,Noch eine Runde!
+SUB_final_lap_2,"Last one, go go go!","Die letzte, los los los!"
+SUB_final_lap_3,This is it!,Jetzt gilt's!

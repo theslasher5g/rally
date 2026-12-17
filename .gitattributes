@@ -7,3 +7,5 @@
 *.otf filter=lfs diff=lfs merge=lfs -text
 # Small generated SFX (tools/gen_sfx.py) are stored as plain blobs, not LFS
 assets/audio/sfx_*.ogg -filter -diff -merge -text
+# EN driver voice lines (ElevenLabs), plain blobs, not LFS
+assets/audio/voice_*.ogg -filter -diff -merge -text

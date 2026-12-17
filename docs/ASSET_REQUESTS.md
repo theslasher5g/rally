@@ -529,14 +529,14 @@ Audio is loaded by manifest name; until a file exists a generated placeholder to
 | final_lap | `/assets/audio/sfx_final_lap.ogg` | OGG Vorbis, 44.1 kHz | — | Final-lap fanfare sting, ~1 s, urgent. | P2 | delivered (synth) |
 | item_use | `/assets/audio/sfx_item_use.ogg` | OGG Vorbis, 44.1 kHz | — | Generic item use whoosh/launch, short. | P2 | delivered (synth) |
 | coin | `/assets/audio/sfx_coin.ogg` | OGG Vorbis, 44.1 kHz | — | Coin pickup ping, very short. | P2 | delivered (synth) |
-| voice_hit | `/assets/audio/voice_<driver>_hit_1.ogg` (1..3) | OGG Vorbis, 44.1 kHz | — | Per driver (default, bella, kodiak): comic yelp when hit. 3 variants. | P2 | requested |
-| voice_overtake | `/assets/audio/voice_<driver>_overtake_1.ogg` (1..3) | OGG Vorbis, 44.1 kHz | — | Triumphant shout after passing someone. | P2 | requested |
-| voice_overtaken | `/assets/audio/voice_<driver>_overtaken_1.ogg` (1..3) | OGG Vorbis, 44.1 kHz | — | Annoyed grunt when passed. | P3 | requested |
-| voice_win | `/assets/audio/voice_<driver>_win_1.ogg` (1..3) | OGG Vorbis, 44.1 kHz | — | Victory cheer (top 3 finish). | P2 | requested |
-| voice_lose | `/assets/audio/voice_<driver>_lose_1.ogg` (1..3) | OGG Vorbis, 44.1 kHz | — | Disappointed groan (finish below 3rd). | P3 | requested |
-| voice_boost | `/assets/audio/voice_<driver>_boost_1.ogg` (1..3) | OGG Vorbis, 44.1 kHz | — | Excited "Woohoo" on a boost. | P3 | requested |
-| voice_item | `/assets/audio/voice_<driver>_item_1.ogg` (1..3) | OGG Vorbis, 44.1 kHz | — | Short gleeful line on getting an item. | P3 | requested |
-| voice_final_lap | `/assets/audio/voice_<driver>_final_lap_1.ogg` (1..3) | OGG Vorbis, 44.1 kHz | — | "Last lap!" shout. | P3 | requested |
+| voice_hit | `/assets/audio/voice_<driver>_hit_1.ogg` (1..3) | OGG Vorbis, 44.1 kHz | — | Per driver (default, bella, kodiak): comic yelp when hit. 3 variants. | P2 | delivered (ElevenLabs, EN) |
+| voice_overtake | `/assets/audio/voice_<driver>_overtake_1.ogg` (1..3) | OGG Vorbis, 44.1 kHz | — | Triumphant shout after passing someone. | P2 | delivered (ElevenLabs, EN) |
+| voice_overtaken | `/assets/audio/voice_<driver>_overtaken_1.ogg` (1..3) | OGG Vorbis, 44.1 kHz | — | Annoyed grunt when passed. | P3 | delivered (ElevenLabs, EN) |
+| voice_win | `/assets/audio/voice_<driver>_win_1.ogg` (1..3) | OGG Vorbis, 44.1 kHz | — | Victory cheer (top 3 finish). | P2 | delivered (ElevenLabs, EN) |
+| voice_lose | `/assets/audio/voice_<driver>_lose_1.ogg` (1..3) | OGG Vorbis, 44.1 kHz | — | Disappointed groan (finish below 3rd). | P3 | delivered (ElevenLabs, EN) |
+| voice_boost | `/assets/audio/voice_<driver>_boost_1.ogg` (1..3) | OGG Vorbis, 44.1 kHz | — | Excited "Woohoo" on a boost. | P3 | delivered (ElevenLabs, EN) |
+| voice_item | `/assets/audio/voice_<driver>_item_1.ogg` (1..3) | OGG Vorbis, 44.1 kHz | — | Short gleeful line on getting an item. | P3 | delivered (ElevenLabs, EN) |
+| voice_final_lap | `/assets/audio/voice_<driver>_final_lap_1.ogg` (1..3) | OGG Vorbis, 44.1 kHz | — | "Last lap!" shout. | P3 | delivered (ElevenLabs, EN) |
 
 Notes: the existing engine, surface, drift, item, countdown, UI and `music_<track>_<base|drums|lead>` entries above are now wired up. All music stems of one track must have identical length and BPM (they start in sync and loop together).
 
