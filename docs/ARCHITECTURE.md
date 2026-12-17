@@ -67,3 +67,7 @@ Host-authoritative. Kart physics will run in a deterministic fixed-step function
 - `KartBuild`: body (`KartStats`) + tires + spoiler -> race stats. Drivers have no stats (cosmetic only).
 - `SaveManager` v2 adds `equipped`, new unlock categories; `migrate()` keeps v1 progress.
 - UI: `GarageMenu` (select menu -> Garage), `RewardPanel` after each race.
+
+## Driver gags and passives
+
+`DriverGags` (logic, local) maps gameplay events to `EventBus.driver_gag_requested`; `DriverGagFx` plays the model animation `gag_<id>`, flashes prop nodes, speech bubbles and the horn (`audio/horn_<set>_N.ogg`). `EventBus.kart_stuck` is a local cosmetic signal from `KartBody`. Passives: `KartBody.driver` + `driver_bonuses_on` (host's lobby switch `driver_bonuses` travels in the race config; each human's driver id travels in the roster) feed `DriverBonus.multiplier`. The winner's `DriverData.win_pose` plays on the podium.

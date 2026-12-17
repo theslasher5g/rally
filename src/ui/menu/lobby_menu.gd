@@ -84,13 +84,16 @@ func _build(root: Control) -> void:
 	_lobby_box.add_child(_track_spinner)
 	_mirror_spinner = OptionSpinner.new().setup([tr("MODE_MIRROR_OFF"), tr("MODE_MIRROR_ON")] as Array[String], 0)
 	_lobby_box.add_child(_mirror_spinner)
+	var bonus_spinner := OptionSpinner.new().setup([tr("LOBBY_DRIVER_BONUSES_OFF"), tr("LOBBY_DRIVER_BONUSES_ON")] as Array[String], 1 if GameSession.driver_bonuses else 0)
+	bonus_spinner.changed.connect(func(i: int) -> void: GameSession.driver_bonuses = i == 1)
+	_lobby_box.add_child(bonus_spinner)
 	_start_button = make_button("LOBBY_START", func() -> void:
 		var td: TrackData = _tracks[_track_spinner.index] if not _tracks.is_empty() else null
 		var unlocked := td == null or SaveManager.is_unlocked("tracks", String(td.id))
 		if not unlocked:
 			return
 		var mirror := _mirror_spinner.index == 1 and GameSession.is_mirror_unlocked()
-		NetSession.start_race(td.laps if td != null else 3, String(td.id) if td != null else "farm", mirror))
+		NetSession.start_race(td.laps if td != null else 3, String(td.id) if td != null else "farm", mirror, GameSession.driver_bonuses))
 	_lobby_box.add_child(_start_button)
 	_lobby_box.add_child(make_button("LOBBY_LEAVE", func() -> void: NetSession.close()))
 

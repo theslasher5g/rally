@@ -51,6 +51,8 @@ var spawn_transform := Transform3D.IDENTITY
 ## Optional driver passive (see DriverBonus); null/off = no effect.
 var driver: DriverData
 var driver_bonuses_on := false
+var _stuck_time := 0.0
+var _is_stuck := false
 var shield_time := 0.0   # >0: the next hit is absorbed
 var stun_time := 0.0     # >0: spinning out after a hit, no control
 var slip_time := 0.0     # >0: oil slick, almost no grip
@@ -167,6 +169,16 @@ func apply_hit(source_item_id: StringName, stun_seconds := 1.3) -> bool:
 
 
 ## Throttle after race rules (locked, stunned, wheelspin) are applied.
+## Cosmetic only: emits EventBus.kart_stuck when full throttle gets nowhere for a while.
+func _update_stuck(delta: float) -> void:
+	var blocked := grounded_wheels > 0 and effective_throttle() > 0.5 and absf(forward_speed) < 1.0 and stun_time <= 0.0
+	_stuck_time = _stuck_time + delta if blocked else 0.0
+	var now := _stuck_time > 2.5
+	if now != _is_stuck:
+		_is_stuck = now
+		EventBus.kart_stuck.emit(kart_id, now)
+
+
 func effective_throttle() -> float:
 	if input_locked or stun_time > 0.0 or stall_time > 0.0:
 		return 0.0
@@ -229,6 +241,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
+	_update_stuck(state.step)
 	var dt := state.step
 	var xform := state.transform
 	var up := xform.basis.y
