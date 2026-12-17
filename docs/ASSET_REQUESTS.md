@@ -69,21 +69,6 @@ Drivers are cosmetic (looks, gags, voice). Only a tiny optional passive (max +-3
 | kodiak | `/assets/characters/kodiak/char_kodiak.glb` | GLB, max 8k tris | — | Huge bearded lumberjack. Comic proportions (big head), seated pose in kart with hands on steering wheel + 3 poses: idle, win, lose (animations in GLB). | P2 | delivered |
 | kodiak | `/assets/characters/kodiak/char_kodiak_portrait.png` | PNG transparent | 512x512 | Portrait of kodiak, comic ink outline, expressive face. | P2 | delivered |
 | kodiak | `/assets/characters/kodiak/char_kodiak_icon.png` | PNG transparent | 128x128 | Round head icon of kodiak for HUD/minimap. | P2 | delivered |
-| zippy | `/assets/characters/zippy/char_zippy.glb` | GLB, max 8k tris | — | Tiny hyperactive racer in oversized helmet. Comic proportions (big head), seated pose in kart with hands on steering wheel + 3 poses: idle, win, lose (animations in GLB). | P2 | requested |
-| zippy | `/assets/characters/zippy/char_zippy_portrait.png` | PNG transparent | 512x512 | Portrait of zippy, comic ink outline, expressive face. | P2 | requested |
-| zippy | `/assets/characters/zippy/char_zippy_icon.png` | PNG transparent | 128x128 | Round head icon of zippy for HUD/minimap. | P2 | requested |
-| nova | `/assets/characters/nova/char_nova.glb` | GLB, max 8k tris | — | Neon-city courier in futuristic jacket. Comic proportions (big head), seated pose in kart with hands on steering wheel + 3 poses: idle, win, lose (animations in GLB). | P2 | requested |
-| nova | `/assets/characters/nova/char_nova_portrait.png` | PNG transparent | 512x512 | Portrait of nova, comic ink outline, expressive face. | P2 | requested |
-| nova | `/assets/characters/nova/char_nova_icon.png` | PNG transparent | 128x128 | Round head icon of nova for HUD/minimap. | P2 | requested |
-| professor_gear | `/assets/characters/professor_gear/char_professor_gear.glb` | GLB, max 8k tris | — | Eccentric inventor, wild hair. Comic proportions (big head), seated pose in kart with hands on steering wheel + 3 poses: idle, win, lose (animations in GLB). | P2 | requested |
-| professor_gear | `/assets/characters/professor_gear/char_professor_gear_portrait.png` | PNG transparent | 512x512 | Portrait of professor_gear, comic ink outline, expressive face. | P2 | requested |
-| professor_gear | `/assets/characters/professor_gear/char_professor_gear_icon.png` | PNG transparent | 128x128 | Round head icon of professor_gear for HUD/minimap. | P2 | requested |
-| chief_tiki | `/assets/characters/chief_tiki/char_chief_tiki.glb` | GLB, max 8k tris | — | Jungle ruins guide with feather headdress. Comic proportions (big head), seated pose in kart with hands on steering wheel + 3 poses: idle, win, lose (animations in GLB). | P2 | requested |
-| chief_tiki | `/assets/characters/chief_tiki/char_chief_tiki_portrait.png` | PNG transparent | 512x512 | Portrait of chief_tiki, comic ink outline, expressive face. | P2 | requested |
-| chief_tiki | `/assets/characters/chief_tiki/char_chief_tiki_icon.png` | PNG transparent | 128x128 | Round head icon of chief_tiki for HUD/minimap. | P2 | requested |
-| frosty | `/assets/characters/frosty/char_frosty.glb` | GLB, max 8k tris | — | Cheerful ice-fisher in parka. Comic proportions (big head), seated pose in kart with hands on steering wheel + 3 poses: idle, win, lose (animations in GLB). | P2 | requested |
-| frosty | `/assets/characters/frosty/char_frosty_portrait.png` | PNG transparent | 512x512 | Portrait of frosty, comic ink outline, expressive face. | P2 | requested |
-| frosty | `/assets/characters/frosty/char_frosty_icon.png` | PNG transparent | 128x128 | Round head icon of frosty for HUD/minimap. | P2 | requested |
 | bolt_9000 | `/assets/characters/bolt_9000/char_bolt_9000.glb` | GLB, max 8k tris | — | Bolt-9000: Clunky workshop robot built from scrap parts, slightly rusty, flashlight eyes. Gags (animation `gag_*` + nodes): `Bolt Eyes` with `Eyes_Arrow` (eyes turn into arrows on boost), `OilDrip` (drips oil when hit), `EarPipe_L`/`EarPipe_R` (smoke on water item). Comic proportions (big head), seated pose in kart + animations `idle`, `win`, `lose`, `gag_*`. | P1 | requested |
 | bolt_9000 | `/assets/characters/bolt_9000/char_bolt_9000_portrait.png` | PNG transparent | 512x512 | Portrait of bolt_9000, comic ink outline, expressive face. | P1 | requested |
 | bolt_9000 | `/assets/characters/bolt_9000/char_bolt_9000_icon.png` | PNG transparent | 128x128 | Round head icon of bolt_9000 for HUD/minimap. | P1 | requested |
@@ -430,6 +415,32 @@ Vehicles, items and characters are listed in their tables above. The tracks foll
 | quarry_floodlight | `/assets/tracks/quarry_floodlight/skybox_quarry_floodlight.png` | PNG equirectangular | 4096x2048 | Stylized comic sky: night sky with floodlight haze over the mine. | P2 | requested |
 | village_fog | `/assets/tracks/village_fog/skybox_village_fog.png` | PNG equirectangular | 4096x2048 | Stylized comic sky: flat milky fog sky, mountains barely visible. | P2 | requested |
 | volcano | `/assets/tracks/volcano/volcano_ground_secondary.png` | — | — | Volcano canon: black sand, cooled lava fields, asphalt; fog and ash clouds (code), rockfall at fixed spots. Textures above stay valid; ground_secondary should read as black sand. | P1 | requested |
+
+### Batch 5 additions (props catalogue, extra VFX/UI, cosmetics)
+
+Exact prop names per track are listed in `docs/` prompt batch 5 (project file `mudrush/chatgpt_asset_prompt_batch5_final.md`). Previously listed `prop_<track>_<name>.glb` rows stay valid. New entries:
+
+| ID | Path | Format | Size | Style / notes | Prio | Status |
+|---|---|---|---|---|---|---|
+| ui_xp_star | `/assets/ui/ui_xp_star.png` | PNG transparent | 256x256 | XP star icon. | P2 | requested |
+| ui_level_badge | `/assets/ui/ui_level_badge.png` | PNG transparent | 256x256 | Level badge with free field for the number. | P2 | requested |
+| ui_check | `/assets/ui/ui_check.png` | PNG transparent | 128x128 | Check mark. | P3 | requested |
+| ui_arrow_left | `/assets/ui/ui_arrow_left.png` | PNG transparent | 128x128 | Selection arrow left. | P3 | requested |
+| ui_arrow_right | `/assets/ui/ui_arrow_right.png` | PNG transparent | 128x128 | Selection arrow right. | P3 | requested |
+| ui_stat_bar | `/assets/ui/ui_stat_bar.png` | PNG transparent | 512x64 | Stat bar frame for the garage menu, inside free. | P3 | requested |
+| ui_rarity_glow | `/assets/ui/ui_rarity_glow.png` | PNG transparent | 256x256 | Neutral white soft frame glow, tinted in code. | P3 | requested |
+| ui_cup_trophy | `/assets/ui/ui_cup_trophy.png` | PNG transparent | 512x512 | Neutral gold trophy. | P3 | requested |
+| ui_cup_icons | `/assets/ui/ui_cup_icon_<mud|ice|sand|night>.png` | PNG transparent | 256x256 | Cup symbols. | P3 | requested |
+| font_title | `/assets/ui/fonts/font_title.ttf` | TTF | — | OFL comic display font with umlauts; plus `LICENSE_font_title.txt`. | P2 | requested |
+| font_body | `/assets/ui/fonts/font_body.ttf` | TTF | — | OFL rounded body font with umlauts (optional `font_body_bold.ttf`); plus `LICENSE_font_body.txt`. | P2 | requested |
+| extra_vfx | `/assets/vfx/vfx_<sand_puff|leaf_swirl|rain_streak|snowflake>_sheet.png` + `.json` | PNG sprite sheet | 2048x1024 or 2048x2048 | Optional ambience sheets. | P3 | requested |
+| extra_ono | `/assets/vfx/onomatopoeia/ono_<splosh|crunch|whack|zap>.png` | PNG transparent | 1024 wide | Optional lettering. | P3 | requested |
+| extra_decals | `/assets/decals/decal_<leaf_litter|snow_patch|skid_mark_wet>.png` | PNG transparent | 512x512 | Optional decals. | P3 | requested |
+| part_tires | `/assets/parts/part_tires_<default|offroad|slick|drift|spiked>.glb` | GLB, max 2k tris | — | Single wheel, origin at wheel centre, axis +X, dia ~0.5 m. | P3 | requested |
+| part_spoilers | `/assets/parts/part_spoiler_<default|wing|glider|turbo|rocket>.glb` | GLB, max 2k tris | — | Origin at rear mount, width ~1.2 m, neutral colours. | P3 | requested |
+| stickers | `/assets/parts/sticker_<checker|flame|star|skull>.png` | PNG transparent | 512x512 | Kart side stickers; optional lightning, mud_drop, number_1, wrench. | P3 | requested |
+| paint_jobs | `/assets/karts/<id>/kart_<id>_albedo_paint_<sunset|forest|ice>.png` | PNG | 2048x2048 | Alternative albedo, same UV as main texture. Optional. | P3 | requested |
+| win_poses | `/assets/characters/<id>/char_<id>.glb` | GLB animations | — | Extra animations `pose_fist`, `pose_dance`, `pose_flex` on all 8 drivers. | P3 | requested |
 
 ## M2: how assets are consumed (so the artist knows what shows up where)
 
