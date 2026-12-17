@@ -37,9 +37,8 @@ func show_podium(top_ids: Array[int], seconds := 6.0, drivers: Dictionary = {}) 
 		model.rotation.y = PI * 0.5 * (1.0 if i != 1 else 0.0)
 		add_child(model)
 		var driver: DriverData = drivers.get(top_ids[i])
-		var ap := model.find_child("AnimationPlayer", true, false) as AnimationPlayer
-		if driver != null and ap != null and i == 0 and ap.has_animation(driver.win_pose):
-			ap.play(driver.win_pose)
+		if driver != null:
+			_add_driver(driver, i, top_ids[i] == 0)
 	var light := DirectionalLight3D.new()
 	light.rotation_degrees = Vector3(-50, 30, 0)
 	add_child(light)
@@ -49,6 +48,29 @@ func show_podium(top_ids: Array[int], seconds := 6.0, drivers: Dictionary = {}) 
 	_cam.finished.connect(func() -> void:
 		finished.emit()
 		queue_free())
+
+
+## Places the driver character on its kart and loops the place-dependent animation:
+## winner = equipped pose (local player) or the driver's win_pose, 2nd = idle, 3rd = lose.
+func _add_driver(driver: DriverData, place: int, is_local_player: bool) -> void:
+	var model := AssetLoader.instantiate_model(AssetLoader.character_model_path(driver.char_id), Vector3(0.6, 1.2, 0.6))
+	model.position = Vector3(STAND_X[place], STAND_HEIGHTS[place] + 0.35, 0.1)
+	add_child(model)
+	var ap := model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if ap == null:
+		return
+	var anim_name := &"idle"
+	if place == 0:
+		anim_name = driver.win_pose
+		var pose_id := SaveManager.equipped("pose") if is_local_player else ""
+		if pose_id != "" and ap.has_animation(pose_id):   # pose_fist | pose_dance | pose_flex
+			anim_name = StringName(pose_id)
+	elif place == 2:
+		anim_name = &"lose"
+	if not ap.has_animation(anim_name):
+		return
+	ap.get_animation(anim_name).loop_mode = Animation.LOOP_LINEAR
+	ap.play(anim_name)
 
 
 func skip() -> void:

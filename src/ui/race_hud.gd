@@ -34,6 +34,7 @@ func _ready() -> void:
 	var root := Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.theme = ComicTheme.build()   # comic title/body fonts from /assets/ui/fonts
 	add_child(root)
 
 	# Position (top left).
@@ -54,7 +55,13 @@ func _ready() -> void:
 	sb.border_color = Color.WHITE
 	sb.set_border_width_all(5)
 	sb.set_corner_radius_all(22)
-	_item_panel.add_theme_stylebox_override(&"panel", sb)
+	var slot_path := AssetLoader.ui_path("item_slot")
+	if AssetLoader.has_asset(slot_path):
+		var tb := StyleBoxTexture.new()
+		tb.texture = load(slot_path)
+		_item_panel.add_theme_stylebox_override(&"panel", tb)
+	else:
+		_item_panel.add_theme_stylebox_override(&"panel", sb)
 	root.add_child(_item_panel)
 	_item_icon = TextureRect.new()
 	_item_icon.position = Vector2(15, 10)
@@ -94,6 +101,15 @@ func _ready() -> void:
 	_drift_label = _make_label(root, 26, Vector2(canvas_size.x * 0.5 + 260, canvas_size.y - 102))
 	_drift_label.text = tr("HUD_NITRO")
 
+	var bubble_path := AssetLoader.ui_path("speed_bubble")
+	if AssetLoader.has_asset(bubble_path):
+		var bubble := TextureRect.new()
+		bubble.texture = load(bubble_path)
+		bubble.position = Vector2(canvas_size.x - 360, canvas_size.y - 200)
+		bubble.size = Vector2(240, 240)
+		bubble.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		root.add_child(bubble)
 	_speed_label = _make_label(root, 56, Vector2(canvas_size.x - 300, canvas_size.y - 120))
 	_center_label = _make_label(root, 150, Vector2(0, canvas_size.y * 0.31))
 	_center_label.size = Vector2(canvas_size.x, 200)

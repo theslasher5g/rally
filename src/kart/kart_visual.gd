@@ -12,6 +12,8 @@ const GROUND_OFFSET := KartBody.MOUNT_Y - RIDE_HEIGHT - KartBody.WHEEL_RADIUS
 
 @export var kart: KartBody
 @export var model_id: String = "default"
+## Equipped garage parts (slot -> part id); applied after the model is built.
+var cosmetics: Dictionary = {}
 
 var _model: Node3D
 var _wheels: Array[Node3D] = []
@@ -62,6 +64,8 @@ func _build_model() -> void:
 		_materials.append(am)
 		CelMaterial.apply_to_meshes(_antenna, am)
 	_apply_materials(has_real)
+	if not cosmetics.is_empty():
+		KartCosmetics.apply(_model, cosmetics, _body_material if has_real else null)
 	var fx := KartFx.new()
 	fx.name = "KartFx"
 	fx.kart = kart
@@ -71,6 +75,7 @@ func _build_model() -> void:
 
 var _holder: Node3D
 var _materials: Array[ShaderMaterial] = []
+var _body_material: ShaderMaterial
 
 
 ## Cel + outline materials. The final GLB gets its Albedo/Normal/ORM maps; placeholders are solid red.
@@ -87,6 +92,7 @@ func _apply_materials(has_real: bool) -> void:
 	else:
 		mat = CelMaterial.make_solid(Color(0.9, 0.25, 0.12))
 		mat.set_shader_parameter("dirt_mask", PlaceholderTextures.noise_mask())
+	_body_material = mat
 	_materials.append(mat)
 	CelMaterial.apply_to_meshes(_model, mat)
 	for w in _wheels:

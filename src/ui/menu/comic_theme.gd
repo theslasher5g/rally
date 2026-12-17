@@ -45,6 +45,10 @@ static func _textured(element: String, fallback: StyleBoxFlat) -> StyleBox:
 static func build() -> Theme:
 	var t := Theme.new()
 	t.default_font_size = 30
+	var body_font := _font("body")
+	if body_font != null:
+		t.default_font = body_font
+	var title_font := _font("title")
 
 	# Buttons (also used by the option spinners through the "OptionRow" variation).
 	t.set_stylebox("normal", "Button", _textured("button", make_box(MUD_LIGHT)))
@@ -70,6 +74,8 @@ static func build() -> Theme:
 	t.add_type(title)
 	t.set_type_variation(title, "Label")
 	t.set_font_size("font_size", title, 64)
+	if title_font != null:
+		t.set_font("font", title, title_font)
 	t.set_color("font_color", title, YELLOW)
 	t.set_constant("outline_size", title, 16)
 
@@ -89,8 +95,9 @@ static func build() -> Theme:
 	t.set_stylebox("grabber_area_highlight", "HSlider", make_box(YELLOW.lightened(0.2), INK, 3, 8, 0))
 	t.set_constant("center_grabber", "HSlider", 0)
 	t.set_constant("grabber_offset", "HSlider", 0)
-	t.set_icon("grabber", "HSlider", _knob_icon(false))
-	t.set_icon("grabber_highlight", "HSlider", _knob_icon(true))
+	var knob := _ui_icon("slider_knob")
+	t.set_icon("grabber", "HSlider", knob if knob != null else _knob_icon(false))
+	t.set_icon("grabber_highlight", "HSlider", knob if knob != null else _knob_icon(true))
 	t.set_stylebox("focus", "HSlider", StyleBoxEmpty.new())
 
 	# Progress bars (stat bars)
@@ -100,6 +107,20 @@ static func build() -> Theme:
 	# Scroll containers keep controller focus visible
 	t.set_stylebox("focus", "ScrollContainer", StyleBoxEmpty.new())
 	return t
+
+
+## Comic font from the manifest (title | body | body_bold), null when missing.
+static func _font(font_name: String) -> Font:
+	var path := AssetLoader.font_path(font_name)
+	if not AssetLoader.has_asset(path):
+		return null
+	return load(path) as Font
+
+
+## Manifest UI texture (ui_<element>.png) or null.
+static func _ui_icon(element: String) -> Texture2D:
+	var path := AssetLoader.ui_path(element)
+	return load(path) as Texture2D if AssetLoader.has_asset(path) else null
 
 
 static func _knob_icon(active: bool) -> Texture2D:
