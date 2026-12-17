@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="DriverData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/driver_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"driver_bella"
+display_key = "DRIVER_BELLA"
+char_id = "bella"
+speed_bonus = 0.05
+accel_bonus = -0.03
+handling_bonus = 0.02
+unlock_cost = 400

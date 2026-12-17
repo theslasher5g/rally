@@ -4,7 +4,7 @@ config_version=5
 [application]
 config/name="MUD RUSH"
 config/description="Comic-style rally kart party racer."
-run/main_scene="res://scenes/boot.tscn"
+run/main_scene="res://scenes/menu/main_menu.tscn"
 config/features=PackedStringArray("4.4", "Forward Plus")
 
 [autoload]

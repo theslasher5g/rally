@@ -1,0 +1,122 @@
+class_name PreviewStage
+extends SubViewportContainer
+## Small turntable 3D preview used by the selection screen. Shows one model at a time
+## (kart or driver). Missing models fall back to AssetLoader placeholders.
+
+const KART_PLACEHOLDER := Vector3(1.2, 0.6, 2.0)
+const DRIVER_PLACEHOLDER := Vector3(0.6, 1.2, 0.6)
+
+var _viewport: SubViewport
+var _pivot: Node3D
+var _current: Node3D
+var _cache: Dictionary = {}
+var spin_speed := 0.6
+
+
+func _ready() -> void:
+	stretch = true
+	_viewport = SubViewport.new()
+	_viewport.transparent_bg = true
+	_viewport.own_world_3d = true
+	_viewport.msaa_3d = Viewport.MSAA_4X
+	_viewport.size = Vector2i(900, 800)
+	add_child(_viewport)
+
+	var cam := Camera3D.new()
+	cam.fov = 38.0
+	cam.position = Vector3(0.0, 1.8, 6.6)
+	_viewport.add_child(cam)
+	cam.look_at_from_position(cam.position, Vector3(0.0, 0.7, 0.0))
+
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-45.0, 35.0, 0.0)
+	sun.light_energy = 1.4
+	_viewport.add_child(sun)
+
+	var env := Environment.new()
+	env.background_mode = Environment.BG_CLEAR_COLOR
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.9, 0.85, 0.75)
+	env.ambient_light_energy = 0.7
+	var we := WorldEnvironment.new()
+	we.environment = env
+	_viewport.add_child(we)
+
+	# Mud puddle disc under the model.
+	var disc := MeshInstance3D.new()
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = 1.8
+	cyl.bottom_radius = 1.8
+	cyl.height = 0.08
+	disc.mesh = cyl
+	var disc_mat := StandardMaterial3D.new()
+	disc_mat.albedo_color = ComicTheme.MUD
+	disc_mat.roughness = 1.0
+	disc.material_override = disc_mat
+	disc.position.y = -0.04
+	_viewport.add_child(disc)
+
+	_pivot = Node3D.new()
+	_viewport.add_child(_pivot)
+
+
+func _process(delta: float) -> void:
+	if _pivot:
+		_pivot.rotate_y(spin_speed * delta)
+
+
+func show_kart(model_id: String) -> void:
+	var path := AssetLoader.kart_model_path(model_id)
+	_show(path, KART_PLACEHOLDER, 3.4)
+
+
+func show_driver(char_id: String) -> void:
+	var path := AssetLoader.character_model_path(char_id)
+	_show(path, DRIVER_PLACEHOLDER, 2.4)
+
+
+func current_model() -> Node3D:
+	return _current
+
+
+func _show(path: String, placeholder: Vector3, target_size: float) -> void:
+	if _current:
+		_current.visible = false
+	if not _cache.has(path):
+		var model := AssetLoader.instantiate_model(path, placeholder)
+		_pivot.add_child(model)
+		_fit(model, target_size)
+		_cache[path] = model
+	_current = _cache[path]
+	_current.visible = true
+	_pivot.rotation = Vector3.ZERO
+	# Pop-in
+	_current.scale = Vector3.ONE * 0.85
+	var tw := create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(_current, "scale", Vector3.ONE, 0.25)
+
+
+## Scales the model so its largest dimension equals `target_size` and centers it on the origin (feet on y=0).
+func _fit(model: Node3D, target_size: float) -> void:
+	var box := _merged_aabb(model)
+	if box.size == Vector3.ZERO:
+		return
+	var s := target_size / maxf(box.size.x, maxf(box.size.y, box.size.z))
+	model.scale = Vector3.ONE * s
+	var center := box.get_center()
+	model.position = Vector3(-center.x * s, -box.position.y * s, -center.z * s)
+
+
+static func _merged_aabb(root: Node3D) -> AABB:
+	var result := AABB()
+	var first := true
+	for node in root.find_children("*", "MeshInstance3D", true, false):
+		var mi := node as MeshInstance3D
+		var local := root.global_transform.affine_inverse() * mi.global_transform
+		var b := local * mi.get_aabb()
+		if first:
+			result = b
+			first = false
+		else:
+			result = result.merge(b)
+	return result

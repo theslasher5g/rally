@@ -1,0 +1,52 @@
+extends MenuScreen
+## Comic main menu: logo, Play, Options, Quit. Fully controller navigable.
+
+var _play_button: Button
+
+
+func _build(root: Control) -> void:
+	var box := VBoxContainer.new()
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_theme_constant_override("separation", 22)
+	root.add_child(box)
+
+	var logo := TextureRect.new()
+	logo.texture = AssetLoader.load_texture(AssetLoader.ui_path("logo"), Vector2i(1024, 512), ComicTheme.MUD)
+	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	logo.custom_minimum_size = Vector2(0, 380)
+	box.add_child(logo)
+	_wobble(logo)
+
+	var buttons := VBoxContainer.new()
+	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	buttons.add_theme_constant_override("separation", 16)
+	buttons.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	box.add_child(buttons)
+
+	_play_button = make_button("MENU_PLAY", func() -> void: go(SELECT_MENU))
+	buttons.add_child(_play_button)
+	buttons.add_child(make_button("MENU_OPTIONS", func() -> void: go(OPTIONS_MENU)))
+	buttons.add_child(make_button("MENU_QUIT", func() -> void: get_tree().quit()))
+
+	var version := make_label("MENU_VERSION", "HintLabel")
+	var ver: String = str(ProjectSettings.get_setting("application/config/version", ""))
+	version.text = "%s %s" % [tr("MENU_VERSION"), ver if ver != "" else "dev"]
+	version.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(version)
+
+
+func _first_focus() -> Control:
+	return _play_button
+
+
+func _on_back() -> void:
+	# Main menu has nowhere to go back to.
+	pass
+
+
+func _wobble(node: Control) -> void:
+	node.pivot_offset = Vector2(node.size.x / 2.0, 190)
+	var tw := create_tween().set_loops().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_property(node, "rotation_degrees", 1.2, 1.6)
+	tw.tween_property(node, "rotation_degrees", -1.2, 1.6)

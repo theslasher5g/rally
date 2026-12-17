@@ -27,3 +27,66 @@ TRACK_VOLCANO,Volcano Rally,Vulkan-Rally
 TWIST_FARM,Weather changes every lap; rain makes the track muddier.,Das Wetter wechselt jede Runde; Regen macht die Strecke schlammiger.
 TWIST_VOLCANO,"Rising lava, falling rocks, a shortcut closes in lap 3.","Lava steigt, Steine fallen, ab Runde 3 ist eine Abkürzung gesperrt."
 CUP_MUD,Mud Cup,Matsch-Cup
+DRIVER_BELLA,Bella,Bella
+DRIVER_KODIAK,Kodiak,Kodiak
+MENU_BACK,Back,Zurück
+MENU_VERSION,Version,Version
+OPT_HINT,"LB/RB: switch tab  ·  B: back","LB/RB: Tab wechseln  ·  B: Zurück"
+OPT_TAB_GRAPHICS,Graphics,Grafik
+OPT_TAB_AUDIO,Audio,Audio
+OPT_TAB_GAMEPLAY,Gameplay,Spielen
+OPT_TAB_CONTROLS,Controls,Steuerung
+OPT_ON,On,An
+OPT_OFF,Off,Aus
+OPT_PRESET,Graphics preset,Grafik-Preset
+OPT_PRESET_LOW,Low,Niedrig
+OPT_PRESET_MEDIUM,Medium,Mittel
+OPT_PRESET_HIGH,High,Hoch
+OPT_PRESET_ULTRA,Ultra,Ultra
+OPT_FULLSCREEN,Fullscreen,Vollbild
+OPT_RESOLUTION,Resolution,Auflösung
+OPT_VSYNC,VSync,VSync
+OPT_FOV,Field of view,Sichtfeld
+OPT_VOL_MASTER,Master volume,Gesamtlautstärke
+OPT_VOL_MUSIC,Music,Musik
+OPT_VOL_SFX,Effects,Effekte
+OPT_VOL_ENGINE,Engine,Motor
+OPT_VOL_UI,Menu sounds,Menü-Sounds
+OPT_VOL_VOICE,Voices,Stimmen
+OPT_LANGUAGE,Language,Sprache
+OPT_SHAKE,Camera shake,Kamera-Wackeln
+OPT_SPEEDLINES,Speed lines,Speedlines
+OPT_VIBRATION,Controller vibration,Controller-Vibration
+OPT_RUBBERBAND,Rubber banding,Aufholhilfe
+OPT_SUBTITLES,Subtitles,Untertitel
+OPT_COLORBLIND,Colorblind mode,Farbenblind-Modus
+OPT_CB_OFF,Off,Aus
+OPT_CB_PROTANOPIA,Protanopia,Rot-Schwäche
+OPT_CB_DEUTERANOPIA,Deuteranopia,Grün-Schwäche
+OPT_CB_TRITANOPIA,Tritanopia,Blau-Schwäche
+OPT_PRESS_INPUT,Press input...,Eingabe drücken...
+OPT_RESET_BINDINGS,Reset to defaults,Zurücksetzen
+ACTION_ACCELERATE,Accelerate,Gas geben
+ACTION_BRAKE,Brake / reverse,Bremsen / Rückwärts
+ACTION_STEER_LEFT,Steer left,Links lenken
+ACTION_STEER_RIGHT,Steer right,Rechts lenken
+ACTION_DRIFT,Drift,Driften
+ACTION_HANDBRAKE,Handbrake,Handbremse
+ACTION_USE_ITEM,Use item,Item benutzen
+ACTION_TRICK,Trick,Trick
+ACTION_LOOK_BACK,Look back,Nach hinten schauen
+SELECT_TITLE,Choose your ride,Wähle dein Gefährt
+SELECT_DRIVER,Driver,Fahrer
+SELECT_KART,Kart,Kart
+SELECT_START,Let's race!,Los geht's!
+SELECT_BUY,Unlock,Freischalten
+SELECT_NEED_COINS,Need %d coins,Du brauchst %d Münzen
+SELECT_LOCKED,Locked,Gesperrt
+SELECT_LOCKED_HINT,Unlock this choice with coins to race.,Schalte diese Wahl mit Münzen frei.
+SELECT_COINS,Coins,Münzen
+SELECT_NO_DATA,No drivers or karts found.,Keine Fahrer oder Karts gefunden.
+STAT_SPEED,Speed,Tempo
+STAT_ACCEL,Acceleration,Beschleunigung
+STAT_HANDLING,Handling,Lenkung
+STAT_GRIP,Grip,Grip
+STAT_DRIFT,Drift boost,Drift-Boost

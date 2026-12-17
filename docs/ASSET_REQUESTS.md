@@ -173,6 +173,9 @@ Living list of every asset the game needs. Hand this file 1:1 to the asset artis
 | lap_banner | `/assets/ui/ui_lap_banner.png` | PNG transparent | 512x128 | Lap counter banner. | P1 | requested |
 | coin | `/assets/ui/ui_coin.png` | PNG transparent | 128x128 | Coin icon. | P2 | requested |
 | speed_bubble | `/assets/ui/ui_speed_bubble.png` | PNG transparent | 512x512 | Speech-bubble for popups. | P2 | requested |
+| lock_icon | `/assets/ui/ui_lock.png` | PNG transparent | 128x128 | Padlock icon for locked drivers/karts in the selection menu (used by the menu M-UI, optional). | P2 | requested |
+| menu_bg | `/assets/ui/ui_menu_bg.png` | PNG | 1920x1080 | Optional comic menu backdrop (sunburst + halftone). Until delivered the menus draw this procedurally. | P3 | requested |
+| slider_knob | `/assets/ui/ui_slider_knob.png` | PNG transparent | 64x64 | Slider grabber for the options menu (procedural circle until delivered). | P3 | requested |
 
 ### UI font
 
