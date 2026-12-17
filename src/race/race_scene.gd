@@ -12,7 +12,7 @@ const PLAYER_SLOT := 5
 const HUMAN_SLOTS := [5, 4, 6, 3]
 const SHOT_TIMES := [1.5, 14.0, 30.0]    # seconds of race time (first one during the countdown)
 
-var track: GrayboxTrack
+var track: Node3D                 # GrayboxTrack or FarmTrack (both expose `centerline`)
 var race: RaceManager
 var player: KartBody
 var cam: ChaseCamera
@@ -27,6 +27,10 @@ var _difficulty := BotDriver.Difficulty.NORMAL
 var _laps := 3
 var _players := 1
 var _reset_held: Dictionary = {}
+var _track_id := "farm"
+var _env: Environment
+var _sun: DirectionalLight3D
+var weather: WeatherTwist
 var _shots_taken := 0
 var _frame := 0
 var _end_timer := -1.0
@@ -36,17 +40,23 @@ var _stats := {"respawns": 0, "items_used": 0, "hits": 0, "nitro_charges": 0, "s
 func _ready() -> void:
 	_parse_args()
 	_build_environment()
-	track = GrayboxTrack.new()
-	track.name = "GrayboxTrack"
+	var half_width := GrayboxTrack.ROAD_HALF_WIDTH
+	if _track_id == "graybox":
+		track = GrayboxTrack.new()
+		track.name = "GrayboxTrack"
+	else:
+		track = FarmTrack.new()
+		track.name = "FarmTrack"
+		half_width = FarmTrack.HALF_WIDTH
 	add_child(track)
 
-	var path := TrackPath.new(track.centerline, GrayboxTrack.ROAD_HALF_WIDTH)
+	var path := TrackPath.new(track.centerline, half_width)
 	race = RaceManager.new()
 	race.name = "RaceManager"
 	add_child(race)
 	race.setup(path, _laps)
 
-	var stats: KartStats = load("res://data/karts/kart_default.tres")
+	var stats: KartStats = KartBuild.from_save(SaveManager.data)
 	var viewed: Dictionary = {}
 	var devices := LocalInput.assign_devices(_players, Input.get_connected_joypads())
 	for slot in KART_COUNT:
@@ -74,6 +84,8 @@ func _ready() -> void:
 			player = kart
 
 	race.populate_pickups()
+	if track is FarmTrack:
+		_add_weather_twist()
 
 	for i in _players:
 		if viewed.has(i):
@@ -105,6 +117,11 @@ func _ready() -> void:
 		hud.kart = player
 		add_child(hud)
 
+	var audio := RaceAudio.new()
+	audio.name = "RaceAudio"
+	audio.laps = _laps
+	add_child(audio)
+
 	EventBus.race_finished.connect(_on_race_finished)
 	EventBus.kart_respawned.connect(func(_id): _stats["respawns"] += 1)
 	EventBus.item_used.connect(func(_id, _item): _stats["items_used"] += 1)
@@ -112,6 +129,19 @@ func _ready() -> void:
 	EventBus.nitro_charged.connect(func(_id, _f, _l): _stats["nitro_charges"] += 1)
 	EventBus.start_boost_result.connect(func(_id, kind): _stats["start_boosts"] += 1 if kind == &"perfect" else 0)
 	race.start_countdown()
+
+
+## Weather twist of the farm: changes every lap, rain makes the ground muddier.
+func _add_weather_twist() -> void:
+	weather = WeatherTwist.new()
+	weather.name = "WeatherTwist"
+	add_child(weather)
+	weather.setup(race, _laps, _env, _sun, player)
+	var farm := track as FarmTrack
+	for m in farm.materials:
+		weather.register_wet_material(m)
+	for p in farm.puddles:
+		weather.register_puddle(p["body"], p["mesh"])
 
 
 func _parse_args() -> void:
@@ -124,6 +154,8 @@ func _parse_args() -> void:
 			_quit_on_finish = true
 		elif a.begins_with("--players="):
 			_players = clampi(int(a.get_slice("=", 1)), 1, SplitScreen.MAX_PLAYERS)
+		elif a.begins_with("--track="):
+			_track_id = a.get_slice("=", 1)
 		elif a.begins_with("--laps="):
 			_laps = maxi(1, int(a.get_slice("=", 1)))
 		elif a.begins_with("--timescale="):
@@ -180,7 +212,9 @@ func _poll_split_resets() -> void:
 				race.respawn(r)
 
 
-func _on_race_finished(_kart_id: int, _place: int) -> void:
+func _on_race_finished(kart_id: int, place: int) -> void:
+	if player != null and kart_id == player.kart_id and not _autorace:
+		_award_player(place)
 	if _quit_on_finish and race.state != RaceManager.State.COUNTDOWN and _end_timer < 0.0:
 		# Wait until everybody is done (or the grace timer closes the race).
 		var all := true
@@ -191,6 +225,16 @@ func _on_race_finished(_kart_id: int, _place: int) -> void:
 			_end_timer = 0.5
 		else:
 			get_tree().create_timer(0.5).timeout.connect(_check_finish_later)
+
+
+## Pays out coins and XP for the human player and shows the reward overlay.
+func _award_player(place: int) -> void:
+	var reward := Progression.race_reward(place, race.racers.size(), player.coins)
+	var summary := Progression.apply_reward(SaveManager.data, reward, place, UnlockCatalog.entries())
+	summary["total_xp"] = int(SaveManager.data["xp"])
+	SaveManager.save_game()
+	get_tree().create_timer(2.5).timeout.connect(func() -> void:
+		add_child(RewardPanel.new(summary)))
 
 
 func _check_finish_later() -> void:
@@ -245,6 +289,7 @@ func _build_environment() -> void:
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 120.0
 	add_child(sun)
+	_sun = sun
 	var env := Environment.new()
 	env.background_mode = Environment.BG_SKY
 	var sky := Sky.new()
@@ -253,7 +298,13 @@ func _build_environment() -> void:
 	sky_mat.sky_horizon_color = Color(0.75, 0.88, 1.0)
 	sky.sky_material = sky_mat
 	env.sky = sky
+	var sky_path := AssetLoader.skybox_path("farm")
+	if _track_id != "graybox" and ResourceLoader.exists(sky_path):
+		var pano := PanoramaSkyMaterial.new()
+		pano.panorama = load(sky_path)
+		sky.sky_material = pano
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	var we := WorldEnvironment.new()
 	we.environment = env
+	_env = env
 	add_child(we)

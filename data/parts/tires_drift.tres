@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PartData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/part_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"tires_drift"
+display_key = "PART_TIRES_DRIFT"
+slot = "tires"
+speed_mod = -0.1
+handling_mod = 0.05
+grip_mod = -0.1
+drift_mod = 0.15
+unlock_level = 4

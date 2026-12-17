@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SurfaceType" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/surface_type.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"dust"
+display_key = "SURFACE_DUST"
+grip = 0.8
+speed_multiplier = 0.9
+acceleration_multiplier = 0.9
+drag = 0.5
+drift_factor = 1.15
+dirt_color = Color(0.8, 0.7, 0.5, 1)
+dirt_rate = 0.6
+rumble_strength = 0.4
+tire_track_decal = &"tire_track_sand"

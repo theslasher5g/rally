@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="TrackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/track_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"nordic"
+display_key = "TRACK_NORDIC"
+track_asset_id = "nordic"
+twist_key = "TWIST_NORDIC"
+music_track = "nordic"
+region = "Scandinavia"
+surfaces = PackedStringArray("packed_snow", "ice")
+twist_id = &"aurora_moose_drifts"
+time_of_day = &"dusk"
+variant_of = &""

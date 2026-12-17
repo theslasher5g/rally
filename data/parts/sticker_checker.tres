@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="PartData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/part_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"sticker_checker"
+display_key = "PART_STICKER_CHECKER"
+slot = "sticker"
+unlock_level = 2

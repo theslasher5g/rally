@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="TrackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/track_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"jungle"
+display_key = "TRACK_JUNGLE"
+track_asset_id = "jungle"
+twist_key = "TWIST_JUNGLE"
+music_track = "jungle"
+region = "Southeast Asia"
+surfaces = PackedStringArray("clay", "wood", "water")
+twist_id = &"flash_flood"
+time_of_day = &"day"
+variant_of = &""

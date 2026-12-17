@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="KartStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/kart_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"kart_truck"
+display_key = "KART_TRUCK"
+top_speed = 36.0
+acceleration = 14.0
+mass = 2.0
+handling = 0.7
+grip = 1.15
+drift_boost = 0.7
+unlock_cost = 600
+model_id = "truck"
+vehicle_class = &"truck"
+wheel_count = 4
+lean_max_deg = 0.0
+ground_clearance = 0.9
+off_road_resistance = 0.75
+knockback_multiplier = 0.5

@@ -85,6 +85,7 @@ func _ready() -> void:
 	_stiffness = KartPhysics.stiffness_for_sag(mass, WHEEL_COUNT, SAG)
 	_damping = KartPhysics.damping_for_ratio(_stiffness, mass, WHEEL_COUNT, DAMPING_RATIO)
 	spawn_transform = global_transform
+	add_to_group(&"karts")
 
 
 func reset_to_spawn() -> void:

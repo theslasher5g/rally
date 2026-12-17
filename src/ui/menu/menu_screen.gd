@@ -7,6 +7,7 @@ extends Control
 const MAIN_MENU := "res://scenes/menu/main_menu.tscn"
 const OPTIONS_MENU := "res://scenes/menu/options_menu.tscn"
 const SELECT_MENU := "res://scenes/menu/select_menu.tscn"
+const GARAGE_MENU := "res://scenes/menu/garage_menu.tscn"
 ## Scene opened by "Start race". The M3 race flow replaces this single constant.
 const RACE_SCENE := "res://scenes/race_test.tscn"
 
@@ -86,9 +87,7 @@ func make_label(text_key: String, variation := "") -> Label:
 
 
 func play_ui_sound(sfx_name: String) -> void:
-	var stream := AssetLoader.load_audio(AssetLoader.sfx_path(sfx_name))
-	if stream:
-		AudioManager.play_oneshot(stream, "UI")
+	AudioManager.play_sfx(StringName(sfx_name), "UI")
 
 
 func _grab_initial_focus() -> void:

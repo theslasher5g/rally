@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"rock_cannon"
+display_key = "ITEM_ROCK_CANNON"
+asset_id = "rock_cannon"
+uses = 1
+category = &"attack"
+rarity = 2
+team_only = false
+position_weights = PackedFloat32Array(2.6667, 4.0, 3.2, 4.0, 5.0, 6.0, 6.8, 7.6)

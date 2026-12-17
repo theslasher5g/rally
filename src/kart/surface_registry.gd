@@ -6,6 +6,9 @@ const SURFACE_DIR := "res://data/surfaces"
 const DEFAULT_ID := &"asphalt"
 
 static var _cache: Dictionary = {}
+## Global ground wetness 0..1 set by a weather twist. Wet ground turns towards mud.
+static var _wetness := 0.0
+static var _wet_cache: Dictionary = {}
 
 
 static func get_surface(id: StringName) -> SurfaceType:
@@ -20,14 +23,39 @@ static func all_ids() -> Array:
 	return _cache.keys()
 
 
+## Sets the global wetness (quantized to 5 % steps so the blended surfaces can be cached).
+static func set_wetness(value: float) -> void:
+	var q := roundf(clampf(value, 0.0, 1.0) * 20.0) / 20.0
+	if q != _wetness:
+		_wetness = q
+		_wet_cache.clear()
+
+
+static func wetness() -> float:
+	return _wetness
+
+
+## Surface with the current wetness applied (the dry surface itself when it is dry).
+static func get_wet_surface(id: StringName) -> SurfaceType:
+	var dry := get_surface(id)
+	if _wetness <= 0.0:
+		return dry
+	if _wet_cache.has(id):
+		return _wet_cache[id]
+	var w := Weather.mud_weight(dry.id, _wetness)
+	var wet := dry if w <= 0.0 else Weather.blend_surface(dry, get_surface(&"mud"), w)
+	_wet_cache[id] = wet
+	return wet
+
+
 ## Reads the surface of a collider (metadata "surface_id" on the body or its parent).
 static func from_collider(collider: Object) -> SurfaceType:
 	var node := collider as Node
 	while node != null:
 		if node.has_meta(&"surface_id"):
-			return get_surface(node.get_meta(&"surface_id"))
+			return get_wet_surface(node.get_meta(&"surface_id"))
 		node = node.get_parent()
-	return get_surface(DEFAULT_ID)
+	return get_wet_surface(DEFAULT_ID)
 
 
 static func _ensure_loaded() -> void:

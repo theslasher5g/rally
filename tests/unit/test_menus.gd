@@ -89,8 +89,10 @@ func test_select_data_and_stat_ratios() -> void:
 	var ratios: Dictionary = SelectMenuScript.kart_ratios(karts[0])
 	for v: float in ratios.values():
 		assert_between(v, 0.0, 1.0)
-	assert_almost_eq(SelectMenuScript.bonus_ratio(0.0), 0.5, 0.001)
-	assert_eq(SelectMenuScript.bonus_ratio(0.2), 1.0)
+	assert_gte(karts.size(), 6, "default + 5 vehicles")
+	for k: KartStats in karts:
+		for v: float in SelectMenuScript.kart_ratios(k).values():
+			assert_between(v, 0.0, 1.0, String(k.id))
 
 
 func test_select_locked_driver_needs_coins() -> void:

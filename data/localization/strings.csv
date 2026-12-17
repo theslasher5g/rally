@@ -10,28 +10,98 @@ SURFACE_SAND,Sand,Sand
 SURFACE_ICE,Ice,Eis
 SURFACE_SNOW,Snow,Schnee
 SURFACE_WATER,Water,Wasser
+SURFACE_GRAVEL,Gravel,Schotter
 KART_DEFAULT,Mud Runner,Matsch-Flitzer
 DRIVER_DEFAULT,Rusty,Rusty
 ITEM_MUD_BOMB,Mud Bomb,Schlammbombe
 ITEM_NITRO,Turbo Nitro,Turbo-Nitro
 ITEM_OIL_SLICK,Oil Slick,Ölfleck
-ITEM_HOMING_ROCKET,Homing Rocket,Ziel-Rakete
-ITEM_LEADER_HUNTER,Leader Hunter,Erster-Platz-Jäger
-ITEM_SHIELD,Shield Bubble,Schild-Blase
+ITEM_HOMING_ROCKET,Signal Rocket,Ziel-Rakete
+ITEM_LEADER_HUNTER,Leader Hunter Flare,Erster-Platz-Jäger
+ITEM_SHIELD,Shield,Schutzschild
 ITEM_MAGNET,Magnet,Magnet
-ITEM_MINI_TORNADO,Mini Tornado,Mini-Tornado
 ITEM_TOW_ROPE,Tow Rope,Abschleppseil
 ITEM_WATER_CANNON,Water Cannon,Wasserkanone
 TRACK_FARM,Muddy Farm,Matschige Farm
-TRACK_VOLCANO,Volcano Rally,Vulkan-Rally
-TWIST_FARM,Weather changes every lap; rain makes the track muddier.,Das Wetter wechselt jede Runde; Regen macht die Strecke schlammiger.
-TWIST_VOLCANO,"Rising lava, falling rocks, a shortcut closes in lap 3.","Lava steigt, Steine fallen, ab Runde 3 ist eine Abkürzung gesperrt."
+TRACK_VOLCANO,Volcano Rally (Iceland),Vulkan-Rally (Island)
+TWIST_FARM,Weather changes every lap; rain makes the track deeper and more slippery.,Das Wetter wechselt jede Runde; Regen macht die Piste tiefer und rutschiger.
+TWIST_VOLCANO,Fog and ash clouds cut visibility; rocks fall at fixed spots.,"Nebel und Aschewolken senken die Sicht, Steinschlag an festen Stellen."
 CUP_MUD,Mud Cup,Matsch-Cup
 DRIVER_BELLA,Bella,Bella
 DRIVER_KODIAK,Kodiak,Kodiak
+SURFACE_GRAVEL,Gravel,Schotter
+SURFACE_BLACK_SAND,Black Sand,Schwarzer Sand
+SURFACE_COBBLESTONE,Cobblestone,Kopfsteinpflaster
+SURFACE_LEAVES,Wet Leaves,Nasses Laub
+SURFACE_CLAY,Clay,Lehm
+SURFACE_DUST,Dust Track,Staubpiste
+SURFACE_ROCK,Rock,Fels
+SURFACE_WOOD,Wooden Planks,Holzplanken
+SURFACE_PACKED_SNOW,Packed Snow,Festgefahrener Schnee
+SURFACE_RAILS,Rails,Gleise
+SURFACE_CURB,Curb,Kerb
+KART_QUAD,Mud Crab,Matsch-Krabbe
+KART_BUGGY,Dune Hopper,Dünen-Hüpfer
+KART_BIKE,Dirt Hornet,Dreck-Hornisse
+KART_TRUCK,Iron Bull,Eiserner Bulle
+KART_COUPE,Gravel Fury,Schotter-Furie
+VEHICLE_CLASS_KART,Kart,Kart
+VEHICLE_CLASS_QUAD,Quad bike,Quad
+VEHICLE_CLASS_BUGGY,Buggy,Buggy
+VEHICLE_CLASS_BIKE,Motorbike,Motorrad
+VEHICLE_CLASS_TRUCK,Pickup / Trophy truck,Pickup / Trophy-Truck
+VEHICLE_CLASS_COUPE,Rally coupe,Rallye-Coupé
+ITEM_TIRE_STACK,Tire Stack,Reifenstapel
+ITEM_ROCK_CANNON,Rockfall Cannon,Steinschlag-Kanone
+ITEM_SPARE_TIRE,Spare Tire,Ersatzreifen
+ITEM_FOG_LIGHT,Fog Light,Nebelleuchte
+ITEM_MUD_ARMOR,Mud Armor,Schlamm-Panzer
+ITEM_JUMP_RAMP,Jump Ramp,Sprungrampe
+ITEM_SLIPSTREAM_CAPSULE,Slipstream Capsule,Windschatten-Kapsel
+ITEM_WORKSHOP_BOOST,Workshop Boost,Werkstatt-Boost
+ITEM_NITRO_TRIPLE,Turbo Nitro x3,Turbo-Nitro x3
+ITEM_COMPASS,Compass & Split Timer,Kompass/Zeitnahme
+ITEM_REAR_REFLECTOR,Rear-view Reflector,Rückspiegel-Reflektor
+ITEM_RADIO_CALL,Radio Call,Funkspruch
+ITEM_CHAOS_DICE,Chaos Dice,Chaos-Würfel
+RARITY_COMMON,Common,Gewöhnlich
+RARITY_RARE,Rare,Selten
+RARITY_EPIC,Epic,Episch
+RARITY_LEGENDARY,Legendary,Legendär
+ITEMCAT_ATTACK,Attack,Angriff
+ITEMCAT_DEFENSE,Defense,Verteidigung
+ITEMCAT_BOOST,Boost / Mobility,Boost/Mobilität
+ITEMCAT_TACTIC,Tactics,Taktik
+ITEMCAT_CHAOS,Chaos,Chaos
+TRACK_GLACIER,Glacier Pass (Alps),Gletscher-Pass (Alpen)
+TWIST_GLACIER,Day-night cycle: at night the track freezes and ice patches grow.,Tag-Nacht-Wechsel: Nachts gefriert die Strecke und Eisflächen werden größer.
+TRACK_CANYON,Desert Canyon (Morocco),Wüsten-Canyon (Marokko)
+TWIST_CANYON,Sandstorms come in waves; dunes shift the ideal line.,"Sandsturm in Wellen, Dünen verschieben die Ideallinie."
+TRACK_JUNGLE,Jungle Trail (Southeast Asia),Dschungel-Pfad (Südostasien)
+TWIST_JUNGLE,Heavy rain fills river fords; the shortcut is only open at low water.,"Starkregen füllt Flussfurten, Abkürzung nur bei niedrigem Pegel."
+TRACK_COAST,Coastal Road (Mediterranean),Küstenstraße (Mittelmeer)
+TWIST_COAST,"Tides: low tide opens a beach shortcut, high tide closes it.","Gezeiten: Ebbe öffnet eine Strandabkürzung, Flut sperrt sie."
+TRACK_QUARRY,Quarry / Open-pit Mine,Steinbruch / Tagebau
+TWIST_QUARRY,Blasting changes the walls; excavators and dump trucks cross the track.,"Sprengungen verändern Wände, Bagger und Muldenkipper kreuzen die Strecke."
+TRACK_VILLAGE,Mountain Village in Autumn,Bergdorf im Herbst
+TWIST_VILLAGE,Leaves make the road slippery; tractors and hay wagons are moving obstacles.,"Laub macht rutschig, Traktoren und Heuwagen als bewegliche Hindernisse."
+TRACK_HARBOR,Harbor City by Night,Nachtrennen Hafenstadt
+TWIST_HARBOR,Container cranes and ferries open and close paths; street lights are the only light.,"Containerkräne und Fähren öffnen und sperren Wege, nur Straßenlicht als Beleuchtung."
+TRACK_NORDIC,Scandinavian Winter Forest,Skandinavischer Winterwald
+TWIST_NORDIC,"Northern lights, moose crossing, snow drifts build up over the laps.","Nordlicht, Elche kreuzen, Schneeverwehungen bauen sich über die Runden auf."
+TRACK_SAVANNA,Savanna (Safari Rally),Savanne (Safari-Rally)
+TWIST_SAVANNA,Dry season and rainy season alternate; animal herds cross the track.,"Trockenzeit-Regenzeit-Wechsel, Tierherden queren die Strecke."
+TRACK_CITY,City Centre Circuit,Stadtkern-Rennstrecke
+TWIST_CITY,Roadworks close different lanes every lap; a tram crosses the track.,"Baustelle sperrt pro Runde andere Spuren, Straßenbahn kreuzt."
+TRACK_CITY_NIGHT,City Centre at Night,Stadtkern bei Nacht
+TRACK_QUARRY_FLOODLIGHT,Open-pit Mine under Floodlights,Tagebau bei Flutlicht
+TRACK_VILLAGE_FOG,Mountain Village in Fog,Bergdorf bei Nebel
+CUP_ICE,Ice Cup,Eis-Cup
+CUP_SUN,Sun Cup,Sonnen-Cup
+CUP_NIGHT,Night Cup,Nacht-Cup
 MENU_BACK,Back,Zurück
 MENU_VERSION,Version,Version
-OPT_HINT,"LB/RB: switch tab  ·  B: back","LB/RB: Tab wechseln  ·  B: Zurück"
+OPT_HINT,LB/RB: switch tab  ·  B: back,LB/RB: Tab wechseln  ·  B: Zurück
 OPT_TAB_GRAPHICS,Graphics,Grafik
 OPT_TAB_AUDIO,Audio,Audio
 OPT_TAB_GAMEPLAY,Gameplay,Spielen
@@ -77,14 +147,14 @@ ACTION_TRICK,Trick,Trick
 ACTION_LOOK_BACK,Look back,Nach hinten schauen
 SELECT_TITLE,Choose your ride,Wähle dein Gefährt
 SELECT_DRIVER,Driver,Fahrer
-SELECT_KART,Kart,Kart
+SELECT_KART,Vehicle,Fahrzeug
 SELECT_START,Let's race!,Los geht's!
 SELECT_BUY,Unlock,Freischalten
 SELECT_NEED_COINS,Need %d coins,Du brauchst %d Münzen
 SELECT_LOCKED,Locked,Gesperrt
 SELECT_LOCKED_HINT,Unlock this choice with coins to race.,Schalte diese Wahl mit Münzen frei.
 SELECT_COINS,Coins,Münzen
-SELECT_NO_DATA,No drivers or karts found.,Keine Fahrer oder Karts gefunden.
+SELECT_NO_DATA,No drivers or vehicles found.,Keine Fahrer oder Fahrzeuge gefunden.
 STAT_SPEED,Speed,Tempo
 STAT_ACCEL,Acceleration,Beschleunigung
 STAT_HANDLING,Handling,Lenkung
@@ -98,3 +168,58 @@ HUD_ROCKET_START,ROCKET START!,RAKETENSTART!
 HUD_WHEELSPIN,WHEELSPIN!,DURCHDREHENDE RÄDER!
 HUD_FINISHED,FINISHED - PLACE,ZIEL - PLATZ
 HUD_NITRO,NITRO,NITRO
+WEATHER_SUNNY,Sunny skies!,Sonnenschein!
+WEATHER_CLOUDY,Clouds are rolling in...,Wolken ziehen auf...
+WEATHER_RAIN,Rain is coming! The track gets muddy!,Regen kommt! Die Strecke wird matschig!
+WEATHER_STORM,STORM! Hold on tight!,GEWITTER! Festhalten!
+PART_TIRES_DEFAULT,Standard Tires,Standardreifen
+PART_TIRES_OFFROAD,Offroad Tires,Geländereifen
+PART_TIRES_SLICK,Slick Tires,Slicks
+PART_TIRES_DRIFT,Drift Tires,Drift-Reifen
+PART_TIRES_SPIKED,Spiked Tires,Spikes-Reifen
+PART_SPOILER_DEFAULT,Standard Spoiler,Standard-Spoiler
+PART_SPOILER_WING,Racing Wing,Renn-Flügel
+PART_SPOILER_GLIDER,Glider,Gleiter
+PART_SPOILER_TURBO,Turbo Fin,Turbo-Flosse
+PART_SPOILER_ROCKET,Rocket Wing,Raketen-Flügel
+PART_PAINT_DEFAULT,Cream,Creme
+PART_PAINT_RED,Tomato Red,Tomatenrot
+PART_PAINT_BLUE,Splash Blue,Spritzblau
+PART_PAINT_YELLOW,Banana Yellow,Bananengelb
+PART_PAINT_CAMO,Swamp Camo,Sumpf-Tarnung
+PART_PAINT_GOLD,Golden Champion,Goldener Champion
+PART_STICKER_CHECKER,Checkerboard,Karomuster
+PART_STICKER_FLAME,Flames,Flammen
+PART_STICKER_STAR,Star,Stern
+PART_STICKER_SKULL,Skull,Totenkopf
+PART_HORN_DEFAULT,Beep,Hupe
+PART_HORN_COW,Moo,Muh-Kuh
+PART_HORN_CLOWN,Clown Honk,Clown-Tröte
+PART_HORN_TRUMPET,Victory Trumpet,Siegestrompete
+PART_POSE_DEFAULT,Thumbs Up,Daumen hoch
+PART_POSE_FIST,Fist Pump,Faustpumpe
+PART_POSE_DANCE,Mud Dance,Matsch-Tanz
+PART_POSE_FLEX,Flex,Muskelprotz
+PART_MODE_MIRROR,Mirror Mode,Spiegel-Modus
+KART_BUGGY,Dune Buggy,Dünen-Buggy
+KART_TRUCK,Mud Monster,Matsch-Monster
+SELECT_GARAGE,Garage,Garage
+SELECT_LEVEL,Lv,Lv
+GARAGE_TITLE,Garage,Garage
+GARAGE_TIRES,Tires,Reifen
+GARAGE_SPOILER,Spoiler / Glider,Spoiler / Gleiter
+GARAGE_PAINT,Paint,Lackierung
+GARAGE_STICKER,Sticker,Aufkleber
+GARAGE_HORN,Horn,Hupe
+GARAGE_POSE,Victory pose,Siegerpose
+GARAGE_EQUIP,Equip,Ausrüsten
+GARAGE_EQUIPPED,Equipped,Ausgerüstet
+GARAGE_NEED_LEVEL,Reach level %d,Erreiche Level %d
+GARAGE_NONE,None,Keiner
+GARAGE_HINT,Every part has trade-offs. Nothing is pay-to-win.,Jedes Teil hat Vor- und Nachteile. Nichts ist Pay-to-win.
+REWARD_TITLE,RACE REWARDS,RENNBELOHNUNG
+REWARD_COINS,Coins,Münzen
+REWARD_XP,XP,XP
+REWARD_LEVEL_UP,LEVEL UP! Level %d,LEVEL UP! Level %d
+REWARD_UNLOCKED,New unlock,Neu freigeschaltet
+REWARD_CONTINUE,Press any key to continue,Beliebige Taste drücken

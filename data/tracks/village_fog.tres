@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="TrackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/track_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"village_fog"
+display_key = "TRACK_VILLAGE_FOG"
+track_asset_id = "village"
+twist_key = "TWIST_VILLAGE"
+music_track = "village"
+region = "Alps"
+surfaces = PackedStringArray("leaves", "asphalt", "cobblestone")
+twist_id = &"leaves_farm_traffic"
+time_of_day = &"fog"
+variant_of = &"village"
