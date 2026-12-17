@@ -269,6 +269,8 @@ POST_NEXT,Next race,Nächstes Rennen
 POST_REPLAY,Watch replay,Wiederholung ansehen
 POST_RESTART,Restart,Neustart
 POST_MENU,Main menu,Hauptmenü
+PAUSE_TITLE,Paused,Pause
+POST_RESUME,Resume,Weiter fahren
 REPLAY_HINT,Replay - press any key to stop,Wiederholung - beliebige Taste zum Beenden
 TWISTHINT_ASH,Ash fog thickens - rocks fall!,Aschenebel wird dichter - Steinschlag!
 TWISTHINT_NIGHT,Night is falling - the track freezes!,Die Nacht bricht an - die Strecke gefriert!

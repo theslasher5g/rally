@@ -7,6 +7,8 @@ signal chosen(action: StringName)
 
 var _lines: PackedStringArray
 var _actions: Array = []        # [label_key, action]
+## When set, ui_cancel (ESC / B) emits this action (used by the pause menu).
+var cancel_action: StringName = &""
 
 
 func _init(lines: PackedStringArray, actions: Array) -> void:
@@ -44,3 +46,9 @@ func _ready() -> void:
 			first = b
 	if first != null:
 		first.grab_focus.call_deferred()
+
+
+func _input(event: InputEvent) -> void:
+	if cancel_action != &"" and event.is_action_pressed(&"ui_cancel"):
+		get_viewport().set_input_as_handled()
+		chosen.emit(cancel_action)

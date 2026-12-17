@@ -316,10 +316,43 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed(&"reset_kart") and humans.size() <= 1:
 		_respawn_kart(player)
-	elif event.is_action_pressed(&"ui_cancel"):
-		if NetSession.is_online():
-			NetSession.close()
-		get_tree().change_scene_to_file("res://scenes/boot.tscn")
+
+
+## ESC / B works at every moment of the race (also during flyover and countdown).
+func _input(event: InputEvent) -> void:
+	if not event.is_action_pressed(&"ui_cancel") or event.is_echo():
+		return
+	if _pause_menu != null or _post_menu != null:
+		return
+	get_viewport().set_input_as_handled()
+	if NetSession.is_online():
+		_leave_race()
+		return
+	_pause_menu = PostRaceMenu.new(PackedStringArray([tr("PAUSE_TITLE")]), [["POST_RESUME", &"resume"], ["POST_MENU", &"menu"]])
+	_pause_menu.cancel_action = &"resume"
+	_pause_menu.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_pause_menu)
+	get_tree().paused = true
+	_pause_menu.chosen.connect(func(action: StringName) -> void:
+		var m := _pause_menu
+		_pause_menu = null
+		get_tree().paused = false
+		m.queue_free()
+		if action == &"menu":
+			_leave_race())
+
+
+var _pause_menu: PostRaceMenu
+var _post_menu: PostRaceMenu
+
+
+func _leave_race() -> void:
+	Engine.time_scale = 1.0
+	get_tree().paused = false
+	if NetSession.is_online():
+		NetSession.close()
+	GameSession.reset()
+	get_tree().change_scene_to_file(GameSession.MAIN_MENU)
 
 
 func _process(delta: float) -> void:
@@ -526,7 +559,7 @@ func _start_sequence() -> void:
 		var fly := CinematicCamera.new()
 		fly.name = "IntroCamera"
 		add_child(fly)
-		fly.play_flyover(track.centerline, 6.0)
+		fly.play_flyover(track.centerline, 9.0)
 		var skip_watch := func(event: InputEvent) -> void:
 			if event.is_action_pressed("ui_accept"):
 				fly.skip()
@@ -643,8 +676,10 @@ func _show_post_menu() -> void:
 		actions.append(["POST_RESTART", &"restart"])
 	actions.append(["POST_MENU", &"menu"])
 	var menu := PostRaceMenu.new(lines, actions)
+	_post_menu = menu
 	add_child(menu)
 	menu.chosen.connect(func(action: StringName) -> void:
+		_post_menu = null
 		menu.queue_free()
 		_on_post_choice(action))
 
@@ -668,5 +703,4 @@ func _on_post_choice(action: StringName) -> void:
 				_replay_director = null
 				_show_post_menu())
 		_:
-			GameSession.reset()
-			get_tree().change_scene_to_file(GameSession.MAIN_MENU)
+			_leave_race()
