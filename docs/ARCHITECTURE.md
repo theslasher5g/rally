@@ -27,6 +27,12 @@ Track collision shapes will reference a `SurfaceType` through node metadata `sur
 - `ComicVfx` (CanvasLayer) shows onomatopoeia popups (via `EventBus.comic_popup_requested` or kart events), speedlines, impact flash and the screen mud splat.
 - Missing textures fall back to `PlaceholderTextures`. CI job `render-check` runs `scenes/drive_test.tscn --autodrive --screenshots` with software Vulkan and fails on shader/script errors.
 
+## Menus (`src/ui/menu`, `scenes/menu`)
+- `MenuScreen` is the base for every menu: applies `ComicTheme`, draws `ComicBackdrop`, plays UI sounds, handles Back (ui_cancel / B), restores controller focus and rebuilds on `locale_changed`. Scenes are just a root `Control` with a script; the UI is built in code.
+- `main_menu` (Play / Options / Quit), `options_menu` (tabs Graphics, Audio, Gameplay, Controls; LB/RB or PageUp/PageDown switch tabs; every row is bound to `Settings`, saved on exit; key and gamepad rebinding via `Settings.rebind_action`), `select_menu` (driver + kart with `PreviewStage` 3D turntable, stat bars from `DriverData`/`KartStats`, locked entries can be unlocked with coins, choice stored in `SaveManager.data.selected`).
+- `MenuScreen.RACE_SCENE` is the single place that decides which scene starts after selection (currently `drive_test.tscn`; M3 swaps it for the race flow).
+- Final `ui_panel`, `ui_button`, `ui_button_focus` textures (9-slice, margin 48) are picked up automatically when present; otherwise flat comic styleboxes are used.
+
 ## Netcode plan (M4)
 Host-authoritative. Kart physics will run in a deterministic fixed-step function (60 Hz) separate from rendering so that client prediction and rollback/reconciliation are possible. `NetSim` (already present) simulates latency, jitter and packet loss for tests.
 
