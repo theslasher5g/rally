@@ -142,7 +142,7 @@ func _build_stretch(from_seg: int, to_seg: int, surface_id: StringName) -> void:
 func _build_walls() -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for side in [-1.0, 1.0]:
+	for side: float in [-1.0, 1.0]:
 		for i in SEGMENTS:
 			var base_a := _edge(i, side * 1.06)
 			var base_b := _edge(i + 1, side * 1.06)

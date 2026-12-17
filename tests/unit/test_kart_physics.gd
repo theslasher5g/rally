@@ -18,7 +18,7 @@ func test_accelerates_from_standstill() -> void:
 
 
 func test_no_throttle_means_no_drive_force() -> void:
-	assert_le(KartPhysics.longitudinal_accel(10.0, 0.0, 0.0, stats, asphalt, false), 0.0)
+	assert_true(KartPhysics.longitudinal_accel(10.0, 0.0, 0.0, stats, asphalt, false) <= 0.0)
 
 
 func test_acceleration_fades_out_at_top_speed() -> void:

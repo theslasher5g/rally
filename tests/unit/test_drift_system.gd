@@ -33,18 +33,19 @@ func test_starts_and_remembers_direction() -> void:
 
 
 func test_levels_progress_with_time() -> void:
-	_hold(0.3)
+	# Aligned steering charges at 1.4 charge-seconds per second.
+	_hold(0.4)
 	assert_eq(d.level, 0)
-	_hold(1.0)
+	_hold(0.4)
 	assert_eq(d.level, 1)
-	_hold(1.2)
+	_hold(0.8)
 	assert_eq(d.level, 2)
-	_hold(1.5)
+	_hold(0.8)
 	assert_eq(d.level, 3)
 
 
 func test_release_grants_boost_of_current_level() -> void:
-	_hold(2.0)
+	_hold(1.4)
 	var earned := d.update(0.016, false, 0.0, 20.0, true)
 	assert_eq(earned, 2)
 	assert_false(d.active)
