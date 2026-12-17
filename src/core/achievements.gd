@@ -247,19 +247,29 @@ func _show_next_toast() -> void:
 		_toast_layer.layer = 90
 		add_child(_toast_layer)
 	var locale := TranslationServer.get_locale()
+	var box := HBoxContainer.new()
+	box.add_theme_constant_override("separation", 14)
+	var icon_path := AssetLoader.achievement_icon_path(String(def.get("icon", "")))
+	if AssetLoader.has_asset(icon_path):
+		var icon := TextureRect.new()
+		icon.texture = load(icon_path)
+		icon.custom_minimum_size = Vector2(96, 96)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		box.add_child(icon)
 	var label := Label.new()
 	label.text = "%s\n%s" % [AchievementRules.text(def, "name", locale), AchievementRules.text(def, "desc", locale)]
 	label.add_theme_font_size_override("font_size", 26)
 	label.add_theme_color_override("font_outline_color", Color.BLACK)
 	label.add_theme_constant_override("outline_size", 8)
-	label.position = Vector2(40, -140)
-	label.modulate.a = 0.0
-	_toast_layer.add_child(label)
-	label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 40)
+	box.add_child(label)
+	box.modulate.a = 0.0
+	_toast_layer.add_child(box)
+	box.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 40)
 	var tw := create_tween()
-	tw.tween_property(label, "modulate:a", 1.0, 0.3)
+	tw.tween_property(box, "modulate:a", 1.0, 0.3)
 	tw.tween_interval(3.5)
-	tw.tween_property(label, "modulate:a", 0.0, 0.5)
+	tw.tween_property(box, "modulate:a", 0.0, 0.5)
 	tw.tween_callback(func() -> void:
-		label.queue_free()
+		box.queue_free()
 		_show_next_toast())

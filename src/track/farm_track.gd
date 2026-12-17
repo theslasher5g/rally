@@ -109,6 +109,7 @@ func build() -> void:
 	_build_puddles()
 	_build_scenery()
 	_build_props()
+	add_child(TrackProps.build(&"farm", centerline, half_width, 0xFA2A, false, _in_shortcut_gap))
 
 
 # --- Geometry ------------------------------------------------------------------------------

@@ -98,6 +98,7 @@ func build() -> void:
 		_build_shortcut()
 	_build_walls()
 	_build_scenery(rng)
+	add_child(TrackProps.build(track_id, centerline, half_width, hash(String(track_id)) ^ 0x5CA77E4, true, _in_shortcut_gap))
 	if TrackDefs.TOD[def["tod"]]["lamps"] or def["lamps"]:
 		_build_lamps()
 	if def.get("towers", false) and def["tod"] == &"night":

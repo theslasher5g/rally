@@ -129,6 +129,8 @@ func _ready() -> void:
 		var visual := KartVisual.new()
 		visual.name = "Visual"
 		visual.kart = kart
+		if slot == PLAYER_SLOT and not _net_active:
+			visual.cosmetics = KartCosmetics.from_save()
 		kart.add_child(visual)
 		var human_index := HUMAN_SLOTS.find(slot)
 		var human := human_index >= 0 and human_index < _players and not _autorace

@@ -50,6 +50,18 @@ static func ui_path(element: String) -> String:
 static func skybox_path(track_id: String) -> String:
 	return "%s/tracks/%s/skybox_%s.png" % [ROOT, track_id, track_id]
 
+static func part_model_path(part_id: String) -> String:
+	return "%s/parts/part_%s.glb" % [ROOT, part_id]   # part_id e.g. tires_drift, spoiler_wing
+
+static func sticker_path(part_id: String) -> String:
+	return "%s/parts/%s.png" % [ROOT, part_id]        # part_id e.g. sticker_star
+
+static func font_path(font_name: String) -> String:
+	return "%s/ui/fonts/font_%s.ttf" % [ROOT, font_name]   # title | body | body_bold
+
+static func achievement_icon_path(icon: String, unlocked := true) -> String:
+	return "%s/steam/achievements/%s%s.png" % [ROOT, icon, "" if unlocked else "_off"]
+
 static func sfx_path(sfx_name: String) -> String:
 	return "%s/audio/sfx_%s.ogg" % [ROOT, sfx_name]
 
