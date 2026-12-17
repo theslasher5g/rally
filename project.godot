@@ -19,6 +19,7 @@ Pool="*res://src/core/pool.gd"
 DebugOverlay="*res://src/debug/debug_overlay.gd"
 NetSession="*res://src/net/net_session.gd"
 GameSession="*res://src/core/game_session.gd"
+Achievements="*res://src/core/achievements.gd"
 
 [display]
 window/size/viewport_width=1920

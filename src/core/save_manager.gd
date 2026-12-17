@@ -45,21 +45,29 @@ static func default_data() -> Dictionary:
 		"stats": {"races": 0, "wins": 0, "distance_m": 0.0},
 		"best_times": {},
 		"ghosts": {},
+		# Steam API names of unlocked achievements (see data/achievements.json).
 		"achievements": [],
+		# Distinct-member stats for achievements (e.g. "tracks_won": ["farm", "jungle"]).
+		"stat_sets": {},
+		# Unix time of the last save, used to pick the newer of local file and Steam Cloud copy.
+		"saved_at": 0,
 	}
 
 
 func load_game() -> void:
 	data = default_data()
 	var raw := _read_local()
-	if raw.is_empty() and SteamService.is_available():
-		raw = _parse(SteamService.cloud_read(CLOUD_FILE_NAME))
+	if SteamService.is_available():
+		var cloud := _parse(SteamService.cloud_read(CLOUD_FILE_NAME))
+		if raw.is_empty() or _newer(cloud, raw):
+			raw = cloud
 	if raw.is_empty():
 		return
 	data = migrate(raw)
 
 
 func save_game() -> bool:
+	data["saved_at"] = int(Time.get_unix_time_from_system())
 	var text := JSON.stringify(data, "\t")
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f == null:
@@ -91,6 +99,11 @@ static func migrate(raw: Dictionary) -> Dictionary:
 	if version > SAVE_VERSION:
 		push_warning("Save file is from a newer game version (%d)." % version)
 	return out
+
+
+## True if save `a` was written after save `b`.
+static func _newer(a: Dictionary, b: Dictionary) -> bool:
+	return not a.is_empty() and int(a.get("saved_at", 0)) > int(b.get("saved_at", 0))
 
 
 static func _merge(target: Dictionary, source: Dictionary) -> void:

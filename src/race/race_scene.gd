@@ -211,6 +211,8 @@ func _ready() -> void:
 	add_child(audio)
 
 	_setup_mode_nodes()
+	if player != null:
+		EventBus.local_kart_registered.emit(player.kart_id)
 	EventBus.race_finished.connect(_on_race_finished)
 	EventBus.kart_respawned.connect(func(_id): _stats["respawns"] += 1)
 	EventBus.item_used.connect(func(_id, _item): _stats["items_used"] += 1)
@@ -581,6 +583,8 @@ func _end_of_race() -> void:
 		order.append(r.kart.kart_id)
 	if GameSession.active:
 		GameSession.report_race(places)
+	if player != null and not _autorace:
+		_report_achievements()
 	await get_tree().create_timer(3.0, true, false, true).timeout   # let slow-mo and the reward panel appear
 	if _reward_panel != null and is_instance_valid(_reward_panel):
 		await _reward_panel.closed
@@ -594,6 +598,26 @@ func _end_of_race() -> void:
 		await podium.finished
 		cam.camera.make_current()
 	_show_post_menu()
+
+
+## Feeds the local result (and Grand Prix completion) to the achievement system.
+func _report_achievements() -> void:
+	var racer := race.racer_for(player.kart_id)
+	var drv: DriverData = _drivers.get(player.kart_id)
+	EventBus.player_race_result.emit({
+		"place": racer.place,
+		"racers": race.racers.size(),
+		"mode": _mode,
+		"track_id": _track_id,
+		"mirror": _mirror,
+		"coins": player.coins,
+		"online": _net_active,
+		"driver_id": String(drv.id) if drv != null else "driver_default",
+		"new_record": _recorder != null and _recorder.new_record,
+	})
+	if _mode == GameMode.Kind.GRAND_PRIX and GameSession.cup != null and not GameSession.has_next_race():
+		var rank := GameSession.standings.ranking().find(player.kart_id) + 1
+		EventBus.cup_completed.emit(String(GameSession.cup.id), rank)
 
 
 func _show_post_menu() -> void:
