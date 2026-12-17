@@ -7,8 +7,16 @@ var kart: KartBody
 var cam: ChaseCamera
 var hud: Label
 
+# CI render check: `godot -- --autodrive --screenshots` drives automatically and saves PNGs.
+var _autodrive := false
+var _screenshots := false
+var _frame := 0
+
 
 func _ready() -> void:
+	var args := OS.get_cmdline_user_args()
+	_autodrive = args.has("--autodrive")
+	_screenshots = args.has("--screenshots")
 	_build_environment()
 	track = GrayboxTrack.new()
 	track.name = "GrayboxTrack"
@@ -50,6 +58,13 @@ func _process(_delta: float) -> void:
 	var drift_txt := "-"
 	if kart.drift.active:
 		drift_txt = "Level %d (%.1fs)" % [kart.drift.level, kart.drift.charge]
+	_frame += 1
+	if _autodrive:
+		_run_autodrive()
+	if _screenshots and _frame in [120, 300, 480]:
+		_save_screenshot(_frame)
+	if _screenshots and _frame >= 500:
+		get_tree().quit()
 	hud.text = "%3d km/h   Surface: %s   Drift: %s   Boost: %s   Airtime: %.1fs\nWASD/Stick = drive, Shift/RB = drift, Space/X = handbrake, R/Y = look back, T = reset" % [
 		int(absf(kart.forward_speed) * 3.6), kart.surface.id, drift_txt,
 		"%.1fs" % kart.boost_time if kart.is_boosting() else "-", kart.airtime]
@@ -73,3 +88,22 @@ func _build_environment() -> void:
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
+
+
+## Scripted inputs so a headless/CI run exercises acceleration, drifting and boosting.
+func _run_autodrive() -> void:
+	kart.use_local_input = false
+	kart.input.throttle = 1.0
+	var t := _frame % 400
+	kart.input.steer = 0.0
+	kart.input.drift = false
+	if t > 150 and t < 260:
+		kart.input.steer = 0.7
+		kart.input.drift = true
+
+
+func _save_screenshot(n: int) -> void:
+	var img := get_viewport().get_texture().get_image()
+	var path := "user://shot_%d.png" % n
+	img.save_png(path)
+	print("[screenshot] %s %s" % [ProjectSettings.globalize_path(path), img.get_size()])
