@@ -9,5 +9,5 @@ display_key = "DRIVER_BOLT_9000"
 char_id = "bolt_9000"
 sort_order = 3
 voice_set = &"robot"
-horn_set = &"voice_robot"
+horn_set = &"robot"
 gags = Array[StringName]([&"oil_drip", &"smoke_ears", &"arrow_eyes"])

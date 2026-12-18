@@ -209,6 +209,19 @@ func _track_card(t: TrackData, w: int, h: int) -> Control:
 	map.custom_minimum_size = Vector2(w, h)
 	map.set_track(StringName(t.track_asset_id) if TrackDefs.has(StringName(t.track_asset_id)) else t.id, locked)
 	box.add_child(map)
+	var icon_path := AssetLoader.ui_path("track_%s" % t.id)
+	if AssetLoader.has_asset(icon_path):
+		var badge := TextureRect.new()
+		badge.texture = load(icon_path)
+		badge.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		badge.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var px := 56 if w < 400 else 88
+		badge.custom_minimum_size = Vector2(px, px)
+		badge.size = Vector2(px, px)
+		badge.position = Vector2(6, 6)
+		badge.modulate = Color(1, 1, 1, 0.55) if locked else Color.WHITE
+		map.add_child(badge)
 	var n := Label.new()
 	n.text = tr(t.display_key) + ("  [x]" if locked else "")
 	n.add_theme_font_size_override("font_size", 24)

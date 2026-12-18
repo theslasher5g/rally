@@ -20,6 +20,10 @@ static func kart_texture_path(id: String, kind: String) -> String:
 static func character_model_path(id: String) -> String:
 	return "%s/characters/%s/char_%s.glb" % [ROOT, id, id]
 
+## Driver model with the seat/steer/drift/boost clips (same skeleton as char_<id>.glb).
+static func character_anim_path(id: String) -> String:
+	return "%s/characters/%s/char_%s_anim.glb" % [ROOT, id, id]
+
 static func character_portrait_path(id: String) -> String:
 	return "%s/characters/%s/char_%s_portrait.png" % [ROOT, id, id]
 

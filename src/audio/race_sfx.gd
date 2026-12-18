@@ -5,10 +5,20 @@ extends Node
 
 const BOOST_SFX := {1: &"mini_turbo", 2: &"boost", 3: &"boost"}
 const ITEM_USE_SFX := {&"water_cannon": &"wash"}
+## Track twist id -> event sound played when the twist level changes (lap change, collapse, tide ...).
+const TWIST_SFX := {
+	&"cave_collapse": &"twist_cave_collapse", &"rides_lightshow": &"twist_funfair_lights",
+	&"sandstorm_dunes": &"twist_sandstorm", &"tides": &"twist_tide", &"flash_flood": &"twist_flash_flood",
+	&"aurora_moose_drifts": &"twist_aurora", &"ash_fog_rockfall": &"twist_rockfall",
+	&"cranes_ferries": &"twist_crane", &"roadworks_tram": &"twist_tram", &"blasting_traffic": &"twist_blast",
+}
+const POSITION_MIN_GAP_MS := 900
 const COIN_VOLUME_DB := -19.0       # coins come in rows: keep the ping quiet
 const COIN_MIN_GAP_MS := 140
 
 var _last_coin_ms := 0
+var _last_place := 0
+var _last_position_ms := 0
 
 
 func _ready() -> void:
@@ -24,6 +34,43 @@ func _ready() -> void:
 	EventBus.item_used.connect(_on_item_used)
 	EventBus.coin_collected.connect(_on_coin)
 	EventBus.kart_respawned.connect(func(id): _play_for(id, &"splash"))
+	EventBus.position_changed.connect(_on_position)
+	EventBus.kart_wrong_way.connect(func(id, active): if active: _play_for(id, &"wrong_way", true))
+	EventBus.achievement_unlocked.connect(func(_n): AudioManager.play_sfx(&"ui_unlock", "UI"))
+	EventBus.season_tier_reached.connect(func(_t): AudioManager.play_sfx(&"ui_levelup", "UI"))
+	EventBus.cup_completed.connect(func(_c, _r): AudioManager.play_sfx(&"ui_trophy", "UI"))
+
+
+## True when a real or generated sound of that name can be played (real file delivered).
+static func has_sfx(sfx_name: StringName) -> bool:
+	return ResourceLoader.exists(AssetLoader.sfx_path(String(sfx_name)))
+
+
+## Plays `first` when its file exists, otherwise `fallback`.
+func _play_for_or(kart_id: int, first: StringName, fallback: StringName, local_only := false) -> void:
+	_play_for(kart_id, first if has_sfx(first) else fallback, local_only)
+
+
+## Twist level changes of the track (called by the race scene): one event sound per change.
+func on_twist_level(twist_id: StringName) -> void:
+	var sfx: StringName = TWIST_SFX.get(twist_id, &"")
+	if sfx != &"":
+		AudioManager.play_sfx(sfx, "SFX")
+		if twist_id == &"cranes_ferries" and has_sfx(&"twist_ferry_horn"):
+			get_tree().create_timer(1.1).timeout.connect(func() -> void:
+				AudioManager.play_sfx(&"twist_ferry_horn", "SFX"))
+
+
+func _on_position(kart_id: int, place: int) -> void:
+	if not AudioManager.is_local(kart_id):
+		return
+	var prev := _last_place
+	_last_place = place
+	var now := Time.get_ticks_msec()
+	if prev == 0 or prev == place or now - _last_position_ms < POSITION_MIN_GAP_MS:
+		return
+	_last_position_ms = now
+	AudioManager.play_sfx(&"position_up" if place < prev else &"position_down", "UI", null, 1.0, -4.0)
 
 
 ## Finds the kart node for an id (karts register in the "karts" group).
@@ -71,6 +118,9 @@ func _on_lap(kart_id: int, lap: int, _time: float) -> void:
 func _on_finished(kart_id: int, place: int) -> void:
 	if AudioManager.is_local(kart_id):
 		_play_for(kart_id, &"win" if place <= 3 else &"lap", true)
+		AudioManager.play_sfx(&"crowd_cheer" if place <= 3 else &"crowd_aww", "SFX", null, 1.0, -6.0)
+		if AudioManager.music != null:
+			AudioManager.music.play_jingle(&"win" if place == 1 else (&"podium" if place <= 3 else &"lose"))
 
 
 func _on_boosted(kart_id: int, level: int) -> void:
@@ -90,8 +140,10 @@ func _on_landed(kart_id: int, impact: float) -> void:
 	AudioManager.play_sfx(&"land", "SFX", kart.global_position, 1.0, db)
 
 
-func _on_hit(kart_id: int, _source: StringName) -> void:
-	_play_for(kart_id, &"hit")
+func _on_hit(kart_id: int, source: StringName) -> void:
+	_play_for_or(kart_id, StringName("item_%s_hit" % source), &"hit")
+	if AudioManager.is_local(kart_id):
+		AudioManager.play_sfx(&"spin_out", "SFX", null, 1.0, -5.0)
 
 
 func _on_item_received(kart_id: int, _item_id: StringName) -> void:
@@ -99,4 +151,4 @@ func _on_item_received(kart_id: int, _item_id: StringName) -> void:
 
 
 func _on_item_used(kart_id: int, item_id: StringName) -> void:
-	_play_for(kart_id, ITEM_USE_SFX.get(item_id, &"item_use"))
+	_play_for_or(kart_id, StringName("item_%s_use" % item_id), ITEM_USE_SFX.get(item_id, &"item_use"))

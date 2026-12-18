@@ -89,6 +89,9 @@ const DRIVER_SEAT := Vector3(0.0, 0.32, 0.12)
 func _add_driver(holder: Node3D) -> void:
 	var id := driver_char_id if driver_char_id != "" else "rusty"
 	var path := AssetLoader.character_model_path(id)
+	var anim_path := AssetLoader.character_anim_path(id)
+	if AssetLoader.has_asset(anim_path):
+		path = anim_path        # same skeleton and mesh plus the sit/steer/drift/boost clips
 	if not AssetLoader.has_asset(path):
 		return
 	var drv := AssetLoader.instantiate_model(path, Vector3(0.6, 1.2, 0.6))
@@ -108,6 +111,8 @@ func _add_driver(holder: Node3D) -> void:
 	else:
 		drv.position = DRIVER_SEAT
 	CelMaterial.add_outline(drv, 0.02)
+	if DriverAnimator.attach(drv, kart) != null:
+		return
 	var ap := drv.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	if ap != null and ap.has_animation("idle"):
 		var a := ap.get_animation("idle")
