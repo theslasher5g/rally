@@ -96,18 +96,31 @@ func add_pickup(p: Pickup) -> void:
 
 
 ## Lays out item boxes and coins along the track.
+const ITEM_ROWS := 16           # item box rows spread over the whole track (Mario Kart style)
+const ITEM_ROW_MIN_GAP := 10.0  # skip generated rows closer than this to a hand-placed box
+
+
 func populate_pickups() -> void:
-	if not item_box_points.is_empty():
-		for p in item_box_points:
-			add_pickup(Pickup.make(Pickup.Kind.ITEM_BOX, p + Vector3.UP * 0.1))
-		_populate_coins()
-		return
-	var step := path.count / 6
-	for row in 6:
+	var placed: Array[Vector3] = []
+	for p in item_box_points:
+		add_pickup(Pickup.make(Pickup.Kind.ITEM_BOX, p + Vector3.UP * 0.1))
+		placed.append(p)
+	var span := path.span()
+	var step := maxi(1, span / ITEM_ROWS)
+	var lane_w := minf(4.5, path.half_width * 0.55)
+	for row in ITEM_ROWS:
 		var s := 8 + row * step
-		if s >= 42 and s <= 47:
+		if item_box_points.is_empty() and s >= 42 and s <= 47:
 			s += 6      # keep boxes off the jump ramp
-		for lane in [-4.5, 0.0, 4.5]:
+		var center := _road_point(s, 0.0)
+		var near := false
+		for p in placed:
+			if p.distance_to(center) < ITEM_ROW_MIN_GAP:
+				near = true
+				break
+		if near:
+			continue
+		for lane in [-lane_w, 0.0, lane_w]:
 			add_pickup(Pickup.make(Pickup.Kind.ITEM_BOX, _road_point(s, lane)))
 	_populate_coins()
 
