@@ -6,8 +6,8 @@
 script = ExtResource("1")
 id = &"kart_truck"
 display_key = "KART_TRUCK"
-top_speed = 36.0
-acceleration = 14.0
+top_speed = 37.0
+acceleration = 16.0
 mass = 2.0
 handling = 0.7
 grip = 1.15
