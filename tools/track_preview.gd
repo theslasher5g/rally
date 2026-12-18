@@ -34,6 +34,8 @@ func _ready() -> void:
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	var def := TrackDefs.resolve(StringName(_track_id))
 	TrackDefs.apply_environment(def, env, sun)
+	GraphicsFx.apply(env, sun, def["tod"])
+	add_child(GraphicsFx.make_post_layer(def["tod"]))
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
@@ -85,7 +87,7 @@ func _ready() -> void:
 		var t := (track.centerline[(i + 1) % n] - track.centerline[i]).normalized()
 		var from := p - t * 11.0 + Vector3.UP * float(_up)
 		cam.global_position = from
-		cam.look_at(p + t * 12.0 + Vector3.UP * 1.0, Vector3.UP)
+		cam.look_at(p + t * 12.0 + Vector3.UP * (1.0 + 0.0), Vector3.UP)
 		await _shot("%s_%02d" % [_track_id, k])
 		k += 1
 	var c := Vector3.ZERO
