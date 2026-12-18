@@ -11,7 +11,7 @@ enum View { CHASE, OVERHEAD }
 const TIME_SCALES: Array[float] = [0.25, 0.5, 1.0, 2.0, 4.0]
 ## Tracks of the switcher (ids of data/tracks/*.tres).
 const TRACKS: Array[String] = [
-	"farm", "volcano", "glacier", "canyon", "city", "city_night", "coast", "harbor", "jungle",
+	"farm", "volcano", "glacier", "canyon", "cave", "funfair", "city", "city_night", "coast", "harbor", "jungle",
 	"nordic", "quarry", "quarry_floodlight", "savanna", "village", "village_fog"]
 const TWIST_LEVELS: Array[float] = [0.0, 0.5, 1.0]
 ## NetSim presets: [label, latency ms, jitter ms, loss %]; the first one is "off".

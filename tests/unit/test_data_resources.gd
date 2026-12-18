@@ -6,7 +6,7 @@ const ITEMS := ["mud_bomb", "tire_stack", "nitro", "jump_ramp", "shield", "air_h
 const VEHICLES := ["kart_default", "kart_quad", "kart_buggy", "kart_bike", "kart_truck", "kart_coupe"]
 const TRACKS := ["farm", "volcano", "glacier", "canyon", "jungle", "coast", "quarry", "village", "harbor",
 	"nordic", "savanna", "city", "city_night", "quarry_floodlight", "village_fog", "cave", "funfair"]
-const CUPS := ["cup_mud", "cup_ice", "cup_sun", "cup_night"]
+const CUPS := ["cup_mud", "cup_ice", "cup_sun", "cup_night", "cup_remix"]
 
 
 func test_surface_resources_load() -> void:
