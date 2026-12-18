@@ -29,6 +29,8 @@ signal item_used(kart_id: int, item_id: StringName)
 signal item_effect_started(kart_id: int, effect: StringName)
 
 # --- Presentation (comic VFX, audio, voice) ---
+## Victim got hit by `attacker_id` (-1 = unknown / trap). Only used for the attacker's own popup.
+signal kart_hit_by(victim_id: int, attacker_id: int, source_item_id: StringName)
 signal comic_popup_requested(word: StringName, world_position: Vector3)
 signal sfx_requested(sfx_id: StringName, world_position: Vector3)
 signal voice_line_requested(driver_id: StringName, event_id: StringName)

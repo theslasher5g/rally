@@ -47,7 +47,7 @@ func _on_kart_hit(kart: KartBody) -> void:
 			continue
 		if o != kart and o.global_position.distance_to(center) > SPLASH_RADIUS:
 			continue
+		o.last_attacker_id = owner_id
 		if o.apply_hit(item_id, 2.2 if o == kart else 1.4):
 			o.dirt = 1.0
-			EventBus.comic_popup_requested.emit(&"boom", o.global_position + Vector3.UP * 1.5)
 	_explode()

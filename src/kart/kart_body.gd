@@ -53,6 +53,7 @@ var driver: DriverData
 var driver_bonuses_on := false
 var _stuck_time := 0.0
 var _is_stuck := false
+var last_attacker_id := -1    # set by whatever is about to call apply_hit (projectile owner)
 var tow_target: KartBody = null   # Tow Rope: kart being followed (visual rope)
 var shield_time := 0.0   # >0: the next hit is absorbed
 var stun_time := 0.0     # >0: spinning out after a hit, no control
@@ -171,6 +172,8 @@ func apply_hit(source_item_id: StringName, stun_seconds := 1.3) -> bool:
 	boost_time = 0.0
 	hit.emit(source_item_id)
 	EventBus.kart_hit.emit(kart_id, source_item_id)
+	EventBus.kart_hit_by.emit(kart_id, last_attacker_id, source_item_id)
+	last_attacker_id = -1
 	return true
 
 

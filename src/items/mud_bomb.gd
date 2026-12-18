@@ -34,9 +34,9 @@ func _explode() -> void:
 		if kart == null or not is_instance_valid(kart):
 			continue
 		if kart.global_position.distance_to(global_position) <= BLAST_RADIUS:
+			kart.last_attacker_id = owner_id
 			if kart.apply_hit(item_id):
 				kart.dirt = minf(1.0, kart.dirt + 0.8)
-				EventBus.comic_popup_requested.emit(&"splat", kart.global_position + Vector3.UP * 1.5)
 	super._explode()
 
 
