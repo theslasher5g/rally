@@ -290,6 +290,19 @@ POST_RESTART,Restart,Neustart
 POST_MENU,Main menu,Hauptmenü
 PAUSE_TITLE,Paused,Pause
 POST_RESUME,Resume,Weiter fahren
+POST_PHOTO,Photo mode,Fotomodus
+PHOTO_HINT,"WASD/Q/E move, right mouse look, wheel zoom, F filter, T depth of field, Z/X focus, H hide UI, Enter photo, Esc back","WASD/Q/E bewegen, Rechtsklick umsehen, Mausrad Zoom, F Filter, T Tiefenschärfe, Z/X Fokus, H UI ausblenden, Enter Foto, Esc zurück"
+PHOTO_FILTER,Filter,Filter
+PHOTO_FILTER_NONE,None,Kein
+PHOTO_FILTER_COMIC,Comic,Comic
+PHOTO_FILTER_BW,Black and white,Schwarzweiß
+PHOTO_FILTER_SEPIA,Sepia,Sepia
+PHOTO_FILTER_VIGNETTE,Vignette,Vignette
+PHOTO_DOF,Depth of field,Tiefenschärfe
+PHOTO_ON,On,An
+PHOTO_OFF,Off,Aus
+PHOTO_SAVED,Photo saved!,Foto gespeichert!
+PHOTO_FAILED,Saving failed,Speichern fehlgeschlagen
 REPLAY_HINT,Replay - press any key to stop,Wiederholung - beliebige Taste zum Beenden
 TWISTHINT_ASH,Ash fog thickens - rocks fall!,Aschenebel wird dichter - Steinschlag!
 TWISTHINT_NIGHT,Night is falling - the track freezes!,Die Nacht bricht an - die Strecke gefriert!

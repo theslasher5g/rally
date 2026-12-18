@@ -357,7 +357,15 @@ func _input(event: InputEvent) -> void:
 	if NetSession.is_online():
 		_leave_race()
 		return
-	_pause_menu = PostRaceMenu.new(PackedStringArray([tr("PAUSE_TITLE")]), [["POST_RESUME", &"resume"], ["POST_MENU", &"menu"]])
+	_open_pause_menu()
+
+
+func _open_pause_menu() -> void:
+	var actions: Array = [["POST_RESUME", &"resume"]]
+	if cam != null and split == null:
+		actions.append(["POST_PHOTO", &"photo"])
+	actions.append(["POST_MENU", &"menu"])
+	_pause_menu = PostRaceMenu.new(PackedStringArray([tr("PAUSE_TITLE")]), actions)
 	_pause_menu.cancel_action = &"resume"
 	_pause_menu.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(_pause_menu)
@@ -365,10 +373,22 @@ func _input(event: InputEvent) -> void:
 	_pause_menu.chosen.connect(func(action: StringName) -> void:
 		var m := _pause_menu
 		_pause_menu = null
-		get_tree().paused = false
 		m.queue_free()
+		if action == &"photo":
+			_start_photo_mode()
+			return
+		get_tree().paused = false
 		if action == &"menu":
 			_leave_race())
+
+
+## Photo mode keeps the game paused; the pause menu comes back when it closes.
+func _start_photo_mode() -> void:
+	var pm := PhotoMode.new()
+	pm.name = "PhotoMode"
+	pm.setup(cam.camera, player)
+	add_child(pm)
+	pm.closed.connect(_open_pause_menu)
 
 
 var _pause_menu: PostRaceMenu
