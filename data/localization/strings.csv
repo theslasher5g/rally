@@ -142,6 +142,7 @@ OPT_VOL_VOICE,Voices,Stimmen
 OPT_LANGUAGE,Language,Sprache
 OPT_SHAKE,Camera shake,Kamera-Wackeln
 OPT_SPEEDLINES,Speed lines,Speedlines
+OPT_RADIAL_BLUR,Speed blur,Geschwindigkeits-Unschärfe
 OPT_VIBRATION,Controller vibration,Controller-Vibration
 OPT_RUBBERBAND,Rubber banding,Aufholhilfe
 OPT_SUBTITLES,Subtitles,Untertitel
@@ -310,6 +311,9 @@ WORD_SPLASH,SPLASH!,PLATSCH!
 WORD_SPLAT,SPLAT!,KLATSCH!
 WORD_BOOM,BOOM!,BUMM!
 WORD_POW,POW!,PENG!
+WORD_CRASH,CRASH!,KRACH!
+WORD_WHACK,WHACK!,KLOPP!
+WORD_ZAP,ZAP!,ZACK!
 OPT_SUBTITLE_SIZE,Subtitle size,Untertitelgröße
 OPT_SIZE_SMALL,Small,Klein
 OPT_SIZE_MEDIUM,Medium,Mittel

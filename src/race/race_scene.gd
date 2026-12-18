@@ -53,6 +53,10 @@ var _slowmo_token := 0
 var _stats := {"respawns": 0, "items_used": 0, "hits": 0, "nitro_charges": 0, "start_boosts": 0}
 
 
+func _exit_tree() -> void:
+	Headlights.level = 0.0
+
+
 func _ready() -> void:
 	_apply_session()
 	_parse_args()
@@ -257,6 +261,9 @@ func _add_weather_twist() -> void:
 		weather.register_wet_material(m)
 	for p in farm.puddles:
 		weather.register_puddle(p["body"], p["mesh"])
+	if "wet_shaders" in farm:
+		for sm in farm.wet_shaders:
+			weather.register_wet_shader(sm)
 
 
 ## Twist of an M5 track (see TwistRules); deterministic from the race seed.
@@ -505,6 +512,7 @@ func _build_environment() -> void:
 		pano.panorama = load(sky_path)
 		sky.sky_material = pano
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	Headlights.level = 0.0
 	if GlbTrack.available(StringName(_track_id)):
 		GlbTrack.apply_environment(env, sun, GlbTrack.time_of_day(StringName(_track_id)))
 	elif TrackDefs.has(StringName(_track_id)):

@@ -171,8 +171,9 @@ func _configure() -> void:
 			_process_mat.angular_velocity_max = 540.0
 			_draw_mat.vertex_color_use_as_albedo = true
 		Kind.SPARKS:
-			particles.amount = 24
-			particles.lifetime = 0.35
+			particles.amount = 40
+			particles.lifetime = 0.4
+			_draw_mat.albedo_color = Color(1.8, 1.8, 1.8)    # HDR: sparks glow in the bloom
 			_process_mat.direction = Vector3(0, 0.6, 1.0)
 			_process_mat.spread = 40.0
 			_process_mat.initial_velocity_min = 4.0

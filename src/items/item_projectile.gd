@@ -128,9 +128,13 @@ func blocked_ahead(dir: Vector3, distance: float) -> bool:
 
 func _build_visual() -> Node3D:
 	var path := AssetLoader.item_model_path(String(item_id))
+	var visual: Node3D
 	if AssetLoader.has_asset(path):
-		return AssetLoader.instantiate_model(path)
-	return _placeholder_visual()
+		visual = AssetLoader.instantiate_model(path)
+	else:
+		visual = _placeholder_visual()
+	CelMaterial.add_outline(visual, 0.03)
+	return visual
 
 
 func _placeholder_visual() -> Node3D:

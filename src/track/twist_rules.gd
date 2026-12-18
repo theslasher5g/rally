@@ -116,9 +116,41 @@ static func environment(twist_id: StringName, level: float, clock: float, seed_v
 	return e
 
 
-## Target ground wetness (SurfaceRegistry) at a level: only the savanna rainy season is wet.
+## Target ground wetness (SurfaceRegistry) at a level: savanna rainy season and the jungle flood.
 static func wetness(twist_id: StringName, level: float) -> float:
-	return 0.8 * level if twist_id == &"season_cycle_herds" else 0.0
+	match twist_id:
+		&"season_cycle_herds":
+			return 0.8 * level
+		&"flash_flood":
+			return 0.7 * level
+	return 0.0
+
+
+## Weather effects at a level and race clock, each 0..1: {rain, snow, dust, heat}.
+## Rain: flood and savanna rainy season. Snow: glacier freeze and the nordic drifts. Dust: desert
+## sandstorm and the savanna dry season. Heat: shimmering air over canyon, savanna and volcano.
+static func weather_fx(twist_id: StringName, level: float, clock: float, seed_value: int) -> Dictionary:
+	var fx := {"rain": 0.0, "snow": 0.0, "dust": 0.0, "heat": 0.0}
+	var phase := float(seed_value % 628) * 0.01
+	match twist_id:
+		&"flash_flood":
+			fx["rain"] = 0.25 + 0.75 * level
+		&"season_cycle_herds":
+			fx["rain"] = clampf(level * 1.2 - 0.1, 0.0, 1.0)
+			fx["dust"] = 0.5 * (1.0 - level)
+			fx["heat"] = 0.7 * (1.0 - level)
+		&"day_night_freeze":
+			fx["snow"] = 0.2 + 0.8 * level
+		&"aurora_moose_drifts":
+			fx["snow"] = 0.35 + 0.4 * level
+		&"sandstorm_dunes":
+			var wave := 0.5 + 0.5 * sin(clock * 0.35 + phase)      # same wave as the fog
+			fx["dust"] = clampf(0.25 + (0.15 + 0.6 * level) * wave, 0.0, 1.0)
+			fx["heat"] = 0.8 * (1.0 - 0.5 * level)
+		&"ash_fog_rockfall":
+			fx["dust"] = 0.2 + 0.5 * level
+			fx["heat"] = 0.5 + 0.5 * level
+	return fx
 
 
 ## Localization key of the hint shown at the start of a lap (empty: none).

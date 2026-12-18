@@ -15,6 +15,7 @@ uniform vec2 mask_origin = vec2(0.0);
 uniform vec2 mask_size = vec2(1.0);
 uniform float gravel_roughness = 0.9;
 uniform float mud_roughness = 0.28;
+uniform float wetness : hint_range(0.0, 1.0) = 0.0;   // weather: darker, glossier, puddles
 
 varying vec3 wpos;
 
@@ -39,6 +40,10 @@ void fragment() {
 		NORMAL_MAP = mix(texture(gravel_normal, UV).rgb, texture(mud_normal, UV).rgb, m);
 		NORMAL_MAP_DEPTH = mix(1.0, 1.3, m);
 	}
-	ROUGHNESS = clamp(rough, 0.12, 1.0);
-	SPECULAR = mix(0.3, 0.7, m);
+	float pn = fract(sin(dot(floor(wpos.xz * 0.35), vec2(127.1, 311.7))) * 43758.5453);
+	float puddle = smoothstep(0.5, 0.9, wetness) * smoothstep(0.55, 0.75, m + 0.35 * pn);
+	ALBEDO *= 1.0 - 0.35 * wetness - 0.25 * puddle;
+	rough = mix(rough, rough * 0.5, wetness);
+	ROUGHNESS = clamp(mix(rough, 0.05, puddle), 0.05, 1.0);
+	SPECULAR = mix(mix(0.3, 0.7, m), 0.9, max(puddle, wetness * 0.4));
 }
