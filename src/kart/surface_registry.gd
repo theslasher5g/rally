@@ -68,9 +68,10 @@ static func from_hit(collider: Object, pos: Vector3) -> SurfaceType:
 			var w: float = (node.get_meta(&"patch_map") as MudPatchMap).weight_at(pos.x, pos.z)
 			if w <= 0.02:
 				return base
-			var s := Weather.blend_surface(base, get_surface(&"mud"), w)
+			var patch_id: StringName = node.get_meta(&"patch_surface", &"mud")
+			var s := Weather.blend_surface(base, get_surface(patch_id), w)
 			if w >= 0.5:
-				s.id = &"mud"
+				s.id = patch_id
 			return s
 		if node.has_meta(&"surface_id"):
 			return get_wet_surface(node.get_meta(&"surface_id"))

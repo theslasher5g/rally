@@ -26,6 +26,10 @@ const NO_SHADOW_PROPS: Array[String] = ["meadow", "daisy", "poppy", "rushes", "w
 		"rail_post", "mailbox"]
 const ASTRA_LIGHTS := "res://data/astra_lights.txt"
 const TOON_SHADER := "res://src/shaders/astra_toon.gdshader"
+## Slow road surfaces: on the road they only exist as small dodge-able patches (a MudPatchMap),
+## everywhere else the road is the fast fallback surface. Mud is handled separately (Road_mud).
+const SLOW_ROAD_FALLBACK := {&"sand": &"gravel", &"black_sand": &"rock", &"clay": &"gravel", &"snow": &"packed_snow",
+		&"dust": &"gravel", &"leaves": &"gravel", &"ice": &"packed_snow"}
 const BOOST_SECONDS := 1.3
 
 const TIME_OF_DAY := {&"cave": &"night", &"funfair": &"night", &"harbor": &"night", &"nordic": &"dusk",
@@ -62,6 +66,7 @@ var shortcut_from := 0
 var shortcut_to := 0
 var shortcut_side := -1.0
 var mud_map: MudPatchMap
+var slow_map: MudPatchMap
 
 var _scene: Node3D
 var _prop_cache: Dictionary = {}
@@ -405,6 +410,7 @@ static func surface_for(node_name: String) -> StringName:
 
 func _build_surfaces(surfaces: Array[MeshInstance3D]) -> void:
 	var mud_meshes: Array[MeshInstance3D] = []
+	var slow_meshes: Array[MeshInstance3D] = []
 	var gravel_mat: Material
 	var mud_mat: Material
 	var bounds := AABB()
@@ -421,13 +427,16 @@ func _build_surfaces(surfaces: Array[MeshInstance3D]) -> void:
 			first = false
 		elif nm.begins_with("Road_gravel") and gravel_mat == null:
 			gravel_mat = mat
+		if mi.mesh != null and nm.begins_with("Road_") and not nm.begins_with("Road_mud") and SLOW_ROAD_FALLBACK.has(surface_for(nm)):
+			slow_meshes.append(mi)
 		if nm.begins_with("Water_"):
 			_water_boxes.append(mi.global_transform * mi.mesh.get_aabb())
 		if nm.begins_with("Water_") or nm.begins_with("Deco_brook"):
 			mi.material_override = _water_material()
 		elif (nm.begins_with("Ground_grass") or nm.begins_with("Road_grass")) and mat is BaseMaterial3D:
 			mi.material_override = _ground_material(mat as BaseMaterial3D)
-		elif toon_enabled() and not nm.begins_with("Road_mud") and not nm.begins_with("Deco_brook"):
+		elif toon_enabled() and not nm.begins_with("Road_mud") and not nm.begins_with("Deco_brook") \
+				and not (nm.begins_with("Road_") and SLOW_ROAD_FALLBACK.has(surface_for(nm))):
 			var tm := _toon_material(mat)
 			if tm != null:
 				mi.material_override = tm
@@ -436,16 +445,33 @@ func _build_surfaces(surfaces: Array[MeshInstance3D]) -> void:
 			materials.append(mat as StandardMaterial3D)
 	if not mud_meshes.is_empty():
 		bounds = bounds.grow(6.0)
-		mud_map = MudPatchMap.build(Rect2(bounds.position.x, bounds.position.z, bounds.size.x, bounds.size.z), 7331)
+		mud_map = MudPatchMap.build(Rect2(bounds.position.x, bounds.position.z, bounds.size.x, bounds.size.z), 7331, centerline)
 		var patch_mat := _mud_patch_material(gravel_mat, mud_mat)
 		for mi in mud_meshes:
 			mi.material_override = patch_mat
+	var slow_mats: Dictionary = {}
+	if not slow_meshes.is_empty():
+		var sb := AABB()
+		for i in slow_meshes.size():
+			var b2 := slow_meshes[i].global_transform * slow_meshes[i].mesh.get_aabb()
+			sb = b2 if i == 0 else sb.merge(b2)
+		sb = sb.grow(6.0)
+		slow_map = MudPatchMap.build(Rect2(sb.position.x, sb.position.z, sb.size.x, sb.size.z), 4242, centerline)
+		for mi in slow_meshes:
+			var src: Material = mi.mesh.surface_get_material(0) if mi.mesh.get_surface_count() > 0 else null
+			if not slow_mats.has(src):
+				slow_mats[src] = _slow_patch_material(src)
+			mi.material_override = slow_mats[src]
 	for mi in surfaces:
 		var nm := String(mi.name)
-		_add_collision(mi, surface_for(nm), mud_map if nm.begins_with("Road_mud") else null)
+		if slow_meshes.has(mi):
+			var sid := surface_for(nm)
+			_add_collision(mi, SLOW_ROAD_FALLBACK[sid], slow_map, sid)
+		else:
+			_add_collision(mi, surface_for(nm), mud_map if nm.begins_with("Road_mud") else null)
 
 
-func _add_collision(mi: MeshInstance3D, surface: StringName, patch: MudPatchMap) -> void:
+func _add_collision(mi: MeshInstance3D, surface: StringName, patch: MudPatchMap, patch_surface := &"mud") -> void:
 	if mi.mesh == null:
 		return
 	var body := StaticBody3D.new()
@@ -454,6 +480,7 @@ func _add_collision(mi: MeshInstance3D, surface: StringName, patch: MudPatchMap)
 	body.set_meta(&"surface_id", surface)
 	if patch != null:
 		body.set_meta(&"patch_map", patch)
+		body.set_meta(&"patch_surface", patch_surface)
 	var shape := mi.mesh.create_trimesh_shape()
 	shape.backface_collision = true
 	var cs := CollisionShape3D.new()
@@ -505,6 +532,36 @@ func _ground_material(src: BaseMaterial3D) -> ShaderMaterial:
 	if src.roughness_texture != null:
 		sm.set_shader_parameter("orm_tex", src.roughness_texture)
 		sm.set_shader_parameter("use_orm", true)
+	return sm
+
+
+## A slow road mesh drawn as firm (darker, compacted) ground with loose patches (lighter) where the
+## patch mask is set - the same mask the physics reads.
+func _slow_patch_material(src: Material) -> ShaderMaterial:
+	var sm := ShaderMaterial.new()
+	sm.shader = load(MUD_SHADER) as Shader
+	wet_shaders.append(sm)
+	sm.set_shader_parameter("patch_mask", slow_map.texture)
+	sm.set_shader_parameter("mask_origin", slow_map.origin)
+	sm.set_shader_parameter("mask_size", slow_map.size)
+	sm.set_shader_parameter("gravel_tint", Color(0.80, 0.76, 0.72))
+	sm.set_shader_parameter("mud_tint", Color(1.12, 1.10, 1.05))
+	sm.set_shader_parameter("gravel_roughness", 0.85)
+	sm.set_shader_parameter("mud_roughness", 0.95)
+	if src is BaseMaterial3D:
+		var m := src as BaseMaterial3D
+		sm.set_shader_parameter("gravel_tint", m.albedo_color * Color(0.80, 0.76, 0.72))
+		sm.set_shader_parameter("mud_tint", m.albedo_color * Color(1.12, 1.10, 1.05))
+		if m.albedo_texture != null:
+			sm.set_shader_parameter("gravel_tex", m.albedo_texture)
+			sm.set_shader_parameter("mud_tex", m.albedo_texture)
+		if m.normal_enabled and m.normal_texture != null:
+			sm.set_shader_parameter("gravel_normal", m.normal_texture)
+			sm.set_shader_parameter("mud_normal", m.normal_texture)
+			if m.roughness_texture != null:
+				sm.set_shader_parameter("gravel_orm", m.roughness_texture)
+				sm.set_shader_parameter("mud_orm", m.roughness_texture)
+			sm.set_shader_parameter("use_normals", true)
 	return sm
 
 

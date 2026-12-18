@@ -5,8 +5,8 @@ extends RefCounted
 ## what you drive through. Deterministic from the seed (identical on host and clients).
 
 const CELL := 1.5               # metres per mask pixel
-const FREQUENCY := 0.085        # blotch size ~ 8-10 m (separate islands)
-const THRESHOLD := 0.60         # higher = fewer, smaller patches
+const FREQUENCY := 0.12         # blotch size ~ 5-7 m (separate islands, always dodgeable)
+const THRESHOLD := 0.62         # higher = fewer, smaller patches
 
 var origin := Vector2.ZERO
 var size := Vector2.ONE
@@ -17,7 +17,13 @@ var _w := 1
 var _h := 1
 
 
-static func build(bounds: Rect2, seed_value: int) -> MudPatchMap:
+## `carve`: optional racing line (world points). Along it the mask is cleared (radius CARVE_RADIUS)
+## except in every third stretch, so the line stays fast but there is still something to dodge.
+const CARVE_RADIUS := 2.6
+const CARVE_STRETCH := 6
+
+
+static func build(bounds: Rect2, seed_value: int, carve := PackedVector3Array()) -> MudPatchMap:
 	var m := MudPatchMap.new()
 	m.origin = bounds.position
 	m.size = bounds.size
@@ -41,8 +47,25 @@ static func build(bounds: Rect2, seed_value: int) -> MudPatchMap:
 			v += rim.get_noise_2d(wx, wz) * 0.10          # ragged edges
 			var w := smoothstep(THRESHOLD, THRESHOLD + 0.05, v)
 			m._img.set_pixel(x, y, Color(w, w, w))
+	for ci in carve.size():
+		if (ci / CARVE_STRETCH) % 3 == 0:
+			continue
+		m._clear_disc(carve[ci].x, carve[ci].z, CARVE_RADIUS)
 	m.texture = ImageTexture.create_from_image(m._img)
 	return m
+
+
+func _clear_disc(wx: float, wz: float, radius: float) -> void:
+	var cx := (wx - origin.x) / size.x * float(_w)
+	var cy := (wz - origin.y) / size.y * float(_h)
+	var rx := radius / size.x * float(_w)
+	var ry := radius / size.y * float(_h)
+	for y in range(maxi(0, floori(cy - ry)), mini(_h, ceili(cy + ry) + 1)):
+		for x in range(maxi(0, floori(cx - rx)), mini(_w, ceili(cx + rx) + 1)):
+			var dx := (float(x) + 0.5 - cx) / rx
+			var dy := (float(y) + 0.5 - cy) / ry
+			if dx * dx + dy * dy <= 1.0:
+				_img.set_pixel(x, y, Color(0, 0, 0))
 
 
 ## Mud weight 0..1 at a world position (0 outside the mask).
