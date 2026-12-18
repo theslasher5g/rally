@@ -12,6 +12,8 @@ var active := true
 ## Online client: `active` comes from host packets, no local respawn timer.
 var net_driven := false
 
+const BOX_SIZE := 1.3   # longest edge of the item box model (m)
+
 var _timer := 0.0
 var _visual: Node3D
 
@@ -58,6 +60,12 @@ func _build_visual() -> Node3D:
 	var mi := MeshInstance3D.new()
 	var mat := StandardMaterial3D.new()
 	if kind == Kind.ITEM_BOX:
+		var path := AssetLoader.item_model_path("box")
+		if AssetLoader.has_asset(path):
+			var model := AssetLoader.instantiate_model(path, Vector3.ONE * 1.1)
+			holder.add_child(model)
+			_fit_model(model, BOX_SIZE)
+			return holder
 		var box := BoxMesh.new()
 		box.size = Vector3.ONE * 1.1
 		mi.mesh = box
@@ -79,3 +87,19 @@ func _build_visual() -> Node3D:
 	holder.add_child(mi)
 	CelMaterial.add_outline(holder, 0.03)
 	return holder
+
+
+## Scales the model so its longest edge is `size` and centres it on the holder origin.
+func _fit_model(model: Node3D, size: float) -> void:
+	var aabb := AABB()
+	var first := true
+	for mi in model.find_children("*", "MeshInstance3D", true, false):
+		var m := mi as MeshInstance3D
+		var b := model.global_transform.affine_inverse() * m.global_transform * m.get_aabb()
+		aabb = b if first else aabb.merge(b)
+		first = false
+	if first or aabb.get_longest_axis_size() < 0.001:
+		return
+	var k := size / aabb.get_longest_axis_size()
+	model.scale = Vector3.ONE * k
+	model.position = -(aabb.position + aabb.size * 0.5) * k
