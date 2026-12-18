@@ -54,9 +54,13 @@ func _build(root: Control) -> void:
 	box.add_child(version)
 
 
+var _cheat_button: Button
+
+
 ## Debug button (top right): unlocks everything and sets coins to at least 1,000,000.
 func _add_cheat_button(root: Control) -> void:
 	var b := make_button("MENU_CHEAT", _cheat_unlock_all, 300)
+	_cheat_button = b
 	b.custom_minimum_size = Vector2(300, 56)
 	b.add_theme_font_size_override("font_size", 24)
 	b.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
@@ -72,9 +76,19 @@ func _cheat_unlock_all() -> void:
 		SaveManager.unlock(String(e["category"]), String(e["id"]))
 	SaveManager.data["coins"] = maxi(int(SaveManager.data["coins"]), 1000000)
 	SaveManager.save_game()
-	var b := get_viewport().gui_get_focus_owner()
-	if b is Button:
-		(b as Button).text = tr("MENU_CHEAT_DONE")
+	# Feedback as a small temporary label; never change a button's text (it blew the button up to full screen).
+	if _cheat_button != null and is_instance_valid(_cheat_button):
+		var l := Label.new()
+		l.text = tr("MENU_CHEAT_DONE")
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		l.add_theme_font_size_override("font_size", 22)
+		l.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+		l.offset_left = -420.0
+		l.offset_right = -20.0
+		l.offset_top = 84.0
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		_cheat_button.get_parent().add_child(l)
+		get_tree().create_timer(2.0).timeout.connect(l.queue_free)
 
 
 ## Turntable with the currently selected kart in the lower left corner (lives behind the buttons).
