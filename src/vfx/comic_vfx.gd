@@ -17,7 +17,22 @@ const WORD_STYLE := {
 	&"splat": ["SPLAT!", Color(0.65, 0.4, 0.2), Color(0.2, 0.1, 0.03)],
 	&"boom": ["BOOM!", Color(1.0, 0.6, 0.1), Color(0.5, 0.05, 0.0)],
 	&"pow": ["POW!", Color(1.0, 0.9, 0.2), Color(0.6, 0.1, 0.1)],
+	&"crash": ["CRASH!", Color(1.0, 0.35, 0.2), Color(0.35, 0.03, 0.03)],
+	&"whack": ["WHACK!", Color(1.0, 0.8, 0.2), Color(0.45, 0.1, 0.05)],
+	&"zap": ["ZAP!", Color(0.7, 1.0, 0.4), Color(0.1, 0.3, 0.05)],
 }
+## Hit source (item id) -> onomatopoeia word shown when the local kart is hit.
+const HIT_WORDS := {
+	&"rock_cannon": &"wham", &"rock": &"wham", &"tire_stack": &"whack",
+	&"homing_rocket": &"boom", &"mud_comet": &"boom", &"mud_bomb": &"splat",
+	&"water_cannon": &"splash", &"oil_slick": &"whoosh", &"leader_hunter": &"pow",
+}
+const HIT_WORD_DEFAULT := &"bam"
+const CRASH_LANDING_SPEED := 12.0
+## Short slow motion on a hit (single player only; never online or in split screen).
+const HIT_SLOWMO_SCALE := 0.4
+const HIT_SLOWMO_TIME := 0.35
+static var _slowmo_token := 0
 const HARD_LANDING_SPEED := 7.0
 const MUD_SPLAT_MIN_SPEED := 14.0
 
@@ -133,7 +148,7 @@ func _on_popup_requested(word: StringName, world_position: Vector3) -> void:
 
 
 ## Spawns a popup at `world_position` (projected through the current 3D camera).
-func show_popup(word: StringName, world_position: Vector3) -> void:
+func show_popup(word: StringName, world_position: Vector3, size_mult := 1.0) -> void:
 	if _cooldown.get(word, 0.0) > 0.0 or _popups.size() >= MAX_POPUPS:
 		return
 	_cooldown[word] = 0.4
@@ -148,10 +163,11 @@ func show_popup(word: StringName, world_position: Vector3) -> void:
 	node.rotation = deg_to_rad(_rng.randf_range(-9.0, 9.0))
 	node.scale = Vector2.ZERO
 	add_child(node)
+	var big := Vector2.ONE * size_mult
 	_popups.append(node)
 	var tw := create_tween()
-	tw.tween_property(node, "scale", Vector2.ONE * 1.25, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_property(node, "scale", Vector2.ONE, 0.08)
+	tw.tween_property(node, "scale", big * 1.25, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(node, "scale", big, 0.08)
 	tw.tween_interval(POPUP_TIME - 0.5)
 	tw.tween_property(node, "modulate:a", 0.0, 0.3)
 	tw.tween_callback(_free_popup.bind(node))
@@ -200,14 +216,40 @@ func _is_mine(id: int) -> bool:
 
 func _on_landed(id: int, impact: float) -> void:
 	if _is_mine(id) and impact >= HARD_LANDING_SPEED:
-		show_popup(&"bam", _kart_pos())
+		show_popup(&"crash" if impact >= CRASH_LANDING_SPEED else &"bam", _kart_pos(), 1.0 + clampf(impact * 0.03, 0.0, 0.4))
 		flash(clampf(impact * 0.04, 0.2, 0.6))
 
 
-func _on_hit(id: int, _source: StringName) -> void:
-	if _is_mine(id):
-		show_popup(&"bam", _kart_pos())
-		flash(0.7)
+## Pure rule: which lettering a hit from `source` gets.
+static func hit_word(source: StringName) -> StringName:
+	return HIT_WORDS.get(source, HIT_WORD_DEFAULT)
+
+
+## Pure rule: slow motion only in offline single player (no split screen, no network).
+static func slowmo_allowed(is_local_only: bool, online: bool) -> bool:
+	return not is_local_only and not online
+
+
+func _on_hit(id: int, source: StringName) -> void:
+	if not _is_mine(id):
+		return
+	# The popup is forced past the per-word cooldown: a hit always deserves its lettering.
+	_cooldown.erase(hit_word(source))
+	show_popup(hit_word(source), _kart_pos(), 1.35)
+	flash(0.7)
+	if slowmo_allowed(local_only, NetSession.is_online()):
+		_hit_slowmo()
+
+
+func _hit_slowmo() -> void:
+	if not is_equal_approx(Engine.time_scale, 1.0):
+		return   # finish cinematic / debug scale already running
+	_slowmo_token += 1
+	var token := _slowmo_token
+	Engine.time_scale = HIT_SLOWMO_SCALE
+	await get_tree().create_timer(HIT_SLOWMO_TIME, true, false, true).timeout
+	if token == _slowmo_token and is_equal_approx(Engine.time_scale, HIT_SLOWMO_SCALE):
+		Engine.time_scale = 1.0
 
 
 func _on_surface_changed(id: int, surface_id: StringName) -> void:
