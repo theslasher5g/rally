@@ -3,7 +3,7 @@ shader_type spatial;
 render_mode unshaded, cull_front;
 
 uniform vec4 outline_color : source_color = vec4(0.06, 0.04, 0.03, 1.0);
-uniform float outline_width = 0.022;
+uniform float outline_width = 0.04;
 
 void vertex() {
 	VERTEX += NORMAL * outline_width;

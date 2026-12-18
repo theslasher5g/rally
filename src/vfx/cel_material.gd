@@ -6,7 +6,7 @@ const CEL_SHADER := preload("res://src/shaders/cel.gdshader")
 const OUTLINE_SHADER := preload("res://src/shaders/outline.gdshader")
 
 
-static func make_outline(width := 0.022, color := Color(0.06, 0.04, 0.03)) -> ShaderMaterial:
+static func make_outline(width := 0.04, color := Color(0.06, 0.04, 0.03)) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = OUTLINE_SHADER
 	m.set_shader_parameter("outline_width", width)
@@ -15,7 +15,7 @@ static func make_outline(width := 0.022, color := Color(0.06, 0.04, 0.03)) -> Sh
 
 
 ## Solid-color cel material (placeholder models, graybox props).
-static func make_solid(color: Color, outline_width := 0.022) -> ShaderMaterial:
+static func make_solid(color: Color, outline_width := 0.04) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = CEL_SHADER
 	m.set_shader_parameter("base_color", color)

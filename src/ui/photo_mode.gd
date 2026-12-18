@@ -30,9 +30,9 @@ void fragment() {
 		float edge = length(vec2(tl + 2.0 * dot(texture(screen_tex, uv + vec2(-px.x, 0.0)).rgb, vec3(0.333)) + bl - tr - 2.0 * dot(texture(screen_tex, uv + vec2(px.x, 0.0)).rgb, vec3(0.333)) - br,
 			tl + 2.0 * dot(texture(screen_tex, uv + vec2(0.0, -px.y)).rgb, vec3(0.333)) + tr - bl - 2.0 * dot(texture(screen_tex, uv + vec2(0.0, px.y)).rgb, vec3(0.333)) - br));
 		vec3 g = vec3(l);
-		c = mix(g, c, 1.5);
-		c = floor(c * 5.0 + 0.5) / 5.0;
-		c = mix(c, vec3(0.05, 0.03, 0.08), smoothstep(0.35, 0.6, edge));
+		c = mix(g, c, 1.25);
+		c = floor(c * 8.0 + 0.5) / 8.0;
+		c = mix(c, vec3(0.05, 0.03, 0.08), smoothstep(0.7, 1.1, edge) * 0.8);
 	} else if (mode == 2) {
 		c = vec3(l);
 	} else if (mode == 3) {
