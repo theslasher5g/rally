@@ -7,7 +7,10 @@ func _init() -> void:
 		var td := load("res://data/tracks/%s.tres" % id) as TrackData
 		gs.start_single(GameMode.Kind.SINGLE_RACE, td, false)
 		change_scene_to_file("res://scenes/race_test.tscn")
-		for i in 8: await physics_frame
+		var w := 0
+		while (current_scene == null or current_scene.get("race") == null or current_scene.race.path == null or current_scene.race.path.count == 0) and w < 600:
+			await process_frame; w += 1
+		for i in 10: await physics_frame
 		var rs = current_scene
 		var path = rs.race.path
 		var space: PhysicsDirectSpaceState3D = rs.get_world_3d().direct_space_state

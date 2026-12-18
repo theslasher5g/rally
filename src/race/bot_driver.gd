@@ -104,7 +104,7 @@ func update(delta: float, kart: KartBody, path: TrackPath, seg: int, ctx: Dictio
 		var c := absf(path.curvature(seg + k))
 		if c < 0.08:
 			continue
-		var radius := 18.0 / c
+		var radius := 13.5 / c
 		var v_corner := maxf(9.0, sqrt(lat * radius))
 		var dist := float(k) * seg_len
 		var allowed := sqrt(v_corner * v_corner + 2.0 * brake_a * dist)
