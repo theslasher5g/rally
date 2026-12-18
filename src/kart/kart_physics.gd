@@ -73,8 +73,17 @@ static func yaw_rate(steer: float, forward_speed: float, stats: KartStats, surfa
 
 
 ## Mario-Kart style drift steering: the input only widens/tightens the arc around the drift direction.
+## Counter-steering (against the drift direction) stays in the drift and widens the arc clearly,
+## steering into it tightens the arc; neutral keeps a medium arc.
+const DRIFT_ARC_WIDE := 0.3
+const DRIFT_ARC_NEUTRAL := 0.95
+const DRIFT_ARC_TIGHT := 1.6
+
+
 static func drift_steer(drift_dir: float, steer_input: float) -> float:
-	return drift_dir * lerpf(0.5, 1.3, (steer_input * drift_dir + 1.0) * 0.5)
+	var s := clampf(steer_input * drift_dir, -1.0, 1.0)
+	var factor := lerpf(DRIFT_ARC_NEUTRAL, DRIFT_ARC_TIGHT, s) if s >= 0.0 else lerpf(DRIFT_ARC_NEUTRAL, DRIFT_ARC_WIDE, -s)
+	return drift_dir * factor
 
 
 ## Spring + damper force magnitude for one wheel.
