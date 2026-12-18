@@ -227,7 +227,8 @@ func _update_racer(r: Racer, delta: float, order: Array[Racer]) -> void:
 			kart.input.clear()
 		else:
 			r.bot.update(delta, kart, path, r.seg, {"ahead": ahead, "behind": behind, "item": item_id,
-				"karts": _karts, "hazards": get_tree().get_nodes_in_group(&"bot_hazards")})
+				"karts": _karts, "hazards": get_tree().get_nodes_in_group(&"bot_hazards"),
+				"projectiles": get_tree().get_nodes_in_group(&"projectiles"), "position": idx + 1})
 
 	# Item use.
 	if kart.input.use_item and r.items.has_item() and not kart.input_locked and kart.stun_time <= 0.0:

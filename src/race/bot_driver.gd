@@ -10,17 +10,19 @@ enum Difficulty { EASY, NORMAL, HARD }
 ## brake (braking decel used to plan ahead), look_m (steering lookahead in meters at standstill),
 ## line (racing line strength 0..1), mistakes (per second), drift, nitro, avoid (obstacle/kart
 ## avoidance strength 0..1), rubber (max speed change from rubberbanding),
-## item_delay (min, max seconds before using a held item).
+## item_delay (min, max seconds before using a held item), aim (min cosine of the angle to a target
+## for firing), range (multiplier on item ranges), react (chance to react to an incoming projectile),
+## hold (seconds an item may be held while waiting for a good moment).
 const PROFILES := {
 	Difficulty.EASY: {"lateral": 13.0, "brake": 16.0, "look_m": 9.0, "speed_scale": 0.80, "line": 0.25,
 		"mistakes": 0.10, "drift": false, "nitro": false, "avoid": 0.5, "rubber": 0.10,
-		"item_delay": Vector2(2.5, 5.0)},
+		"item_delay": Vector2(2.5, 5.0), "aim": 0.93, "range": 0.7, "react": 0.5, "hold": 7.0},
 	Difficulty.NORMAL: {"lateral": 18.0, "brake": 22.0, "look_m": 8.0, "speed_scale": 0.93, "line": 0.6,
 		"mistakes": 0.04, "drift": true, "nitro": true, "avoid": 0.8, "rubber": 0.08,
-		"item_delay": Vector2(1.0, 3.0)},
+		"item_delay": Vector2(1.0, 3.0), "aim": 0.97, "range": 1.0, "react": 0.8, "hold": 5.0},
 	Difficulty.HARD: {"lateral": 23.0, "brake": 28.0, "look_m": 7.0, "speed_scale": 1.0, "line": 0.85,
 		"mistakes": 0.012, "drift": true, "nitro": true, "avoid": 1.0, "rubber": 0.05,
-		"item_delay": Vector2(0.3, 1.5)},
+		"item_delay": Vector2(0.3, 1.5), "aim": 0.992, "range": 1.25, "react": 1.0, "hold": 3.5},
 }
 
 var difficulty: Difficulty = Difficulty.NORMAL
@@ -198,43 +200,108 @@ func _update_items(delta: float, kart: KartBody, inp: KartInput, ctx: Dictionary
 	if item == &"":
 		_item_timer = -1.0
 		return
+	var p := profile()
 	if _item_timer < 0.0:
-		var d: Vector2 = profile()["item_delay"]
+		var d: Vector2 = p["item_delay"]
 		_item_timer = rng.randf_range(d.x, d.y)
 	_item_timer -= delta
 	if _item_timer > 0.0:
 		return
-	var ahead: float = ctx.get("ahead", INF)
-	var behind: float = ctx.get("behind", INF)
+	var rng_m: float = p["range"]
+	var aim: float = p["aim"]
+	var held := -_item_timer          # seconds waited since the item became usable
+	var fwd := -kart.global_transform.basis.z
+	fwd.y = 0.0
+	fwd = fwd.normalized()
+	var front := _nearest_in_cone(kart, ctx, fwd, aim, 90.0 * rng_m)    # kart in front, in line
+	var back := _nearest_in_cone(kart, ctx, -fwd, 0.9, 32.0 * rng_m)    # kart chasing us
+	var threat := _incoming_threat(kart, ctx)                          # {"time": s, "behind": bool}
+	var straight := absf(curve) < 0.15 and kart.forward_speed > 12.0
+	var boosting := kart.boost_time > 0.0
+	var react := rng.randf() < float(p["react"]) * delta * 30.0
 	var use := false
 	match item:
-		&"nitro":
-			use = absf(curve) < 0.3
-		&"shield":
-			use = behind < 45.0 or _item_timer < -4.0
+		&"nitro", &"nitro_triple", &"workshop_boost":
+			# Boost on straights; also to pass a kart right in front or to dig out of mud.
+			use = straight and not boosting and (held > 0.3 or front.dist < 35.0)
+			if not use and kart.surface != null and kart.surface.speed_multiplier < 0.85 and held > 1.0:
+				use = true
 		&"homing_rocket":
-			use = ahead < 90.0
+			use = front.dist < 85.0 * rng_m or (front.dist < 120.0 and held > 1.0)
+		&"leader_hunter":
+			use = int(ctx.get("position", 1)) > 1 and held > 0.5
+		&"rock_cannon", &"water_cannon":
+			use = front.dist < 40.0 * rng_m and absf(front.lateral) < 3.0
 		&"mud_bomb":
-			if ahead < 40.0:
+			if front.dist < 42.0 * rng_m and absf(front.lateral) < 3.5:
 				use = true
-			elif behind < 25.0:
+			elif back.dist < 22.0 * rng_m and held > 0.3:
 				use = true
-				inp.look_back = true    # throw backwards
+				inp.look_back = true    # throw backwards at a chaser
 		&"oil_slick", &"tire_stack":
-			use = behind < 30.0
-		&"leader_hunter", &"rock_cannon", &"water_cannon":
-			use = ahead < 45.0
-		&"tow_rope":
-			use = ahead < 80.0 and ahead > 12.0
-		&"nitro_triple", &"workshop_boost":
-			use = absf(curve) < 0.3
-		&"jump_ramp", &"slipstream_capsule", &"magnet", &"compass", &"fog_light", &"spare_tire", &"mud_armor", &"radio_call":
-			use = _item_timer < -1.0
+			# Traps go behind us, only when someone is chasing.
+			use = back.dist < 28.0 * rng_m
+		&"shield", &"mud_armor", &"spare_tire":
+			use = float(threat["time"]) < 0.9 and react
 		&"rear_reflector":
-			use = behind < 40.0
+			use = bool(threat["behind"]) and float(threat["time"]) < 1.2 and react
+		&"tow_rope":
+			use = front.dist < 80.0 * rng_m and front.dist > 12.0
+		&"jump_ramp":
+			use = back.dist < 25.0 * rng_m or held > 1.5
+		&"slipstream_capsule":
+			use = straight and held > 0.5
 		&"chaos_dice":
-			use = ahead < 120.0 or _item_timer < -3.0
-	# Do not hold an item forever.
-	if _item_timer < -8.0:
+			use = int(ctx.get("position", 1)) > 2 or held > 3.0
+		&"magnet", &"compass", &"fog_light", &"radio_call":
+			use = held > 1.0
+	# Fallback: do not hold an item forever (Easy waits longer, Hard rarely needs this).
+	if held > float(p["hold"]):
 		use = true
 	inp.use_item = use
+
+
+## Nearest other kart inside a cone around `dir` (cosine >= min_dot) closer than max_dist.
+## Returns {"dist": float (INF if none), "lateral": float (meters off the aim line)}.
+func _nearest_in_cone(kart: KartBody, ctx: Dictionary, dir: Vector3, min_dot: float, max_dist: float) -> Dictionary:
+	var best := {"dist": INF, "lateral": 0.0}
+	var right := dir.cross(Vector3.UP)
+	for k in ctx.get("karts", []):
+		var o := k as KartBody
+		if o == null or o == kart or not is_instance_valid(o):
+			continue
+		var rel := o.global_position - kart.global_position
+		rel.y = 0.0
+		var dist := rel.length()
+		if dist < 1.0 or dist > max_dist or dist >= float(best["dist"]):
+			continue
+		if rel.dot(dir) / dist < min_dot:
+			continue
+		best = {"dist": dist, "lateral": rel.dot(right)}
+	return best
+
+
+## Most dangerous projectile (from another kart) flying at us: {"time": seconds to impact (INF if none),
+## "behind": true if it comes from behind us}.
+func _incoming_threat(kart: KartBody, ctx: Dictionary) -> Dictionary:
+	var best := {"time": INF, "behind": false}
+	var fwd := -kart.global_transform.basis.z
+	for n in ctx.get("projectiles", []):
+		var pr := n as ItemProjectile
+		if pr == null or not is_instance_valid(pr) or pr.owner_id == kart.kart_id:
+			continue
+		if not pr.item_id in [&"homing_rocket", &"leader_hunter", &"rock_cannon", &"mud_bomb"]:
+			continue
+		var rel := kart.global_position - pr.global_position
+		rel.y = 0.0
+		var dist := rel.length()
+		if dist < 0.5 or dist > 45.0:
+			continue
+		var pdir := -pr.global_transform.basis.z
+		pdir.y = 0.0
+		if pdir.normalized().dot(rel / dist) < 0.85:
+			continue    # not flying at us
+		var t := dist / (52.0 if pr.item_id == &"homing_rocket" else 40.0)
+		if t < float(best["time"]):
+			best = {"time": t, "behind": rel.dot(fwd) > 0.0}
+	return best
