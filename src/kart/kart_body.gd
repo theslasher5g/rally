@@ -367,7 +367,7 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 			rate = KartPhysics.lateral_grip_rate(stats, eff_surface, false, input.handbrake)
 			# Stable exit: grip returns smoothly so the kart snaps straight without a wobble.
 			if drift.exit_time < KartPhysics.DRIFT_EXIT_TIME:
-				rate *= lerpf(0.5, 1.0, drift.exit_time / KartPhysics.DRIFT_EXIT_TIME)
+				rate *= lerpf(0.25, 1.0, drift.exit_time / KartPhysics.DRIFT_EXIT_TIME)
 		var removal := 1.0 - exp(-rate * dt)
 		state.apply_central_impulse(-right * (lateral_speed - lat_target) * mass * removal * contact_factor)
 		# Drift start hop (Mario-Kart style little jump).
@@ -380,6 +380,8 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 		if drift.active:
 			steer = KartPhysics.drift_steer(drift.direction, steer)
 		var target_yaw := KartPhysics.yaw_rate(steer, forward_speed, stats, eff_surface) * (0.7 if fx.giant > 0.0 else 1.0)
+		if not drift.active and drift.exit_time < KartPhysics.DRIFT_EXIT_TIME and stun_time <= 0.0:
+			target_yaw += KartPhysics.drift_exit_yaw(lateral_speed, forward_speed, drift.exit_time / KartPhysics.DRIFT_EXIT_TIME)
 		if stun_time > 0.0:
 			target_yaw = _stun_spin * clampf(stun_time / 0.6, 0.0, 1.0)
 		var w := state.angular_velocity
