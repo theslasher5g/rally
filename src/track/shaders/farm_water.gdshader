@@ -3,11 +3,11 @@ render_mode cull_disabled, specular_schlick_ggx;
 // Stylised water of the farm (ford, brook, ponds): glossy surface, travelling ripples,
 // sky-blue fresnel sheen and small white glints on the wave crests, like Astra's preview renders.
 
-uniform vec4 shallow_color : source_color = vec4(0.36, 0.72, 0.76, 1.0);
-uniform vec4 deep_color : source_color = vec4(0.07, 0.33, 0.45, 1.0);
+uniform vec4 shallow_color : source_color = vec4(0.24, 0.6, 0.66, 1.0);
+uniform vec4 deep_color : source_color = vec4(0.05, 0.26, 0.38, 1.0);
 uniform vec4 sky_color : source_color = vec4(0.62, 0.82, 0.95, 1.0);
 uniform float ripple_scale = 0.9;
-uniform float ripple_strength = 0.22;
+uniform float ripple_strength = 0.34;
 uniform float flow_speed = 0.35;
 uniform vec2 flow_dir = vec2(0.0, -1.0);
 
@@ -37,9 +37,9 @@ void fragment() {
 	vec3 wn = normalize(vec3(-w.y * ripple_strength, 1.0, -w.z * ripple_strength));
 	NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);
 	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
-	vec3 body = mix(shallow_color.rgb, deep_color.rgb, clamp(0.5 - w.x * 0.25, 0.0, 1.0));
+	vec3 body = mix(shallow_color.rgb, deep_color.rgb, clamp(0.5 - w.x * 0.45, 0.0, 1.0));
 	float glint = smoothstep(0.78, 1.0, w.x * 0.5 + 0.5 + sin(p.x * 9.0 + p.y * 7.0 + t * 3.0) * 0.12);
-	ALBEDO = mix(body, sky_color.rgb, fres * 0.65) + vec3(glint * 0.35);
+	ALBEDO = mix(body, sky_color.rgb, fres * 0.5) + vec3(glint * 0.28);
 	ROUGHNESS = 0.06;
 	METALLIC = 0.0;
 	SPECULAR = 0.9;

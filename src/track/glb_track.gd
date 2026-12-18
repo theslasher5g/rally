@@ -13,7 +13,7 @@ const HALF_WIDTH := 7.5
 const VIEW_END := 220.0               # Spawn props are hidden beyond this distance (metres)
 const CELL := 96.0                    # spatial grouping of Spawn props
 const SUN_ELEVATION_DEG := 38.0
-const FOG_DENSITY := 0.0014           # light haze, noticeable from ~140 m
+const FOG_DENSITY := 0.0008           # light haze, noticeable from ~140 m
 const PROP_DIRS: Array[String] = ["res://assets/tracks/%s/", "res://assets/tracks/common/"]
 const FOLIAGE_SHADER := "res://src/track/shaders/foliage_wind.gdshader"
 const MUD_SHADER := "res://src/track/shaders/road_mud_patch.gdshader"
@@ -287,7 +287,7 @@ func _mud_patch_material(gravel_src: Material, mud_src: Material) -> ShaderMater
 	sm.set_shader_parameter("mask_size", mud_map.size)
 	if gravel_src is BaseMaterial3D:
 		var g := gravel_src as BaseMaterial3D
-		sm.set_shader_parameter("gravel_tint", g.albedo_color)
+		sm.set_shader_parameter("gravel_tint", g.albedo_color * Color(0.82, 0.76, 0.72))
 		if g.albedo_texture != null:
 			sm.set_shader_parameter("gravel_tex", g.albedo_texture)
 	if gravel_src is BaseMaterial3D and mud_src is BaseMaterial3D:
@@ -512,7 +512,7 @@ static func apply_environment(env: Environment, sun: DirectionalLight3D) -> void
 	var to_sun := Vector3(-cos(elev) * 0.7071, sin(elev), cos(elev) * 0.7071)    # -X = west, +Z = south
 	sun.basis = Basis.looking_at(-to_sun, Vector3.UP)
 	sun.light_color = Color(1.0, 0.93, 0.8)
-	sun.light_energy = 1.25
+	sun.light_energy = 0.85
 	sun.directional_shadow_max_distance = 160.0
 	env.fog_enabled = true
 	env.fog_light_color = Color(0.74, 0.83, 0.93)
@@ -520,16 +520,19 @@ static func apply_environment(env: Environment, sun: DirectionalLight3D) -> void
 	env.fog_sky_affect = 0.2
 	# Astra's render look: filmic contrast, soft contact shadows, gentle bloom, a little more colour.
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
-	env.tonemap_exposure = 0.92
-	env.tonemap_white = 6.0
+	env.tonemap_exposure = 0.72
+	env.tonemap_white = 4.0
+	env.ambient_light_energy = 0.45
+	env.background_energy_multiplier = 0.62
+	sun.shadow_blur = 1.6
 	env.ssao_enabled = true
 	env.ssao_radius = 1.6
-	env.ssao_intensity = 1.8
+	env.ssao_intensity = 2.4
 	env.ssao_power = 1.6
 	env.glow_enabled = true
 	env.glow_intensity = 0.55
 	env.glow_bloom = 0.04
 	env.glow_hdr_threshold = 1.1
 	env.adjustment_enabled = true
-	env.adjustment_contrast = 1.06
-	env.adjustment_saturation = 1.06
+	env.adjustment_contrast = 1.12
+	env.adjustment_saturation = 1.0
