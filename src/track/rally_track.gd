@@ -577,8 +577,8 @@ func _build_patches() -> void:
 		var count: int = p[3]
 		for k in count:
 			var f := lerpf(float(p[0]), float(p[1]), (float(k) + 0.5) / float(count))
-			var side := [-0.42, 0.0, 0.42][(idx + k) % 3]
-			var half := 0.30 if absf(side) < 0.01 else 0.34
+			var side: float = [-0.42, 0.0, 0.42][(idx + k) % 3]
+			var half: float = 0.30 if absf(side) < 0.01 else 0.34
 			_build_patch(roundi(f * float(n)), 2, side * half_width, half * half_width, p[2], idx + k)
 		idx += count
 
