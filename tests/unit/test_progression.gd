@@ -144,20 +144,19 @@ func test_trophy_tier() -> void:
 	assert_eq(Progression.trophy_tier(4), 0)
 
 
-func test_gold_unlocks_vehicle_and_next_cup() -> void:
+func test_gold_unlocks_vehicle_and_all_cups_are_free() -> void:
 	var data := SaveManager.default_data()
 	var catalog := UnlockCatalog.entries()
-	assert_false(data["unlocked"]["cups"].has("cup_ice"))
+	for c in ["cup_mud", "cup_ice", "cup_sun", "cup_night"]:
+		assert_has(data["unlocked"]["cups"], c)
 	var got := Progression.grant_cup_rewards(data, "cup_mud", 1, catalog)
 	assert_has(got, "karts:kart_quad")
-	assert_has(got, "cups:cup_ice")
 	assert_eq(int(data["trophies"]["cup_mud"]), 1)
 
 
-func test_podium_without_gold_opens_cup_but_not_vehicle() -> void:
+func test_podium_without_gold_gives_no_vehicle() -> void:
 	var data := SaveManager.default_data()
 	var got := Progression.grant_cup_rewards(data, "cup_mud", 3, UnlockCatalog.entries())
-	assert_has(got, "cups:cup_ice")
 	assert_does_not_have(got, "karts:kart_quad")
 	assert_eq(Progression.grant_cup_rewards(data, "cup_mud", 5, UnlockCatalog.entries()).size(), 0)
 	Progression.grant_cup_rewards(data, "cup_mud", 1, UnlockCatalog.entries())

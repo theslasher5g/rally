@@ -119,14 +119,14 @@ The harbor, cave and funfair tracks are night-only by design. Savanna is in two 
 
 ## 5. Cups
 
-Points table for all cups: 15 / 12 / 10 / 8 / 6 / 4 / 2 / 1 (8 racers). Nothing here is bought with coins: the final Grand Prix rank gives a trophy (1st gold, 2nd silver, 3rd bronze). A podium (top 3) opens the next cup, gold also unlocks the cup's vehicle. Coins only buy cosmetics and parts (garage). Free from the start: all drivers, Mud Runner, Dune Hopper (buggy) and Dirt Hornet (bike).
+Points table for all cups: 15 / 12 / 10 / 8 / 6 / 4 / 2 / 1 (8 racers). Nothing here is bought with coins: the final Grand Prix rank gives a trophy (1st gold, 2nd silver, 3rd bronze). All four cups are open from the start; gold unlocks the cup's vehicle. Coins only buy cosmetics and parts (garage). Free from the start: all drivers, Mud Runner, Dune Hopper (buggy) and Dirt Hornet (bike).
 
-| Cup | Resource | Tracks | Opens with | Gold trophy gives |
+| Cup | Resource | Tracks | Open | Gold trophy gives |
 |---|---|---|---|---|
-| Mud Cup / Matsch-Cup | `cup_mud` | farm, jungle, quarry, savanna | start | Mud Crab (quad) |
-| Ice Cup / Eis-Cup | `cup_ice` | glacier, nordic, village, volcano | podium in Mud Cup | Iron Bull (truck) |
-| Sun Cup / Sonnen-Cup | `cup_sun` | canyon, coast, city, savanna | podium in Ice Cup | Gravel Fury (coupe) |
-| Night Cup / Nacht-Cup | `cup_night` | harbor, cave, funfair, city_night | podium in Sun Cup | trophy only |
+| Mud Cup / Matsch-Cup | `cup_mud` | farm, jungle, quarry, savanna | from start | Mud Crab (quad) |
+| Ice Cup / Eis-Cup | `cup_ice` | glacier, nordic, village, volcano | from start | Iron Bull (truck) |
+| Sun Cup / Sonnen-Cup | `cup_sun` | canyon, coast, city, savanna | from start | Gravel Fury (coupe) |
+| Night Cup / Nacht-Cup | `cup_night` | harbor, cave, funfair, city_night | from start | trophy only |
 
 ## 6. Items
 
