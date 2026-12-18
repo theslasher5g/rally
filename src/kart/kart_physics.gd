@@ -60,7 +60,7 @@ static func longitudinal_accel(forward_speed: float, throttle: float, brake: flo
 
 ## Rate (1/s) at which lateral velocity is removed. Lower = more sliding.
 static func lateral_grip_rate(stats: KartStats, surface: SurfaceType, drifting: bool, handbrake: bool) -> float:
-	var rate := BASE_GRIP_RATE * stats.grip * surface.grip
+	var rate := BASE_GRIP_RATE * stats.grip * surface.grip * float(stats.surface_grip.get(surface.id, 1.0))
 	if drifting:
 		rate *= DRIFT_GRIP_FACTOR
 	if handbrake:

@@ -75,5 +75,7 @@ const GAG_TRIGGERS := {
 	&"oil_drip": &"on_hit", &"smoke_ears": &"on_water", &"arrow_eyes": &"on_boost",
 	&"tail_whirl": &"on_drift", &"pebbles_drop": &"on_hit", &"pebbles_collect": &"on_hit_end",
 	&"horn_honk": &"on_overtake",
+	&"snowball": &"on_overtake", &"compass": &"on_stuck", &"pizza": &"on_drift",
+	&"selfie": &"on_win", &"fish": &"on_water", &"scratch": &"on_boost",
 	&"nut_throw": &"on_boost", &"mud_bath_pose": &"on_win", &"squirrel_rope": &"on_stuck",
 }

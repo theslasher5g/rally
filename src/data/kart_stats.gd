@@ -29,6 +29,8 @@ extends Resource
 @export_range(0.0, 1.0) var off_road_resistance: float = 0.5
 ## Multiplier on knock-back when hit by items or other vehicles (not applied yet).
 @export_range(0.2, 3.0) var knockback_multiplier: float = 1.0
+## Per surface id grip multiplier of this vehicle (e.g. snowmobile: ice 1.5, asphalt 0.8). Missing = 1.0.
+@export var surface_grip: Dictionary = {}
 
 ## Acceleration in m/s^2, slightly reduced by mass (heavier = slower to accelerate).
 func accel_value() -> float:

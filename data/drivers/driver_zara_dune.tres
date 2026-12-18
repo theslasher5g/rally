@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="DriverData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/driver_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"zara_dune"
+display_key = "DRIVER_ZARA_DUNE"
+char_id = "zara_dune"
+unlock_level = 6
+sort_order = 9
+gags = Array[StringName]([&"compass"])
+passive_stat = &"grip"
+passive_surface = &"sand"
+passive_percent = 2.0
