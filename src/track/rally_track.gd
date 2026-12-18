@@ -174,6 +174,7 @@ func build() -> void:
 		_plan_shortcut()
 	_build_terrain()
 	_build_road()
+	_build_patches()
 	_build_markings()
 	if def["shortcut"] != &"":
 		_build_shortcut()
@@ -565,6 +566,44 @@ func _build_road() -> void:
 			_build_stretch(start, i, current)
 			start = i
 			current = s
+
+
+## Einzelne Hindernisfelder (Sand o. ä.) auf der Fahrlinie: nie breiter als ein Teil der Strasse,
+## abwechselnd links/mitte/rechts, damit man ihnen ausweichen kann statt hindurchzufahren.
+func _build_patches() -> void:
+	var n := centerline.size()
+	var idx := 0
+	for p: Array in def.get("patches", []):
+		var count: int = p[3]
+		for k in count:
+			var f := lerpf(float(p[0]), float(p[1]), (float(k) + 0.5) / float(count))
+			var side := [-0.42, 0.0, 0.42][(idx + k) % 3]
+			var half := 0.30 if absf(side) < 0.01 else 0.34
+			_build_patch(roundi(f * float(n)), 2, side * half_width, half * half_width, p[2], idx + k)
+		idx += count
+
+
+func _build_patch(seg: int, len_segs: int, lat: float, half: float, surface_id: StringName, num: int) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var lift := Vector3.UP * 0.04
+	for i in range(seg, seg + len_segs):
+		var l0 := edge_point(i, lat - half) + lift
+		var r0 := edge_point(i, lat + half) + lift
+		var l1 := edge_point(i + 1, lat - half) + lift
+		var r1 := edge_point(i + 1, lat + half) + lift
+		var n0 := _row_normal(i)
+		var n1 := _row_normal(i + 1)
+		var v0 := float(i - seg) * SEGMENT_SPACING / ROAD_UV
+		var v1 := float(i - seg + 1) * SEGMENT_SPACING / ROAD_UV
+		var u1 := half * 2.0 / ROAD_UV
+		for q: Array in [[l0, Vector2(0, v0), n0], [l1, Vector2(0, v1), n1], [r0, Vector2(u1, v0), n0],
+				[r0, Vector2(u1, v0), n0], [l1, Vector2(0, v1), n1], [r1, Vector2(u1, v1), n1]]:
+			st.set_normal(q[2])
+			st.set_uv(q[1])
+			st.add_vertex(q[0])
+	st.generate_tangents()
+	_static_body(st.commit(), surface_material(surface_id), surface_id, "Patch_%s_%d" % [surface_id, num])
 
 
 func _build_stretch(from_seg: int, to_seg: int, surface_id: StringName) -> void:
