@@ -16,6 +16,8 @@ var _status: Label
 var _action: Button
 var _header: Label
 var _focus_slot := "tires"
+var _preview: PreviewStage
+var _view_driver := false
 
 
 func _ready() -> void:
@@ -57,9 +59,26 @@ static func _find(list: Array, id: String) -> int:
 
 
 func _build(root: Control) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 30)
+	root.add_child(row)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 10)
-	root.add_child(col)
+	row.add_child(col)
+	var right := VBoxContainer.new()
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(right)
+	_preview = PreviewStage.new()
+	_preview.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_preview.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.add_child(_preview)
+	var view_btn := make_button("GARAGE_VIEW_DRIVER", func() -> void:
+		_view_driver = not _view_driver
+		_refresh(), 460)
+	view_btn.name = "ViewButton"
+	view_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	right.add_child(view_btn)
+	right.add_child(make_label("GARAGE_PREVIEW_HINT", "HintLabel"))
 	var head := HBoxContainer.new()
 	col.add_child(head)
 	var title := make_label("GARAGE_TITLE", "TitleLabel")
@@ -158,6 +177,27 @@ func _refresh() -> void:
 		h.add_child(bar)
 		_bars.add_child(h)
 	_update_action()
+	_update_preview()
+
+
+## Rotating 3D preview of the kart with all currently selected (not yet bought) parts, or the driver.
+func _update_preview() -> void:
+	if _preview == null or not is_inside_tree():
+		return
+	var view_btn := find_child("ViewButton", true, false) as Button
+	if view_btn:
+		view_btn.text = tr("GARAGE_VIEW_KART") if _view_driver else tr("GARAGE_VIEW_DRIVER")
+	if _view_driver:
+		var did := str(SaveManager.data["selected"]["driver"])
+		var dpath := "res://data/drivers/%s.tres" % did
+		var drv := load(dpath) as DriverData if ResourceLoader.exists(dpath) else null
+		_preview.show_driver(drv.char_id if drv != null else "default")
+		return
+	var eq := {}
+	for slot in SLOT_ORDER:
+		var p := _part(slot)
+		eq[slot] = "" if p == null else String(p.id)
+	_preview.show_kart_custom(KartBuild.load_kart(str(SaveManager.data["selected"]["kart"])).model_id, eq)
 
 
 static func _ratios(k: KartStats) -> Dictionary:

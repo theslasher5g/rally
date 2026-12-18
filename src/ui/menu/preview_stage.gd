@@ -11,6 +11,9 @@ var _pivot: Node3D
 var _current: Node3D
 var _cache: Dictionary = {}
 var spin_speed := 0.6
+var _dragging := false
+var _custom: Node3D
+var _custom_key := ""
 
 
 func _ready() -> void:
@@ -61,8 +64,52 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if _pivot:
+	if _pivot == null:
+		return
+	# Right stick turns the model by hand; mouse drag does the same. Auto spin pauses meanwhile.
+	var stick := Input.get_joy_axis(0, JOY_AXIS_RIGHT_X)
+	if absf(stick) > 0.25:
+		_pivot.rotate_y(stick * 3.0 * delta)
+	elif not _dragging:
 		_pivot.rotate_y(spin_speed * delta)
+
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+		_dragging = event.pressed
+	elif event is InputEventMouseMotion and _dragging and _pivot:
+		_pivot.rotate_y((event as InputEventMouseMotion).relative.x * 0.012)
+
+
+## Kart with the given (not yet equipped) garage parts, for the garage preview. Keeps the current
+## rotation. `equipped`: slot -> part id. Rebuilds only when the model or parts changed.
+func show_kart_custom(model_id: String, equipped: Dictionary) -> void:
+	var key := "%s|%s" % [model_id, str(equipped)]
+	if key == _custom_key and _current == _custom and _custom != null:
+		return
+	_custom_key = key
+	if _current:
+		_current.visible = false
+	if _custom:
+		_custom.queue_free()
+	var path := AssetLoader.kart_model_path(model_id)
+	var model := AssetLoader.instantiate_model(path, KART_PLACEHOLDER)
+	_pivot.add_child(model)
+	_fit(model, 3.4)
+	var mat: ShaderMaterial
+	if AssetLoader.has_asset(path):
+		mat = CelMaterial.make_kart(
+			AssetLoader.load_texture(AssetLoader.kart_texture_path(model_id, "albedo")),
+			AssetLoader.load_texture(AssetLoader.kart_texture_path(model_id, "normal"), Vector2i(8, 8), Color(0.5, 0.5, 1.0)),
+			AssetLoader.load_texture(AssetLoader.kart_texture_path(model_id, "orm"), Vector2i(8, 8), Color(1.0, 0.8, 0.0)),
+			PlaceholderTextures.noise_mask())
+	else:
+		mat = CelMaterial.make_solid(Color(0.9, 0.25, 0.12))
+		mat.set_shader_parameter("dirt_mask", PlaceholderTextures.noise_mask())
+	CelMaterial.apply_to_meshes(model, mat)
+	KartCosmetics.apply(model, equipped, mat)
+	_custom = model
+	_current = model
 
 
 func show_kart(model_id: String) -> void:
