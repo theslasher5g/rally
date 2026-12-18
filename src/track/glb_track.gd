@@ -511,6 +511,24 @@ func _setup_wall(w: Node3D) -> void:
 			_add_collision(m, &"rock", null)
 	if w is StaticBody3D:
 		(w as StaticBody3D).collision_layer = 1
+	var bodies: Array[StaticBody3D] = []
+	if w is StaticBody3D:
+		bodies.append(w as StaticBody3D)
+	if w.get_parent() is StaticBody3D:
+		bodies.append(w.get_parent() as StaticBody3D)
+	for m in meshes:
+		for b in m.find_children("*", "StaticBody3D", true, false):
+			bodies.append(b as StaticBody3D)
+	for b in bodies:
+		b.physics_material_override = _slide_material()
+
+
+## Frictionless, slightly bouncy material of walls and rails: karts glide along them.
+static func _slide_material() -> PhysicsMaterial:
+	var pm := PhysicsMaterial.new()
+	pm.friction = 0.0
+	pm.bounce = 0.12
+	return pm
 
 
 func _water_material() -> ShaderMaterial:

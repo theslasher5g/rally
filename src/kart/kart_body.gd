@@ -87,6 +87,11 @@ func _ready() -> void:
 	angular_damp = 3.0
 	linear_damp = 0.0
 	continuous_cd = true
+	# Walls and rails: slide along them instead of sticking (the wheels' grip comes from the suspension, not from contact friction).
+	var pm := PhysicsMaterial.new()
+	pm.friction = 0.0
+	pm.bounce = 0.12
+	physics_material_override = pm
 	can_sleep = false
 	contact_monitor = true
 	max_contacts_reported = 4
