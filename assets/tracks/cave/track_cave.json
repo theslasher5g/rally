@@ -1,0 +1,68 @@
+{
+  "id": "cave",
+  "name_en": "Crystal Cave",
+  "name_de": "Kristallhöhle",
+  "lap_length_m": 2270,
+  "default_laps": 3,
+  "time_of_day": "night",
+  "weather": "clear",
+  "surfaces_used": [
+    "rock",
+    "dust",
+    "water",
+    "clay"
+  ],
+  "road_width_m": 15,
+  "direction": "clockwise",
+  "centerline_nodes": 227,
+  "checkpoints": 10,
+  "has_shortcut": true,
+  "twist": {
+    "id": "cave_collapse",
+    "markers": {
+      "Twist_cave_collapse_000": "Decke bricht ein, Randgeröll lässt mindestens 10 m frei.",
+      "Twist_cave_collapse_001": "Decke bricht ein, Randgeröll lässt mindestens 10 m frei.",
+      "Twist_cave_collapse_002": "Lehmstollen öffnen, Wand wird zu Randgeröll.",
+      "Twist_cave_collapse_003": "Lorenweg vor der Einfahrt mit Deckenschutt schließen.",
+      "Twist_cave_collapse_004": "Brücke 1 nur bei freier Hauptspur entfernen, Einfahrt sperren. Schacht darunter aktiv.",
+      "Twist_cave_collapse_005": "Brücke 2 nur bei freier Hauptspur entfernen, Einfahrt sperren. Schacht darunter aktiv."
+    }
+  },
+  "landmark": "Kristalldom",
+  "wow_moments": [
+    "Kristalldom",
+    "Schachtbrücken mit Boost",
+    "Spiegelfurt",
+    "Geröllschleuse",
+    "Lichtschacht"
+  ],
+  "music_bpm": 105,
+  "sky_preset": "skybox_cave.png",
+  "notes": "GLB track_cave.glb, lokal -Z, CL-Ring schließen. Türkiser Dom 8 kW, violetter Stollen 4 kW, Seefurt Cyan 6 kW, Lichtschacht kaltweiß 12 kW. Nur CaveLight, Kristalle und Schächte. Zustand a initial aktiv, b samt Kollision aus. Ereignisse 004 und 005 nur bei freier Hauptstrecke. Boost_003 mit Brücke 004 ausblenden. Brücke 004 erst nach Öffnung 002 freigeben, Brücke 005 nur nach Sperre 003 entfernen. Spawn-Sichtweite 220 m. Kurzweg bei 886–1094 m. 40 CaveLight_*-Marker in der Basis-GLB, aktivieren.",
+  "layout_type": "loop",
+  "shortcuts": [
+    {
+      "name": "Lehmstollen",
+      "length_m": 98.1,
+      "from_m": 885.5,
+      "to_m": 1094.5,
+      "estimated_gain_s": 2.9,
+      "twist_dependent": true
+    },
+    {
+      "name": "Lorenbrücke",
+      "length_m": 79.7,
+      "from_m": 1649.0,
+      "to_m": 1817.0,
+      "estimated_gain_s": 2.8,
+      "twist_dependent": true
+    }
+  ],
+  "hazards": {
+    "count": 2,
+    "types": [
+      "chasm"
+    ],
+    "max_fall_depth_m": 42
+  }
+}

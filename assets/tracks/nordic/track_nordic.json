@@ -2,7 +2,7 @@
   "id": "nordic",
   "name_en": "Nordic Forest",
   "name_de": "Nordwald",
-  "lap_length_m": 2290,
+  "lap_length_m": 2450,
   "default_laps": 3,
   "time_of_day": "dusk",
   "weather": "clear",
@@ -13,7 +13,7 @@
   ],
   "road_width_m": 15,
   "direction": "clockwise",
-  "centerline_nodes": 229,
+  "centerline_nodes": 245,
   "checkpoints": 10,
   "has_shortcut": true,
   "twist": {
@@ -37,5 +37,24 @@
   ],
   "music_bpm": 124,
   "sky_preset": "skybox_nordic.png",
-  "notes": "GLB track_nordic.glb, lokal -Z, CL-Ring schließen. Kühles Polarlicht, blauer Dunst über dem See. Spawn-Sichtweite 220 m. Kurzweg bei 1806–2001 m."
+  "notes": "GLB track_nordic.glb, lokal -Z, CL-Ring schließen. Kühles Polarlicht, blauer Dunst über dem See. Spawn-Sichtweite 220 m. Kurzweg bei 2002–2190 m.",
+  "layout_type": "loop",
+  "shortcuts": [
+    {
+      "name": "Eisbogen",
+      "length_m": 69.0,
+      "from_m": 2002.0,
+      "to_m": 2190.0,
+      "estimated_gain_s": 3.1,
+      "twist_dependent": false
+    },
+    {
+      "name": "Schneise",
+      "length_m": 105.6,
+      "from_m": 1054.0,
+      "to_m": 1222.0,
+      "estimated_gain_s": 1.9,
+      "twist_dependent": false
+    }
+  ]
 }

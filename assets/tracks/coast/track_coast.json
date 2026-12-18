@@ -34,5 +34,24 @@
   ],
   "music_bpm": 124,
   "sky_preset": "skybox_coast.png",
-  "notes": "GLB track_coast.glb, lokal -Z, CL-Ring schließen. Tiefes Nachmittagslicht über dem Meer. Spawn-Sichtweite 220 m. Kurzweg bei 1360–1556 m."
+  "notes": "GLB track_coast.glb, lokal -Z, CL-Ring schließen. Tiefes Nachmittagslicht über dem Meer. Spawn-Sichtweite 220 m. Kurzweg bei 1356–1560 m.",
+  "layout_type": "loop",
+  "shortcuts": [
+    {
+      "name": "Ebbestrand",
+      "length_m": 72.4,
+      "from_m": 1356.5,
+      "to_m": 1559.5,
+      "estimated_gain_s": 3.4,
+      "twist_dependent": true
+    },
+    {
+      "name": "Promenade",
+      "length_m": 75.6,
+      "from_m": 1935.5,
+      "to_m": 2103.5,
+      "estimated_gain_s": 2.9,
+      "twist_dependent": false
+    }
+  ]
 }

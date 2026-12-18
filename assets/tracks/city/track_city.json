@@ -34,5 +34,24 @@
   ],
   "music_bpm": 148,
   "sky_preset": "skybox_city.png",
-  "notes": "GLB track_city.glb, lokal -Z, CL-Ring schließen. Helles Tageslicht, kühle Fassadenreflexe. Spawn-Sichtweite 220 m. Kurzweg bei 732–922 m. 34 Light_*-Marker in der Basis-GLB, tagsüber auslassen."
+  "notes": "GLB track_city.glb, lokal -Z, CL-Ring schließen. Helles Tageslicht, kühle Fassadenreflexe. Spawn-Sichtweite 220 m. Kurzweg bei 738–917 m. 32 Light_*-Marker in der Basis-GLB, tagsüber auslassen.",
+  "layout_type": "loop",
+  "shortcuts": [
+    {
+      "name": "Pflastergasse",
+      "length_m": 64.3,
+      "from_m": 737.5,
+      "to_m": 917.0,
+      "estimated_gain_s": 3.0,
+      "twist_dependent": false
+    },
+    {
+      "name": "Ringpassage",
+      "length_m": 64.3,
+      "from_m": 1946.0,
+      "to_m": 2114.0,
+      "estimated_gain_s": 3.2,
+      "twist_dependent": false
+    }
+  ]
 }

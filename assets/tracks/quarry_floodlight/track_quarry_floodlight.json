@@ -35,5 +35,31 @@
   ],
   "music_bpm": 136,
   "sky_preset": "skybox_quarry_floodlight.png",
-  "notes": "GLB track_quarry.glb, lokal -Z, CL-Ring schließen. Weiße Flutlichtkegel, Sonne aus. Spawn-Sichtweite 220 m. Kurzweg bei 986–1191 m. 32 Light_*-Marker in der Basis-GLB, aktivieren."
+  "notes": "GLB track_quarry.glb, lokal -Z, CL-Ring schließen. Weiße Flutlichtkegel, Sonne aus. Spawn-Sichtweite 220 m. Kurzweg bei 986–1191 m. 30 Light_*-Marker in der Basis-GLB, aktivieren.",
+  "layout_type": "loop",
+  "shortcuts": [
+    {
+      "name": "Kiesrutsche",
+      "length_m": 75.5,
+      "from_m": 985.5,
+      "to_m": 1191.0,
+      "estimated_gain_s": 3.4,
+      "twist_dependent": false
+    },
+    {
+      "name": "Lorenweg",
+      "length_m": 57.2,
+      "from_m": 1993.0,
+      "to_m": 2161.0,
+      "estimated_gain_s": 3.5,
+      "twist_dependent": false
+    }
+  ],
+  "hazards": {
+    "count": 1,
+    "types": [
+      "cliff"
+    ],
+    "max_fall_depth_m": 35
+  }
 }

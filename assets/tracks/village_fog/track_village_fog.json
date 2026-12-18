@@ -35,5 +35,24 @@
   ],
   "music_bpm": 116,
   "sky_preset": "skybox_village_fog.png",
-  "notes": "GLB track_village.glb, lokal -Z, CL-Ring schließen. Warmer Laternenkranz, Sicht ab 45 m eintrüben. Spawn-Sichtweite 220 m. Kurzweg bei 1740–1954 m. 33 Light_*-Marker in der Basis-GLB, aktivieren."
+  "notes": "GLB track_village.glb, lokal -Z, CL-Ring schließen. Warmer Laternenkranz, Sicht ab 45 m eintrüben. Spawn-Sichtweite 220 m. Kurzweg bei 1746–1948 m. 31 Light_*-Marker in der Basis-GLB, aktivieren.",
+  "layout_type": "loop",
+  "shortcuts": [
+    {
+      "name": "Blättergasse",
+      "length_m": 72.2,
+      "from_m": 1745.5,
+      "to_m": 1947.5,
+      "estimated_gain_s": 3.4,
+      "twist_dependent": false
+    },
+    {
+      "name": "Apfelhof",
+      "length_m": 72.3,
+      "from_m": 1230.0,
+      "to_m": 1398.0,
+      "estimated_gain_s": 3.0,
+      "twist_dependent": false
+    }
+  ]
 }

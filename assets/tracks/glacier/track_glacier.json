@@ -1,10 +1,32 @@
 {
   "id": "glacier",
-  "name_en": "Glacier Pass",
   "name_de": "Gletscherpass",
-  "lap_length_m": 2020,
-  "default_laps": 3,
-  "time_of_day": "dusk",
+  "name_en": "Glacier Pass",
+  "layout_type": "point_to_point",
+  "lap_length_m": 0,
+  "route_length_m": 6600,
+  "elevation_start_m": 3060,
+  "elevation_finish_m": 2610.0,
+  "default_laps": 1,
+  "segments": [
+    {
+      "name": "Gipfel",
+      "from_cp": 0,
+      "to_cp": 7
+    },
+    {
+      "name": "Tannenwald",
+      "from_cp": 7,
+      "to_cp": 13
+    },
+    {
+      "name": "Dorf am See",
+      "from_cp": 13,
+      "to_cp": 19
+    }
+  ],
+  "checkpoints": 20,
+  "time_of_day": "day",
   "weather": "clear",
   "surfaces_used": [
     "snow",
@@ -12,27 +34,54 @@
     "gravel"
   ],
   "road_width_m": 15,
-  "direction": "clockwise",
-  "centerline_nodes": 202,
-  "checkpoints": 10,
+  "direction": "forward",
+  "centerline_nodes": 661,
   "has_shortcut": true,
+  "shortcuts": [
+    {
+      "name": "Firn",
+      "length_m": 81.3,
+      "from_m": 622.0,
+      "to_m": 760.0,
+      "estimated_gain_s": 2.1,
+      "twist_dependent": false
+    },
+    {
+      "name": "Tal",
+      "length_m": 81.3,
+      "from_m": 3054.0,
+      "to_m": 3192.0,
+      "estimated_gain_s": 1.8,
+      "twist_dependent": false
+    }
+  ],
+  "hazards": {
+    "count": 2,
+    "types": [
+      "crevasse"
+    ],
+    "max_fall_depth_m": 40
+  },
   "twist": {
     "id": "day_night_freeze",
     "markers": {
       "Twist_day_night_freeze_000": "Eisfeld bei Nacht ausweiten, tagsüber auftauen",
       "Twist_day_night_freeze_001": "Eisfeld bei Nacht ausweiten, tagsüber auftauen",
       "Twist_day_night_freeze_002": "Eisfeld bei Nacht ausweiten, tagsüber auftauen",
-      "Twist_day_night_freeze_003": "Eisfeld bei Nacht ausweiten, tagsüber auftauen"
+      "Twist_day_night_freeze_003": "Eisfeld bei Nacht ausweiten, tagsüber auftauen",
+      "Twist_day_night_freeze_004": "Vereisung bei Nacht",
+      "Twist_day_night_freeze_005": "Vereisung bei Nacht",
+      "Twist_day_night_freeze_006": "Vereisung bei Nacht"
     }
   },
   "landmark": "Eiskathedrale",
   "wow_moments": [
     "Eiskathedrale",
-    "Seilbahnquerung",
-    "Gletscherspalte",
-    "Blaueis-Kehre"
+    "Gletscherspalte mit Eisbrücke",
+    "Tannenwald",
+    "Bergdorf am See"
   ],
   "music_bpm": 126,
   "sky_preset": "skybox_glacier.png",
-  "notes": "GLB track_glacier.glb, lokal -Z, CL-Ring schließen. Kühles Streiflicht, nachts blauer Eisglanz. Spawn-Sichtweite 220 m. Kurzweg bei 1384–1582 m."
+  "notes": "Offene Linie, nur einmal von CL_000 bis Finish_Line. Höhen relativ zum Start. Finish_Area zentriert 20 m hinter dem letzten CP. Weißer Gipfelnebel, kühles Streiflicht im Wald, goldene Sonne am See."
 }

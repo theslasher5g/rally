@@ -34,5 +34,31 @@
   ],
   "music_bpm": 147,
   "sky_preset": "skybox_volcano.png",
-  "notes": "GLB track_volcano.glb, lokal -Z, CL-Ring schließen. Glutorange Sonne aus Westen, Aschenebel ab 130 m. Spawn-Sichtweite 220 m. Kurzweg bei 553–748 m."
+  "notes": "GLB track_volcano.glb, lokal -Z, CL-Ring schließen. Glutorange Sonne aus Westen, Aschenebel ab 130 m. Spawn-Sichtweite 220 m. Kurzweg bei 529–727 m.",
+  "layout_type": "loop",
+  "shortcuts": [
+    {
+      "name": "Aschepass",
+      "length_m": 72.7,
+      "from_m": 529.0,
+      "to_m": 727.0,
+      "estimated_gain_s": 3.3,
+      "twist_dependent": false
+    },
+    {
+      "name": "Schlackentor",
+      "length_m": 72.6,
+      "from_m": 1629.0,
+      "to_m": 1797.0,
+      "estimated_gain_s": 3.0,
+      "twist_dependent": false
+    }
+  ],
+  "hazards": {
+    "count": 2,
+    "types": [
+      "lava"
+    ],
+    "max_fall_depth_m": 36
+  }
 }

@@ -1,9 +1,31 @@
 {
   "id": "jungle",
-  "name_en": "Jungle Trail",
   "name_de": "Dschungelpfad",
-  "lap_length_m": 2020,
-  "default_laps": 3,
+  "name_en": "Jungle Trail",
+  "layout_type": "point_to_point",
+  "lap_length_m": 0,
+  "route_length_m": 5970,
+  "elevation_start_m": 340,
+  "elevation_finish_m": 232.5,
+  "default_laps": 1,
+  "segments": [
+    {
+      "name": "Flussdelta",
+      "from_cp": 0,
+      "to_cp": 6
+    },
+    {
+      "name": "Bambuswald",
+      "from_cp": 6,
+      "to_cp": 11
+    },
+    {
+      "name": "Tempel",
+      "from_cp": 11,
+      "to_cp": 17
+    }
+  ],
+  "checkpoints": 18,
   "time_of_day": "day",
   "weather": "clear",
   "surfaces_used": [
@@ -13,27 +35,54 @@
     "grass"
   ],
   "road_width_m": 15,
-  "direction": "clockwise",
-  "centerline_nodes": 202,
-  "checkpoints": 10,
+  "direction": "forward",
+  "centerline_nodes": 598,
   "has_shortcut": true,
+  "shortcuts": [
+    {
+      "name": "Regenpfad",
+      "length_m": 78.9,
+      "from_m": 1764.0,
+      "to_m": 1898.0,
+      "estimated_gain_s": 2.0,
+      "twist_dependent": true
+    },
+    {
+      "name": "Bambus",
+      "length_m": 78.9,
+      "from_m": 5083.0,
+      "to_m": 5217.0,
+      "estimated_gain_s": 1.8,
+      "twist_dependent": false
+    }
+  ],
+  "hazards": {
+    "count": 2,
+    "types": [
+      "chasm"
+    ],
+    "max_fall_depth_m": 38
+  },
   "twist": {
     "id": "flash_flood",
     "markers": {
       "Twist_flash_flood_000": "Hauptfurt Water_000, 0 bis 0,35 m Anstieg",
       "Twist_flash_flood_001": "Zufahrt bei Flut sperren",
       "Twist_flash_flood_002": "Water_001 bei Flut um 1,2 m anheben",
-      "Twist_flash_flood_003": "Rückstau am Auslass"
+      "Twist_flash_flood_003": "Rückstau am Auslass",
+      "Twist_flash_flood_004": "Flutgrenze der zweiten Furt",
+      "Twist_flash_flood_005": "Flutgrenze der zweiten Furt"
     }
   },
-  "landmark": "Tempeltor",
+  "landmark": "Tempelportal",
   "wow_moments": [
-    "Tempeltor",
-    "Holzbrücke",
-    "Flussfurt",
-    "Bambuskehre"
+    "Tempelportal",
+    "Hängebrücke",
+    "Bambuswald",
+    "Flutfurt",
+    "Ruinen am Ziel"
   ],
   "music_bpm": 142,
   "sky_preset": "skybox_jungle.png",
-  "notes": "GLB track_jungle.glb, lokal -Z, CL-Ring schließen. Gedämpfte Sonne unter dem Blätterdach und Flussnebel. Spawn-Sichtweite 220 m. Kurzweg bei 730–943 m."
+  "notes": "Offene Linie, nur einmal von CL_000 bis Finish_Line. Höhen relativ zum Start. Finish_Area zentriert 20 m hinter dem letzten CP. Feuchte Morgenluft, grüner Waldnebel, warme Lichtung am Tempel."
 }

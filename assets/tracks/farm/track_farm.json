@@ -1,4 +1,23 @@
 {
+  "layout_type": "loop",
+  "shortcuts": [
+    {
+      "name": "Heuballentor",
+      "length_m": 78.4,
+      "from_m": 522.0,
+      "to_m": 744.0,
+      "estimated_gain_s": 3.8,
+      "twist_dependent": false
+    },
+    {
+      "name": "Hofweide",
+      "length_m": 76.7,
+      "from_m": 1227.5,
+      "to_m": 1365.5,
+      "estimated_gain_s": 1.9,
+      "twist_dependent": false
+    }
+  ],
   "id": "farm",
   "name_en": "Muddy Farm",
   "name_de": "Matschige Farm",

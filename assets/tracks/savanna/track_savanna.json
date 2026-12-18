@@ -2,7 +2,7 @@
   "id": "savanna",
   "name_en": "Savanna Rally",
   "name_de": "Savannen-Rallye",
-  "lap_length_m": 2100,
+  "lap_length_m": 2110,
   "default_laps": 3,
   "time_of_day": "day",
   "weather": "clear",
@@ -13,7 +13,7 @@
   ],
   "road_width_m": 15,
   "direction": "clockwise",
-  "centerline_nodes": 210,
+  "centerline_nodes": 211,
   "checkpoints": 10,
   "has_shortcut": true,
   "twist": {
@@ -34,5 +34,24 @@
   ],
   "music_bpm": 128,
   "sky_preset": "skybox_savanna.png",
-  "notes": "GLB track_savanna.glb, lokal -Z, CL-Ring schließen. Tiefes warmes Licht und trockener Horizont. Spawn-Sichtweite 220 m. Kurzweg bei 870–1074 m."
+  "notes": "GLB track_savanna.glb, lokal -Z, CL-Ring schließen. Tiefes warmes Licht und trockener Horizont. Spawn-Sichtweite 220 m. Kurzweg bei 872–1078 m.",
+  "layout_type": "loop",
+  "shortcuts": [
+    {
+      "name": "Sandrinne",
+      "length_m": 75.5,
+      "from_m": 872.5,
+      "to_m": 1078.0,
+      "estimated_gain_s": 3.4,
+      "twist_dependent": false
+    },
+    {
+      "name": "Baobab",
+      "length_m": 72.3,
+      "from_m": 1536.5,
+      "to_m": 1704.5,
+      "estimated_gain_s": 3.0,
+      "twist_dependent": false
+    }
+  ]
 }

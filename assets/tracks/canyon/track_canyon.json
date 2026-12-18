@@ -1,9 +1,31 @@
 {
   "id": "canyon",
-  "name_en": "Canyon Rally",
   "name_de": "Canyon-Rallye",
-  "lap_length_m": 2290,
-  "default_laps": 3,
+  "name_en": "Canyon Rally",
+  "layout_type": "point_to_point",
+  "lap_length_m": 0,
+  "route_length_m": 6210,
+  "elevation_start_m": 730,
+  "elevation_finish_m": 626.4,
+  "default_laps": 1,
+  "segments": [
+    {
+      "name": "Sandsteinportal",
+      "from_cp": 0,
+      "to_cp": 6
+    },
+    {
+      "name": "Oase",
+      "from_cp": 6,
+      "to_cp": 12
+    },
+    {
+      "name": "Schluchtentor",
+      "from_cp": 12,
+      "to_cp": 17
+    }
+  ],
+  "checkpoints": 18,
   "time_of_day": "day",
   "weather": "clear",
   "surfaces_used": [
@@ -12,10 +34,34 @@
     "dust"
   ],
   "road_width_m": 15,
-  "direction": "clockwise",
-  "centerline_nodes": 229,
-  "checkpoints": 10,
+  "direction": "forward",
+  "centerline_nodes": 622,
   "has_shortcut": true,
+  "shortcuts": [
+    {
+      "name": "Oase",
+      "length_m": 86.8,
+      "from_m": 1168.0,
+      "to_m": 1315.0,
+      "estimated_gain_s": 2.2,
+      "twist_dependent": false
+    },
+    {
+      "name": "Wadi",
+      "length_m": 86.8,
+      "from_m": 4367.0,
+      "to_m": 4514.0,
+      "estimated_gain_s": 1.9,
+      "twist_dependent": false
+    }
+  ],
+  "hazards": {
+    "count": 1,
+    "types": [
+      "cliff"
+    ],
+    "max_fall_depth_m": 46
+  },
   "twist": {
     "id": "sandstorm_dunes",
     "markers": {
@@ -30,11 +76,11 @@
   "landmark": "Sandsteinbogen",
   "wow_moments": [
     "Sandsteinbogen",
+    "Klippenpass",
     "Oasenmarkt",
-    "Nadelwald aus Fels",
-    "Dünenpass"
+    "Schluchtentor"
   ],
   "music_bpm": 132,
   "sky_preset": "skybox_canyon.png",
-  "notes": "GLB track_canyon.glb, lokal -Z, CL-Ring schließen. Warme Mittagssonne und Staub ab 155 m. Spawn-Sichtweite 220 m. Kurzweg bei 1424–1638 m."
+  "notes": "Offene Linie, nur einmal von CL_000 bis Finish_Line. Höhen relativ zum Start. Finish_Area zentriert 20 m hinter dem letzten CP. Helle Sandsteinwände, kühle Oasenschatten, am Ausgang warmes Gegenlicht."
 }

@@ -26,6 +26,7 @@ RULES = [
     (rf"tracks/{SNAKE}/[a-z0-9_]+\.glb", None),
     (rf"tracks/(?P<track_id>{SNAKE})/track_(?P=track_id)\.json", None),
     (rf"tracks/{SNAKE}/[a-z0-9_]+\.png", None),
+    (r"vfx/vfx_comet_trail\.png", (2048, 2048)),
     (rf"vfx/vfx_{SNAKE}_sheet\.png", None),
     (rf"vfx/vfx_{SNAKE}_sheet\.json", None),
     (rf"vfx/onomatopoeia/ono_{SNAKE}\.png", None),
