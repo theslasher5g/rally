@@ -149,11 +149,19 @@ func _build_objects() -> void:
 		body.set_meta(&"surface_id", spec["surface"])
 		var visual := _build_visual(spec, body)
 		var size: Vector3 = spec["size"]
-		var cs := CollisionShape3D.new()
-		var shape := BoxShape3D.new()
-		shape.size = size
-		cs.shape = shape
-		body.add_child(cs)
+		var shapes: Array[CollisionShape3D] = _hull_shapes(visual) if spec.get("hull", false) else []
+		if shapes.is_empty():
+			var cs := CollisionShape3D.new()
+			var shape := BoxShape3D.new()
+			shape.size = size
+			cs.shape = shape
+			shapes.append(cs)
+		for cs in shapes:
+			body.add_child(cs)
+		var sm := PhysicsMaterial.new()
+		sm.friction = 0.0
+		sm.bounce = 0.1
+		body.physics_material_override = sm
 		var dir: Vector3
 		var base: Vector3
 		if spec.has("pos"):
@@ -168,11 +176,12 @@ func _build_objects() -> void:
 		var look := right if spec["type"] == &"crosser" else dir
 		body.transform = Transform3D(Basis.looking_at(look, Vector3.UP), base)
 		_track.add_child(body)
-		_objects.append({"spec": spec, "body": body, "shape": cs, "base": base, "right": right,
+		_objects.append({"spec": spec, "body": body, "shapes": shapes, "base": base, "right": right,
 				"look": look, "visual": visual, "prev_lat": 0.0,
 				"active": 0.0 if spec["type"] != &"crosser" else 1.0})
 		if spec["type"] != &"crosser":
-			cs.disabled = true
+			for cs in shapes:
+				cs.disabled = true
 			body.visible = false
 
 
@@ -200,6 +209,7 @@ func _build_visual(spec: Dictionary, body: Node3D) -> Node3D:
 						var sc := each / bb.size.z
 						var nsize := Vector3(maxf(bb.size.x * sc, 1.2), bb.size.y * sc, size.z)
 						spec["size"] = nsize
+						spec["hull"] = true
 						for k in copies:
 							var node := first if k == 0 else scene.instantiate() as Node3D
 							node.scale = Vector3.ONE * sc
@@ -214,6 +224,7 @@ func _build_visual(spec: Dictionary, body: Node3D) -> Node3D:
 						var tiles := maxi(1, roundi(size.x / (bb.size.x * sc)))
 						var nsize := Vector3(float(tiles) * bb.size.x * sc, bb.size.y * sc, maxf(bb.size.z * sc, 0.5))
 						spec["size"] = nsize
+						spec["hull"] = true
 						for k in tiles:
 							var node := first if k == 0 else scene.instantiate() as Node3D
 							node.scale = Vector3.ONE * sc
@@ -227,9 +238,10 @@ func _build_visual(spec: Dictionary, body: Node3D) -> Node3D:
 						var sx := size.x / bb.size.x
 						var sz := size.z / bb.size.z
 						var mound := bb.size.y > 0.4
-						var sy := clampf(sqrt(sx * sz), 0.5, 2.0) if mound else 1.0
-						var h := minf(bb.size.y * sy * 0.55, 0.9) if mound else maxf(size.y, 0.06)
+						var sy := minf(clampf(sqrt(sx * sz), 0.5, 2.0), 0.8 / bb.size.y) if mound else 1.0
+						var h := bb.size.y * sy if mound else maxf(size.y, 0.06)
 						spec["size"] = Vector3(size.x, h, size.z)
+						spec["hull"] = mound      # a mound collides as its real shape, decals stay flat slabs
 						first.scale = Vector3(sx, sy, sz)
 						first.position = Vector3(-c.x * sx, h * 0.5 - bb.end.y * sy, -c.z * sz)
 						vis.add_child(first)
@@ -256,6 +268,30 @@ func _build_visual(spec: Dictionary, body: Node3D) -> Node3D:
 	mi.material_override = mat
 	vis.add_child(mi)
 	return vis
+
+
+## Convex hulls of every mesh below `root` (in the body's space), so the hitbox is the model's real shape.
+static func _hull_shapes(root: Node3D) -> Array[CollisionShape3D]:
+	var out: Array[CollisionShape3D] = []
+	for node in root.find_children("*", "MeshInstance3D", true, false):
+		var mi := node as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		var hull := mi.mesh.create_convex_shape(true, true)
+		if hull == null:
+			continue
+		var xf := Transform3D.IDENTITY
+		var cur: Node = mi
+		while cur != null and cur is Node3D:
+			xf = (cur as Node3D).transform * xf
+			cur = cur.get_parent()
+			if cur == root.get_parent():
+				break
+		var cs := CollisionShape3D.new()
+		cs.shape = hull
+		cs.transform = xf
+		out.append(cs)
+	return out
 
 
 static func _aabb_of(root: Node3D) -> AABB:
@@ -296,7 +332,8 @@ func _update_object(o: Dictionary, clock: float, delta: float) -> void:
 			var want := 1.0 if TwistRules.active(spec, level) else 0.0
 			var a := move_toward(float(o["active"]), want, delta * EASE_SPEED)
 			o["active"] = a
-			(o["shape"] as CollisionShape3D).disabled = a < 0.99
+			for cs: CollisionShape3D in o["shapes"]:
+				cs.set_deferred("disabled", a < 0.99)
 			body.visible = a > 0.01
 			var lat := TwistRules.patch_lateral(spec, _level_visual) if spec["type"] == &"patch" \
 					else float(spec["lateral"])
