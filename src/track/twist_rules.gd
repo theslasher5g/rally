@@ -48,9 +48,23 @@ static func levels(twist_id: StringName, seed_value: int, laps: int) -> Array[fl
 		if lap == 0:
 			out.append(0.0)
 		elif MONOTONIC.has(twist_id):
-			out.append(float(lap) / float(maxi(1, laps - 1)))
+			# Rising, but with a random step size per lap (strength varies by seed).
+			var steps: Array[float] = []
+			var total := 0.0
+			for i in laps - 1:
+				var st := 0.6 + rng.randf() * 0.8
+				steps.append(st)
+				total += st
+			var acc := 0.0
+			for i in lap:
+				acc += steps[i]
+			out.append(clampf(acc / maxf(0.001, total), 0.0, 1.0))
 		elif ALTERNATING.has(twist_id):
-			out.append(float(lap % 2))
+			# Open/closed flips with 70 % chance per lap; strength inside each state is random.
+			var closed: bool = out[lap - 1] >= 0.5
+			if rng.randf() < 0.7:
+				closed = not closed
+			out.append(0.65 + rng.randf() * 0.35 if closed else rng.randf() * 0.3)
 		else:
 			var opts: Array[float] = [0.0, 0.5, 1.0]
 			opts.erase(out[lap - 1])
@@ -129,12 +143,13 @@ static func placements(twist_id: StringName, seed_value: int, half_width: float)
 	rng.seed = seed_value * 31 + hash(String(twist_id))
 	var out: Array[Dictionary] = []
 	var hw := half_width
+	var perm := _perm(rng)  # random order of the three level groups
 	match twist_id:
 		&"ash_fog_rockfall":
 			# Rocks at fixed spots, three groups (one per lap level), dropping from the sky.
 			var spots := _spots(rng, 9)
 			for k in spots.size():
-				var g := k % 3
+				var g: int = perm[k % 3]
 				out.append(_blocker(spots[k], (rng.randf() - 0.5) * hw * 1.2, Vector3(2.6, 2.2, 2.6),
 						Color(0.3, 0.27, 0.27), float(g) * 0.5 - 0.01, float(g) * 0.5 + 0.26, 14.0))
 		&"day_night_freeze":
@@ -163,7 +178,7 @@ static func placements(twist_id: StringName, seed_value: int, half_width: float)
 			# Rock piles rise out of the ground in three blast groups; trucks cross the road.
 			var spots := _spots(rng, 9)
 			for k in spots.size():
-				var g := k % 3
+				var g: int = perm[k % 3]
 				out.append(_blocker(spots[k], (rng.randf() - 0.5) * hw * 1.3, Vector3(4.5, 2.4, 3.5),
 						Color(0.5, 0.42, 0.36), float(g) * 0.5 - 0.01, float(g) * 0.5 + 0.26, -3.0))
 			for f: float in _spots(rng, 2):
@@ -180,7 +195,7 @@ static func placements(twist_id: StringName, seed_value: int, half_width: float)
 			# Containers close one side of the road per level group, ferries cross on a clock.
 			var spots := _spots(rng, 6)
 			for k in spots.size():
-				var g := k % 3
+				var g: int = perm[k % 3]
 				var side := 1.0 if k % 2 == 0 else -1.0
 				out.append(_blocker(spots[k], side * hw * 0.5, Vector3(hw * 0.9, 2.6, 4.0),
 						Color(0.8, 0.25, 0.2), float(g) * 0.5 - 0.01, float(g) * 0.5 + 0.26, 9.0))
@@ -201,7 +216,7 @@ static func placements(twist_id: StringName, seed_value: int, half_width: float)
 			# Barriers close the left or right half of the road, a different set per lap level.
 			var spots := _spots(rng, 9)
 			for k in spots.size():
-				var g := k % 3
+				var g: int = perm[k % 3]
 				var side := 1.0 if rng.randf() < 0.5 else -1.0
 				out.append(_blocker(spots[k], side * hw * 0.5, Vector3(hw * 0.95, 1.2, 1.4),
 						Color(1.0, 0.55, 0.05), float(g) * 0.5 - 0.01, float(g) * 0.5 + 0.26, 0.0))
@@ -226,6 +241,16 @@ static func patch_lateral(p: Dictionary, level: float) -> float:
 
 
 # --- helpers -------------------------------------------------------------------------------
+
+## Random permutation of the three level groups [0, 1, 2].
+static func _perm(rng: RandomNumberGenerator) -> Array[int]:
+	var a: Array[int] = [0, 1, 2]
+	for i in [2, 1]:
+		var j := rng.randi() % (i + 1)
+		var t := a[i]
+		a[i] = a[j]
+		a[j] = t
+	return a
 
 ## Sorted lap fractions, at least 0.05 apart, never on the start line.
 static func _spots(rng: RandomNumberGenerator, count: int) -> Array[float]:
