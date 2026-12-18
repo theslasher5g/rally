@@ -54,7 +54,7 @@ var _filter_mat: ShaderMaterial
 var _hint: Label
 var _status: Label
 var _toast: Label
-var _hidden_nodes: Array[CanvasItem] = []
+var _hidden_nodes: Array[Node] = []
 var _filter := 0
 var _dof := false
 var _focus := 12.0

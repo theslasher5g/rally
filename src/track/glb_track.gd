@@ -47,6 +47,7 @@ var materials: Array[StandardMaterial3D] = []
 ## Ground shader materials with a `wetness` uniform (driven by the weather twist).
 var wet_shaders: Array[ShaderMaterial] = []
 var puddles: Array[Dictionary] = []
+
 var twist_markers := PackedVector3Array()
 var checkpoints: Array[Transform3D] = []
 var boost_pads: Array[Transform3D] = []
@@ -61,6 +62,12 @@ var _prop_cache: Dictionary = {}
 var _foliage_cache: Dictionary = {}
 var _boost_cooldown: Dictionary = {}
 var _water_boxes: Array[AABB] = []
+
+
+
+## Same interface as RallyTrack: the surface materials the weather twist darkens and glosses when wet.
+func wet_materials() -> Array[StandardMaterial3D]:
+	return materials
 
 
 func _init(id: StringName = &"farm") -> void:
