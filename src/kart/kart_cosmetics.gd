@@ -59,12 +59,7 @@ static func _apply_spoiler(model: Node3D, id: String) -> void:
 	_hide_meshes(anchor)
 	var spoiler := AssetLoader.instantiate_model(path)
 	spoiler.name = "SpoilerPart"
-	if anchor is MeshInstance3D and anchor.get_parent() is Node3D:
-		# A hidden mesh would hide its children too: attach next to it with the same transform.
-		spoiler.transform = anchor.transform
-		anchor.get_parent().add_child(spoiler)
-	else:
-		anchor.add_child(spoiler)
+	anchor.add_child(spoiler)
 
 
 ## Finds the base spoiler node: exact "Spoiler" first, then any node whose name contains "spoiler".
@@ -75,14 +70,22 @@ static func _find_spoiler_anchor(model: Node3D) -> Node3D:
 	return model.find_child("*poiler*", true, false) as Node3D
 
 
-## Hides `node` (if it is a mesh) and every nested mesh, skipping already-applied part nodes.
-static func _hide_meshes(node: Node) -> void:
+## Removes the base look under `root`: nested meshes are hidden, a mesh on the root itself is
+## emptied (not hidden) so the new part added as its child stays visible.
+static func _hide_meshes(root: Node) -> void:
+	if root is MeshInstance3D:
+		(root as MeshInstance3D).mesh = null
+	for c in root.get_children():
+		_hide_nested(c)
+
+
+static func _hide_nested(node: Node) -> void:
+	if node.name == "SpoilerPart" or node.name == "TirePart":
+		return
 	if node is MeshInstance3D:
 		(node as MeshInstance3D).visible = false
 	for c in node.get_children():
-		if c.name == "SpoilerPart" or c.name == "TirePart":
-			continue
-		_hide_meshes(c)
+		_hide_nested(c)
 
 
 ## Projects the sticker texture onto the hood with a Decal.
@@ -102,6 +105,9 @@ static func _apply_sticker(model: Node3D, id: String) -> void:
 
 static func _wheel_radius(wheel: Node3D) -> float:
 	var r := 0.0
+	if wheel is MeshInstance3D:
+		var ws := (wheel as MeshInstance3D).get_aabb().size
+		r = maxf(ws.y, ws.z) * 0.5
 	for c in wheel.get_children():
 		if c is MeshInstance3D:
 			var s := (c as MeshInstance3D).get_aabb().size
