@@ -26,6 +26,7 @@ var _drift_pips: Array[ColorRect] = []
 var _drift_label: Label
 var _minimap: Minimap
 var _message_time := 0.0
+var _rev_label: Label
 var _last_item_id: StringName = &"_"
 var _last_rolling := false
 
@@ -123,6 +124,11 @@ func _ready() -> void:
 	_center_label.size = Vector2(canvas_size.x, 200)
 	_center_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
+	_rev_label = _make_label(root, 64, Vector2(0, canvas_size.y * 0.31 + 170))
+	_rev_label.size = Vector2(canvas_size.x, 100)
+	_rev_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+	EventBus.start_rev_feedback.connect(_on_start_rev)
 	EventBus.race_countdown_tick.connect(_on_tick)
 	EventBus.race_started.connect(func(): _show_message(tr("HUD_GO"), 1.2))
 	EventBus.lap_completed.connect(_on_lap)
@@ -160,6 +166,7 @@ func _process(delta: float) -> void:
 		_message_time -= delta
 		if _message_time <= 0.0:
 			_center_label.text = ""
+			_rev_label.text = ""
 
 
 func _update_item(r: RaceManager.Racer) -> void:
@@ -210,6 +217,18 @@ func _on_wrong_way(id: int, active: bool) -> void:
 			_show_message(tr("HUD_WRONG_WAY"), 30.0)
 		else:
 			_center_label.text = ""
+
+
+func _on_start_rev(id: int, kind: StringName) -> void:
+	if kart == null or id != kart.kart_id:
+		return
+	var key := {&"stall": "HUD_START_EARLY", &"okay": "HUD_START_OKAY", &"perfect": "HUD_START_PERFECT",
+		&"late": "HUD_START_LATE"}.get(kind, "") as String
+	if key == "":
+		return
+	_rev_label.text = tr(key)
+	_rev_label.add_theme_color_override(&"font_color", StartBoost.rev_color(kind))
+	_message_time = maxf(_message_time, 1.6)
 
 
 func _on_start_boost(id: int, kind: StringName) -> void:

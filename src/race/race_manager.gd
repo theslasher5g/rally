@@ -33,6 +33,7 @@ class Racer extends RefCounted:
 	var tow_target: Racer = null    # Tow Rope: kart being followed
 	var tow_time := 0.0
 	var press_left := INF           # seconds before GO when the throttle was first pressed
+	var await_late := false         # human did not press before GO: check for a late start
 	var lap_times: Array[float] = []
 	var eliminated := false         # battle mode: out of the match, frozen and skipped
 
@@ -196,6 +197,10 @@ func _step_countdown(delta: float) -> void:
 	for r in racers:
 		if r.bot == null and r.press_left == INF and r.kart.input.throttle > 0.1:
 			r.press_left = countdown_left
+			var rev: StringName = StartBoost.evaluate(countdown_left)["kind"]
+			r.kart.start_rev_color = StartBoost.rev_color(rev)
+			r.kart.start_rev_time = countdown_left + 1.0   # sparks keep flying through GO
+			EventBus.start_rev_feedback.emit(r.kart.kart_id, rev)
 	if countdown_left <= 0.0:
 		_go()
 
@@ -212,12 +217,20 @@ func _go() -> void:
 			&"stall":
 				r.kart.stall_time = result["seconds"]
 		EventBus.start_boost_result.emit(r.kart.kart_id, result["kind"])
+		r.await_late = r.bot == null and result["kind"] == &"none"
 	EventBus.race_started.emit()
 
 
 func _step_race(delta: float) -> void:
 	var order := _sorted()
 	for r in racers:
+		if r.await_late and r.kart.input.throttle > 0.1:
+			r.await_late = false
+			if race_time > StartBoost.LATE_AFTER:
+				r.kart.stall_time = StartBoost.LATE_SECONDS
+				r.kart.start_rev_color = StartBoost.rev_color(&"late")
+				r.kart.start_rev_time = 0.6
+				EventBus.start_rev_feedback.emit(r.kart.kart_id, &"late")
 		if not r.eliminated:
 			_update_racer(r, delta, order)
 			_update_tow(r, delta)
