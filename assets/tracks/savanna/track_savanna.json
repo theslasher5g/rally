@@ -1,0 +1,38 @@
+{
+  "id": "savanna",
+  "name_en": "Savanna Rally",
+  "name_de": "Savannen-Rallye",
+  "lap_length_m": 2100,
+  "default_laps": 3,
+  "time_of_day": "day",
+  "weather": "clear",
+  "surfaces_used": [
+    "clay",
+    "sand",
+    "grass"
+  ],
+  "road_width_m": 15,
+  "direction": "clockwise",
+  "centerline_nodes": 210,
+  "checkpoints": 10,
+  "has_shortcut": true,
+  "twist": {
+    "id": "season_cycle_herds",
+    "markers": {
+      "Twist_season_cycle_herds_000": "Wasserloch, Schlamm bei Regen",
+      "Twist_season_cycle_herds_001": "Herdenquerung prop_savanna_antelope_herd.glb",
+      "Twist_season_cycle_herds_002": "Herdenquerung prop_savanna_antelope_herd.glb",
+      "Twist_season_cycle_herds_003": "Herdenquerung prop_savanna_antelope_herd.glb"
+    }
+  },
+  "landmark": "Baobaballee",
+  "wow_moments": [
+    "Baobaballee",
+    "Wasserloch",
+    "Zebraquerung",
+    "Kopje-Pass"
+  ],
+  "music_bpm": 128,
+  "sky_preset": "skybox_savanna.png",
+  "notes": "GLB track_savanna.glb, lokal -Z, CL-Ring schließen. Tiefes warmes Licht und trockener Horizont. Spawn-Sichtweite 220 m. Kurzweg bei 870–1074 m."
+}

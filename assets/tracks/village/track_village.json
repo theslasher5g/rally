@@ -1,0 +1,39 @@
+{
+  "id": "village",
+  "name_en": "Autumn Village",
+  "name_de": "Herbstdorf",
+  "lap_length_m": 2090,
+  "default_laps": 3,
+  "time_of_day": "day",
+  "weather": "clear",
+  "surfaces_used": [
+    "cobblestone",
+    "asphalt",
+    "leaves",
+    "grass"
+  ],
+  "road_width_m": 15,
+  "direction": "clockwise",
+  "centerline_nodes": 209,
+  "checkpoints": 10,
+  "has_shortcut": true,
+  "twist": {
+    "id": "leaves_farm_traffic",
+    "markers": {
+      "Twist_leaves_farm_traffic_000": "Laubschauer über der Waldstraße",
+      "Twist_leaves_farm_traffic_001": "Hofquerung prop_village_tractor.glb mit prop_village_hay_wagon.glb",
+      "Twist_leaves_farm_traffic_002": "Hofquerung prop_village_tractor.glb mit prop_village_hay_wagon.glb",
+      "Twist_leaves_farm_traffic_003": "Hofquerung prop_village_tractor.glb mit prop_village_hay_wagon.glb"
+    }
+  },
+  "landmark": "Uhrturm",
+  "wow_moments": [
+    "Uhrturm",
+    "Marktgasse",
+    "Laubkehre",
+    "Heuwagenquerung"
+  ],
+  "music_bpm": 116,
+  "sky_preset": "skybox_village.png",
+  "notes": "GLB track_village.glb, lokal -Z, CL-Ring schließen. Goldenes Seitenlicht und leichter Herbstdunst. Spawn-Sichtweite 220 m. Kurzweg bei 1740–1954 m. 33 Light_*-Marker in der Basis-GLB, tagsüber auslassen."
+}

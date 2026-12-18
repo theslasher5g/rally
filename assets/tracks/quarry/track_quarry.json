@@ -1,0 +1,39 @@
+{
+  "id": "quarry",
+  "name_en": "Open Pit",
+  "name_de": "Steinbruch",
+  "lap_length_m": 2450,
+  "default_laps": 3,
+  "time_of_day": "day",
+  "weather": "clear",
+  "surfaces_used": [
+    "gravel",
+    "dust",
+    "rock"
+  ],
+  "road_width_m": 15,
+  "direction": "clockwise",
+  "centerline_nodes": 245,
+  "checkpoints": 10,
+  "has_shortcut": true,
+  "twist": {
+    "id": "blasting_traffic",
+    "markers": {
+      "Twist_blasting_traffic_000": "Schaufelschwenk prop_quarry_excavator.glb am vorhandenen Spawn",
+      "Twist_blasting_traffic_001": "Sprengstelle prop_quarry_rock_wall.glb gegen prop_quarry_rock_wall_blasted.glb tauschen",
+      "Twist_blasting_traffic_002": "Querung prop_quarry_dump_truck.glb",
+      "Twist_blasting_traffic_003": "Sprengstelle prop_quarry_rock_wall.glb gegen prop_quarry_rock_wall_blasted.glb tauschen",
+      "Twist_blasting_traffic_004": "Querung prop_quarry_dump_truck.glb"
+    }
+  },
+  "landmark": "Förderbandbrücke",
+  "wow_moments": [
+    "Förderbandbrücke",
+    "Sprengwand",
+    "Baggerkurve",
+    "Muldenkipperquerung"
+  ],
+  "music_bpm": 136,
+  "sky_preset": "skybox_quarry.png",
+  "notes": "GLB track_quarry.glb, lokal -Z, CL-Ring schließen. Harte Sonne, ockergelber Sprengstaub. Spawn-Sichtweite 220 m. Kurzweg bei 986–1191 m. 32 Light_*-Marker in der Basis-GLB, tagsüber auslassen."
+}

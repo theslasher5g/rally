@@ -1,0 +1,38 @@
+{
+  "id": "city",
+  "name_en": "City Circuit",
+  "name_de": "Stadtkurs",
+  "lap_length_m": 2450,
+  "default_laps": 3,
+  "time_of_day": "day",
+  "weather": "clear",
+  "surfaces_used": [
+    "asphalt",
+    "cobblestone",
+    "curb"
+  ],
+  "road_width_m": 15,
+  "direction": "clockwise",
+  "centerline_nodes": 245,
+  "checkpoints": 10,
+  "has_shortcut": true,
+  "twist": {
+    "id": "roadworks_tram",
+    "markers": {
+      "Twist_roadworks_tram_000": "Straßenbahn quer prop_city_tram.glb",
+      "Twist_roadworks_tram_001": "Straßenbahn quer prop_city_tram.glb",
+      "Twist_roadworks_tram_002": "Baustelle: prop_city_construction_barrier.glb seitenweise versetzen",
+      "Twist_roadworks_tram_003": "Baustelle: prop_city_construction_barrier.glb seitenweise versetzen"
+    }
+  },
+  "landmark": "Kinoboulevard",
+  "wow_moments": [
+    "Kinoboulevard",
+    "Tramkreuzung",
+    "Baustellenpassage",
+    "Rathauskehre"
+  ],
+  "music_bpm": 148,
+  "sky_preset": "skybox_city.png",
+  "notes": "GLB track_city.glb, lokal -Z, CL-Ring schließen. Helles Tageslicht, kühle Fassadenreflexe. Spawn-Sichtweite 220 m. Kurzweg bei 732–922 m. 34 Light_*-Marker in der Basis-GLB, tagsüber auslassen."
+}

@@ -1,0 +1,37 @@
+{
+  "id": "harbor",
+  "name_en": "Midnight Harbor",
+  "name_de": "Nachthafen",
+  "lap_length_m": 2400,
+  "default_laps": 3,
+  "time_of_day": "night",
+  "weather": "clear",
+  "surfaces_used": [
+    "asphalt",
+    "rails"
+  ],
+  "road_width_m": 15,
+  "direction": "clockwise",
+  "centerline_nodes": 240,
+  "checkpoints": 10,
+  "has_shortcut": true,
+  "twist": {
+    "id": "cranes_ferries",
+    "markers": {
+      "Twist_cranes_ferries_000": "Kranseil in prop_harbor_container_crane.glb absenken, Hook und Trolley",
+      "Twist_cranes_ferries_001": "Anlegemanöver prop_harbor_ferry.glb am Westkai",
+      "Twist_cranes_ferries_002": "Verladung über Gleis, prop_harbor_container_single.glb einsetzen",
+      "Twist_cranes_ferries_003": "Verladung über Gleis, prop_harbor_container_single.glb einsetzen"
+    }
+  },
+  "landmark": "Containerportal",
+  "wow_moments": [
+    "Containerportal",
+    "Fähranleger",
+    "Verladekran",
+    "Gleiswechsel"
+  ],
+  "music_bpm": 138,
+  "sky_preset": "skybox_harbor.png",
+  "notes": "GLB track_harbor.glb, lokal -Z, CL-Ring schließen. Keine Sonne, nur Straßen-, Arbeits- und Kartlichter. Spawn-Sichtweite 220 m. Kurzweg bei 538–762 m. 34 Light_*-Marker in der Basis-GLB, aktivieren."
+}

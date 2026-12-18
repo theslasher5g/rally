@@ -1,0 +1,40 @@
+{
+  "id": "canyon",
+  "name_en": "Canyon Rally",
+  "name_de": "Canyon-Rallye",
+  "lap_length_m": 2290,
+  "default_laps": 3,
+  "time_of_day": "day",
+  "weather": "clear",
+  "surfaces_used": [
+    "sand",
+    "rock",
+    "dust"
+  ],
+  "road_width_m": 15,
+  "direction": "clockwise",
+  "centerline_nodes": 229,
+  "checkpoints": 10,
+  "has_shortcut": true,
+  "twist": {
+    "id": "sandstorm_dunes",
+    "markers": {
+      "Twist_sandstorm_dunes_000": "Sandsturmfront und Querwind",
+      "Twist_sandstorm_dunes_001": "Wanderdüne prop_canyon_dune.glb bis 4 m vorschieben",
+      "Twist_sandstorm_dunes_002": "Sandsturmfront und Querwind",
+      "Twist_sandstorm_dunes_003": "Wanderdüne prop_canyon_dune.glb bis 4 m vorschieben",
+      "Twist_sandstorm_dunes_004": "Sandsturmfront und Querwind",
+      "Twist_sandstorm_dunes_005": "Wanderdüne prop_canyon_dune.glb bis 4 m vorschieben"
+    }
+  },
+  "landmark": "Sandsteinbogen",
+  "wow_moments": [
+    "Sandsteinbogen",
+    "Oasenmarkt",
+    "Nadelwald aus Fels",
+    "Dünenpass"
+  ],
+  "music_bpm": 132,
+  "sky_preset": "skybox_canyon.png",
+  "notes": "GLB track_canyon.glb, lokal -Z, CL-Ring schließen. Warme Mittagssonne und Staub ab 155 m. Spawn-Sichtweite 220 m. Kurzweg bei 1424–1638 m."
+}

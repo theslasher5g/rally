@@ -1,0 +1,41 @@
+{
+  "id": "nordic",
+  "name_en": "Nordic Forest",
+  "name_de": "Nordwald",
+  "lap_length_m": 2290,
+  "default_laps": 3,
+  "time_of_day": "dusk",
+  "weather": "clear",
+  "surfaces_used": [
+    "packed_snow",
+    "ice",
+    "snow"
+  ],
+  "road_width_m": 15,
+  "direction": "clockwise",
+  "centerline_nodes": 229,
+  "checkpoints": 10,
+  "has_shortcut": true,
+  "twist": {
+    "id": "aurora_moose_drifts",
+    "markers": {
+      "Twist_aurora_moose_drifts_000": "Nordlicht am See",
+      "Twist_aurora_moose_drifts_001": "Wildwechsel prop_nordic_moose.glb",
+      "Twist_aurora_moose_drifts_002": "Schneewehe prop_nordic_snow_drift.glb",
+      "Twist_aurora_moose_drifts_003": "Wildwechsel prop_nordic_moose.glb",
+      "Twist_aurora_moose_drifts_004": "Schneewehe prop_nordic_snow_drift.glb",
+      "Twist_aurora_moose_drifts_005": "Wildwechsel prop_nordic_moose.glb",
+      "Twist_aurora_moose_drifts_006": "Schneewehe prop_nordic_snow_drift.glb"
+    }
+  },
+  "landmark": "Polarlichtsee",
+  "wow_moments": [
+    "Polarlichtsee",
+    "Saunaufer",
+    "Elchwechsel",
+    "Schneewehenpass"
+  ],
+  "music_bpm": 124,
+  "sky_preset": "skybox_nordic.png",
+  "notes": "GLB track_nordic.glb, lokal -Z, CL-Ring schließen. Kühles Polarlicht, blauer Dunst über dem See. Spawn-Sichtweite 220 m. Kurzweg bei 1806–2001 m."
+}

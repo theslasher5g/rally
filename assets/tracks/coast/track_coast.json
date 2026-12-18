@@ -1,0 +1,38 @@
+{
+  "id": "coast",
+  "name_en": "Coastal Run",
+  "name_de": "Küstenstraße",
+  "lap_length_m": 2270,
+  "default_laps": 3,
+  "time_of_day": "day",
+  "weather": "clear",
+  "surfaces_used": [
+    "asphalt",
+    "cobblestone",
+    "sand"
+  ],
+  "road_width_m": 15,
+  "direction": "clockwise",
+  "centerline_nodes": 227,
+  "checkpoints": 10,
+  "has_shortcut": true,
+  "twist": {
+    "id": "tides",
+    "markers": {
+      "Twist_tides_000": "Pegel am Leuchtturm",
+      "Twist_tides_001": "Gezeitenlinie, Deco_tide_000 bei Flut um 0,95 m anheben und Sandabkürzung sperren",
+      "Twist_tides_002": "Gezeitenlinie, Deco_tide_000 bei Flut um 0,95 m anheben und Sandabkürzung sperren",
+      "Twist_tides_003": "Gezeitenlinie, Deco_tide_000 bei Flut um 0,95 m anheben und Sandabkürzung sperren"
+    }
+  },
+  "landmark": "Leuchtturmkai",
+  "wow_moments": [
+    "Leuchtturmkai",
+    "Fischerhafen",
+    "Gezeitenstrand",
+    "Palmenpromenade"
+  ],
+  "music_bpm": 124,
+  "sky_preset": "skybox_coast.png",
+  "notes": "GLB track_coast.glb, lokal -Z, CL-Ring schließen. Tiefes Nachmittagslicht über dem Meer. Spawn-Sichtweite 220 m. Kurzweg bei 1360–1556 m."
+}

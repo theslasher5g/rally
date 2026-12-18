@@ -1,0 +1,39 @@
+{
+  "id": "jungle",
+  "name_en": "Jungle Trail",
+  "name_de": "Dschungelpfad",
+  "lap_length_m": 2020,
+  "default_laps": 3,
+  "time_of_day": "day",
+  "weather": "clear",
+  "surfaces_used": [
+    "clay",
+    "wood",
+    "water",
+    "grass"
+  ],
+  "road_width_m": 15,
+  "direction": "clockwise",
+  "centerline_nodes": 202,
+  "checkpoints": 10,
+  "has_shortcut": true,
+  "twist": {
+    "id": "flash_flood",
+    "markers": {
+      "Twist_flash_flood_000": "Hauptfurt Water_000, 0 bis 0,35 m Anstieg",
+      "Twist_flash_flood_001": "Zufahrt bei Flut sperren",
+      "Twist_flash_flood_002": "Water_001 bei Flut um 1,2 m anheben",
+      "Twist_flash_flood_003": "Rückstau am Auslass"
+    }
+  },
+  "landmark": "Tempeltor",
+  "wow_moments": [
+    "Tempeltor",
+    "Holzbrücke",
+    "Flussfurt",
+    "Bambuskehre"
+  ],
+  "music_bpm": 142,
+  "sky_preset": "skybox_jungle.png",
+  "notes": "GLB track_jungle.glb, lokal -Z, CL-Ring schließen. Gedämpfte Sonne unter dem Blätterdach und Flussnebel. Spawn-Sichtweite 220 m. Kurzweg bei 730–943 m."
+}

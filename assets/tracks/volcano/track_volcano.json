@@ -1,0 +1,38 @@
+{
+  "id": "volcano",
+  "name_en": "Volcano Rally",
+  "name_de": "Vulkan-Rallye",
+  "lap_length_m": 2130,
+  "default_laps": 3,
+  "time_of_day": "day",
+  "weather": "clear",
+  "surfaces_used": [
+    "asphalt",
+    "black_sand",
+    "rock"
+  ],
+  "road_width_m": 15,
+  "direction": "clockwise",
+  "centerline_nodes": 213,
+  "checkpoints": 10,
+  "has_shortcut": true,
+  "twist": {
+    "id": "ash_fog_rockfall",
+    "markers": {
+      "Twist_ash_fog_rockfall_000": "Aschebank hinter dem Basalttor",
+      "Twist_ash_fog_rockfall_001": "Steinschlag prop_volcano_boulder.glb ab 12 m Höhe zur Straßenmitte",
+      "Twist_ash_fog_rockfall_002": "Steinschlag prop_volcano_boulder.glb ab 12 m Höhe zur Straßenmitte",
+      "Twist_ash_fog_rockfall_003": "Steinschlag prop_volcano_boulder.glb ab 12 m Höhe zur Straßenmitte"
+    }
+  },
+  "landmark": "Kraterbrücke über Lava",
+  "wow_moments": [
+    "Kraterbrücke über Lava",
+    "Dampfpass",
+    "Basalttor",
+    "Aschekehre"
+  ],
+  "music_bpm": 147,
+  "sky_preset": "skybox_volcano.png",
+  "notes": "GLB track_volcano.glb, lokal -Z, CL-Ring schließen. Glutorange Sonne aus Westen, Aschenebel ab 130 m. Spawn-Sichtweite 220 m. Kurzweg bei 553–748 m."
+}
