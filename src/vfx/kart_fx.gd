@@ -112,9 +112,12 @@ func _update_particles() -> void:
 	var intensity := clampf(speed / 22.0, 0.15, 1.0)
 	for k in _sprays.size():
 		var wheel := REAR_WHEELS[k]
-		var on := kart.wheel_contact[wheel] and speed > SPRAY_MIN_SPEED and _surface_sprays(s)
+		var revving := kart.is_revving() and kart.wheel_contact[wheel]
+		var on := (kart.wheel_contact[wheel] and speed > SPRAY_MIN_SPEED and _surface_sprays(s)) or revving
+		# Spinning tyres on a hard surface throw grey smoke instead of dirt.
+		var spray_color := s.dirt_color if _surface_sprays(s) else Color(0.85, 0.85, 0.85)
 		_sprays[k].apply_surface(s.id)
-		_sprays[k].set_state(on, s.dirt_color, intensity)
+		_sprays[k].set_state(on, spray_color, 1.0 if revving else intensity)
 	var chunky := s.id == &"mud" or s.id == &"water"
 	var clod_power := 1.0 if _burst > 0.0 else intensity
 	for k in _clods.size():

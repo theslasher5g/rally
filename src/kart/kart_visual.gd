@@ -20,6 +20,7 @@ var driver_char_id := ""
 var _model: Node3D
 var _wheels: Array[Node3D] = []
 var _wheel_rest_y: Array[float] = []
+const REV_SPIN_RATE := 45.0   # rad/s, rear wheels while revving
 var _wheel_roll: Array[float] = [0.0, 0.0, 0.0, 0.0]
 var _front_steer := 0.0
 var _antenna: Node3D
@@ -212,7 +213,8 @@ func _update_wheels(delta: float) -> void:
 	for i in 4:
 		var wheel := _wheels[i]
 		wheel.position.y = _wheel_rest_y[i] + (kart.wheel_spring_length[i] - RIDE_HEIGHT)
-		_wheel_roll[i] = fposmod(_wheel_roll[i] - kart.forward_speed * delta / KartBody.WHEEL_RADIUS, TAU)
+		var rev_rate := REV_SPIN_RATE if (kart.is_revving() and i >= 2) else 0.0   # rear wheels spin on the spot
+		_wheel_roll[i] = fposmod(_wheel_roll[i] - kart.forward_speed * delta / KartBody.WHEEL_RADIUS - rev_rate * delta, TAU)
 		var steer_angle := _front_steer if i < 2 else 0.0
 		wheel.basis = Basis(Vector3.UP, steer_angle) * Basis(Vector3.RIGHT, _wheel_roll[i])
 
