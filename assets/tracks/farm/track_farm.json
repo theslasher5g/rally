@@ -1,0 +1,41 @@
+{
+  "id": "farm",
+  "name_en": "Muddy Farm",
+  "name_de": "Matschige Farm",
+  "lap_length_m": 1900,
+  "default_laps": 3,
+  "time_of_day": "day",
+  "weather": "clear",
+  "surfaces_used": [
+    "mud",
+    "grass",
+    "gravel",
+    "water"
+  ],
+  "road_width_m": 15,
+  "direction": "clockwise",
+  "centerline_nodes": 190,
+  "checkpoints": 10,
+  "has_shortcut": true,
+  "twist": {
+    "id": "weather_cycle",
+    "markers": {
+      "Twist_weather_cycle_000": "Furt – Wasserstand und Spritzwasser",
+      "Twist_weather_cycle_001": "Regenmulde am Bachausgang",
+      "Twist_weather_cycle_002": "Schlamm vor der Mühlenkehre",
+      "Twist_weather_cycle_003": "Spurrillen vor dem Maisfeld",
+      "Twist_weather_cycle_004": "Nasser Lehm vor der Hofkehre"
+    }
+  },
+  "landmark": "Die rot-weiße Windmühle in der Schneckenkehre",
+  "wow_moments": [
+    "Bachfurt nach dem Start",
+    "Heuballentor zur Wiesenabkürzung",
+    "Maisfeld-Esses",
+    "Enge Hofkehre",
+    "Durchfahrt durch die rote Scheune"
+  ],
+  "music_bpm": 120,
+  "sky_preset": "skybox_farm.png",
+  "notes": "Fahrtrichtung lokal -Z. CL_189 mit CL_000 verbinden. Die Graslinie liegt zwischen CP_03 und CP_04. Wall_*-col ausschließlich als Kollisionsfläche laden, Kollision beidseitig aktivieren. Spawn-Instanzen räumlich gruppieren und bei 220 m ausblenden. Tageslicht aus Südwesten bei 38° Sonnenhöhe, leicht warme Sonne, kühles Himmelslicht und dezenter Dunst ab 140 m."
+}

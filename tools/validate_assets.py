@@ -24,6 +24,7 @@ RULES = [
     (rf"characters/{SNAKE}/char_{SNAKE}_portrait\.png", (512, 512)),
     (rf"characters/{SNAKE}/char_{SNAKE}_icon\.png", (128, 128)),
     (rf"tracks/{SNAKE}/[a-z0-9_]+\.glb", None),
+    (r"tracks/farm/track_farm\.json", None),
     (rf"tracks/{SNAKE}/[a-z0-9_]+\.png", None),
     (rf"vfx/vfx_{SNAKE}_sheet\.png", None),
     (rf"vfx/vfx_{SNAKE}_sheet\.json", None),
