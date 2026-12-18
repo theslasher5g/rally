@@ -184,6 +184,7 @@ func _fill_gameplay() -> void:
 		func(i: int) -> void: Settings.set_value("gameplay", "language", LANGUAGES[i]))
 	_slider("OPT_SHAKE", "gameplay", "camera_shake", 0.0, 1.0, 0.05)
 	_toggle("OPT_SPEEDLINES", "gameplay", "speedlines")
+	_toggle("OPT_RADIAL_BLUR", "gameplay", "radial_blur")
 	_toggle("OPT_VIBRATION", "gameplay", "vibration")
 	_toggle("OPT_RUBBERBAND", "gameplay", "rubberbanding")
 	_toggle("OPT_SUBTITLES", "gameplay", "subtitles")
