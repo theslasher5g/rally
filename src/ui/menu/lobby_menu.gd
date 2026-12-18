@@ -46,6 +46,7 @@ func _build(root: Control) -> void:
 	box.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	box.grow_vertical = Control.GROW_DIRECTION_BOTH
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	box.add_theme_constant_override("separation", 14)
 	root.add_child(box)
 	box.add_child(make_label("MENU_ONLINE", "TitleLabel"))

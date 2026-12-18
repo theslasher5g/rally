@@ -2,7 +2,7 @@ extends Node
 ## Dev helper: opens each menu scene, waits a bit and saves a screenshot. Usage:
 ## godot --rendering-driver vulkan --path . res://tools/preview/menu_shots.tscn -- --out=/tmp/shots
 
-const SCENES := ["main_menu", "select_menu", "mode_menu", "garage_menu"]
+const SCENES := ["main_menu", "select_menu", "mode_menu", "garage_menu", "lobby_menu", "options_menu", "challenges_menu", "achievements_menu", "leaderboard_menu", "post_race"]
 var _out := "/tmp/shots"
 var _i := 0
 var _wait := 0
@@ -18,7 +18,15 @@ func _ready() -> void:
 
 
 func _open() -> void:
-	_cur = load("res://scenes/menu/%s.tscn" % SCENES[_i]).instantiate()
+	if SCENES[_i] == "post_race":
+		var bg := ColorRect.new()
+		bg.color = Color(0.3, 0.5, 0.3)
+		bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		add_child(bg)
+		_cur = PostRaceMenu.new(PackedStringArray(["Mud Cup - Race 2/4", "1. You   15 pts", "2. Rusty   12 pts"]),
+				[["MENU_PLAY", &"next"], ["MENU_BACK", &"menu"]])
+	else:
+		_cur = load("res://scenes/menu/%s.tscn" % SCENES[_i]).instantiate()
 	add_child(_cur)
 	_wait = 40
 

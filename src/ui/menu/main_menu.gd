@@ -44,11 +44,33 @@ func _build(root: Control) -> void:
 	buttons.add_child(make_button("MENU_OPTIONS", func() -> void: go(OPTIONS_MENU)))
 	buttons.add_child(make_button("MENU_QUIT", func() -> void: get_tree().quit()))
 
+	_add_kart_showcase(root)
+
 	var version := make_label("MENU_VERSION", "HintLabel")
 	var ver: String = str(ProjectSettings.get_setting("application/config/version", ""))
 	version.text = "%s %s" % [tr("MENU_VERSION"), ver if ver != "" else "dev"]
 	version.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(version)
+
+
+## Turntable with the currently selected kart in the lower left corner (lives behind the buttons).
+func _add_kart_showcase(root: Control) -> void:
+	var karts: Array = SelectMenu.load_resources(SelectMenu.KART_DIR)
+	if karts.is_empty():
+		return
+	var kart_id := str(SaveManager.data["selected"].get("kart", ""))
+	var stats: KartStats = karts[maxi(SelectMenu._index_of_id(karts, kart_id), 0)]
+	var stage := PreviewStage.new()
+	stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stage.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	stage.offset_left = 20.0
+	stage.offset_top = -560.0
+	stage.offset_right = 640.0
+	stage.offset_bottom = -40.0
+	var screen := root.get_parent()
+	screen.add_child(stage)
+	screen.move_child(stage, 1)    # between backdrop and buttons
+	stage.show_kart.call_deferred(stats.model_id)
 
 
 func _first_focus() -> Control:

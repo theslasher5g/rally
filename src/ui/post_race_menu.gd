@@ -26,9 +26,22 @@ func _ready() -> void:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	center.theme = ComicTheme.build()
 	add_child(center)
+	var panel := PanelContainer.new()
+	center.add_child(panel)
+	var pad := MarginContainer.new()
+	for side in ["left", "right", "top", "bottom"]:
+		pad.add_theme_constant_override("margin_" + side, 20)
+	panel.add_child(pad)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 12)
-	center.add_child(col)
+	pad.add_child(col)
+	# Comic pop-in so the result panel bursts onto the screen.
+	panel.pivot_offset = Vector2(400, 300)
+	panel.scale = Vector2(0.7, 0.7)
+	panel.modulate.a = 0.0
+	var tw := create_tween().set_parallel(true).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(panel, "scale", Vector2.ONE, 0.35)
+	tw.tween_property(panel, "modulate:a", 1.0, 0.2)
 	for line in _lines:
 		var l := Label.new()
 		l.text = line
@@ -41,6 +54,7 @@ func _ready() -> void:
 		b.text = tr(a[0])
 		b.custom_minimum_size = Vector2(520, 70)
 		b.pressed.connect(func() -> void: chosen.emit(a[1]))
+		MenuScreen.pop_on_focus(b)
 		col.add_child(b)
 		if first == null:
 			first = b
