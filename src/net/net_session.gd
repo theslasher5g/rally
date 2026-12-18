@@ -135,13 +135,17 @@ func _my_driver() -> String:
 	return str(SaveManager.data.get("selected", {}).get("driver", ""))
 
 
+func _my_kart() -> String:
+	return str(SaveManager.data.get("selected", {}).get("kart", ""))
+
+
 func _my_entry() -> Dictionary:
-	return {"name": local_name, "locals": local_players, "ready": false, "driver": _my_driver()}
+	return {"name": local_name, "locals": local_players, "ready": false, "driver": _my_driver(), "kart": _my_kart()}
 
 
 func _on_connected_to_server() -> void:
 	connection_succeeded.emit()
-	_srv_register.rpc_id(1, local_name, local_players, _my_driver())
+	_srv_register.rpc_id(1, local_name, local_players, _my_driver(), _my_kart())
 
 
 func _on_peer_connected(_id: int) -> void:
@@ -157,7 +161,7 @@ func _on_peer_disconnected(id: int) -> void:
 # --- Lobby roster (host owns it) ---
 
 @rpc("any_peer", "call_remote", "reliable")
-func _srv_register(player_name: String, locals: int, driver := "") -> void:
+func _srv_register(player_name: String, locals: int, driver := "", kart := "") -> void:
 	if not is_host():
 		return
 	var id := multiplayer.get_remote_sender_id()
@@ -169,7 +173,7 @@ func _srv_register(player_name: String, locals: int, driver := "") -> void:
 	if total > MAX_HUMANS or not race_config.is_empty():
 		multiplayer.multiplayer_peer.disconnect_peer(id)
 		return
-	roster[id] = {"name": player_name.left(24), "locals": locals, "ready": false, "driver": driver.left(40)}
+	roster[id] = {"name": player_name.left(24), "locals": locals, "ready": false, "driver": driver.left(40), "kart": kart.left(40)}
 	_broadcast_roster()
 
 
@@ -230,7 +234,7 @@ static func build_config(roster_data: Dictionary, seed_value: int, laps: int, tr
 				break
 			var slot := HUMAN_SLOTS[next]
 			humans.append({"peer": id, "local": li, "name": str(roster_data[id]["name"]),
-				"slot": slot, "kart_id": kart_id_for_slot(slot), "driver": str(roster_data[id].get("driver", ""))})
+				"slot": slot, "kart_id": kart_id_for_slot(slot), "driver": str(roster_data[id].get("driver", "")), "kart": str(roster_data[id].get("kart", ""))})
 			next += 1
 	var level := bots if bots >= 0 else auto_bot_level(humans.size())
 	return {"seed": seed_value, "laps": laps, "track": track, "mirror": mirror, "driver_bonuses": driver_bonuses, "mode": int(game_mode), "humans": humans, "bots": level}
