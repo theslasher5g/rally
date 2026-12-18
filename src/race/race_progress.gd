@@ -13,10 +13,12 @@ var finished := false
 var lap_start_time := 0.0
 var best_lap := INF
 var last_checkpoint_segment := 0
+var open := false               # point-to-point: gates are linear, the last gate is the finish line
 var segment_pos := 0.0          # last known fractional segment position
 
 
-func _init(segments := 96, checkpoints := 8, laps := 3) -> void:
+func _init(segments := 96, checkpoints := 8, laps := 3, is_open := false) -> void:
+	open = is_open
 	segment_count = segments
 	checkpoint_count = checkpoints
 	total_laps = laps
@@ -27,6 +29,9 @@ func step_size() -> float:
 
 
 func checkpoint_segment(gate: int) -> float:
+	if open:
+		# Linear; the final gate sits one segment before the end so the clamped position reaches it.
+		return minf(float(gate) * step_size(), float(segment_count) - 1.0)
 	return fposmod(float(gate % checkpoint_count) * step_size(), float(segment_count))
 
 
@@ -46,7 +51,7 @@ func update(seg_pos: float, time: float) -> int:
 		return 0
 	var gate := (checkpoints_passed + 1)
 	var gate_seg := checkpoint_segment(gate)
-	var d := fposmod(seg_pos - gate_seg, float(segment_count))
+	var d := seg_pos - gate_seg if open else fposmod(seg_pos - gate_seg, float(segment_count))
 	# Passing window: just after the gate, but never more than one gate span ahead.
 	if d >= 0.0 and d < step_size() * 0.9:
 		checkpoints_passed += 1
@@ -70,6 +75,8 @@ func progress() -> float:
 
 
 func signed_wrap(d: float) -> float:
+	if open:
+		return d
 	var r := fposmod(d, float(segment_count))
 	if r > segment_count * 0.5:
 		r -= segment_count

@@ -30,6 +30,7 @@ var _rain: GPUParticles3D
 var _hint: Label
 var _hint_time := 0.0
 var _wet_materials: Array[Dictionary] = []     # {mat, color, roughness}
+var _wet_shaders: Array[ShaderMaterial] = []   # ground shaders with a `wetness` uniform
 var _puddles: Array[Dictionary] = []           # {body, mesh, base_alpha}
 var _sun_energy := 1.0
 var _sun_color := Color.WHITE
@@ -78,6 +79,11 @@ func schedule() -> Array[Weather.Kind]:
 ## Registers a material that darkens and gets glossy when wet.
 func register_wet_material(mat: StandardMaterial3D) -> void:
 	_wet_materials.append({"mat": mat, "color": mat.albedo_color, "roughness": mat.roughness})
+
+
+## Registers a ground shader material that has a `wetness` uniform (darker, glossy, puddles).
+func register_wet_shader(sm: ShaderMaterial) -> void:
+	_wet_shaders.append(sm)
 
 
 ## Registers a puddle: a visual mesh and a thin collider body (surface "water" metadata).
@@ -173,6 +179,8 @@ func _apply_visuals() -> void:
 		var mat: StandardMaterial3D = m["mat"]
 		mat.albedo_color = (m["color"] as Color).darkened(0.35 * wetness)
 		mat.roughness = lerpf(m["roughness"], 0.25, wetness)
+	for sm in _wet_shaders:
+		sm.set_shader_parameter(&"wetness", wetness)
 	var puddles_on := wetness >= PUDDLE_MIN_WETNESS
 	for p in _puddles:
 		var mesh: MeshInstance3D = p["mesh"]

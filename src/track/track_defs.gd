@@ -149,6 +149,7 @@ static func apply_environment(def: Dictionary, env: Environment, sun: Directiona
 		sm.sky_top_color = t["top"]
 		sm.sky_horizon_color = t["hor"]
 		sm.ground_horizon_color = t["hor"]
+	Headlights.level = Headlights.level_for_tod(def["tod"])
 	env.fog_enabled = float(t["fog"]) > 0.0
 	env.fog_density = t["fog"]
 	env.fog_light_color = t["fog_color"]

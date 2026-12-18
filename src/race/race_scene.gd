@@ -53,6 +53,10 @@ var _slowmo_token := 0
 var _stats := {"respawns": 0, "items_used": 0, "hits": 0, "nitro_charges": 0, "start_boosts": 0}
 
 
+func _exit_tree() -> void:
+	Headlights.level = 0.0
+
+
 func _ready() -> void:
 	_apply_session()
 	_parse_args()
@@ -66,13 +70,13 @@ func _ready() -> void:
 	elif _track_id == "graybox":
 		track = GrayboxTrack.new()
 		track.name = "GrayboxTrack"
+	elif GlbTrack.available(StringName(_track_id)):
+		track = GlbTrack.new(StringName(_track_id))
+		half_width = GlbTrack.HALF_WIDTH
 	elif TrackDefs.has(StringName(_track_id)):
 		track = RallyTrack.new(StringName(_track_id))
 		track.name = "RallyTrack"
 		half_width = (track as RallyTrack).half_width_for(StringName(_track_id))
-	elif _track_id == "farm" and GlbTrack.available(&"farm"):
-		track = GlbTrack.new(&"farm")
-		half_width = GlbTrack.HALF_WIDTH
 	else:
 		var scene_track := _instance_track_scene()
 		if scene_track != null:
@@ -84,11 +88,21 @@ func _ready() -> void:
 			half_width = FarmTrack.HALF_WIDTH
 	add_child(track)
 
-	var path := TrackPath.new(track.centerline, half_width)
+	var is_open: bool = track is GlbTrack and (track as GlbTrack).open
+	if is_open:
+		_laps = 1       # point-to-point: one run from start to finish
+	var path := TrackPath.new(track.centerline, half_width, is_open)
 	race = RaceManager.new()
 	race.name = "RaceManager"
 	add_child(race)
 	race.setup(path, _laps, int(NetSession.race_config.get("seed", 12345)) if _net_active else 12345)
+	if track is GlbTrack:
+		var glb := track as GlbTrack
+		race.kill_y = glb.kill_y
+		race.respawn_points = glb.respawn_points
+		race.item_box_points = glb.item_boxes
+		if is_open:
+			race.grid_points = glb.grid
 
 	var stats: KartStats = KartBuild.from_save(SaveManager.data)
 	_bonuses_on = bool(NetSession.race_config.get("driver_bonuses", false)) if _net_active else GameSession.driver_bonuses
@@ -175,9 +189,9 @@ func _ready() -> void:
 
 	if GameMode.has_items(_mode):
 		race.populate_pickups()
-	if track is FarmTrack or track is GlbTrack:
+	if track is FarmTrack or (track is GlbTrack and (track as GlbTrack).twist_id == &"weather_cycle"):
 		_add_weather_twist()
-	elif track is RallyTrack:
+	elif track is RallyTrack or track is GlbTrack:
 		_add_track_twist()
 
 	for i in _players:
@@ -247,17 +261,25 @@ func _add_weather_twist() -> void:
 		weather.register_wet_material(m)
 	for p in farm.puddles:
 		weather.register_puddle(p["body"], p["mesh"])
+	if "wet_shaders" in farm:
+		for sm in farm.wet_shaders:
+			weather.register_wet_shader(sm)
 
 
 ## Twist of an M5 track (see TwistRules); deterministic from the race seed.
 func _add_track_twist() -> void:
-	var rt := track as RallyTrack
+	var rt: Node3D = track
+	var twist_name: StringName = (track as RallyTrack).def["twist"] if track is RallyTrack else (track as GlbTrack).twist_id
+	if not TwistRules.is_known(twist_name):
+		return
 	var twist := TrackTwist.new()
 	twist.name = "TrackTwist"
 	add_child(twist)
 	twist.follow = player
-	twist.setup(race, _laps, _env, _sun, rt, rt.def["twist"],
+	twist.setup(race, _laps, _env, _sun, rt, twist_name,
 			int(NetSession.race_config.get("seed", 12345)) if _net_active else 12345)
+	if track is GlbTrack:
+		twist.level_changed.connect(func(level, _lap): (track as GlbTrack).set_twist_level(level))
 
 
 ## Respawn of a local kart. Online clients ask the host, which owns the checkpoint data.
@@ -335,7 +357,15 @@ func _input(event: InputEvent) -> void:
 	if NetSession.is_online():
 		_leave_race()
 		return
-	_pause_menu = PostRaceMenu.new(PackedStringArray([tr("PAUSE_TITLE")]), [["POST_RESUME", &"resume"], ["POST_MENU", &"menu"]])
+	_open_pause_menu()
+
+
+func _open_pause_menu() -> void:
+	var actions: Array = [["POST_RESUME", &"resume"]]
+	if cam != null and split == null:
+		actions.append(["POST_PHOTO", &"photo"])
+	actions.append(["POST_MENU", &"menu"])
+	_pause_menu = PostRaceMenu.new(PackedStringArray([tr("PAUSE_TITLE")]), actions)
 	_pause_menu.cancel_action = &"resume"
 	_pause_menu.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(_pause_menu)
@@ -343,10 +373,22 @@ func _input(event: InputEvent) -> void:
 	_pause_menu.chosen.connect(func(action: StringName) -> void:
 		var m := _pause_menu
 		_pause_menu = null
-		get_tree().paused = false
 		m.queue_free()
+		if action == &"photo":
+			_start_photo_mode()
+			return
+		get_tree().paused = false
 		if action == &"menu":
 			_leave_race())
+
+
+## Photo mode keeps the game paused; the pause menu comes back when it closes.
+func _start_photo_mode() -> void:
+	var pm := PhotoMode.new()
+	pm.name = "PhotoMode"
+	pm.setup(cam.camera, player)
+	add_child(pm)
+	pm.closed.connect(_open_pause_menu)
 
 
 var _pause_menu: PostRaceMenu
@@ -482,18 +524,23 @@ func _build_environment() -> void:
 	sky_mat.sky_horizon_color = Color(0.75, 0.88, 1.0)
 	sky.sky_material = sky_mat
 	env.sky = sky
-	var sky_path := AssetLoader.skybox_path("farm")
-	if _track_id == "farm" and ResourceLoader.exists(sky_path):
+	var sky_path := AssetLoader.skybox_path(_track_id)
+	if not ResourceLoader.exists(sky_path):
+		sky_path = AssetLoader.skybox_path(String(GlbTrack.asset_of(StringName(_track_id))))
+	if GlbTrack.available(StringName(_track_id)) and ResourceLoader.exists(sky_path):
 		var pano := PanoramaSkyMaterial.new()
 		pano.panorama = load(sky_path)
 		sky.sky_material = pano
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	if TrackDefs.has(StringName(_track_id)):
+	Headlights.level = 0.0
+	if GlbTrack.available(StringName(_track_id)):
+		GlbTrack.apply_environment(env, sun, GlbTrack.time_of_day(StringName(_track_id)))
+	elif TrackDefs.has(StringName(_track_id)):
 		TrackDefs.apply_environment(TrackDefs.resolve(StringName(_track_id)), env, sun)
-	elif _track_id == "farm" and GlbTrack.available(&"farm"):
-		GlbTrack.apply_environment(env, sun)
 	var tod: StringName = &"day"
-	if TrackDefs.has(StringName(_track_id)):
+	if GlbTrack.available(StringName(_track_id)):
+		tod = GlbTrack.time_of_day(StringName(_track_id))
+	elif TrackDefs.has(StringName(_track_id)):
 		tod = TrackDefs.resolve(StringName(_track_id))["tod"]
 	GraphicsFx.apply(env, sun, tod, env.sky.sky_material is PanoramaSkyMaterial)
 	add_child(GraphicsFx.make_post_layer(tod))

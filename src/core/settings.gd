@@ -58,6 +58,7 @@ static func defaults() -> Dictionary:
 			"rubberbanding": true,
 			"vibration": true,
 			"speedlines": true,
+			"radial_blur": true,
 			"colorblind_mode": "off",
 			"subtitles": true,
 			"subtitle_size": "medium",

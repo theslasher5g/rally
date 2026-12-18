@@ -22,7 +22,7 @@ var wetness := 0.0
 var follow: KartBody
 
 var _race: RaceManager
-var _track: RallyTrack
+var _track: Node3D
 var _env: Environment
 var _sun: DirectionalLight3D
 var _laps := 3
@@ -39,9 +39,12 @@ var _sky: ProceduralSkyMaterial
 var _hint: Label
 var _hint_layer: CanvasLayer
 var _hint_time := 0.0
+var _fx: WeatherFx
+var _wet_mats: Array[Dictionary] = []     # {mat, color, roughness}
+var _wet_visual := 0.0
 
 
-func setup(race: RaceManager, laps: int, env: Environment, sun: DirectionalLight3D, track: RallyTrack,
+func setup(race: RaceManager, laps: int, env: Environment, sun: DirectionalLight3D, track: Node3D,
 		twist: StringName, seed_value := 12345) -> void:
 	_race = race
 	_laps = laps
@@ -51,6 +54,9 @@ func setup(race: RaceManager, laps: int, env: Environment, sun: DirectionalLight
 	twist_id = twist
 	_seed = seed_value
 	_levels = TwistRules.levels(twist_id, seed_value, laps)
+	if laps == 1:
+		# Single run (point-to-point): pick a seeded non-trivial state instead of the always calm lap 1.
+		_levels = [TwistRules.levels(twist_id, seed_value, 3)[1]]
 	level = _levels[0]
 	_level_visual = level
 	if env != null:
@@ -63,6 +69,7 @@ func setup(race: RaceManager, laps: int, env: Environment, sun: DirectionalLight
 	_base_sun = sun.light_energy if sun != null else 1.0
 	_build_objects()
 	_build_hint()
+	_build_weather_fx()
 	_apply_level(true)
 
 
@@ -97,6 +104,7 @@ func _physics_process(delta: float) -> void:
 	_update_environment(clock)
 	wetness = move_toward(wetness, TwistRules.wetness(twist_id, level), delta * WET_RATE)
 	SurfaceRegistry.set_wetness(wetness)
+	_update_weather_fx(clock)
 	for o in _objects:
 		_update_object(o, clock, delta)
 	if _hint_time > 0.0:
@@ -121,7 +129,7 @@ func _leader_lap() -> int:
 
 
 func _apply_level(initial: bool) -> void:
-	if _track != null and _track.shortcut_gate != null:
+	if _track != null and _track.get(&"shortcut_gate") != null:
 		_track.set_shortcut_open(TwistRules.shortcut_open(twist_id, level))
 	var text := TwistRules.hint(twist_id, level)
 	if text != "" and (not initial or twist_id == &"tides" or twist_id == &"flash_flood"):
@@ -153,9 +161,9 @@ func _build_objects() -> void:
 		shape.size = size
 		cs.shape = shape
 		body.add_child(cs)
-		var dir := _track.dir_at(frac)
-		var right := dir.cross(Vector3.UP).normalized()
-		var base := _track.point_at(frac, 0.0)
+		var dir: Vector3 = _track.dir_at(frac)
+		var right: Vector3 = dir.cross(Vector3.UP).normalized()
+		var base: Vector3 = _track.point_at(frac, 0.0)
 		body.name = "%s_%d" % [spec["type"], _objects.size()]
 		# Long axis along the crossing direction for crossers, along the road otherwise.
 		var look := right if spec["type"] == &"crosser" else dir
@@ -192,6 +200,33 @@ func _update_object(o: Dictionary, clock: float, delta: float) -> void:
 			var y := rest + float(spec["from_y"]) * (1.0 - a)
 			body.global_transform = Transform3D(Basis.looking_at(look, Vector3.UP),
 					base + right * lat + Vector3.UP * y)
+
+
+# --- Weather effects ------------------------------------------------------------------------
+
+func _build_weather_fx() -> void:
+	_fx = WeatherFx.new()
+	_fx.name = "WeatherFx"
+	_fx.follow = follow
+	add_child(_fx)
+	if _track != null:
+		for m in _track.wet_materials():
+			_wet_mats.append({"mat": m, "color": m.albedo_color, "roughness": m.roughness})
+
+
+## Rain, snow, dust and heat haze of the twist; wet ground gets darker and glossy.
+func _update_weather_fx(clock: float) -> void:
+	if _fx == null:
+		return
+	if _fx.follow == null:
+		_fx.follow = follow
+	var fx := TwistRules.weather_fx(twist_id, _level_visual, clock, _seed)
+	_fx.set_strengths(fx["rain"], fx["snow"], fx["dust"], fx["heat"])
+	_wet_visual = wetness
+	for m in _wet_mats:
+		var mat: StandardMaterial3D = m["mat"]
+		mat.albedo_color = (m["color"] as Color).darkened(0.3 * _wet_visual)
+		mat.roughness = lerpf(m["roughness"], 0.3, _wet_visual)
 
 
 # --- Environment ---------------------------------------------------------------------------

@@ -62,3 +62,14 @@ func test_cel_materials_have_outline_pass() -> void:
 	var m := CelMaterial.make_solid(Color.RED)
 	assert_not_null(m.next_pass)
 	assert_true(m.next_pass is ShaderMaterial)
+
+
+func test_water_ripples_use_fixed_ring_buffer() -> void:
+	var r := WaterRipples.new()
+	add_child_autofree(r)
+	for i in 200:
+		r.update_wheel(0, Vector3(0, 0, -float(i) * WaterRipples.SPACING), Vector3.UP, true, true, 10.0)
+	assert_eq(r.active_count(), WaterRipples.MAX_RINGS)
+	r.update_wheel(1, Vector3.ZERO, Vector3.UP, false, true, 10.0)
+	r.clear()
+	assert_eq(r.active_count(), 0)
