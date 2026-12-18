@@ -115,10 +115,24 @@ static func _newer(a: Dictionary, b: Dictionary) -> bool:
 	return not a.is_empty() and int(a.get("saved_at", 0)) > int(b.get("saved_at", 0))
 
 
+## Copies `source` over `target`. A value whose type does not match the default (damaged or
+## hand-edited file) is ignored, so the rest of the game can rely on the structure.
 static func _merge(target: Dictionary, source: Dictionary) -> void:
 	for key: Variant in source:
-		if target.has(key) and target[key] is Dictionary and source[key] is Dictionary:
-			_merge(target[key], source[key])
+		if target.has(key):
+			var have: Variant = target[key]
+			var got: Variant = source[key]
+			if have is Dictionary:
+				if got is Dictionary:
+					_merge(have, got)
+			elif have is Array:
+				if got is Array:
+					target[key] = got
+			elif have is String:
+				if got is String:
+					target[key] = got
+			elif (have is int or have is float) and (got is int or got is float):
+				target[key] = got
 		else:
 			target[key] = source[key]
 

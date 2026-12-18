@@ -60,6 +60,8 @@ func my_id() -> int:
 # --- Connecting ---
 
 func host_enet(port := DEFAULT_PORT) -> Error:
+	if is_online():
+		return ERR_ALREADY_IN_USE
 	var peer := ENetMultiplayerPeer.new()
 	var err := peer.create_server(port, MAX_HUMANS - 1)
 	if err != OK:
@@ -69,6 +71,8 @@ func host_enet(port := DEFAULT_PORT) -> Error:
 
 
 func join_enet(address: String, port := DEFAULT_PORT) -> Error:
+	if is_online():
+		return ERR_ALREADY_IN_USE
 	var peer := ENetMultiplayerPeer.new()
 	var err := peer.create_client(address, port)
 	if err != OK:
@@ -143,13 +147,15 @@ func _srv_register(player_name: String, locals: int, driver := "") -> void:
 	if not is_host():
 		return
 	var id := multiplayer.get_remote_sender_id()
+	locals = clampi(locals, 1, SplitScreen.MAX_PLAYERS)
 	var total := locals
-	for e in roster.values():
-		total += int(e["locals"])
+	for peer_id: int in roster:
+		if peer_id != id:       # a repeated registration replaces the old entry
+			total += int(roster[peer_id]["locals"])
 	if total > MAX_HUMANS or not race_config.is_empty():
 		multiplayer.multiplayer_peer.disconnect_peer(id)
 		return
-	roster[id] = {"name": player_name.left(24), "locals": clampi(locals, 1, SplitScreen.MAX_PLAYERS), "ready": false, "driver": driver.left(40)}
+	roster[id] = {"name": player_name.left(24), "locals": locals, "ready": false, "driver": driver.left(40)}
 	_broadcast_roster()
 
 

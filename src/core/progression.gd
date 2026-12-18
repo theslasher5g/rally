@@ -43,16 +43,14 @@ static func race_reward(place: int, racer_count: int, coins_collected: int) -> D
 	return {"coins": maxi(coins_collected, 0) + PLACE_COINS[idx], "xp": xp}
 
 
-## Adds a reward to the save data, updates stats and level, and gives level rewards.
+## Adds a reward to the save data, updates level, and gives level rewards.
 ## `catalog` is UnlockCatalog.entries() (injectable for tests). Returns a summary for the UI.
 static func apply_reward(data: Dictionary, reward: Dictionary, place: int, catalog: Array[Dictionary]) -> Dictionary:
 	var level_before := int(data.get("level", 1))
 	data["coins"] = maxi(0, int(data.get("coins", 0)) + int(reward["coins"]))
 	data["xp"] = int(data.get("xp", 0)) + int(reward["xp"])
-	var stats: Dictionary = data["stats"]
-	stats["races"] = int(stats.get("races", 0)) + 1
-	if place == 1:
-		stats["wins"] = int(stats.get("wins", 0)) + 1
+	# races/wins counters are owned by the Achievements autoload (race modes only), so they are
+	# not touched here; counting them in both places doubled them.
 	var level_after := level_for_xp(int(data["xp"]))
 	data["level"] = level_after
 	return {

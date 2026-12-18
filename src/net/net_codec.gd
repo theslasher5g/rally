@@ -122,7 +122,7 @@ static func decode_inputs(bytes: PackedByteArray) -> Dictionary:
 		c.tick = b.get_u32()
 		c.throttle = b.get_u8() / 255.0
 		c.brake = b.get_u8() / 255.0
-		c.steer = b.get_8() / 127.0
+		c.steer = maxf(b.get_8() / 127.0, -1.0)   # -128 would decode to -1.007
 		c.flags = b.get_u8()
 		cmds.append(c)
 	return {"kart_id": kart_id, "cmds": cmds}
