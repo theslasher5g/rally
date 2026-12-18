@@ -26,6 +26,10 @@ var _drift_pips: Array[ColorRect] = []
 var _drift_label: Label
 var _minimap: Minimap
 var _message_time := 0.0
+var _count_img: TextureRect      # countdown number / GO (Astra v2 art), falls back to the text label
+var _lights: Array[TextureRect] = []
+var _badge: TextureRect          # perfect start badge
+const UI_DIR := "res://assets/ui/"
 var _last_item_id: StringName = &"_"
 var _last_rolling := false
 
@@ -123,8 +127,9 @@ func _ready() -> void:
 	_center_label.size = Vector2(canvas_size.x, 200)
 	_center_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
+	_build_start_visuals(root, canvas_size)
 	EventBus.race_countdown_tick.connect(_on_tick)
-	EventBus.race_started.connect(func(): _show_message(tr("HUD_GO"), 1.2))
+	EventBus.race_started.connect(func(): _show_count(&"go", 1.2))
 	EventBus.lap_completed.connect(_on_lap)
 	EventBus.race_finished.connect(_on_finished)
 	EventBus.kart_wrong_way.connect(_on_wrong_way)
@@ -160,6 +165,7 @@ func _process(delta: float) -> void:
 		_message_time -= delta
 		if _message_time <= 0.0:
 			_center_label.text = ""
+			_hide_start_visuals()
 
 
 func _update_item(r: RaceManager.Racer) -> void:
@@ -190,8 +196,54 @@ func _update_nitro() -> void:
 		_drift_pips[i].color = DriftSystem.spark_color(i + 1) if lit else Color(0, 0, 0, 0.45)
 
 
+func _tex(file: String) -> Texture2D:
+	var path := UI_DIR + file
+	return load(path) as Texture2D if ResourceLoader.exists(path) else null
+
+
+func _build_start_visuals(root: Control, canvas_size: Vector2) -> void:
+	_count_img = _make_rect(root, Vector2(canvas_size.x * 0.5 - 180.0, canvas_size.y * 0.31 - 10.0), Vector2(360, 240))
+	_badge = _make_rect(root, Vector2(canvas_size.x * 0.5 - 150.0, canvas_size.y * 0.31 + 200.0), Vector2(300, 150))
+	for i in 3:
+		_lights.append(_make_rect(root, Vector2(canvas_size.x * 0.5 - 156.0 + i * 108.0, canvas_size.y * 0.31 - 130.0), Vector2(96, 96)))
+
+
+func _make_rect(root: Control, pos: Vector2, rect_size: Vector2) -> TextureRect:
+	var t := TextureRect.new()
+	t.position = pos
+	t.size = rect_size
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	t.visible = false
+	root.add_child(t)
+	return t
+
+
+func _hide_start_visuals() -> void:
+	_count_img.visible = false
+	_badge.visible = false
+	for l in _lights:
+		l.visible = false
+
+
+## Countdown number 3/2/1 or GO as v2 art plus the start lights (red, red, yellow, then green).
+func _show_count(what: StringName, seconds: float) -> void:
+	var tex := _tex("ui_countdown_%s_v2.png" % what)
+	_count_img.texture = tex
+	_count_img.visible = tex != null
+	_center_label.text = "" if tex != null else (tr("HUD_GO") if what == &"go" else String(what))
+	_message_time = seconds
+	var states := {&"3": ["red", "off", "off"], &"2": ["red", "red", "off"], &"1": ["red", "red", "yellow"],
+		&"go": ["green", "green", "green"]}.get(what, ["off", "off", "off"]) as Array
+	for i in _lights.size():
+		var lt := _tex("ui_start_light_%s.png" % states[i])
+		_lights[i].texture = lt
+		_lights[i].visible = lt != null
+
+
 func _on_tick(n: int) -> void:
-	_show_message(str(n), 1.0)
+	_show_count(StringName(str(n)), 1.0)
 
 
 func _on_lap(id: int, lap: int, _t: float) -> void:
@@ -217,6 +269,8 @@ func _on_start_boost(id: int, kind: StringName) -> void:
 		match kind:
 			&"perfect":
 				_show_message(tr("HUD_ROCKET_START"), 1.6)
+				_badge.texture = _tex("ui_badge_perfect_start.png")
+				_badge.visible = _badge.texture != null
 
 
 func _show_message(text: String, seconds: float) -> void:

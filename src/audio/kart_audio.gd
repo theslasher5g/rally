@@ -57,7 +57,7 @@ func _process(delta: float) -> void:
 	var top := kart.stats.top_speed if kart.stats != null else 38.0
 	var grounded := kart.grounded_wheels
 	var throttle := clampf(kart.input.throttle, 0.0, 1.0)
-	if kart.input_locked or kart.stun_time > 0.0:
+	if (kart.input_locked and not kart.is_revving()) or kart.stun_time > 0.0:   # revving on the grid is audible
 		throttle = 0.0
 	var target := AudioMath.engine_rpm(kart.forward_speed, top, throttle)
 	if grounded < 2:
