@@ -80,7 +80,7 @@ func _build(root: Control) -> void:
 	panel.custom_minimum_size.x = 700
 	row.add_child(panel)
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 12)
+	col.add_theme_constant_override("separation", 8)
 	panel.add_child(col)
 
 	var head := HBoxContainer.new()
@@ -123,8 +123,12 @@ func _build(root: Control) -> void:
 
 	_go_button = make_button("SELECT_START", _on_go, 640)
 	col.add_child(_go_button)
-	col.add_child(make_button("SELECT_GARAGE", func() -> void: go(GARAGE_MENU), 640))
-	col.add_child(make_button("MENU_BACK", _on_back, 640))
+	var garage := make_button("SELECT_GARAGE", func() -> void: go(GARAGE_MENU), 640)
+	var back := make_button("MENU_BACK", _on_back, 640)
+	for b: Button in [_go_button, garage, back]:
+		b.custom_minimum_size.y = 64    # keeps all three buttons inside the panel at 1080p
+	col.add_child(garage)
+	col.add_child(back)
 
 	_refresh()
 
