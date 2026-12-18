@@ -20,6 +20,7 @@ var _mirror_spinner: OptionSpinner
 var _bonus_spinner: OptionSpinner
 var _start: Button
 var _info: Label
+var _preview: VBoxContainer
 
 
 static func load_tracks() -> Array[TrackData]:
@@ -44,16 +45,28 @@ func _ready() -> void:
 
 
 func _build(root: Control) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 40)
+	root.add_child(row)
 	var col := VBoxContainer.new()
-	col.set_anchors_preset(Control.PRESET_CENTER)
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
 	col.add_theme_constant_override("separation", 14)
-	root.add_child(col)
+	row.add_child(col)
+	var panel := PanelContainer.new()
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	row.add_child(panel)
+	_preview = VBoxContainer.new()
+	_preview.alignment = BoxContainer.ALIGNMENT_CENTER
+	_preview.add_theme_constant_override("separation", 14)
+	panel.add_child(_preview)
 	col.add_child(make_label("MODE_TITLE", "TitleLabel"))
 
 	var mode_labels: Array[String] = []
 	for m in MODES:
 		mode_labels.append(tr(GameMode.name_key(m)))
 	_mode_spinner = OptionSpinner.new().setup(mode_labels, 0)
+	_mode_spinner.custom_minimum_size.x = 520
 	_mode_spinner.changed.connect(func(_i: int) -> void: _refresh())
 	col.add_child(_mode_spinner)
 
@@ -109,6 +122,74 @@ func _refresh() -> void:
 	_info.text = reason
 	_start.disabled = reason != ""
 	_start.text = tr("SELECT_START")
+	_refresh_preview(mode)
+
+
+## Right-hand panel: cup card with the top-down maps of its tracks, or the map of one track.
+func _refresh_preview(mode: GameMode.Kind) -> void:
+	for c in _preview.get_children():
+		_preview.remove_child(c)
+		c.queue_free()
+	if mode == GameMode.Kind.GRAND_PRIX and not _cups.is_empty():
+		var cup := _cups[_cup_spinner.index]
+		_preview.add_child(_cup_header(cup))
+		var grid := GridContainer.new()
+		grid.columns = 2
+		grid.add_theme_constant_override("h_separation", 20)
+		grid.add_theme_constant_override("v_separation", 16)
+		for t in cup.tracks:
+			grid.add_child(_track_card(t, 330, 190))
+		_preview.add_child(grid)
+	elif _track_spinner.visible and not _tracks.is_empty():
+		var t := _tracks[_track_spinner.index]
+		_preview.add_child(_track_card(t, 620, 380))
+		var twist := Label.new()
+		twist.text = tr(t.twist_key)
+		twist.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		twist.custom_minimum_size.x = 620
+		twist.add_theme_font_size_override("font_size", 24)
+		_preview.add_child(twist)
+	else:
+		var l := make_label(GameMode.name_key(_mode()), "TitleLabel")
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_preview.add_child(l)
+
+
+func _cup_header(cup: CupData) -> Control:
+	var h := HBoxContainer.new()
+	h.alignment = BoxContainer.ALIGNMENT_CENTER
+	h.add_theme_constant_override("separation", 18)
+	var icon_id := String(cup.id).trim_prefix("cup_")
+	var path := AssetLoader.ui_path("cup_icon_" + ("sand" if icon_id == "sun" else icon_id))
+	if AssetLoader.has_asset(path):
+		var tr_ := TextureRect.new()
+		tr_.texture = load(path)
+		tr_.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr_.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr_.custom_minimum_size = Vector2(96, 96)
+		h.add_child(tr_)
+		var tw := create_tween().set_loops().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		tr_.pivot_offset = Vector2(48, 48)
+		tw.tween_property(tr_, "rotation_degrees", 6.0, 0.9)
+		tw.tween_property(tr_, "rotation_degrees", -6.0, 0.9)
+	var name_l := make_label(cup.display_key, "TitleLabel")
+	h.add_child(name_l)
+	return h
+
+
+func _track_card(t: TrackData, w: int, h: int) -> Control:
+	var locked := not SaveManager.is_unlocked("tracks", String(t.id))
+	var box := VBoxContainer.new()
+	var map := TrackMap.new()
+	map.custom_minimum_size = Vector2(w, h)
+	map.set_track(StringName(t.track_asset_id) if TrackDefs.has(StringName(t.track_asset_id)) else t.id, locked)
+	box.add_child(map)
+	var n := Label.new()
+	n.text = tr(t.display_key) + ("  [x]" if locked else "")
+	n.add_theme_font_size_override("font_size", 26)
+	n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(n)
+	return box
 
 
 func _cup_labels() -> Array[String]:
