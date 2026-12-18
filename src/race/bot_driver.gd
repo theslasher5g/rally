@@ -109,6 +109,16 @@ func update(delta: float, kart: KartBody, path: TrackPath, seg: int, ctx: Dictio
 		var dist := float(k) * seg_len
 		var allowed := sqrt(v_corner * v_corner + 2.0 * brake_a * dist)
 		target_speed = minf(target_speed, allowed)
+	# Kickers (steep rise within a segment): a kart in the air cannot steer, so take them centred and slower.
+	for k in range(0, plan + 4):
+		if path.point(seg + k + 1).y - path.point(seg + k).y > 1.2:
+			target_speed = minf(target_speed, 17.0 + 4.0 * float(p["speed_scale"]))
+			if k <= look + 2:
+				off = 0.0
+				target = path.point(seg + look) + path.right(seg + look) * off
+				local = kart.global_transform.affine_inverse() * target
+				steer = clampf(local.x / maxf(absf(local.z), 2.0) * 2.4, -1.0, 1.0)
+			break
 	# Slow ground (mud, sand, off-road): do not brake for it, keep momentum and steer to the centre.
 	if kart.surface != null and kart.surface.speed_multiplier < 0.85:
 		target_speed = maxf(target_speed, top * 0.9)
