@@ -17,6 +17,9 @@ var _sparks: Array[WheelFx] = []
 var _clods: Array[WheelFx] = []        # one per wheel: rear = thrown back, front = thrown out sideways
 var _burst := 0.0                       # > 0 after driving into mud / water: full-power splash
 var _flame: WheelFx
+var _spark_light: OmniLight3D       # coloured glow on the ground / kart while drift sparks fly
+var _spark_level := 0
+var _spark_flash := 0.0               # extra light kick when a drift level is reached
 var _dirt_color := Color(0.35, 0.22, 0.12)
 var _mask_key := ""
 var _shown_dirt := 0.0
@@ -46,6 +49,14 @@ func _ready() -> void:
 	_flame = WheelFx.create(WheelFx.Kind.FLAME)
 	_flame.position = Vector3(0.0, 0.45, 1.0)
 	add_child(_flame)
+	_spark_light = OmniLight3D.new()
+	_spark_light.position = Vector3(0.0, 0.25, 0.9)
+	_spark_light.omni_range = 4.5
+	_spark_light.light_energy = 0.0
+	_spark_light.shadow_enabled = false
+	_spark_light.visible = false
+	add_child(_spark_light)
+	Headlights.attach(self, kart.local_input != null)
 	tracks = TireTracks.new()
 	tracks.name = "TireTracks"
 	add_child(tracks)
@@ -112,8 +123,17 @@ func _update_particles() -> void:
 		_clods[k].set_state(on_c, s.dirt_color, clod_power)
 	var spark_color := DriftSystem.spark_color(kart.drift.level)
 	var sparking := kart.drift.active and kart.drift.level > 0
+	var lvl := kart.drift.level if sparking else 0
+	if lvl > _spark_level:
+		_spark_flash = 1.0
+	_spark_level = lvl
+	_spark_flash = maxf(0.0, _spark_flash - get_process_delta_time() * 5.0)
 	for sp in _sparks:
 		sp.set_state(sparking, spark_color, 1.0)
+	var glow := (0.8 + 0.6 * float(maxi(lvl, 1) - 1) + 3.0 * _spark_flash) if sparking else 0.0
+	_spark_light.visible = glow > 0.01
+	_spark_light.light_energy = glow
+	_spark_light.light_color = spark_color
 	_flame.set_state(kart.is_boosting(), Color(1.0, 0.6, 0.2), 1.0)
 
 

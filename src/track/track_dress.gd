@@ -41,6 +41,7 @@ func build() -> void:
 	_start_area()
 	if TrackDefs.TOD[_t.def["tod"]]["lamps"] or _t.def["lamps"]:
 		_lamps()
+	_sun_shafts()
 	if _t.def.get("towers", false) and _t.def["tod"] == &"night":
 		_floodlights()
 
@@ -315,6 +316,7 @@ func _tunnel(e: Dictionary) -> void:
 		lamp.light_energy = 2.2
 		lamp.omni_range = 22.0
 		holder.add_child(lamp)
+		add_child(LightShafts.lamp_cone(lamp.position, 6.0, 3.2, Color(1.0, 0.85, 0.55)))
 		var bulb := MeshInstance3D.new()
 		var sp := SphereMesh.new()
 		sp.radius = 0.35
@@ -1052,3 +1054,32 @@ func _floodlights() -> void:
 		lamp.light_energy = 8.0
 		lamp.omni_range = 80.0
 		add_child(lamp)
+
+
+# --- Light shafts (sun rays through the canopy / fog) ------------------------------------------
+
+## Wooded or hazy tracks: how many slanted sun rays to hang beside the road.
+const SHAFT_COUNT := {&"jungle": 16, &"village": 12, &"nordic": 10, &"glacier": 8, &"volcano": 6}
+
+
+func _sun_shafts() -> void:
+	var base := TrackDefs.base_id(_t.track_id)
+	var tod: StringName = _t.def["tod"]
+	if not SHAFT_COUNT.has(base) or tod == &"night":
+		return
+	var n: int = SHAFT_COUNT[base]
+	if tod == &"fog":
+		n += 6
+	var color := Color(1.0, 0.93, 0.72) if tod != &"dusk" else Color(1.0, 0.7, 0.45)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(String(_t.track_id)) ^ 0x5AF75
+	var count := _t.centerline.size()
+	for k in n:
+		var i := int((float(k) + rng.randf_range(0.1, 0.9)) / float(n) * float(count)) % count
+		var side := 1.0 if rng.randf() < 0.5 else -1.0
+		var p := _t.edge_point(i, _t.half_width * side * rng.randf_range(0.4, 1.6))
+		p.y = _t.ground_y(p.x, p.z)
+		var ray_len := rng.randf_range(22.0, 34.0)
+		var dir := Vector3(rng.randf_range(0.25, 0.4), -1.0, rng.randf_range(-0.2, 0.2)).normalized()
+		var top := p - dir * ray_len
+		add_child(LightShafts.sun_ray(top, dir, ray_len, rng.randf_range(2.0, 4.5), color, 0.35))

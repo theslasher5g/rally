@@ -53,6 +53,10 @@ var _slowmo_token := 0
 var _stats := {"respawns": 0, "items_used": 0, "hits": 0, "nitro_charges": 0, "start_boosts": 0}
 
 
+func _exit_tree() -> void:
+	Headlights.level = 0.0
+
+
 func _ready() -> void:
 	_apply_session()
 	_parse_args()
@@ -491,6 +495,7 @@ func _build_environment() -> void:
 		pano.panorama = load(sky_path)
 		sky.sky_material = pano
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	Headlights.level = 0.0
 	if TrackDefs.has(StringName(_track_id)):
 		TrackDefs.apply_environment(TrackDefs.resolve(StringName(_track_id)), env, sun)
 	elif _track_id == "farm" and GlbTrack.available(&"farm"):
