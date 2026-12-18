@@ -1016,8 +1016,8 @@ func _lamps() -> void:
 		var lamp := OmniLight3D.new()
 		lamp.position = pos + Vector3.UP * 6.2
 		lamp.light_color = Color(1.0, 0.85, 0.6)
-		lamp.light_energy = 2.2
-		lamp.omni_range = 26.0
+		lamp.light_energy = 4.0
+		lamp.omni_range = 34.0
 		add_child(lamp)
 		var bulb := MeshInstance3D.new()
 		var sp := SphereMesh.new()
@@ -1049,6 +1049,6 @@ func _floodlights() -> void:
 		var lamp := OmniLight3D.new()
 		lamp.position = pos + Vector3.UP * 16.0
 		lamp.light_color = Color(1.0, 0.97, 0.85)
-		lamp.light_energy = 6.0
-		lamp.omni_range = 70.0
+		lamp.light_energy = 8.0
+		lamp.omni_range = 80.0
 		add_child(lamp)
