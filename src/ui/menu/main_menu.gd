@@ -14,7 +14,7 @@ func _build(root: Control) -> void:
 	logo.texture = AssetLoader.load_texture(AssetLoader.ui_path("logo"), Vector2i(1024, 512), ComicTheme.MUD)
 	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	logo.custom_minimum_size = Vector2(0, 380)
+	logo.custom_minimum_size = Vector2(0, 340)
 	box.add_child(logo)
 	_wobble(logo)
 
@@ -27,6 +27,19 @@ func _build(root: Control) -> void:
 	_play_button = make_button("MENU_PLAY", func() -> void: go(SELECT_MENU))
 	buttons.add_child(_play_button)
 	buttons.add_child(make_button("MENU_ONLINE", func() -> void: go(LOBBY_MENU)))
+	# Challenges and leaderboards share one row so the menu still fits on screen.
+	var pair := HBoxContainer.new()
+	pair.add_theme_constant_override("separation", 16)
+	var challenges := make_button("MENU_CHALLENGES", func() -> void: go(CHALLENGES_MENU), 222)
+	var waiting := Challenges.claimable_count()
+	if waiting > 0:
+		challenges.text = "%s (%d)" % [tr("MENU_CHALLENGES"), waiting]
+	var boards := make_button("MENU_LEADERBOARDS", func() -> void: go(LEADERBOARD_MENU), 222)
+	for b in [challenges, boards]:
+		b.add_theme_font_size_override("font_size", 28)
+		b.clip_text = true
+		pair.add_child(b)
+	buttons.add_child(pair)
 	buttons.add_child(make_button("MENU_ACHIEVEMENTS", func() -> void: go(ACHIEVEMENTS_MENU)))
 	buttons.add_child(make_button("MENU_OPTIONS", func() -> void: go(OPTIONS_MENU)))
 	buttons.add_child(make_button("MENU_QUIT", func() -> void: get_tree().quit()))

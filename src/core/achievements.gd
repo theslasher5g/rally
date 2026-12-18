@@ -147,42 +147,42 @@ func _on_player_race_result(info: Dictionary) -> void:
 	var mode := int(info.get("mode", GameMode.Kind.SINGLE_RACE))
 	var won := place == 1
 	if mode == GameMode.Kind.TIME_TRIAL:
-		AchievementRules.add(data, "time_trials")
+		_add(data, "time_trials")
 		if info.get("new_record", false):
-			AchievementRules.add(data, "tt_records")
+			_add(data, "tt_records")
 	elif GameMode.is_battle(mode as GameMode.Kind):
-		AchievementRules.add(data, "battles")
+		_add(data, "battles")
 		if won:
-			AchievementRules.add(data, "battle_wins")
+			_add(data, "battle_wins")
 	else:
 		var racers := int(info.get("racers", 8))
-		AchievementRules.add(data, "races")
-		AchievementRules.add(data, "coins_collected", int(info.get("coins", 0)))
+		_add(data, "races")
+		_add(data, "coins_collected", int(info.get("coins", 0)))
 		if place <= 3:
-			AchievementRules.add(data, "podiums")
+			_add(data, "podiums")
 		if place == racers and racers > 1:
-			AchievementRules.add(data, "last_places")
+			_add(data, "last_places")
 		if bool(info.get("online", false)):
-			AchievementRules.add(data, "online_races")
+			_add(data, "online_races")
 		AchievementRules.add_to_set(data, "tracks_raced", str(info.get("track_id", "")))
 		if won:
-			AchievementRules.add(data, "wins")
+			_add(data, "wins")
 			AchievementRules.add_to_set(data, "tracks_won", str(info.get("track_id", "")))
 			AchievementRules.add_to_set(data, "drivers_won", str(info.get("driver_id", "")))
 			if _race_worst_place >= maxi(racers - 2, 2):
-				AchievementRules.add(data, "comebacks")
+				_add(data, "comebacks")
 			if _race_hits == 0 and _race_respawns == 0:
-				AchievementRules.add(data, "clean_wins")
+				_add(data, "clean_wins")
 			if bool(info.get("mirror", false)):
-				AchievementRules.add(data, "mirror_wins")
+				_add(data, "mirror_wins")
 			if bool(info.get("online", false)):
-				AchievementRules.add(data, "online_wins")
+				_add(data, "online_wins")
 	flush()
 
 
 func _on_cup_completed(cup_id: String, rank: int) -> void:
 	var data := SaveManager.data
-	AchievementRules.add(data, "gp_completed")
+	_add(data, "gp_completed")
 	if rank == 1:
 		AchievementRules.add_to_set(data, "cups_gold", cup_id)
 	flush()
@@ -202,6 +202,14 @@ func _count_if_local(id: int, stat: String) -> void:
 func _count(stat: String, amount: int = 1) -> void:
 	AchievementRules.add(SaveManager.data, stat, amount)
 	_dirty = true
+	if stat != "play_seconds":
+		EventBus.stat_added.emit(stat, amount)
+
+
+## Race-result counters: same as _count but the caller flushes once at the end.
+func _add(data: Dictionary, stat: String, amount: int = 1) -> void:
+	AchievementRules.add(data, stat, amount)
+	EventBus.stat_added.emit(stat, amount)
 
 
 func _update_meta_stats(data: Dictionary) -> void:

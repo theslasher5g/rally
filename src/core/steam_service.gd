@@ -79,6 +79,62 @@ func indicate_progress(achievement_id: String, current: int, maximum: int) -> vo
 		_steam.indicateAchievementProgress(achievement_id, current, maximum)
 
 
+# --- Leaderboards ---
+# GodotSteam 4.x signals: leaderboard_find_result(handle, found), leaderboard_score_uploaded(...),
+# leaderboard_scores_downloaded(message, handle, entries). Handles are resolved by name via find.
+# Verify the exact signal argument lists against the installed GodotSteam version at M6.
+
+const LB_SORT_ASCENDING := 1
+const LB_SORT_DESCENDING := 2
+const LB_DISPLAY_NUMERIC := 1
+const LB_DISPLAY_TIME_MS := 3
+const LB_REQUEST_GLOBAL := 0
+const LB_REQUEST_FRIENDS := 2
+
+
+## Finds (or creates) a leaderboard; the result comes via `leaderboard_found(handle, name)`.
+signal leaderboard_found(handle: int, board_name: String)
+signal leaderboard_entries(handle: int, entries: Array)
+
+var _lb_connected := false
+
+
+func leaderboard_find(board_name: String, ascending: bool, as_time: bool) -> void:
+	if not _available:
+		return
+	_connect_leaderboard_signals()
+	_steam.findOrCreateLeaderboard(board_name,
+			LB_SORT_ASCENDING if ascending else LB_SORT_DESCENDING,
+			LB_DISPLAY_TIME_MS if as_time else LB_DISPLAY_NUMERIC)
+
+
+func leaderboard_upload(handle: int, score: int, keep_best: bool) -> void:
+	if _available and handle != 0:
+		_steam.uploadLeaderboardScore(score, keep_best, PackedInt32Array(), handle)
+
+
+## friends_only: entries of the friends list instead of the global top. Result: `leaderboard_entries`.
+func leaderboard_download(handle: int, friends_only: bool, count: int = 20) -> void:
+	if _available and handle != 0:
+		_steam.downloadLeaderboardEntries(1, count,
+				LB_REQUEST_FRIENDS if friends_only else LB_REQUEST_GLOBAL, handle)
+
+
+func persona_name_of(steam_id: int) -> String:
+	return String(_steam.getFriendPersonaName(steam_id)) if _available else ""
+
+
+func _connect_leaderboard_signals() -> void:
+	if _lb_connected:
+		return
+	_lb_connected = true
+	_steam.leaderboard_find_result.connect(func(handle: int = 0, found: int = 0) -> void:
+		if found == 1 and handle != 0:
+			leaderboard_found.emit(handle, String(_steam.getLeaderboardName(handle))))
+	_steam.leaderboard_scores_downloaded.connect(func(_message: String = "", handle: int = 0, result: Array = []) -> void:
+		leaderboard_entries.emit(handle, result))
+
+
 # --- Cloud ---
 
 func cloud_write(file_name: String, bytes: PackedByteArray) -> bool:

@@ -698,6 +698,7 @@ func _report_achievements() -> void:
 		"online": _net_active,
 		"driver_id": String(drv.id) if drv != null else "driver_default",
 		"new_record": _recorder != null and _recorder.new_record,
+		"time": racer.finish_time,
 	})
 	if _mode == GameMode.Kind.GRAND_PRIX and GameSession.cup != null and not GameSession.has_next_race():
 		var rank := GameSession.standings.ranking().find(player.kart_id) + 1
