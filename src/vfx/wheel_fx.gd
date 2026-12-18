@@ -45,8 +45,8 @@ func _ready() -> void:
 		var ball := SphereMesh.new()
 		ball.radius = 0.5
 		ball.height = 1.0
-		ball.radial_segments = 6
-		ball.rings = 3
+		ball.radial_segments = 14
+		ball.rings = 7
 		ball.material = _draw_mat
 		draw = ball
 		_configure()

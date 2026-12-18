@@ -15,6 +15,8 @@ uniform float dirt_amount : hint_range(0.0, 1.0) = 0.0;
 uniform float dirt_height_min = 0.0;
 uniform float dirt_height_max = 0.8;
 uniform float dirt_mask_scale = 1.6;
+// Dirt only reaches up to this fraction of the height range (lower half of the kart).
+uniform float dirt_cover_top : hint_range(0.1, 1.0) = 0.5;
 
 uniform vec3 shade_tint : source_color = vec3(0.45, 0.40, 0.65);
 uniform float band1 = 0.30;
@@ -46,9 +48,11 @@ void fragment() {
 	float m = texture(dirt_mask, p.xz).r * n.y + texture(dirt_mask, p.xy).r * n.z + texture(dirt_mask, p.zy).r * n.x;
 	m /= (n.x + n.y + n.z);
 	float h = clamp((obj_pos.y - dirt_height_min) / max(dirt_height_max - dirt_height_min, 0.001), 0.0, 1.0);
-	float level = dirt_amount * 1.4 - h * 0.55;
+	// Strongest at wheels and sills, fading out towards dirt_cover_top; never above it.
+	float level = dirt_amount * 1.3 - h * 0.9;
 	float threshold = 1.0 - m;
 	float d = smoothstep(threshold - 0.08, threshold + 0.08, level) * smoothstep(0.0, 0.05, dirt_amount);
+	d *= 1.0 - smoothstep(dirt_cover_top * 0.6, dirt_cover_top, h);
 
 	ALBEDO = mix(col, dirt_color.rgb, d);
 	ROUGHNESS = mix(orm.g, 0.95, d);
