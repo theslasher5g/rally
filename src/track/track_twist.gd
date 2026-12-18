@@ -149,7 +149,9 @@ func _build_objects() -> void:
 		body.set_meta(&"surface_id", spec["surface"])
 		var visual := _build_visual(spec, body)
 		var size: Vector3 = spec["size"]
-		var shapes: Array[CollisionShape3D] = _hull_shapes(visual) if spec.get("hull", false) else []
+		var shapes: Array[CollisionShape3D] = []
+		if spec.get("hull", false):
+			shapes = _hull_shapes(visual)
 		if shapes.is_empty():
 			var cs := CollisionShape3D.new()
 			var shape := BoxShape3D.new()
