@@ -27,6 +27,8 @@ var track_id := &"farm"
 var half_width := HALF_WIDTH
 var centerline := PackedVector3Array()
 var materials: Array[StandardMaterial3D] = []
+## Ground shader materials with a `wetness` uniform (driven by the weather twist).
+var wet_shaders: Array[ShaderMaterial] = []
 var puddles: Array[Dictionary] = []
 var twist_markers := PackedVector3Array()
 var checkpoints: Array[Transform3D] = []
@@ -267,6 +269,7 @@ func _water_material() -> ShaderMaterial:
 func _ground_material(src: BaseMaterial3D) -> ShaderMaterial:
 	var sm := ShaderMaterial.new()
 	sm.shader = load(GROUND_SHADER) as Shader
+	wet_shaders.append(sm)
 	sm.set_shader_parameter("tint", src.albedo_color)
 	if src.albedo_texture != null:
 		sm.set_shader_parameter("albedo_tex", src.albedo_texture)
@@ -282,6 +285,7 @@ func _ground_material(src: BaseMaterial3D) -> ShaderMaterial:
 func _mud_patch_material(gravel_src: Material, mud_src: Material) -> ShaderMaterial:
 	var sm := ShaderMaterial.new()
 	sm.shader = load(MUD_SHADER) as Shader
+	wet_shaders.append(sm)
 	sm.set_shader_parameter("patch_mask", mud_map.texture)
 	sm.set_shader_parameter("mask_origin", mud_map.origin)
 	sm.set_shader_parameter("mask_size", mud_map.size)

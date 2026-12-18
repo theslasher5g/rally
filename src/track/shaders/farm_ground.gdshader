@@ -13,6 +13,8 @@ uniform float macro_scale = 0.018;
 uniform float macro_strength = 0.22;
 uniform vec3 dry_color : source_color = vec3(1.12, 1.0, 0.7);
 uniform vec3 lush_color : source_color = vec3(0.86, 1.08, 0.82);
+// Weather: 0 = dry, 1 = soaked. Wet ground gets darker and glossy, puddles collect in hollows.
+uniform float wetness : hint_range(0.0, 1.0) = 0.0;
 
 varying vec3 wpos;
 
@@ -38,6 +40,7 @@ void fragment() {
 	vec3 a = mix(texture(albedo_tex, UV).rgb, texture(albedo_tex, uv2).rgb, blend * 0.5);
 	vec3 patch = mix(lush_color, dry_color, n);
 	ALBEDO = a * tint.rgb * mix(vec3(1.0), patch, macro_strength * 2.4);
+	ALBEDO *= 1.0 - 0.4 * wetness;
 	float rough = roughness;
 	if (use_orm) {
 		vec3 o = texture(orm_tex, UV).rgb;
@@ -45,9 +48,15 @@ void fragment() {
 		AO = o.r;
 		AO_LIGHT_AFFECT = 0.6;
 	}
-	ROUGHNESS = clamp(rough, 0.4, 1.0);
+	rough = mix(rough, rough * 0.45, wetness);
+	// Puddles: low-frequency noise above a threshold that drops as the ground gets wetter.
+	float pn = vnoise(wpos.xz * 0.09) * 0.7 + vnoise(wpos.xz * 0.31) * 0.3;
+	float puddle = smoothstep(0.62 - 0.22 * wetness, 0.68 - 0.22 * wetness, pn) * smoothstep(0.35, 0.7, wetness);
+	ALBEDO *= 1.0 - 0.35 * puddle;
+	ROUGHNESS = clamp(mix(rough, 0.04, puddle), 0.04, 1.0);
+	SPECULAR = mix(0.5, 0.9, max(puddle, wetness * 0.5));
 	if (use_normal) {
 		NORMAL_MAP = texture(normal_tex, UV).rgb;
-		NORMAL_MAP_DEPTH = 0.9;
+		NORMAL_MAP_DEPTH = mix(0.9, 0.05, puddle);
 	}
 }

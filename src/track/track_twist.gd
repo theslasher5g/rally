@@ -39,6 +39,9 @@ var _sky: ProceduralSkyMaterial
 var _hint: Label
 var _hint_layer: CanvasLayer
 var _hint_time := 0.0
+var _fx: WeatherFx
+var _wet_mats: Array[Dictionary] = []     # {mat, color, roughness}
+var _wet_visual := 0.0
 
 
 func setup(race: RaceManager, laps: int, env: Environment, sun: DirectionalLight3D, track: RallyTrack,
@@ -63,6 +66,7 @@ func setup(race: RaceManager, laps: int, env: Environment, sun: DirectionalLight
 	_base_sun = sun.light_energy if sun != null else 1.0
 	_build_objects()
 	_build_hint()
+	_build_weather_fx()
 	_apply_level(true)
 
 
@@ -97,6 +101,7 @@ func _physics_process(delta: float) -> void:
 	_update_environment(clock)
 	wetness = move_toward(wetness, TwistRules.wetness(twist_id, level), delta * WET_RATE)
 	SurfaceRegistry.set_wetness(wetness)
+	_update_weather_fx(clock)
 	for o in _objects:
 		_update_object(o, clock, delta)
 	if _hint_time > 0.0:
@@ -192,6 +197,33 @@ func _update_object(o: Dictionary, clock: float, delta: float) -> void:
 			var y := rest + float(spec["from_y"]) * (1.0 - a)
 			body.global_transform = Transform3D(Basis.looking_at(look, Vector3.UP),
 					base + right * lat + Vector3.UP * y)
+
+
+# --- Weather effects ------------------------------------------------------------------------
+
+func _build_weather_fx() -> void:
+	_fx = WeatherFx.new()
+	_fx.name = "WeatherFx"
+	_fx.follow = follow
+	add_child(_fx)
+	if _track != null:
+		for m in _track.wet_materials():
+			_wet_mats.append({"mat": m, "color": m.albedo_color, "roughness": m.roughness})
+
+
+## Rain, snow, dust and heat haze of the twist; wet ground gets darker and glossy.
+func _update_weather_fx(clock: float) -> void:
+	if _fx == null:
+		return
+	if _fx.follow == null:
+		_fx.follow = follow
+	var fx := TwistRules.weather_fx(twist_id, _level_visual, clock, _seed)
+	_fx.set_strengths(fx["rain"], fx["snow"], fx["dust"], fx["heat"])
+	_wet_visual = wetness
+	for m in _wet_mats:
+		var mat: StandardMaterial3D = m["mat"]
+		mat.albedo_color = (m["color"] as Color).darkened(0.3 * _wet_visual)
+		mat.roughness = lerpf(m["roughness"], 0.3, _wet_visual)
 
 
 # --- Environment ---------------------------------------------------------------------------
