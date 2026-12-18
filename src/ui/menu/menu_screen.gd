@@ -34,6 +34,8 @@ func _ready() -> void:
 	theme = ComicTheme.build()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_assemble()
+	if AudioManager.music != null:
+		AudioManager.music.play_single(&"menu")
 	EventBus.locale_changed.connect(_on_locale_changed)
 	get_viewport().gui_focus_changed.connect(_on_focus_changed)
 	_pop_in(_stage)

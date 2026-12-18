@@ -15,6 +15,10 @@ var _idle: AudioStreamPlayer3D
 var _rev: AudioStreamPlayer3D
 var _surface: AudioStreamPlayer3D
 var _drift: AudioStreamPlayer3D
+var _boost: AudioStreamPlayer3D
+var _boost_vol := 0.0
+var _surface_id: StringName = &""
+var _screech_cooldown := 0.0
 var _surface_target: StringName = &""
 var _surface_vol := 0.0
 var _drift_vol := 0.0
@@ -25,6 +29,7 @@ func _ready() -> void:
 		kart = get_parent() as KartBody
 	_idle = _make_player(&"engine_idle", "Engine")
 	_rev = _make_player(&"engine_rev", "Engine")
+	_boost = _make_player(&"engine_boost_loop", "Engine")
 	_surface = _make_player(&"asphalt_loop", "SFX")
 	_drift = _make_player(&"drift_loop", "SFX")
 	_surface_target = &"asphalt_loop"
@@ -65,6 +70,13 @@ func _process(delta: float) -> void:
 	_idle.volume_db = AudioMath.to_db(mix.x)
 	_rev.volume_db = AudioMath.to_db(mix.y)
 
+	_boost_vol = lerpf(_boost_vol, 1.0 if kart.is_boosting() else 0.0, AudioMath.smooth_factor(10.0, delta))
+	_boost.volume_db = AudioMath.to_db(_boost_vol) if _boost_vol > 0.01 else -80.0
+	_boost.pitch_scale = pitch
+	_screech_cooldown = maxf(0.0, _screech_cooldown - delta)
+	if _screech_cooldown <= 0.0 and grounded >= 2 and kart.input.brake > 0.6 and kart.forward_speed > 16.0:
+		_screech_cooldown = 1.2
+		AudioManager.play_sfx(&"tire_screech", "SFX", kart.global_position, randf_range(0.95, 1.08), -6.0)
 	_update_surface(kart.forward_speed, top, grounded, delta)
 	var drift_target := AudioMath.drift_volume(kart.drift.active, kart.lateral_speed, grounded)
 	_drift_vol = lerpf(_drift_vol, drift_target, AudioMath.smooth_factor(12.0, delta))
@@ -98,5 +110,10 @@ func _on_surface_changed(kart_id: int, surface_id: StringName) -> void:
 	var s := SurfaceRegistry.get_surface(surface_id)
 	_surface_target = AudioMath.surface_loop_name(s)
 	var enter: StringName = AudioMath.SURFACE_ENTER_SFX.get(surface_id, &"")
-	if enter != &"" and absf(kart.forward_speed) > 4.0:
-		AudioManager.play_sfx(enter, "SFX", kart.global_position)
+	var leave: StringName = AudioMath.SURFACE_EXIT_SFX.get(_surface_id, &"")
+	_surface_id = surface_id
+	if absf(kart.forward_speed) > 4.0:
+		if leave != &"" and leave != enter:
+			AudioManager.play_sfx(leave, "SFX", kart.global_position)
+		if enter != &"":
+			AudioManager.play_sfx(enter, "SFX", kart.global_position)

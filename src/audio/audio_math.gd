@@ -7,11 +7,17 @@ const IDLE_RPM := 0.18
 const RPM_SMOOTH := 10.0
 ## Surface id -> sfx loop name, used when SurfaceType.sfx_loop_name is empty.
 const SURFACE_LOOPS := {
-	&"asphalt": &"asphalt_loop", &"grass": &"gravel_loop", &"ice": &"asphalt_loop",
-	&"mud": &"mud_loop", &"sand": &"sand_loop", &"snow": &"sand_loop", &"water": &"mud_loop",
+	&"asphalt": &"asphalt_loop", &"grass": &"gravel_loop", &"gravel": &"gravel_loop", &"rock": &"gravel_loop",
+	&"curb": &"asphalt_loop", &"mud": &"mud_loop", &"clay": &"mud_loop",
+	&"sand": &"sand_loop", &"black_sand": &"sand_loop",
+	&"ice": &"ice_loop", &"snow": &"snow_loop", &"packed_snow": &"snow_loop",
+	&"dust": &"dust_loop", &"leaves": &"leaves_loop", &"wood": &"wood_loop",
+	&"cobblestone": &"cobble_loop", &"rails": &"rails_loop", &"water": &"water_loop",
 }
 ## One-shot played when a kart enters a surface at speed.
-const SURFACE_ENTER_SFX := {&"water": &"splash", &"mud": &"splash"}
+const SURFACE_ENTER_SFX := {&"water": &"water_enter", &"mud": &"mud_splat"}
+## One-shot played when a kart leaves a surface at speed.
+const SURFACE_EXIT_SFX := {&"water": &"water_exit"}
 
 
 ## Simulated engine load 0..1 from speed. Climbs through each gear and drops on shifting.

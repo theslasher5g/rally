@@ -96,6 +96,8 @@ func _ready() -> void:
 	race.name = "RaceManager"
 	add_child(race)
 	race.setup(path, _laps, int(NetSession.race_config.get("seed", 12345)) if _net_active else 12345)
+	if _track_id != GameMode.ARENA_TRACK_ID:
+		HazardPatches.build(track, StringName(_track_id), path)
 	if track is GlbTrack:
 		var glb := track as GlbTrack
 		race.kill_y = glb.kill_y
@@ -235,6 +237,7 @@ func _ready() -> void:
 	var audio := RaceAudio.new()
 	audio.name = "RaceAudio"
 	audio.laps = _laps
+	audio.track_id = StringName(_music_track_id())
 	add_child(audio)
 
 	_setup_mode_nodes()
@@ -285,6 +288,9 @@ func _add_track_twist() -> void:
 			int(NetSession.race_config.get("seed", 12345)) if _net_active else 12345)
 	if track is GlbTrack:
 		twist.level_changed.connect(func(level, _lap): (track as GlbTrack).set_twist_level(level))
+	twist.level_changed.connect(func(_level, lap) -> void:
+		if lap > 1 and AudioManager.race_sfx != null:
+			AudioManager.race_sfx.on_twist_level(twist_name))
 
 
 ## Respawn of a local kart. Online clients ask the host, which owns the checkpoint data.
@@ -568,6 +574,16 @@ func _apply_session() -> void:
 	_laps = GameSession.laps
 
 
+## Music set of the selected track (TrackData.music_track, e.g. "city_night"); falls back to the track id.
+func _music_track_id() -> String:
+	var td: TrackData = GameSession.track if GameSession.active and not _net_active else null
+	if td == null and ResourceLoader.exists("res://data/tracks/%s.tres" % _track_id):
+		td = load("res://data/tracks/%s.tres" % _track_id) as TrackData
+	if td != null and td.music_track != "":
+		return td.music_track
+	return _track_id
+
+
 ## Track scene of the selected TrackData (added by the track threads); null = use the farm.
 func _instance_track_scene() -> Node3D:
 	var td: TrackData = GameSession.track if GameSession.active and not _net_active else null
@@ -627,6 +643,7 @@ func _start_sequence() -> void:
 		add_child(fly)
 		# Short intro: about 5 s regardless of track length, skippable.
 		fly.play_flyover(track.centerline, 5.0)
+		AudioManager.music.play_intro(StringName(_music_track_id()))
 		var skip_watch := func(event: InputEvent) -> void:
 			if event.is_action_pressed("ui_accept") or event.is_action_pressed("ui_cancel") \
 					or (event is InputEventMouseButton and event.pressed) \
@@ -803,6 +820,13 @@ func _show_post_menu() -> void:
 		actions.append(["POST_RESTART", &"restart"])
 	actions.append(["POST_MENU", &"menu"])
 	var menu := PostRaceMenu.new(lines, actions)
+	if AudioManager.music != null:
+		var cup_done := _mode == GameMode.Kind.GRAND_PRIX and not GameSession.has_next_race()
+		if cup_done:
+			AudioManager.music.play_single(&"podium")
+			AudioManager.music.play_jingle(&"cup")
+		else:
+			AudioManager.music.play_single(&"results")
 	_post_menu = menu
 	add_child(menu)
 	menu.chosen.connect(func(action: StringName) -> void:
