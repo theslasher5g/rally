@@ -108,8 +108,6 @@ func _process(delta: float) -> void:
 	if kart == null:
 		return
 	var boosting := kart.is_boosting()
-	if boosting and not _was_boosting:
-		show_popup(&"whoosh", _kart_pos())   # any boost source (pads, items, mini-turbo)
 	_was_boosting = boosting
 	var target := speedlines_target(boosting, kart.forward_speed)
 	speedlines_intensity = lerpf(speedlines_intensity, target, clampf(6.0 * delta, 0.0, 1.0))
@@ -215,8 +213,8 @@ func _is_mine(id: int) -> bool:
 
 
 func _on_landed(id: int, impact: float) -> void:
+	# Popups are only for hits (given or taken); a hard landing just flashes the screen.
 	if _is_mine(id) and impact >= HARD_LANDING_SPEED:
-		show_popup(&"crash" if impact >= CRASH_LANDING_SPEED else &"bam", _kart_pos(), 1.0 + clampf(impact * 0.03, 0.0, 0.4))
 		flash(clampf(impact * 0.04, 0.2, 0.6))
 
 
@@ -253,14 +251,8 @@ func _hit_slowmo() -> void:
 
 
 func _on_surface_changed(id: int, surface_id: StringName) -> void:
+	# No lettering for mud / water any more (popups are for hits only); the windshield still gets muddy.
 	if not _is_mine(id):
 		return
-	var fast := absf(kart.forward_speed) >= MUD_SPLAT_MIN_SPEED
-	match surface_id:
-		&"water":
-			if fast:
-				show_popup(&"splash", _kart_pos())
-		&"mud":
-			if fast:
-				show_popup(&"splat", _kart_pos())
-				splat_mud(1.0)
+	if surface_id == &"mud" and absf(kart.forward_speed) >= MUD_SPLAT_MIN_SPEED:
+		splat_mud(1.0)

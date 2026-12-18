@@ -137,7 +137,6 @@ func smash(impulse_velocity: Vector3, kart: KartBody = null) -> void:
 	if kart != null:
 		var keep: float = prof["keep"]
 		kart.linear_velocity *= keep
-	EventBus.comic_popup_requested.emit(prof["word"], origin.origin + Vector3.UP * 0.8)
 	EventBus.sfx_requested.emit(&"prop_break", origin.origin)
 	broken.emit(kind, origin.origin)
 	queue_free()

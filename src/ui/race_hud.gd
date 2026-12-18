@@ -128,6 +128,7 @@ func _ready() -> void:
 	EventBus.lap_completed.connect(_on_lap)
 	EventBus.race_finished.connect(_on_finished)
 	EventBus.kart_wrong_way.connect(_on_wrong_way)
+	EventBus.item_effect_started.connect(_on_effect)
 	EventBus.start_boost_result.connect(_on_start_boost)
 
 
@@ -202,6 +203,28 @@ func _on_lap(id: int, lap: int, _t: float) -> void:
 func _on_finished(id: int, place: int) -> void:
 	if kart != null and id == kart.kart_id:
 		_show_message("%s %d" % [tr("HUD_FINISHED"), place], 6.0)
+
+
+## Banner for item effects: Chaos Dice outcomes for everybody, personal effects only for this kart.
+func _on_effect(id: int, effect: StringName) -> void:
+	var key := ""
+	match effect:
+		&"chaos_mini": key = "HUD_CHAOS_MINI"
+		&"chaos_giant": key = "HUD_CHAOS_GIANT"
+		&"chaos_storm": key = "HUD_CHAOS_STORM"
+		&"chaos_comets": key = "HUD_CHAOS_COMETS"
+		&"chaos_jackpot": key = "HUD_CHAOS_JACKPOT"
+		_:
+			if kart != null and id == kart.kart_id:
+				match effect:
+					&"shrunk": key = "HUD_SHRUNK"
+					&"inverted": key = "HUD_INVERTED"
+					&"giant_wheels": key = "HUD_GIANT"
+					&"tow_rope": key = "HUD_TOW"
+					&"air_horn": key = "HUD_AIR_HORN"
+					&"disco_ball": key = "HUD_DISCO"
+	if key != "":
+		_show_message(tr(key), 2.0)
 
 
 func _on_wrong_way(id: int, active: bool) -> void:
