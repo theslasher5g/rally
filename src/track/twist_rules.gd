@@ -11,11 +11,11 @@ extends RefCounted
 ##  blocker: solid box on the road, active while level is in [min_level, max_level].
 ##  patch:   thin surface slab (ice, leaves, snow drift, sand dune, flood water), same gating.
 
-const MONOTONIC := [&"day_night_freeze", &"aurora_moose_drifts"]
+const MONOTONIC := [&"day_night_freeze", &"aurora_moose_drifts", &"thin_ice"]
 const ALTERNATING := [&"flash_flood", &"tides", &"season_cycle_herds", &"cave_collapse"]
 const KNOWN := [&"ash_fog_rockfall", &"day_night_freeze", &"sandstorm_dunes", &"flash_flood", &"tides",
 		&"blasting_traffic", &"leaves_farm_traffic", &"cranes_ferries", &"aurora_moose_drifts",
-		&"season_cycle_herds", &"roadworks_tram", &"cave_collapse", &"rides_lightshow"]
+		&"season_cycle_herds", &"roadworks_tram", &"cave_collapse", &"rides_lightshow", &"thin_ice"]
 
 ## Localization keys of the lap hints (strings.csv). Shortcut twists use <key>_OPEN / <key>_CLOSED.
 const SHORTCUT_HINTS := [&"flash_flood", &"tides"]
@@ -32,6 +32,8 @@ const HINTS := {
 	&"aurora_moose_drifts": "TWISTHINT_AURORA",
 	&"season_cycle_herds": "TWISTHINT_SEASON",
 	&"roadworks_tram": "TWISTHINT_ROADWORKS",
+	&"rides_lightshow": "TWISTHINT_FUNFAIR",
+	&"thin_ice": "TWISTHINT_THIN_ICE",
 }
 
 
@@ -113,6 +115,14 @@ static func environment(twist_id: StringName, level: float, clock: float, seed_v
 			e["fog"] = 0.001 + 0.004 * level
 			e["fog_color"] = Color(0.55, 0.6, 0.65)
 			e["sun_scale"] = lerpf(1.0, 0.6, level)
+		&"rides_lightshow":
+			# Light show: coloured haze bursts that blind for a moment, stronger with every lap.
+			var beat := 0.5 + 0.5 * sin(clock * 1.7 + phase)
+			var flash := clampf((sin(clock * 0.8 + phase) - 0.45) * 3.0, 0.0, 1.0)
+			e["fog"] = 0.0015 + flash * (0.006 + 0.014 * level)
+			e["fog_color"] = Color(1.0, 0.35, 0.85).lerp(Color(0.35, 0.95, 1.0), beat)
+			e["sky_tint"] = Color(0.9, 0.3, 0.8).lerp(Color(0.3, 0.8, 1.0), beat)
+			e["tint_amount"] = 0.2 + 0.4 * flash
 	return e
 
 
@@ -141,6 +151,8 @@ static func weather_fx(twist_id: StringName, level: float, clock: float, seed_va
 			fx["heat"] = 0.7 * (1.0 - level)
 		&"day_night_freeze":
 			fx["snow"] = 0.2 + 0.8 * level
+		&"thin_ice":
+			fx["snow"] = 0.15 + 0.35 * level
 		&"aurora_moose_drifts":
 			fx["snow"] = 0.35 + 0.4 * level
 		&"sandstorm_dunes":
@@ -167,92 +179,242 @@ static func hint(twist_id: StringName, level: float) -> String:
 	return TranslationServer.translate(key) if key != "" else ""
 
 
+## Astra models of the twist objects (path below res://assets/tracks/). Without a model (or when the
+## file is missing) an object is a plain coloured box. Roles: blocker, patch, crosser.
+const MODELS := {
+	&"ash_fog_rockfall": {"blocker": ["volcano/prop_volcano_boulder.glb", "volcano/prop_volcano_lava_rock.glb"]},
+	&"day_night_freeze": {"patch": ["surfaces/hazard_patch_ice_large.glb", "surfaces/hazard_patch_ice_small.glb"]},
+	&"sandstorm_dunes": {"patch": ["canyon/prop_canyon_dune.glb"]},
+	&"thin_ice": {"patch": ["surfaces/hazard_patch_ice_large.glb", "surfaces/hazard_patch_ice_small.glb"]},
+	&"blasting_traffic": {"blocker": ["quarry/prop_quarry_gravel_pile.glb", "quarry/prop_quarry_explosive_crate.glb"],
+		"crosser": ["quarry/prop_quarry_dump_truck.glb", "quarry/prop_quarry_excavator.glb"]},
+	&"leaves_farm_traffic": {"patch": ["surfaces/hazard_patch_leaves_large.glb", "surfaces/hazard_patch_leaves_small.glb"],
+		"crosser": ["village/prop_village_tractor.glb", "village/prop_village_hay_wagon.glb", "village/prop_village_tractor.glb"]},
+	&"cranes_ferries": {"blocker": ["harbor/prop_harbor_container_single.glb", "harbor/prop_harbor_container_stack.glb"],
+		"crosser": ["harbor/prop_harbor_ferry.glb"]},
+	&"aurora_moose_drifts": {"patch": ["nordic/prop_nordic_snow_drift.glb"], "crosser": ["nordic/prop_nordic_moose.glb"]},
+	&"season_cycle_herds": {"crosser": ["savanna/prop_savanna_zebra.glb", "savanna/prop_savanna_antelope_herd.glb",
+		"savanna/prop_savanna_elephant.glb"]},
+	&"roadworks_tram": {"blocker": ["city/prop_city_barrier_roadwork.glb", "city/prop_city_construction_barrier.glb"],
+		"crosser": ["city/prop_city_tram.glb"]},
+	&"rides_lightshow": {"blocker": ["funfair/prop_funfair_barrier_a.glb", "funfair/prop_funfair_tires_a.glb",
+		"funfair/prop_funfair_barrier_b.glb"], "crosser": ["funfair/prop_funfair_coaster_car_a.glb",
+		"funfair/prop_funfair_coaster_car_b.glb"]},
+}
+
+## Pieces of one twist object: a herd is several animals in a row.
+const HERD_COPIES := {"prop_savanna_zebra.glb": 4, "prop_savanna_elephant.glb": 2}
+
+
+static func _model(twist_id: StringName, role: String, k: int) -> String:
+	var list: Array = (MODELS.get(twist_id, {}) as Dictionary).get(role, [])
+	return String(list[k % list.size()]) if not list.is_empty() else ""
+
+
+## Slots of a track (see GlbTrack.twist_slots) as spots {frac, g, [pos, dir]}. Without slots (graybox
+## tracks) `count` seeded fractions are used. `g` is the shuffled level group 0..2.
+static func _spot_list(rng: RandomNumberGenerator, slots: Dictionary, perm: Array[int], count: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var given: Array = slots.get("spots", [])
+	if given.is_empty():
+		var fr := _spots(rng, count)
+		for k in fr.size():
+			out.append({"frac": fr[k], "g": perm[k % 3], "marker": false})
+		return out
+	for s: Dictionary in given:
+		var o := {"frac": float(s["frac"]), "g": perm[int(s["group"]) % 3], "marker": bool(s.get("marker", false))}
+		if s.has("pos"):
+			o["pos"] = s["pos"]
+			o["dir"] = s["dir"]
+		out.append(o)
+	return out
+
+
+## Crossing spots: the TwistCross markers first, topped up from `count` seeded fractions / road spots.
+static func _cross_list(rng: RandomNumberGenerator, slots: Dictionary, count: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for c: Dictionary in slots.get("cross", []):
+		out.append({"frac": float(c["frac"])})
+	if out.size() >= count:
+		return out
+	var spots: Array = slots.get("spots", [])
+	if not spots.is_empty():
+		# Further crossings on road spots that are far from the ones we have (a long track gets more).
+		var pool: Array[float] = []
+		for s: Dictionary in spots:
+			if not s.get("marker", false) and not s.has("pos"):
+				pool.append(float(s["frac"]))
+		for f in pool:
+			var ok := true
+			for o in out:
+				if absf(float(o["frac"]) - f) < 0.06:
+					ok = false
+			if ok and out.size() < count:
+				out.append({"frac": f})
+		return out
+	for f in _spots(rng, count - out.size()):
+		out.append({"frac": f})
+	return out
+
+
+static func _place(spec: Dictionary, slot: Dictionary, model: String) -> Dictionary:
+	if slot.has("pos"):
+		spec["pos"] = slot["pos"]
+		spec["dir"] = slot["dir"]
+	spec["model"] = model
+	return spec
+
+
+## How many crossers a track gets: the base count, more on long tracks (about one per 1.5 km).
+static func _cross_count(base: int, slots: Dictionary) -> int:
+	return maxi(base, int(round(float((slots.get("spots", []) as Array).size()) / 4.5))) if slots.has("spots") else base
+
+
 ## Object placements for a twist as dictionaries:
 ## {type, frac, lateral, size: Vector3, color, surface, min_level, max_level, period, phase,
-##  from_y, lateral_end}. `frac` is the lap fraction, `lateral` metres from the centre line.
-static func placements(twist_id: StringName, seed_value: int, half_width: float) -> Array[Dictionary]:
+##  from_y, lateral_end, model, [pos, dir]}. `frac` is the lap fraction, `lateral` metres from the
+## centre line. `slots` (optional, see GlbTrack.twist_slots) are the spots the track file provides;
+## `pos` / `dir` are set for spots off the main road.
+static func placements(twist_id: StringName, seed_value: int, half_width: float, slots := {}) -> Array[Dictionary]:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value * 31 + hash(String(twist_id))
 	var out: Array[Dictionary] = []
 	var hw := half_width
 	var perm := _perm(rng)  # random order of the three level groups
+	var have_slots := not (slots.get("spots", []) as Array).is_empty()
 	match twist_id:
 		&"ash_fog_rockfall":
-			# Rocks at fixed spots, three groups (one per lap level), dropping from the sky.
-			var spots := _spots(rng, 9)
+			# Rock piles drop from the sky, three groups (one per lap level): two boulders side by side
+			# close about half of the road, the gap shifts from spot to spot.
+			var spots := _spot_list(rng, slots, perm, 9)
 			for k in spots.size():
-				var g: int = perm[k % 3]
-				out.append(_blocker(spots[k], (rng.randf() - 0.5) * hw * 1.2, Vector3(2.6, 2.2, 2.6),
-						Color(0.3, 0.27, 0.27), float(g) * 0.5 - 0.01, float(g) * 0.5 + 0.26, 14.0))
+				var sp: Dictionary = spots[k]
+				var g: int = sp["g"]
+				var l0 := (rng.randf() - 0.5) * hw * 0.9
+				var lo := float(g) * 0.5 - 0.01
+				var hi := float(g) * 0.5 + 0.26
+				out.append(_place(_blocker(sp["frac"], l0 - 1.6, Vector3(3.2, 2.8, 3.2), Color(0.3, 0.27, 0.27), lo, hi, 16.0), sp, _model(twist_id, "blocker", k)))
+				out.append(_place(_blocker(sp["frac"], l0 + 1.6, Vector3(2.6, 2.2, 2.6), Color(0.3, 0.27, 0.27), lo, hi, 22.0), sp, _model(twist_id, "blocker", k + 1)))
 		&"day_night_freeze":
-			# Ice patches that appear and grow with the night.
-			var spots := _spots(rng, 8)
+			# Ice patches that appear and grow with the night: one group per level step.
+			var spots := _spot_list(rng, slots, perm, 8)
 			for k in spots.size():
-				out.append(_patch(spots[k], (rng.randf() - 0.5) * hw, Vector3(11.0, 0.1, 6.0), &"ice",
-						float(k) / float(spots.size()) * 0.9))
+				var sp: Dictionary = spots[k]
+				out.append(_place(_patch(sp["frac"], (rng.randf() - 0.5) * hw * 0.8, Vector3(14.0, 0.1, 8.0), &"ice",
+						float(sp["g"]) * 0.45), sp, _model(twist_id, "patch", k)))
+		&"thin_ice":
+			# Slippery thin ice from the start; with every lap more of it breaks and the patch turns into
+			# slow, dragging water (group 1 from level 0.5, group 2 from 0.9).
+			var spots := _spot_list(rng, slots, perm, 9)
+			for k in spots.size():
+				var sp: Dictionary = spots[k]
+				var lat := (rng.randf() - 0.5) * hw * 0.7
+				out.append(_place(_patch(sp["frac"], lat, Vector3(14.0, 0.1, 8.0), &"ice", 0.0), sp, _model(twist_id, "patch", k)))
+				if int(sp["g"]) > 0:
+					out.append(_place(_patch(sp["frac"], lat, Vector3(11.0, 0.25, 6.5), &"water", 0.5 if int(sp["g"]) == 1 else 0.9), sp, ""))
 		&"sandstorm_dunes":
 			# Sand dunes whose lateral position moves with every lap: the ideal line shifts.
-			var spots := _spots(rng, 7)
+			var spots := _spot_list(rng, slots, perm, 7)
 			for k in spots.size():
-				var p := _patch(spots[k], 0.0, Vector3(9.0, 0.35, 5.0), &"sand", 0.0)
+				var sp: Dictionary = spots[k]
+				var p := _patch(sp["frac"], 0.0, Vector3(10.0, 0.4, 6.0), &"sand", 0.0)
 				p["lateral"] = (rng.randf() * 2.0 - 1.0) * hw * 0.6
 				p["lateral_end"] = (rng.randf() * 2.0 - 1.0) * hw * 0.6
-				out.append(p)
-		&"flash_flood":
-			# Flood water over the road in the low stretches once the level is high.
-			for f: float in _spots(rng, 3):
-				out.append(_patch(f, 0.0, Vector3(hw * 2.0, 0.25, 12.0), &"water", 0.5))
-		&"tides":
-			# High tide floods short beach stretches of the road.
-			for f: float in _spots(rng, 2):
-				out.append(_patch(f, 0.0, Vector3(hw * 2.0, 0.2, 14.0), &"water", 0.5))
+				out.append(_place(p, sp, _model(twist_id, "patch", k)))
+		&"flash_flood", &"tides":
+			# Water over the road: the low stretches (spots of one group) get flooded by a high level, the
+			# markers of the file (the beach / ford shortcut) always carry water that deepens with the level.
+			var spots := _spot_list(rng, slots, perm, 3)
+			for k in spots.size():
+				var sp: Dictionary = spots[k]
+				var low := int(sp["g"]) == 0 or not have_slots
+				if sp["marker"]:
+					out.append(_place(_patch(sp["frac"], 0.0, Vector3(hw * 1.4, 0.25, 11.0), &"water", 0.5), sp, ""))
+				elif low:
+					out.append(_place(_patch(sp["frac"], 0.0, Vector3(hw * 2.0, 0.25, 12.0), &"water", 0.5), sp, ""))
+				elif int(sp["g"]) == 1:
+					out.append(_place(_patch(sp["frac"], (1.0 if k % 2 == 0 else -1.0) * hw * 0.45, Vector3(hw * 1.1, 0.2, 9.0),
+							&"water", 0.5), sp, ""))
 		&"blasting_traffic":
-			# Rock piles rise out of the ground in three blast groups; trucks cross the road.
-			var spots := _spots(rng, 9)
+			# Rock piles rise out of the ground in three blast groups (two piles side by side); dump
+			# trucks and an excavator cross the road.
+			var spots := _spot_list(rng, slots, perm, 9)
 			for k in spots.size():
-				var g: int = perm[k % 3]
-				out.append(_blocker(spots[k], (rng.randf() - 0.5) * hw * 1.3, Vector3(4.5, 2.4, 3.5),
-						Color(0.5, 0.42, 0.36), float(g) * 0.5 - 0.01, float(g) * 0.5 + 0.26, -3.0))
-			for f: float in _spots(rng, 2):
-				out.append(_crosser(f, Vector3(5.0, 3.0, 9.0), Color(0.9, 0.7, 0.1), 14.0, rng.randf(), hw))
+				var sp: Dictionary = spots[k]
+				var g: int = sp["g"]
+				var l0 := (rng.randf() - 0.5) * hw * 0.9
+				var lo := float(g) * 0.5 - 0.01
+				var hi := float(g) * 0.5 + 0.26
+				out.append(_place(_blocker(sp["frac"], l0 - 2.2, Vector3(4.5, 2.6, 4.0), Color(0.5, 0.42, 0.36), lo, hi, -3.5), sp, _model(twist_id, "blocker", 0)))
+				out.append(_place(_blocker(sp["frac"], l0 + 2.4, Vector3(3.6, 2.0, 3.4), Color(0.5, 0.42, 0.36), lo, hi, -3.0), sp, _model(twist_id, "blocker", k)))
+			var cr := _cross_list(rng, slots, _cross_count(3, slots))
+			for k in cr.size():
+				out.append(_place(_crosser(cr[k]["frac"], Vector3(5.0, 3.2, 9.0 if k % 2 == 0 else 7.0), Color(0.9, 0.7, 0.1), 14.0, rng.randf(), hw),
+						cr[k], _model(twist_id, "crosser", k)))
 		&"leaves_farm_traffic":
-			var spots := _spots(rng, 8)
+			var spots := _spot_list(rng, slots, perm, 8)
 			for k in spots.size():
-				out.append(_patch(spots[k], (rng.randf() - 0.5) * hw * 1.2, Vector3(8.0, 0.05, 6.0), &"leaves",
-						float(k) / float(spots.size()) * 0.9))
-			for f: float in _spots(rng, 2):
-				out.append(_crosser(f, Vector3(2.6, 2.4, 3.6), Color(0.15, 0.55, 0.2), 16.0, rng.randf(), hw))
-			out.append(_crosser(_spots(rng, 1)[0], Vector3(2.4, 1.6, 5.0), Color(0.85, 0.75, 0.3), 18.0, rng.randf(), hw))
+				var sp: Dictionary = spots[k]
+				out.append(_place(_patch(sp["frac"], (rng.randf() - 0.5) * hw * 1.0, Vector3(12.0, 0.06, 8.0), &"leaves",
+						float(sp["g"]) * 0.45), sp, _model(twist_id, "patch", k)))
+			var cr := _cross_list(rng, slots, _cross_count(3, slots))
+			for k in cr.size():
+				var length := 4.2 if k % 3 != 1 else 6.0
+				out.append(_place(_crosser(cr[k]["frac"], Vector3(2.6, 2.6, length), Color(0.15, 0.55, 0.2), 16.0 + 2.0 * k, rng.randf(), hw),
+						cr[k], _model(twist_id, "crosser", k)))
 		&"cranes_ferries":
 			# Containers close one side of the road per level group, ferries cross on a clock.
-			var spots := _spots(rng, 6)
+			var spots := _spot_list(rng, slots, perm, 6)
 			for k in spots.size():
-				var g: int = perm[k % 3]
+				var sp: Dictionary = spots[k]
+				var g: int = sp["g"]
 				var side := 1.0 if k % 2 == 0 else -1.0
-				out.append(_blocker(spots[k], side * hw * 0.5, Vector3(hw * 0.9, 2.6, 4.0),
-						Color(0.8, 0.25, 0.2), float(g) * 0.5 - 0.01, float(g) * 0.5 + 0.26, 9.0))
-			for f: float in _spots(rng, 2):
-				out.append(_crosser(f, Vector3(7.0, 2.0, 16.0), Color(0.9, 0.9, 0.95), 22.0, rng.randf(), hw))
+				out.append(_place(_blocker(sp["frac"], side * hw * 0.5, Vector3(hw * 0.95, 2.7, 6.0),
+						Color(0.8, 0.25, 0.2), float(g) * 0.5 - 0.01, float(g) * 0.5 + 0.26, 12.0), sp, _model(twist_id, "blocker", k)))
+			var cr := _cross_list(rng, slots, _cross_count(2, slots))
+			for k in cr.size():
+				out.append(_place(_crosser(cr[k]["frac"], Vector3(8.0, 2.4, 18.0), Color(0.9, 0.9, 0.95), 22.0, rng.randf(), hw),
+						cr[k], _model(twist_id, "crosser", k)))
 		&"aurora_moose_drifts":
-			var spots := _spots(rng, 8)
+			var spots := _spot_list(rng, slots, perm, 8)
 			for k in spots.size():
-				var p := _patch(spots[k], (rng.randf() - 0.5) * hw * 1.2, Vector3(9.0, 0.3, 5.0), &"snow",
-						float(k) / float(spots.size()) * 0.85)
-				out.append(p)
-			for f: float in _spots(rng, 3):
-				out.append(_crosser(f, Vector3(1.4, 2.2, 3.0), Color(0.4, 0.28, 0.2), 12.0, rng.randf(), hw))
+				var sp: Dictionary = spots[k]
+				out.append(_place(_patch(sp["frac"], (rng.randf() - 0.5) * hw * 1.0, Vector3(11.0, 0.35, 7.0), &"snow",
+						float(sp["g"]) * 0.45), sp, _model(twist_id, "patch", k)))
+			var cr := _cross_list(rng, slots, _cross_count(3, slots))
+			for k in cr.size():
+				out.append(_place(_crosser(cr[k]["frac"], Vector3(1.6, 2.6, 3.4), Color(0.4, 0.28, 0.2), 12.0 + 1.5 * k, rng.randf(), hw),
+						cr[k], _model(twist_id, "crosser", k)))
 		&"season_cycle_herds":
-			for f: float in _spots(rng, 3):
-				out.append(_crosser(f, Vector3(2.0, 1.6, 12.0), Color(0.6, 0.5, 0.35), 15.0, rng.randf(), hw))
+			var cr := _cross_list(rng, slots, _cross_count(3, slots))
+			for k in cr.size():
+				out.append(_place(_crosser(cr[k]["frac"], Vector3(2.4, 2.4, 12.0), Color(0.6, 0.5, 0.35), 15.0 + 2.0 * k, rng.randf(), hw),
+						cr[k], _model(twist_id, "crosser", k)))
 		&"roadworks_tram":
 			# Barriers close the left or right half of the road, a different set per lap level.
-			var spots := _spots(rng, 9)
+			var spots := _spot_list(rng, slots, perm, 9)
 			for k in spots.size():
-				var g: int = perm[k % 3]
+				var sp: Dictionary = spots[k]
 				var side := 1.0 if rng.randf() < 0.5 else -1.0
-				out.append(_blocker(spots[k], side * hw * 0.5, Vector3(hw * 0.95, 1.2, 1.4),
-						Color(1.0, 0.55, 0.05), float(g) * 0.5 - 0.01, float(g) * 0.5 + 0.26, 0.0))
-			out.append(_crosser(_spots(rng, 1)[0], Vector3(4.0, 3.4, 14.0), Color(0.85, 0.15, 0.15), 20.0, 0.0, hw))
+				out.append(_place(_blocker(sp["frac"], side * hw * 0.5, Vector3(hw * 0.95, 1.3, 1.6),
+						Color(1.0, 0.55, 0.05), float(sp["g"]) * 0.5 - 0.01, float(sp["g"]) * 0.5 + 0.26, 0.0), sp, _model(twist_id, "blocker", k)))
+			var cr := _cross_list(rng, slots, 1)
+			for k in cr.size():
+				out.append(_place(_crosser(cr[k]["frac"], Vector3(4.0, 3.6, 16.0), Color(0.85, 0.15, 0.15), 20.0, 0.0, hw),
+						cr[k], _model(twist_id, "crosser", k)))
+		&"rides_lightshow":
+			# Funfair: barriers and tyre stacks of the rides narrow the road per level group, ride cars
+			# swing across the track; the light show itself blinds in `environment`.
+			var spots := _spot_list(rng, slots, perm, 9)
+			for k in spots.size():
+				var sp: Dictionary = spots[k]
+				var side := 1.0 if k % 2 == 0 else -1.0
+				out.append(_place(_blocker(sp["frac"], side * hw * 0.5, Vector3(hw * 0.95, 1.4, 2.0),
+						Color(0.9, 0.2, 0.6), float(sp["g"]) * 0.5 - 0.01, float(sp["g"]) * 0.5 + 0.26, 0.0), sp, _model(twist_id, "blocker", k)))
+			var cr := _cross_list(rng, slots, _cross_count(2, slots))
+			for k in cr.size():
+				out.append(_place(_crosser(cr[k]["frac"], Vector3(2.6, 2.4, 5.0), Color(0.95, 0.3, 0.7), 10.0 + 2.0 * k, rng.randf(), hw),
+						cr[k], _model(twist_id, "crosser", k)))
 	return out
 
 

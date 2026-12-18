@@ -51,6 +51,10 @@ var wet_shaders: Array[ShaderMaterial] = []
 var puddles: Array[Dictionary] = []
 
 var twist_markers := PackedVector3Array()
+## TwistSpot_nn (road spots with a `twist_group` 0..2), TwistCross_nn (crossing spots) and the
+## Twist_<id>_nnn markers of the file: where the twist objects stand (see `twist_slots`).
+var twist_spot_nodes: Array[Dictionary] = []     # {pos, group, marker}
+var twist_cross_nodes: Array[Dictionary] = []    # {pos}
 var checkpoints: Array[Transform3D] = []
 var boost_pads: Array[Transform3D] = []
 var grid: Array[Transform3D] = []
@@ -113,6 +117,62 @@ func _frac_index(frac: float) -> int:
 	return clampi(roundi(frac * float(n - 1)), 0, n - 1) if open else posmod(roundi(frac * float(n)), n)
 
 
+## Where the twist objects go, as `TwistRules.placements` slots: {"spots": [{frac, group, pos, dir,
+## marker}], "cross": [{frac, pos, dir}]}. Spots come from the file's TwistSpot / Twist_<id> markers
+## (road spots snap to the centre line, markers off the road keep their position) and are topped up
+## on long tracks so there is about one spot per 270 m.
+func twist_slots() -> Dictionary:
+	var n := centerline.size()
+	if n < 8:
+		return {}
+	var spots: Array[Dictionary] = []
+	for s in twist_spot_nodes:
+		spots.append(_slot_at(s["pos"], int(s["group"]), bool(s["marker"])))
+	var cross: Array[Dictionary] = []
+	for c in twist_cross_nodes:
+		cross.append(_slot_at(c["pos"], 0, false))
+	# arc length for the synthetic spots on long tracks
+	var cum := PackedFloat32Array()
+	cum.resize(n)
+	var total := 0.0
+	for i in n:
+		cum[i] = total
+		total += Vector2(centerline[i].x - centerline[(i + 1) % n].x, centerline[i].z - centerline[(i + 1) % n].z).length() \
+				if (i < n - 1 or not open) else 0.0
+	var step := 270.0
+	var want := int(total / step)
+	var added := 0
+	for k in want:
+		var at := total * (0.07 + 0.89 * (float(k) + 0.5) / float(want))
+		var i := clampi(cum.bsearch(at) - 1, 0, n - 1)
+		var too_close := false
+		for s in spots:
+			var j := _nearest_segment(s["pos"])
+			if absf(cum[j] - cum[i]) < 90.0:
+				too_close = true
+				break
+		if too_close:
+			continue
+		spots.append(_slot_at(centerline[i], (spots.size() + added) % 3, false))
+		added += 1
+	spots.sort_custom(func(a, b): return float(a["frac"]) < float(b["frac"]))
+	cross.sort_custom(func(a, b): return float(a["frac"]) < float(b["frac"]))
+	return {"spots": spots, "cross": cross}
+
+
+func _slot_at(p: Vector3, group: int, marker: bool) -> Dictionary:
+	var i := _nearest_segment(p)
+	var n := centerline.size()
+	var frac := float(i) / float(n - 1) if open else float(i) / float(n)
+	var off := Vector2(centerline[i].x - p.x, centerline[i].z - p.z).length()
+	var slot := {"frac": frac, "group": group, "marker": marker}
+	if marker and off > half_width:
+		# Off the main road (shortcut lane): keep the marker's own position and the road's direction.
+		slot["pos"] = p
+		slot["dir"] = tangent_at(i)
+	return slot
+
+
 func set_shortcut_open(_open: bool) -> void:
 	pass
 
@@ -171,6 +231,12 @@ func build() -> void:
 		elif n is MeshInstance3D and (nm.begins_with("Road_") or nm.begins_with("Ground_")
 				or nm.begins_with("Water_") or nm.begins_with("Solid_")):
 			surfaces.append(n as MeshInstance3D)
+		elif nm.begins_with("TwistSpot_"):
+			var extras: Dictionary = n.get_meta("extras") if n.has_meta("extras") and n.get_meta("extras") is Dictionary else {}
+			twist_spot_nodes.append({"pos": _xf(n as Node3D).origin, "group": int(extras.get("twist_group", twist_spot_nodes.size() % 3)),
+					"marker": false})
+		elif nm.begins_with("TwistCross_"):
+			twist_cross_nodes.append({"pos": _xf(n as Node3D).origin})
 		elif nm.begins_with("CP_") or nm.begins_with("Grid_") or nm.begins_with("Boost_") \
 				or nm.begins_with("Twist_") or nm.begins_with("Shortcut_") or nm.begins_with("Respawn_") \
 				or nm.begins_with("ItemBox_") or nm == "Kill_Plane" or nm == "Finish_Line":
@@ -189,6 +255,7 @@ func build() -> void:
 	_build_spawns(spawns)
 	for s in spawns:
 		s.queue_free()
+	_dress_async()
 	_build_lights(lights)
 	_set_twist_level_initial()
 
@@ -281,6 +348,7 @@ func _collect_markers(markers: Dictionary) -> void:
 			twist_id = &"weather_cycle"
 		elif nm.begins_with("Twist_"):
 			twist_id = StringName(_twist_name(nm))
+			twist_spot_nodes.append({"pos": xf.origin, "group": twist_spot_nodes.size() % 3, "marker": true})
 		elif nm.begins_with("Respawn_"):
 			respawn_points.append({"seg": _nearest_segment(xf.origin), "pos": xf.origin})
 		elif nm.begins_with("ItemBox_"):
@@ -547,6 +615,12 @@ func _build_spawns(spawns: Array[Node3D]) -> void:
 	var root := Node3D.new()
 	root.name = "Props"
 	add_child(root)
+	_emit_groups(groups, root, VIEW_END, {})
+
+
+## Turns grouped transforms ("prop|cx|cz" -> Array[Transform3D]) into MultiMeshes below `root`.
+## `no_shadow_props`: prop names that never cast shadows (on top of NO_SHADOW_PROPS).
+func _emit_groups(groups: Dictionary, root: Node3D, view_end: float, no_shadow_props: Dictionary) -> void:
 	for key: String in groups:
 		var bits := key.split("|")
 		var prop := bits[0]
@@ -555,7 +629,7 @@ func _build_spawns(spawns: Array[Node3D]) -> void:
 		for xf: Transform3D in xforms:
 			center += xf.origin
 		center /= float(xforms.size())
-		var no_shadow := false
+		var no_shadow := no_shadow_props.has(prop)
 		for s in NO_SHADOW_PROPS:
 			if prop.contains(s):
 				no_shadow = true
@@ -572,7 +646,7 @@ func _build_spawns(spawns: Array[Node3D]) -> void:
 			mmi.name = "%s_%s_%s" % [prop, bits[1], bits[2]]
 			mmi.multimesh = mm
 			mmi.position = center
-			mmi.visibility_range_end = VIEW_END
+			mmi.visibility_range_end = view_end
 			mmi.visibility_range_end_margin = 20.0
 			mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
 			if no_shadow:
@@ -754,6 +828,252 @@ func _process(_delta: float) -> void:
 		arr.append(Vector4(0.0, 0.0, 0.0, -1.0))
 	for sm in _foliage_cache.values():
 		(sm as ShaderMaterial).set_shader_parameter("karts", arr)
+
+
+# --- Extra roadside dressing ---------------------------------------------------------------------
+
+## Astra's Spawn_ markers are thin on the long tracks, so the code adds a seeded layer of the track's
+## own props on both sides, evenly spread from start to finish: small details close to the road,
+## medium and large props further out, a far row of big silhouettes and a few structures. Visual
+## only (no collision). The ground comes from raycasts, so it runs after two physics frames.
+## Row: class, count per 100 m and side, distance from the road edge [min, max] (m), scale [min, max].
+const DRESS_ROWS := [
+	["small", 18.0, 2.5, 9.0, 0.9, 1.5],
+	["medium", 9.0, 3.0, 16.0, 0.9, 1.4],
+	["large", 6.0, 5.0, 28.0, 0.9, 1.5],
+	["large", 3.0, 28.0, 70.0, 1.6, 2.7],
+	["landmark", 0.9, 9.0, 45.0, 1.0, 1.3],
+]
+const DRESS_FAR_VIEW := 340.0
+const DRESS_FAMILIES_PER_CLASS := 9
+const DRESS_SKIP: Array[String] = ["rail", "verge_", "bend_", "bridge", "gate", "start_", "checkpoint", "puddle",
+		"stream", "arch", "skybox", "broken", "tram", "track_", "rock_wall", "crane", "ferry", "boat", "parked",
+		"runabout", "jeep", "truck", "excavator", "forklift", "conveyor", "crusher", "ramp", "lava_stream",
+		"waterhole", "watering_hole", "frozen_lake", "ford", "terrace", "coaster", "shop_fronts", "curb", "kerb",
+		"manhole", "ice_fishing", "lake", "tractor", "hay_wagon", "arrow_sign", "tunnel", "gondola", "cart_",
+		"timber_a", "timber_b", "tape_", "warning_", "ice_spikes", "root_arch", "idol", "gantry"]
+const DRESS_STRUCTURE_WORDS: Array[String] = ["house", "hut", "barn", "silo", "windmill", "shop", "creamery",
+		"granary", "stable", "chapel", "homestead", "shed", "tower", "hotel", "hall", "cinema", "arcade",
+		"gallery", "station", "deck", "kiosk", "church", "cabin", "sauna", "warehouse", "temple", "lighthouse",
+		"pylon", "fountain", "carousel", "ferris", "tent", "stall", "building", "mill", "greenhouse", "coffee",
+		"stilt", "clock", "bus_stop", "lottery", "popcorn", "ticket", "shoot", "lollipop", "candy", "clown",
+		"mirrors", "balloons", "lights_", "termite", "baobab", "stack", "pillar"]
+const DRESS_TREE_WORDS: Array[String] = ["tree", "pine", "fir", "palm", "oak", "birch", "spruce", "acacia",
+		"banyan", "cypress", "bamboo", "maple", "lime", "plane", "orchard", "willow", "stalagmite_large",
+		"stalagmite_spire", "stalactite", "giant", "dead_tree", "cedar"]
+const DRESS_SMALL_WORDS: Array[String] = ["detail_", "grass", "flower", "fern", "heath", "bells", "edelweiss",
+		"daisy", "poppy", "meadow", "rushes", "tulip", "rose", "moss", "mushroom", "berry", "weed", "tuft",
+		"shard", "clump", "phormium", "needle", "lily", "aloe", "agave", "spore", "sunflower", "wheat", "maize",
+		"pebble", "leaf_pile", "snowbank", "snow_drift", "dwarf", "rubble", "brush", "cattle", "skull", "pole",
+		"post", "cone", "bin_", "ash_mound"]
+
+
+func _dress_async() -> void:
+	if not is_inside_tree():
+		return
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	if not is_inside_tree() or centerline.size() < 8:
+		return
+	_scatter_dressing()
+
+
+## "small" / "medium" / "large" / "landmark" of a prop by its name ("" = never scattered).
+static func dress_class(prop: String) -> String:
+	for w in DRESS_SKIP:
+		if prop.contains(w):
+			return ""
+	for f in ROCK_FORMS:
+		if prop.ends_with(f):
+			for w in ROCK_WORDS:
+				if prop.contains(w):
+					match f:
+						"_small":
+							return "small"
+						"_medium", "_slab", "_cap":
+							return "medium"
+						_:
+							return "large"
+	if prop.contains("dwarf") or prop.contains("detail_"):
+		return "small"
+	for w in DRESS_STRUCTURE_WORDS:
+		if prop.contains(w):
+			return "landmark"
+	for w in DRESS_TREE_WORDS:
+		if prop.contains(w):
+			return "large"
+	for w in DRESS_SMALL_WORDS:
+		if prop.contains(w):
+			return "small"
+	return "medium"
+
+
+static func dress_family(prop: String) -> String:
+	var f := prop
+	for suf in ["_a", "_b", "_c", "_d"]:
+		if f.ends_with(suf):
+			f = f.trim_suffix(suf)
+	for form in ROCK_FORMS:
+		if f.ends_with(form):
+			f = f.trim_suffix(form)
+	return f
+
+
+## class -> Array of families (each an Array of prop names), at most DRESS_FAMILIES_PER_CLASS per class.
+func _dress_pools() -> Dictionary:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(String(asset_id)) ^ 0xD3C0
+	var raw := {"small": {}, "medium": {}, "large": {}, "landmark": {}}
+	var dirs: Array[String] = ["res://assets/tracks/%s" % asset_id, "res://assets/tracks/common"]
+	for d in dirs:
+		var common := d.ends_with("/common")
+		for f in TrackProps.list_glb(d):
+			var prop := f.trim_suffix(".glb")
+			if not prop.begins_with("prop_"):
+				continue
+			if common and not (prop.contains("detail_") or prop.contains("_cone") or prop.contains("tire_stack")):
+				continue
+			var cls := dress_class(prop)
+			if cls == "":
+				continue
+			var fam := dress_family(prop)
+			var bucket: Dictionary = raw[cls]
+			if not bucket.has(fam):
+				bucket[fam] = []
+			(bucket[fam] as Array).append(prop)
+	var out := {}
+	for cls: String in raw:
+		var bucket: Dictionary = raw[cls]
+		var keys: Array = bucket.keys()
+		keys.sort()
+		for i in range(keys.size() - 1, 0, -1):
+			var j := rng.randi() % (i + 1)
+			var t = keys[i]
+			keys[i] = keys[j]
+			keys[j] = t
+		var fams: Array = []
+		for k in keys.slice(0, DRESS_FAMILIES_PER_CLASS):
+			fams.append(bucket[k])
+		out[cls] = fams
+	return out
+
+
+func _flat_tangent(i: int) -> Vector3:
+	var t := tangent_at(i)
+	t.y = 0.0
+	return t.normalized() if t.length_squared() > 0.0001 else Vector3.FORWARD
+
+
+func _scatter_dressing() -> void:
+	var pools := _dress_pools()
+	var n := centerline.size()
+	var cum := PackedFloat32Array()
+	cum.resize(n)
+	var total := 0.0
+	for i in n:
+		cum[i] = total
+		if i < n - 1 or not open:
+			var a := centerline[i]
+			var b := centerline[(i + 1) % n]
+			total += Vector2(a.x - b.x, a.z - b.z).length()
+	if total < 50.0:
+		return
+	var grid: Dictionary = {}
+	for i in n:
+		var cell := Vector2i(floori(centerline[i].x / 24.0), floori(centerline[i].z / 24.0))
+		if not grid.has(cell):
+			grid[cell] = []
+		(grid[cell] as Array).append(i)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(String(asset_id)) ^ 0x5CA77E4
+	var space := get_world_3d().direct_space_state
+	var near_groups: Dictionary = {}
+	var far_groups: Dictionary = {}
+	var small_props: Dictionary = {}
+	var min_clear := half_width + 2.0
+	var up := 4.0 if asset_id == &"cave" else 9.0       # caves have a ceiling the ray must not start above
+	for row: Array in DRESS_ROWS:
+		var cls: String = row[0]
+		var fams: Array = pools.get(cls, [])
+		if fams.is_empty():
+			continue
+		var is_far: bool = float(row[2]) >= 20.0 and cls == "large"
+		var count := int(round(float(row[1]) / 100.0 * total))
+		for side: float in [-1.0, 1.0]:
+			for k in count:
+				var pos_s := (float(k) + rng.randf()) / float(count) * total
+				var i := clampi(cum.bsearch(pos_s) - 1, 0, n - 1)
+				var t := _flat_tangent(i)
+				var right := t.cross(Vector3.UP)
+				var lat := half_width + rng.randf_range(float(row[2]), float(row[3]))
+				var p := centerline[i] + right * side * lat + t * rng.randf_range(-4.0, 4.0)
+				var fam: Array = fams[rng.randi() % fams.size()]
+				var prop: String = fam[rng.randi() % fam.size()]
+				var sc := rng.randf_range(float(row[4]), float(row[5]))
+				var sy := sc * rng.randf_range(0.92, 1.1)
+				var yaw := rng.randf() * TAU
+				if _near_other_road(p, i, grid, min_clear):
+					continue
+				var from := Vector3(p.x, centerline[i].y + up, p.z)
+				var q := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 60.0, 1)
+				var hit := space.intersect_ray(q)
+				if hit.is_empty():
+					continue
+				var col := hit["collider"] as Node
+				if col == null or not String(col.name).begins_with("Col_Ground_"):
+					continue
+				var pos: Vector3 = hit["position"]
+				var dy := pos.y - centerline[i].y
+				if (hit["normal"] as Vector3).y < 0.72 or dy > up - 0.5 or dy < (-30.0 if is_far else -14.0):
+					continue
+				if _in_water(pos):
+					continue
+				if cls == "landmark":
+					var toward := centerline[i] - pos
+					yaw = atan2(-toward.x, -toward.z) + PI
+				var sink := maxf(_sink_fraction(prop, cls == "landmark"), 0.08) * _prop_height(prop) * sy
+				pos.y -= sink
+				var xf := Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(sc, sy, sc)), pos)
+				var key := "%s|%d|%d" % [prop, floori(pos.x / CELL), floori(pos.z / CELL)]
+				var groups := far_groups if is_far else near_groups
+				if not groups.has(key):
+					groups[key] = []
+				(groups[key] as Array).append(xf)
+				if cls == "small":
+					small_props[prop] = true
+	var root := Node3D.new()
+	root.name = "Dressing"
+	add_child(root)
+	_emit_groups(near_groups, root, VIEW_END, small_props)
+	_emit_groups(far_groups, root, DRESS_FAR_VIEW, small_props)
+
+
+## True when `p` is close to a part of the centre line other than the one it was placed next to.
+func _near_other_road(p: Vector3, own: int, grid: Dictionary, clear: float) -> bool:
+	var cx := floori(p.x / 24.0)
+	var cz := floori(p.z / 24.0)
+	var n := centerline.size()
+	for dx in range(-1, 2):
+		for dz in range(-1, 2):
+			var cell := Vector2i(cx + dx, cz + dz)
+			if not grid.has(cell):
+				continue
+			for j: int in grid[cell]:
+				var d := mini(absi(j - own), n - absi(j - own))
+				if d <= 1:
+					continue
+				var c := centerline[j]
+				if Vector2(c.x - p.x, c.z - p.z).length() < clear:
+					return true
+	return false
+
+
+func _in_water(p: Vector3) -> bool:
+	for b in _water_boxes:
+		if p.x >= b.position.x and p.x <= b.end.x and p.z >= b.position.z and p.z <= b.end.z \
+				and p.y <= b.end.y + 0.5:
+			return true
+	return false
 
 
 # --- Boost pads ----------------------------------------------------------------------------------
