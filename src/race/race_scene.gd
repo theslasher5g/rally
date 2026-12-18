@@ -564,7 +564,12 @@ func _start_sequence() -> void:
 		var fly := CinematicCamera.new()
 		fly.name = "IntroCamera"
 		add_child(fly)
-		fly.play_flyover(track.centerline, 9.0)
+		# About 55 m/s along the centerline so long tracks stay readable (at least 9 s, at most 28 s).
+		var length := 0.0
+		var pts := track.centerline
+		for i in pts.size():
+			length += pts[i].distance_to(pts[(i + 1) % pts.size()])
+		fly.play_flyover(pts, clampf(length / 55.0, 9.0, 28.0))
 		var skip_watch := func(event: InputEvent) -> void:
 			if event.is_action_pressed("ui_accept"):
 				fly.skip()
