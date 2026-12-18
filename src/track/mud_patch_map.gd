@@ -5,8 +5,8 @@ extends RefCounted
 ## what you drive through. Deterministic from the seed (identical on host and clients).
 
 const CELL := 1.5               # metres per mask pixel
-const FREQUENCY := 0.045        # blotch size ~ 20 m
-const THRESHOLD := 0.53         # higher = fewer, smaller patches
+const FREQUENCY := 0.085        # blotch size ~ 8-10 m (separate islands)
+const THRESHOLD := 0.60         # higher = fewer, smaller patches
 
 var origin := Vector2.ZERO
 var size := Vector2.ONE
@@ -31,15 +31,15 @@ static func build(bounds: Rect2, seed_value: int) -> MudPatchMap:
 	var rim := FastNoiseLite.new()
 	rim.seed = seed_value + 17
 	rim.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
-	rim.frequency = FREQUENCY * 3.5
+	rim.frequency = FREQUENCY * 3.0
 	m._img = Image.create(m._w, m._h, false, Image.FORMAT_L8)
 	for y in m._h:
 		for x in m._w:
 			var wx := m.origin.x + (float(x) + 0.5) * m.size.x / float(m._w)
 			var wz := m.origin.y + (float(y) + 0.5) * m.size.y / float(m._h)
 			var v := big.get_noise_2d(wx, wz) * 0.5 + 0.5
-			v += rim.get_noise_2d(wx, wz) * 0.07          # ragged edges
-			var w := smoothstep(THRESHOLD, THRESHOLD + 0.1, v)
+			v += rim.get_noise_2d(wx, wz) * 0.10          # ragged edges
+			var w := smoothstep(THRESHOLD, THRESHOLD + 0.05, v)
 			m._img.set_pixel(x, y, Color(w, w, w))
 	m.texture = ImageTexture.create_from_image(m._img)
 	return m
