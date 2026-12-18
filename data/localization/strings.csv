@@ -262,6 +262,8 @@ BATTLE_ALIVE,Alive:,Übrig:
 GP_RACE,Race,Rennen
 GP_PLAYER,You,Du
 GP_CPU,CPU,CPU
+LB_TITLE,Leaderboard,Rangliste
+LB_CONTINUE,Continue,Weiter
 TT_TIME,Time,Zeit
 TT_BEST,Best,Bestzeit
 TT_NEW_RECORD,NEW RECORD!,NEUER REKORD!

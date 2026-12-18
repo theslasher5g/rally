@@ -97,10 +97,13 @@ func _init() -> void:
 	var tstart := Time.get_ticks_msec()
 	while (Time.get_ticks_msec() - tstart) < 240000 and not seen_post:
 		await process_frame; f += 1
-		if not seen_podium and rs.get_node_or_null("Podium") != null:
+		if not seen_podium and rs.get_node_or_null("Leaderboard") != null:
 			seen_podium = true; L("podium appeared at race_time=%.1f" % rs.race.race_time)
 			await create_timer(0.5).timeout
 			shot("podium")
+		if rs.get_node_or_null("Leaderboard") != null and f % 30 == 0:
+			var lb := InputEventAction.new(); lb.action = "ui_accept"; lb.pressed = true
+			Input.parse_input_event(lb)
 		if rs._reward_panel != null and is_instance_valid(rs._reward_panel) and f % 30 == 0:
 			var a := InputEventAction.new(); a.action = "ui_accept"; a.pressed = true
 			Input.parse_input_event(a)
