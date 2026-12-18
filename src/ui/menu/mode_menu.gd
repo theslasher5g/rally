@@ -57,11 +57,7 @@ func _build(root: Control) -> void:
 	_mode_spinner.changed.connect(func(_i: int) -> void: _refresh())
 	col.add_child(_mode_spinner)
 
-	var cup_labels: Array[String] = []
-	for c in _cups:
-		var lock := "" if SaveManager.is_unlocked("cups", String(c.id)) else "  [x]"
-		cup_labels.append(tr(c.display_key) + lock)
-	_cup_spinner = OptionSpinner.new().setup(cup_labels, 0)
+	_cup_spinner = OptionSpinner.new().setup(_cup_labels(), 0)
 	_cup_spinner.changed.connect(func(_i: int) -> void: _refresh())
 	col.add_child(_cup_spinner)
 
@@ -99,9 +95,13 @@ func _refresh() -> void:
 	_track_spinner.visible = mode == GameMode.Kind.SINGLE_RACE or mode == GameMode.Kind.TIME_TRIAL
 	_mirror_spinner.visible = GameMode.supports_mirror(mode)
 	var reason := ""
+	var buy_cost := 0
 	if mode == GameMode.Kind.GRAND_PRIX and not _cups.is_empty() \
 			and not SaveManager.is_unlocked("cups", String(_cups[_cup_spinner.index].id)):
 		reason = tr("MODE_LOCKED_CUP")
+		if Progression.purchase_block(SaveManager.data, _cup_entry(_cups[_cup_spinner.index])) == "":
+			buy_cost = _cups[_cup_spinner.index].unlock_cost    # priced cups are bought here
+			reason = ""
 	elif _track_spinner.visible and not _tracks.is_empty() \
 			and not SaveManager.is_unlocked("tracks", String(_tracks[_track_spinner.index].id)):
 		reason = tr("MODE_LOCKED_TRACK")
@@ -109,6 +109,24 @@ func _refresh() -> void:
 		reason = tr("MODE_LOCKED_MIRROR")
 	_info.text = reason
 	_start.disabled = reason != ""
+	_start.text = "%s (%d)" % [tr("SELECT_BUY"), buy_cost] if buy_cost > 0 else tr("SELECT_START")
+
+
+func _cup_labels() -> Array[String]:
+	var out: Array[String] = []
+	for c in _cups:
+		var lock := "" if SaveManager.is_unlocked("cups", String(c.id)) else "  [x]"
+		out.append(tr(c.display_key) + lock)
+	return out
+
+
+func _rebuild_cup_labels() -> void:
+	_cup_spinner.choices = _cup_labels()
+	_cup_spinner.index = _cup_spinner.index
+
+
+func _cup_entry(c: CupData) -> Dictionary:
+	return UnlockCatalog.make_entry("cups", String(c.id), c.display_key, c.unlock_cost, c.unlock_level)
 
 
 func _on_start() -> void:
@@ -116,6 +134,16 @@ func _on_start() -> void:
 	var mirror := _mirror_spinner.visible and _mirror_spinner.index == 1
 	match mode:
 		GameMode.Kind.GRAND_PRIX:
+			var cup := _cups[_cup_spinner.index]
+			if not SaveManager.is_unlocked("cups", String(cup.id)):
+				if Progression.purchase_block(SaveManager.data, _cup_entry(cup)) != "":
+					return
+				SaveManager.add_coins(-cup.unlock_cost)
+				SaveManager.unlock("cups", String(cup.id))
+				SaveManager.save_game()
+				_rebuild_cup_labels()
+				_refresh()
+				return
 			GameSession.start_grand_prix(_cups[_cup_spinner.index], mirror)
 		GameMode.Kind.SINGLE_RACE, GameMode.Kind.TIME_TRIAL:
 			GameSession.start_single(mode, _tracks[_track_spinner.index], mirror)

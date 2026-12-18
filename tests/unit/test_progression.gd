@@ -44,8 +44,8 @@ func test_apply_reward_updates_save_and_levels_up() -> void:
 	assert_eq(data["level"], 3)
 	assert_eq(summary["level_before"], 1)
 	assert_eq(summary["level_after"], 3)
-	assert_eq(data["stats"]["races"], 1)
-	assert_eq(data["stats"]["wins"], 1)
+	assert_eq(data["stats"]["races"], 0, "race counters belong to Achievements, not Progression")
+	assert_eq(data["stats"]["wins"], 0)
 	assert_true(data["unlocked"]["stickers"].has("sticker_checker"), "level 2 reward")
 
 
