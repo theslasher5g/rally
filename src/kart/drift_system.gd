@@ -4,7 +4,7 @@ extends RefCounted
 ## (blue / orange / purple). Releasing the drift button grants a boost matching the level.
 
 const MIN_SPEED := 8.0
-const MIN_STEER := 0.3
+const MIN_STEER := 0.15   # low threshold: a light stick tilt is enough to start (hop-drift)
 ## Charge time (seconds) needed to reach level 1, 2, 3.
 const LEVEL_TIMES: Array[float] = [0.8, 1.7, 2.7]
 ## Boost duration (seconds) for level 0..3.
@@ -15,6 +15,10 @@ var active := false
 var direction := 0.0     # -1 left, +1 right (sign of steering when drift started)
 var charge := 0.0
 var level := 0
+## True for exactly one tick after a drift started (kart_body uses it for the hop).
+var just_started := false
+## Seconds since the drift ended (grip is blended back in over this time for a stable exit).
+var exit_time := 99.0
 
 var _was_pressed := false
 
@@ -22,6 +26,8 @@ var _was_pressed := false
 ## Advances the drift state. Returns the boost level earned this tick (0 = none).
 func update(delta: float, drift_pressed: bool, steer: float, forward_speed: float, grounded: bool) -> int:
 	var earned := 0
+	just_started = false
+	exit_time += delta
 	var just_pressed := drift_pressed and not _was_pressed
 	_was_pressed = drift_pressed
 
@@ -32,6 +38,7 @@ func update(delta: float, drift_pressed: bool, steer: float, forward_speed: floa
 			direction = signf(steer)
 			charge = 0.0
 			level = 0
+			just_started = true
 		return 0
 
 	if not drift_pressed or forward_speed < MIN_SPEED * 0.5:
@@ -68,6 +75,8 @@ static func spark_color(lvl: int) -> Color:
 
 
 func _reset() -> void:
+	if active:
+		exit_time = 0.0
 	active = false
 	direction = 0.0
 	charge = 0.0

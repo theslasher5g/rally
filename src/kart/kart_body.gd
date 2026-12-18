@@ -239,7 +239,8 @@ func _physics_process(delta: float) -> void:
 		_last_drift_level = drift.level
 		EventBus.kart_drift_level_changed.emit(kart_id, drift.level)
 	if earned > 0:
-		# No instant mini-turbo: a good drift is banked in the nitro tank instead.
+		# Mini-turbo: short instant boost per level, plus banking into the nitro tank.
+		grant_boost(DriftSystem.boost_time_for_level(earned) * 0.6)
 		nitro.add(NitroTank.release_gain(earned) * stats.drift_boost)
 		EventBus.nitro_charged.emit(kart_id, nitro.fraction(), earned)
 
@@ -351,10 +352,23 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 			a -= forward_speed * 2.2   # spinning out scrubs speed
 		state.apply_central_force(fwd * a * mass * contact_factor)
 
-		# --- Lateral grip (grip removes sideways velocity; drift lets it slide) ---
-		var rate := KartPhysics.lateral_grip_rate(stats, eff_surface, drift.active, input.handbrake)
+		# --- Lateral grip (normal: removes sideways velocity; drift: holds a fixed slip angle) ---
+		var lat_target := 0.0
+		var rate: float
+		if drift.active:
+			lat_target = KartPhysics.drift_target_lateral(drift.direction, effective_steer(), forward_speed)
+			rate = KartPhysics.drift_hold_rate(stats, eff_surface)
+		else:
+			rate = KartPhysics.lateral_grip_rate(stats, eff_surface, false, input.handbrake)
+			# Stable exit: grip returns smoothly so the kart snaps straight without a wobble.
+			if drift.exit_time < KartPhysics.DRIFT_EXIT_TIME:
+				rate *= lerpf(0.5, 1.0, drift.exit_time / KartPhysics.DRIFT_EXIT_TIME)
 		var removal := 1.0 - exp(-rate * dt)
-		state.apply_central_impulse(-right * lateral_speed * mass * removal * contact_factor)
+		state.apply_central_impulse(-right * (lateral_speed - lat_target) * mass * removal * contact_factor)
+		# Drift start hop (Mario-Kart style little jump).
+		if drift.just_started:
+			state.apply_central_impulse(ground_normal * mass * KartPhysics.DRIFT_HOP_SPEED)
+			state.angular_velocity += ground_normal * -drift.direction * 1.2
 
 		# --- Steering (yaw rate control around the ground normal) ---
 		var steer := effective_steer()
