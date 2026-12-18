@@ -35,6 +35,7 @@ var _mistake_time := 0.0
 var _mistake_steer := 0.0
 var _mistake_brake := false
 var _item_timer := -1.0
+var _item_armed := false       # reaction delay rolled for the current item
 var _stuck_time := 0.0
 var _reverse_time := 0.0
 var _lane_bias := 0.0    # personal lateral offset so bots do not all drive the same line
@@ -203,11 +204,13 @@ func _update_items(delta: float, kart: KartBody, inp: KartInput, ctx: Dictionary
 	var item: StringName = ctx.get("item", &"")
 	if item == &"":
 		_item_timer = -1.0
+		_item_armed = false
 		return
 	var p := profile()
-	if _item_timer < 0.0:
+	if not _item_armed:
 		var d: Vector2 = p["item_delay"]
 		_item_timer = rng.randf_range(d.x, d.y)
+		_item_armed = true
 	_item_timer -= delta
 	if _item_timer > 0.0:
 		return
