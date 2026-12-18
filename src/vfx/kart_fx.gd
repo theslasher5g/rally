@@ -127,10 +127,6 @@ func _update_particles() -> void:
 	var spark_color := DriftSystem.spark_color(kart.drift.level)
 	var sparking := kart.drift.active and kart.drift.level > 0
 	var lvl := kart.drift.level if sparking else 0
-	var rev := kart.start_rev_time > 0.0
-	if rev:
-		spark_color = kart.start_rev_color
-		sparking = true
 	if lvl > _spark_level:
 		_spark_flash = 1.0
 	_spark_level = lvl
@@ -138,8 +134,6 @@ func _update_particles() -> void:
 	for sp in _sparks:
 		sp.set_state(sparking, spark_color, 1.0)
 	var glow := (0.8 + 0.6 * float(maxi(lvl, 1) - 1) + 3.0 * _spark_flash) if sparking else 0.0
-	if rev:
-		glow = 1.6
 	_spark_light.visible = glow > 0.01
 	_spark_light.light_energy = glow
 	_spark_light.light_color = spark_color

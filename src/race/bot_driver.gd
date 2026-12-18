@@ -51,10 +51,10 @@ func _init(level := Difficulty.NORMAL, seed_value := 1) -> void:
 func start_reaction() -> float:
 	match difficulty:
 		Difficulty.EASY:
-			return rng.randf_range(-0.2, 1.3)
+			return rng.randf_range(-0.2, 2.4)   # some bots miss the window, some rev too early
 		Difficulty.NORMAL:
-			return rng.randf_range(0.05, 1.0)
-	return rng.randf_range(0.05, 0.5)
+			return rng.randf_range(0.8, 2.2)
+	return rng.randf_range(1.5, 2.05)
 
 
 func profile() -> Dictionary:

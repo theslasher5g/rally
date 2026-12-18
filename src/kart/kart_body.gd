@@ -56,8 +56,6 @@ var _is_stuck := false
 var shield_time := 0.0   # >0: the next hit is absorbed
 var stun_time := 0.0     # >0: spinning out after a hit, no control
 var slip_time := 0.0     # >0: oil slick, almost no grip
-var start_rev_time := 0.0   # >0: rev sparks at the exhaust (start timing feedback)
-var start_rev_color := Color.WHITE
 var stall_time := 0.0    # >0: wheelspin after a bad start, no acceleration
 var coins := 0
 var mirror_steer := false   # mirror mode: steering input is inverted (the image is flipped by MirrorFx)
@@ -226,7 +224,6 @@ func _physics_process(delta: float) -> void:
 	stun_time = maxf(0.0, stun_time - delta)
 	slip_time = maxf(0.0, slip_time - delta)
 	stall_time = maxf(0.0, stall_time - delta)
-	start_rev_time = maxf(0.0, start_rev_time - delta)
 	if input_locked or stun_time > 0.0:
 		# Drift and nitro are dead while locked or stunned.
 		drift.cancel()
