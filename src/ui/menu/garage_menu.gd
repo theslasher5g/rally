@@ -87,9 +87,15 @@ func _build(root: Control) -> void:
 	_header = Label.new()
 	head.add_child(_header)
 	for slot in SLOT_ORDER:
-		col.add_child(make_label(SLOT_KEYS[slot]))
+		var slot_row := HBoxContainer.new()
+		slot_row.add_theme_constant_override("separation", 16)
+		col.add_child(slot_row)
+		var slot_label := make_label(SLOT_KEYS[slot])
+		slot_label.custom_minimum_size.x = 210
+		slot_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		slot_row.add_child(slot_label)
 		var sp := OptionSpinner.new().setup(_labels(slot), _index[slot])
-		sp.custom_minimum_size.x = 640
+		sp.custom_minimum_size.x = 440
 		sp.changed.connect(func(i: int) -> void:
 			_index[slot] = i
 			_focus_slot = slot
@@ -98,16 +104,19 @@ func _build(root: Control) -> void:
 			_focus_slot = slot
 			_refresh())
 		_spinners[slot] = sp
-		col.add_child(sp)
+		slot_row.add_child(sp)
 	_bars = VBoxContainer.new()
 	col.add_child(_bars)
 	_status = make_label("")
 	_status.text = ""
 	_status.add_theme_color_override("font_color", ComicTheme.YELLOW)
 	col.add_child(_status)
-	_action = make_button("GARAGE_EQUIP", _on_action, 640)
-	col.add_child(_action)
-	col.add_child(make_button("MENU_BACK", _on_back, 640))
+	var action_row := HBoxContainer.new()
+	action_row.add_theme_constant_override("separation", 16)
+	col.add_child(action_row)
+	_action = make_button("GARAGE_EQUIP", _on_action, 330)
+	action_row.add_child(_action)
+	action_row.add_child(make_button("MENU_BACK", _on_back, 330))
 	_refresh()
 
 
