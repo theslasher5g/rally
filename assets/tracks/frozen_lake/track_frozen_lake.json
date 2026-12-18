@@ -1,0 +1,71 @@
+{
+  "id": "frozen_lake",
+  "name_en": "Frozen Lake",
+  "name_de": "Zugefrorener See",
+  "lap_length_m": 2240,
+  "default_laps": 3,
+  "time_of_day": "day",
+  "weather": "clear",
+  "surfaces_used": [
+    "ice",
+    "snow",
+    "packed_snow",
+    "water"
+  ],
+  "road_width_m": 18,
+  "direction": "counterclockwise",
+  "centerline_nodes": 224,
+  "checkpoints": 10,
+  "has_shortcut": true,
+  "twist": {
+    "id": "thin_ice",
+    "markers": {
+      "Twist_thin_ice_000": "Rissfeld 1 bei 88 m. Runde 2 Spaltwasser, Runde 3 Wasserloch.",
+      "Twist_thin_ice_001": "Rissfeld 2 bei 386 m. Runde 2 Spaltwasser, Runde 3 Wasserloch.",
+      "Twist_thin_ice_002": "Rissfeld 3 bei 853 m. Runde 2 Spaltwasser, Runde 3 Wasserloch.",
+      "Twist_thin_ice_003": "Rissfeld 4 bei 1080 m. Runde 2 Spaltwasser, Runde 3 Wasserloch.",
+      "Twist_thin_ice_004": "Rissfeld 5 bei 1916 m. Runde 2 Spaltwasser, Runde 3 Wasserloch.",
+      "Twist_thin_ice_005": "Eisbrecher quert entlang TwistCross_02 in Runde 3. Water_000 bremst.",
+      "Twist_thin_ice_006": "Offenes Ufer mit Bojen. Wasser, 3 s bis zum Respawn.",
+      "Twist_thin_ice_007": "Offenes Ufer mit Bojen. Wasser, 3 s bis zum Respawn.",
+      "Twist_thin_ice_008": "Abzweig Schollenweg. Water_001 zwischen den Schollen."
+    }
+  },
+  "landmark": "Rot-weißer Leuchtturm auf der Insel",
+  "wow_moments": [
+    "Schneeverwehungsrampe",
+    "Eisfischerdorf",
+    "Durchfahrt unter der vereisten Brücke",
+    "Polarlicht am Nordufer",
+    "Eisbrecher quert"
+  ],
+  "music_bpm": 132,
+  "sky_preset": "skybox_frozen_lake.png",
+  "layout_type": "loop",
+  "hazards": {
+    "count": 5,
+    "types": [
+      "water"
+    ],
+    "max_fall_depth_m": 0
+  },
+  "shortcuts": [
+    {
+      "name": "Schollenweg",
+      "length_m": 82.2,
+      "from_m": 485,
+      "to_m": 677,
+      "estimated_gain_s": 3.0,
+      "twist_dependent": false
+    },
+    {
+      "name": "Uferweg",
+      "length_m": 214.8,
+      "from_m": 1290,
+      "to_m": 1615,
+      "estimated_gain_s": 2.2,
+      "twist_dependent": false
+    }
+  ],
+  "notes": "CL-Ring schließen. Breite 14–20 m. Tiefe Wintersonne, Eisnebel. Sichtweite der Spawn-Instanzen 220 m. Die Vegetationsdichte pro Seite und 100 m je Streckenzehntel beträgt 5,4 große, 8,5 mittlere und 14,3 kleine Instanzen. R1 Deco_crack, R2 schmale Wasserfelder, R3 volle Breite. Hazard_000 bis 004 als nicht tödliche Wasserflächen auf Y 0,038 einblenden und water zuweisen. Nach 3 s im Wasser zum letzten sicheren Respawn. In R3 die geparkte Eisbrecher-Instanz von −43 m bis +43 m entlang der lokalen −Z-Achse von TwistCross_02 bewegen. Keine zweite Instanz erzeugen. Schollenweg mit Rampe, Uferweg mit Schnee. Zeitgewinne geschätzt."
+}

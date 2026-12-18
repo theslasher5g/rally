@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="TrackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/track_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"frozen_lake"
+display_key = "TRACK_FROZEN_LAKE"
+track_asset_id = "frozen_lake"
+twist_key = "TWIST_FROZEN_LAKE"
+music_track = "glacier"
+region = "Finland"
+surfaces = PackedStringArray("ice", "snow", "packed_snow", "water")
+twist_id = &"thin_ice"
+time_of_day = &"day"
+variant_of = &""
