@@ -324,3 +324,10 @@ PART_STICKER_LIGHTNING,Lightning,Blitz
 PART_STICKER_MUD_DROP,Mud Drop,Matschtropfen
 PART_STICKER_NUMBER_1,Number One,Nummer 1
 PART_STICKER_WRENCH,Wrench,Schraubenschlüssel
+MENU_ACHIEVEMENTS,Achievements,Erfolge
+ACH_TITLE,Achievements,Erfolge
+ACH_DONE,Done!,Geschafft!
+ACH_HIDDEN_DESC,Hidden achievement. Keep racing to find out.,Geheimer Erfolg. Fahr weiter, um ihn zu finden.
+GARAGE_VIEW_DRIVER,View: Kart (press for driver),Ansicht: Kart (Taste für Fahrer)
+GARAGE_VIEW_KART,View: Driver (press for kart),Ansicht: Fahrer (Taste für Kart)
+GARAGE_PREVIEW_HINT,Drag with mouse or right stick to rotate.,Mit Maus oder rechtem Stick drehen.

@@ -5,6 +5,8 @@ const SCENES: Array[String] = [
 	"res://scenes/menu/main_menu.tscn",
 	"res://scenes/menu/options_menu.tscn",
 	"res://scenes/menu/select_menu.tscn",
+	"res://scenes/menu/achievements_menu.tscn",
+	"res://scenes/menu/garage_menu.tscn",
 ]
 
 
