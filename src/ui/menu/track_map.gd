@@ -2,12 +2,11 @@ class_name TrackMap
 extends Control
 ## Comic top-down map of one track for the menus: the centerline drawn as a thick road with ink
 ## outline, start flag and a little dot that drives the lap. Uses TrackDefs data (pure, cheap);
-## tracks without a def (farm) get a hand-made loop.
+## tracks without a def (farm) get a baked farm loop.
 
-const FALLBACK_POINTS := [
-	Vector2(0.10, 0.55), Vector2(0.18, 0.25), Vector2(0.42, 0.12), Vector2(0.62, 0.25),
-	Vector2(0.88, 0.18), Vector2(0.92, 0.50), Vector2(0.70, 0.62), Vector2(0.76, 0.86),
-	Vector2(0.45, 0.88), Vector2(0.30, 0.70),
+## Farm centerline (x/z of the CL_* markers in track_farm.glb, every 6th marker).
+const FARM_POINTS := [
+	Vector2(0, 0), Vector2(0, -60), Vector2(0, -120), Vector2(0, -180), Vector2(2, -240), Vector2(36, -287), Vector2(93, -299), Vector2(144, -269), Vector2(160, -212), Vector2(160, -153), Vector2(160, -93), Vector2(207, -87), Vector2(209, -147), Vector2(210, -206), Vector2(248, -247), Vector2(306, -237), Vector2(337, -187), Vector2(317, -132), Vector2(333, -78), Vector2(374, -35), Vector2(379, 24), Vector2(379, 84), Vector2(338, 105), Vector2(328, 48), Vector2(274, 32), Vector2(214, 32), Vector2(154, 32), Vector2(103, 56), Vector2(97, 115), Vector2(42, 128), Vector2(0, 100), Vector2(0, 40),
 ]
 
 static var _cache: Dictionary = {}
@@ -39,22 +38,24 @@ static func _normalised_points(id: StringName) -> PackedVector2Array:
 	if _cache.has(id):
 		return _cache[id]
 	var out := PackedVector2Array()
+	var line := PackedVector2Array()
 	if TrackDefs.has(id):
 		var def := TrackDefs.resolve(id)
-		var line := TrackSpline.build_centerline(TrackDefs.control_points(def), 12.0)
-		var lo := Vector2(INF, INF)
-		var hi := Vector2(-INF, -INF)
-		for p in line:
-			lo = lo.min(Vector2(p.x, p.z))
-			hi = hi.max(Vector2(p.x, p.z))
-		var span := hi - lo
-		var k := 1.0 / maxf(span.x, span.y)
-		var off := (Vector2.ONE - span * k) * 0.5
-		for p in line:
-			out.append((Vector2(p.x, p.z) - lo) * k + off)
+		for p in TrackSpline.build_centerline(TrackDefs.control_points(def), 12.0):
+			line.append(Vector2(p.x, p.z))
 	else:
-		for p: Vector2 in FALLBACK_POINTS:
-			out.append(p)
+		for p: Vector2 in FARM_POINTS:
+			line.append(p)
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for p in line:
+		lo = lo.min(p)
+		hi = hi.max(p)
+	var span := hi - lo
+	var k := 1.0 / maxf(span.x, span.y)
+	var off := (Vector2.ONE - span * k) * 0.5
+	for p in line:
+		out.append((p - lo) * k + off)
 	_cache[id] = out
 	return out
 

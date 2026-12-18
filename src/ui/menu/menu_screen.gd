@@ -80,7 +80,21 @@ func make_button(text_key: String, on_press: Callable, min_width := 460) -> Butt
 		play_ui_sound("ui_select")
 		on_press.call())
 	b.mouse_entered.connect(b.grab_focus)
+	pop_on_focus(b)
 	return b
+
+
+## Comic "pop": the focused control grows and tilts slightly, then settles back.
+static func pop_on_focus(c: Control) -> void:
+	c.focus_entered.connect(func() -> void:
+		c.pivot_offset = c.size / 2.0
+		var tw := c.create_tween().set_parallel(true).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tw.tween_property(c, "scale", Vector2(1.06, 1.06), 0.16)
+		tw.tween_property(c, "rotation_degrees", -1.2, 0.16))
+	c.focus_exited.connect(func() -> void:
+		var tw := c.create_tween().set_parallel(true)
+		tw.tween_property(c, "scale", Vector2.ONE, 0.12)
+		tw.tween_property(c, "rotation_degrees", 0.0, 0.12))
 
 
 func make_label(text_key: String, variation := "") -> Label:
