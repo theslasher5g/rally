@@ -45,12 +45,36 @@ func _build(root: Control) -> void:
 	buttons.add_child(make_button("MENU_QUIT", func() -> void: get_tree().quit()))
 
 	_add_kart_showcase(root)
+	_add_cheat_button(root)
 
 	var version := make_label("MENU_VERSION", "HintLabel")
 	var ver: String = str(ProjectSettings.get_setting("application/config/version", ""))
 	version.text = "%s %s" % [tr("MENU_VERSION"), ver if ver != "" else "dev"]
 	version.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(version)
+
+
+## Debug button (top right): unlocks everything and sets coins to at least 1,000,000.
+func _add_cheat_button(root: Control) -> void:
+	var b := make_button("MENU_CHEAT", _cheat_unlock_all, 300)
+	b.custom_minimum_size = Vector2(300, 56)
+	b.add_theme_font_size_override("font_size", 24)
+	b.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	b.offset_left = -320.0
+	b.offset_right = -20.0
+	b.offset_top = 20.0
+	b.offset_bottom = 76.0
+	root.add_child(b)
+
+
+func _cheat_unlock_all() -> void:
+	for e in UnlockCatalog.entries():
+		SaveManager.unlock(String(e["category"]), String(e["id"]))
+	SaveManager.data["coins"] = maxi(int(SaveManager.data["coins"]), 1000000)
+	SaveManager.save_game()
+	var b := get_viewport().gui_get_focus_owner()
+	if b is Button:
+		(b as Button).text = tr("MENU_CHEAT_DONE")
 
 
 ## Turntable with the currently selected kart in the lower left corner (lives behind the buttons).

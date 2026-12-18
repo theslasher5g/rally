@@ -3,6 +3,8 @@ GAME_TITLE,MUD RUSH,MUD RUSH
 MENU_PLAY,Play,Spielen
 MENU_OPTIONS,Options,Optionen
 MENU_QUIT,Quit,Beenden
+MENU_CHEAT,[DEBUG] Unlock all,[DEBUG] Alles freischalten
+MENU_CHEAT_DONE,Unlocked! 1M coins,Freigeschaltet! 1 Mio Münzen
 SURFACE_ASPHALT,Asphalt,Asphalt
 SURFACE_GRASS,Grass,Gras
 SURFACE_MUD,Mud,Matsch
