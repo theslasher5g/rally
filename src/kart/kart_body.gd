@@ -71,6 +71,7 @@ var _last_surface_id: StringName = &""
 var _last_forward_speed := 0.0
 var _pending_landing_speed := 0.0
 var _stun_spin := 0.0
+var _stun_heading := Vector3.ZERO   # Fahrtrichtung beim Treffer; danach dreht sich der Kart wieder dorthin
 
 
 func _ready() -> void:
@@ -163,6 +164,10 @@ func apply_hit(source_item_id: StringName, stun_seconds := 1.3) -> bool:
 		return false
 	stun_time = stun_seconds
 	_stun_spin = 9.0 if randf() < 0.5 else -9.0
+	var h := linear_velocity - global_transform.basis.y * linear_velocity.dot(global_transform.basis.y)
+	if h.length() < 3.0 or h.dot(-global_transform.basis.z) < 0.0:
+		h = -global_transform.basis.z
+	_stun_heading = h.normalized()
 	drift.cancel()
 	boost_time = 0.0
 	hit.emit(source_item_id)
@@ -383,7 +388,14 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 		if not drift.active and drift.exit_time < KartPhysics.DRIFT_EXIT_TIME and stun_time <= 0.0:
 			target_yaw += KartPhysics.drift_exit_yaw(lateral_speed, forward_speed, drift.exit_time / KartPhysics.DRIFT_EXIT_TIME)
 		if stun_time > 0.0:
-			target_yaw = _stun_spin * clampf(stun_time / 0.6, 0.0, 1.0)
+			if stun_time > 0.4:
+				target_yaw = _stun_spin * clampf((stun_time - 0.4) / 0.4, 0.0, 1.0)
+			else:
+				# Hit-Animation vorbei: direkt zurück in die ursprüngliche Fahrtrichtung drehen.
+				var f := -xform.basis.z
+				f = (f - ground_normal * f.dot(ground_normal)).normalized()
+				var err := f.signed_angle_to(_stun_heading, ground_normal)
+				target_yaw = clampf(err * 14.0, -12.0, 12.0)
 		var w := state.angular_velocity
 		var current_yaw := w.dot(ground_normal)
 		w += ground_normal * (target_yaw - current_yaw) * clampf(12.0 * dt, 0.0, 1.0)
