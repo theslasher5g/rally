@@ -131,6 +131,20 @@ func test_build_config_carries_mode() -> void:
 	assert_eq(cfg["mode"], int(GameMode.Kind.BATTLE_CTF))
 
 
+func test_bot_level_auto_and_manual() -> void:
+	var roster := {1: {"name": "A", "locals": 1, "ready": true}}
+	assert_eq(NetSession.build_config(roster, 1, 3, "farm")["bots"], int(BotDriver.Difficulty.EASY))
+	assert_eq(NetSession.build_config(roster, 1, 3, "farm", false, false, GameMode.Kind.SINGLE_RACE, BotDriver.Difficulty.HARD)["bots"], int(BotDriver.Difficulty.HARD))
+	assert_eq(NetSession.auto_bot_level(3), int(BotDriver.Difficulty.NORMAL))
+	assert_eq(NetSession.auto_bot_level(6), int(BotDriver.Difficulty.HARD))
+
+
+func test_quick_deadline_extends_and_caps() -> void:
+	assert_eq(NetSession.quick_deadline(5.0, 20.0, 2), 25.0)
+	assert_eq(NetSession.quick_deadline(5.0, 33.0, 3), NetSession.QUICK_MAX_WAIT_S)
+	assert_eq(NetSession.quick_deadline(10.0, 25.0, NetSession.MAX_HUMANS), 15.0)
+
+
 func test_pickup_bits_roundtrip() -> void:
 	var list: Array[Pickup] = []
 	for i in 11:

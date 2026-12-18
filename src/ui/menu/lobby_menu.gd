@@ -20,6 +20,10 @@ var _mode_spinner: OptionSpinner
 var _tracks: Array[TrackData] = []
 var _track_spinner: OptionSpinner
 var _mirror_spinner: OptionSpinner
+var _bots_spinner: OptionSpinner
+var _quick_elapsed := 0.0
+var _quick_deadline := NetSession.QUICK_WAIT_S
+var _quick_humans := 1
 var _first: Control
 
 
@@ -30,6 +34,7 @@ func _ready() -> void:
 	NetSession.connection_succeeded.connect(_refresh)
 	NetSession.connection_failed.connect(func(reason: String) -> void: _set_status(reason))
 	NetSession.session_closed.connect(_refresh)
+	NetSession.lobby.quick_state.connect(_on_quick_state)
 	_refresh()
 
 
@@ -97,22 +102,65 @@ func _build(root: Control) -> void:
 	_lobby_box.add_child(_track_spinner)
 	_mirror_spinner = OptionSpinner.new().setup([tr("MODE_MIRROR_OFF"), tr("MODE_MIRROR_ON")] as Array[String], 0)
 	_lobby_box.add_child(_mirror_spinner)
+	var bot_labels: Array[String] = [tr("LOBBY_BOTS_AUTO"), tr("LOBBY_BOTS_EASY"), tr("LOBBY_BOTS_NORMAL"), tr("LOBBY_BOTS_HARD")]
+	_bots_spinner = OptionSpinner.new().setup(bot_labels, 0)
+	_bots_spinner.changed.connect(func(i: int) -> void: NetSession.bot_level = i - 1)
+	_lobby_box.add_child(_bots_spinner)
 	var bonus_spinner := OptionSpinner.new().setup([tr("LOBBY_DRIVER_BONUSES_OFF"), tr("LOBBY_DRIVER_BONUSES_ON")] as Array[String], 1 if GameSession.driver_bonuses else 0)
 	bonus_spinner.changed.connect(func(i: int) -> void: GameSession.driver_bonuses = i == 1)
 	_lobby_box.add_child(bonus_spinner)
-	_start_button = make_button("LOBBY_START", func() -> void:
-		var mode := _selected_mode()
-		if GameMode.is_battle(mode):
-			NetSession.start_race(999, GameMode.ARENA_TRACK_ID, false, GameSession.driver_bonuses, mode)
-			return
-		var td: TrackData = _tracks[_track_spinner.index] if not _tracks.is_empty() else null
-		var unlocked := td == null or SaveManager.is_unlocked("tracks", String(td.id))
-		if not unlocked:
-			return
-		var mirror := _mirror_spinner.index == 1 and GameSession.is_mirror_unlocked() and GameMode.supports_mirror(mode)
-		NetSession.start_race(td.laps if td != null else 3, String(td.id) if td != null else "farm", mirror, GameSession.driver_bonuses, mode))
+	_start_button = make_button("LOBBY_START", _start_race)
 	_lobby_box.add_child(_start_button)
 	_lobby_box.add_child(make_button("LOBBY_LEAVE", func() -> void: NetSession.close()))
+
+
+func _start_race() -> void:
+	var mode := _selected_mode()
+	if GameMode.is_battle(mode):
+		NetSession.start_race(999, GameMode.ARENA_TRACK_ID, false, GameSession.driver_bonuses, mode)
+		return
+	var td: TrackData = _tracks[_track_spinner.index] if not _tracks.is_empty() else null
+	var unlocked := td == null or SaveManager.is_unlocked("tracks", String(td.id))
+	if not unlocked:
+		return
+	var mirror := _mirror_spinner.index == 1 and GameSession.is_mirror_unlocked() and GameMode.supports_mirror(mode)
+	NetSession.start_race(td.laps if td != null else 3, String(td.id) if td != null else "farm", mirror, GameSession.driver_bonuses, mode)
+
+
+## Quick-match host: picks a random unlocked track and starts once the wait is over; empty grid
+## slots are filled by bots.
+func _start_quick() -> void:
+	var open: Array[int] = []
+	for i in _tracks.size():
+		if SaveManager.is_unlocked("tracks", String(_tracks[i].id)):
+			open.append(i)
+	if not open.is_empty():
+		_track_spinner.index = open[randi() % open.size()]
+	_mode_spinner.index = 0
+	_start_race()
+
+
+func _on_quick_state(kind: String, arg: int) -> void:
+	if kind == "search":
+		_set_status("%s (%d/%d)" % [tr("LOBBY_SEARCHING"), arg, SteamLobby.QUICK_SEARCH_TRIES])
+	elif kind == "host":
+		_quick_elapsed = 0.0
+		_quick_deadline = NetSession.QUICK_WAIT_S
+		_quick_humans = 1
+
+
+func _process(delta: float) -> void:
+	if not NetSession.quick_host or not NetSession.is_host() or _start_button == null:
+		return
+	_quick_elapsed += delta
+	var humans := NetSession.human_count()
+	if humans > _quick_humans:
+		_quick_deadline = NetSession.quick_deadline(_quick_elapsed, _quick_deadline, humans)
+	_quick_humans = humans
+	var left := maxf(_quick_deadline - _quick_elapsed, 0.0)
+	_set_status("%s %d" % [tr("LOBBY_QUICK_START_IN"), ceili(left)])
+	if left <= 0.0:
+		_start_quick()
 
 
 func _selected_mode() -> GameMode.Kind:
@@ -167,4 +215,5 @@ func _refresh() -> void:
 	_mode_spinner.visible = NetSession.is_host()
 	_track_spinner.visible = NetSession.is_host() and GameMode.is_race(mode)
 	_mirror_spinner.visible = NetSession.is_host() and GameMode.supports_mirror(mode)
-	_start_button.disabled = not NetSession.all_ready()
+	_bots_spinner.visible = NetSession.is_host() and GameMode.has_bots(mode)
+	_start_button.disabled = not NetSession.all_ready() and not NetSession.quick_host
