@@ -10,6 +10,7 @@ extends Resource
 @export var char_id: String = "default"                  # asset id in /assets/characters/
 @export var unlock_cost: int = 0
 @export var unlock_level: int = 0                       # 0 = not level-gated; see UnlockCatalog
+@export var sort_order: int = 0                         # order in the selection menu
 @export var voice_set: StringName = &"default"
 
 @export_group("Cosmetics")

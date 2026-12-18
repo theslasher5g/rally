@@ -12,6 +12,9 @@ extends Resource
 @export_range(0.0, 2.0) var drift_boost: float = 1.0           # mini-turbo strength
 @export var unlock_cost: int = 0
 @export var unlock_level: int = 0                       # 0 = not level-gated; see UnlockCatalog
+## Cup whose gold trophy (1st place in the Grand Prix) unlocks this vehicle. Empty = free from the start.
+@export var unlock_cup: StringName = &""
+@export var sort_order: int = 0                         # order in the selection menu
 @export var model_id: String = "default"                       # asset id in /assets/karts/
 @export_group("Vehicle type")
 ## Vehicle family: kart, quad, buggy, bike, truck, coupe (see docs/GAME_DESIGN.md).

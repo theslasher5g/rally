@@ -12,4 +12,4 @@ script = ExtResource("1")
 id = &"cup_mud"
 display_key = "CUP_MUD"
 tracks = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6")])
-unlock_cost = 0
+sort_order = 0

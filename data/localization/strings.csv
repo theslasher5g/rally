@@ -166,7 +166,7 @@ SELECT_START,Let's race!,Los geht's!
 SELECT_BUY,Unlock,Freischalten
 SELECT_NEED_COINS,Need %d coins,Du brauchst %d Münzen
 SELECT_LOCKED,Locked,Gesperrt
-SELECT_LOCKED_HINT,Unlock this choice with coins to race.,Schalte diese Wahl mit Münzen frei.
+SELECT_LOCKED_CUP,Win 1st place in the %s to unlock this vehicle.,Werde Erster im %s und schalte dieses Fahrzeug frei.
 SELECT_COINS,Coins,Münzen
 SELECT_NO_DATA,No drivers or vehicles found.,Keine Fahrer oder Fahrzeuge gefunden.
 STAT_SPEED,Speed,Tempo
@@ -265,7 +265,11 @@ MODE_BATTLE_BALLOON,Battle: balloons,Battle: Ballons
 MODE_BATTLE_CTF,Battle: capture the flag,Battle: Flagge erobern
 MODE_MIRROR_OFF,Mirror: off,Spiegelmodus: aus
 MODE_MIRROR_ON,Mirror: on,Spiegelmodus: an
-MODE_LOCKED_CUP,This cup is still locked,Dieser Cup ist noch gesperrt
+MODE_LOCKED_CUP,Finish the %s on the podium to unlock this cup.,Komm im %s aufs Podest und schalte diesen Cup frei.
+MODE_LOCKED_CUP_GENERIC,This cup is still locked,Dieser Cup ist noch gesperrt
+TROPHY_GOLD,Gold trophy!,Goldpokal!
+TROPHY_SILVER,Silver trophy!,Silberpokal!
+TROPHY_BRONZE,Bronze trophy!,Bronzepokal!
 MODE_LOCKED_TRACK,This track is still locked,Diese Strecke ist noch gesperrt
 MODE_LOCKED_MIRROR,Mirror mode unlocks at level 10,Spiegelmodus wird mit Level 10 frei
 BATTLE_ALIVE,Alive:,Übrig:

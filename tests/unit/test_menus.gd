@@ -97,19 +97,24 @@ func test_select_data_and_stat_ratios() -> void:
 			assert_between(v, 0.0, 1.0, String(k.id))
 
 
-func test_select_locked_driver_needs_coins() -> void:
+func test_select_all_drivers_free_and_trophy_vehicle_locked() -> void:
 	SaveManager.data = SaveManager.default_data()
 	var screen := await _spawn(SCENES[2])
-	# Step the driver spinner to a locked driver (index 1 = cheapest locked one).
-	var spinner: OptionSpinner = screen.find_children("*", "Button", true, false)[0]
-	spinner.step(1)
-	await wait_frames(1)
-	assert_gt(screen.pending_cost(), 0)
-	var go_button: Button = screen._go_button
-	assert_true(go_button.disabled, "cannot start with a locked driver and no coins")
-	SaveManager.add_coins(1000)
+	for d: DriverData in screen._drivers:
+		assert_true(SaveManager.is_unlocked("drivers", String(d.id)), String(d.id))
+	assert_true(SaveManager.is_unlocked("karts", "kart_buggy"))
+	assert_true(SaveManager.is_unlocked("karts", "kart_bike"))
+	assert_false(SaveManager.is_unlocked("karts", "kart_quad"))
+	# Select a trophy vehicle: starting is blocked and coins do not help.
+	var idx := -1
+	for i in screen._karts.size():
+		if String(screen._karts[i].id) == "kart_quad":
+			idx = i
+	screen._kart_index = idx
+	SaveManager.add_coins(100000)
 	screen._refresh()
-	assert_false(go_button.disabled)
+	assert_true(screen.is_selection_locked())
+	assert_true(screen._go_button.disabled)
 	SaveManager.data = SaveManager.default_data()
 
 

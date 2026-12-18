@@ -47,6 +47,7 @@ var _battle: BattleMode
 var _recorder: GhostRecorder
 var _replay: ReplayRecorder
 var _reward_panel: RewardPanel
+var _trophy_lines: PackedStringArray = []     # trophy and unlock lines of a finished cup
 var _post_started := false
 var _slowmo_token := 0
 var _stats := {"respawns": 0, "items_used": 0, "hits": 0, "nitro_charges": 0, "start_boosts": 0}
@@ -708,6 +709,23 @@ func _report_achievements() -> void:
 	if _mode == GameMode.Kind.GRAND_PRIX and GameSession.cup != null and not GameSession.has_next_race():
 		var rank := GameSession.standings.ranking().find(player.kart_id) + 1
 		EventBus.cup_completed.emit(String(GameSession.cup.id), rank)
+		_grant_cup_trophy(String(GameSession.cup.id), rank)
+
+
+## Stores the cup trophy (1st = gold, 2nd = silver, 3rd = bronze) and unlocks new cups and vehicles.
+func _grant_cup_trophy(cup_id: String, rank: int) -> void:
+	_trophy_lines.clear()
+	var tier := Progression.trophy_tier(rank)
+	if tier == 0:
+		return
+	var unlocks := Progression.grant_cup_rewards(SaveManager.data, cup_id, rank, UnlockCatalog.entries())
+	SaveManager.save_game()
+	_trophy_lines.append(tr("TROPHY_GOLD") if tier == 1 else (tr("TROPHY_SILVER") if tier == 2 else tr("TROPHY_BRONZE")))
+	for u in unlocks:
+		var id := u.get_slice(":", 1)
+		for e in UnlockCatalog.entries():
+			if e["id"] == id:
+				_trophy_lines.append("%s: %s" % [tr("REWARD_UNLOCKED"), tr(e["key"])])
 
 
 func _show_post_menu() -> void:
@@ -720,6 +738,8 @@ func _show_post_menu() -> void:
 			lines.append(tr("TT_NEW_RECORD"))
 	elif _mode == GameMode.Kind.GRAND_PRIX:
 		lines.append("%s %d/%d" % [tr("GP_RACE"), GameSession.track_index + 1, GameSession.cup.tracks.size()])
+		if not GameSession.has_next_race():
+			lines.append_array(_trophy_lines)
 	var actions: Array = []
 	if _mode == GameMode.Kind.GRAND_PRIX and GameSession.has_next_race():
 		actions.append(["POST_NEXT", &"next"])

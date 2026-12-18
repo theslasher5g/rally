@@ -1,7 +1,7 @@
 class_name SelectMenu
 extends MenuScreen
 ## Character + vehicle selection with a rotating 3D preview. Only vehicles have stats (bars);
-## drivers are cosmetic. Locked entries can be bought with coins.
+## drivers are cosmetic and all free. Vehicles beyond the free ones come from cup trophies.
 ## The choice is stored in SaveManager (`selected.driver` / `selected.kart`).
 
 const DRIVER_DIR := "res://data/drivers"
@@ -31,7 +31,7 @@ func _ready() -> void:
 	super()
 
 
-## Loads all .tres resources in a directory, sorted by unlock cost then id. Works in exported builds (.remap).
+## Loads all .tres resources in a directory, sorted by sort_order (if any), unlock cost, then id. Works in exported builds (.remap).
 static func load_resources(dir_path: String) -> Array:
 	var out: Array = []
 	for file in DirAccess.get_files_at(dir_path):
@@ -41,6 +41,8 @@ static func load_resources(dir_path: String) -> Array:
 			if res != null:
 				out.append(res)
 	out.sort_custom(func(a: Resource, b: Resource) -> bool:
+		if "sort_order" in a and a.sort_order != b.sort_order:
+			return a.sort_order < b.sort_order
 		if a.unlock_cost != b.unlock_cost:
 			return a.unlock_cost < b.unlock_cost
 		return String(a.id) < String(b.id))
@@ -190,41 +192,29 @@ func _fill_bars(box: VBoxContainer, ratios: Dictionary) -> void:
 		box.add_child(h)
 
 
-## Cost of whatever is still locked in the current selection (0 = all unlocked).
-func pending_cost() -> int:
-	var cost := 0
-	if not SaveManager.is_unlocked("drivers", String(_drivers[_driver_index].id)):
-		cost += _drivers[_driver_index].unlock_cost
-	if not SaveManager.is_unlocked("karts", String(_karts[_kart_index].id)):
-		cost += _karts[_kart_index].unlock_cost
-	return cost
+## True when the current vehicle is not unlocked yet (drivers are all free; vehicles come from cup trophies).
+func is_selection_locked() -> bool:
+	return not SaveManager.is_unlocked("drivers", String(_drivers[_driver_index].id)) \
+			or not SaveManager.is_unlocked("karts", String(_karts[_kart_index].id))
+
+
+## Name of the cup that has to be won (1st place) for the selected vehicle ("" if not locked by a cup).
+func _required_cup_name() -> String:
+	var cup := String(_karts[_kart_index].unlock_cup)
+	return tr("CUP_" + cup.trim_prefix("cup_").to_upper()) if cup != "" else ""
 
 
 func _update_action() -> void:
-	var cost := pending_cost()
-	_go_button.disabled = false
-	if cost == 0:
-		_go_button.text = tr("SELECT_START")
-		_status.text = ""
-	elif int(SaveManager.data["coins"]) >= cost:
-		_go_button.text = "%s (%d)" % [tr("SELECT_BUY"), cost]
-		_status.text = tr("SELECT_LOCKED_HINT")
+	_go_button.disabled = is_selection_locked()
+	_go_button.text = tr("SELECT_START")
+	if _go_button.disabled:
+		_status.text = tr("SELECT_LOCKED_CUP") % _required_cup_name()
 	else:
-		_go_button.text = tr("SELECT_NEED_COINS") % cost
-		_go_button.disabled = true
-		_status.text = tr("SELECT_LOCKED_HINT")
+		_status.text = ""
 
 
 func _on_go() -> void:
-	var cost := pending_cost()
-	if cost > 0:
-		if int(SaveManager.data["coins"]) < cost:
-			return
-		SaveManager.add_coins(-cost)
-		SaveManager.unlock("drivers", String(_drivers[_driver_index].id))
-		SaveManager.unlock("karts", String(_karts[_kart_index].id))
-		SaveManager.save_game()
-		_refresh()
+	if is_selection_locked():
 		return
 	SaveManager.data["selected"]["driver"] = String(_drivers[_driver_index].id)
 	SaveManager.data["selected"]["kart"] = String(_karts[_kart_index].id)
