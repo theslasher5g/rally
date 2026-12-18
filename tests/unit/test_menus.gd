@@ -42,7 +42,7 @@ func test_main_menu_has_play_options_quit() -> void:
 	var texts: Array[String] = []
 	for b in _all_buttons(screen):
 		texts.append(b.text)
-	assert_eq(texts.size(), 5)  # Play, Online, Achievements, Options, Quit
+	assert_eq(texts.size(), 7)  # Play, Online, Challenges, Leaderboards, Achievements, Options, Quit
 
 
 func test_spinner_cycles_and_wraps() -> void:

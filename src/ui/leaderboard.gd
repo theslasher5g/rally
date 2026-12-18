@@ -60,7 +60,9 @@ func _ready() -> void:
 		finished.emit()
 		queue_free())
 	col.add_child(b)
-	b.grab_focus.call_deferred()
+	(func() -> void:
+		if is_instance_valid(b) and b.is_inside_tree():
+			b.grab_focus()).call_deferred()
 
 
 func _make_row(i: int, row: Dictionary) -> HBoxContainer:

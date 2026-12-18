@@ -67,6 +67,10 @@ func profile() -> Dictionary:
 func update(delta: float, kart: KartBody, path: TrackPath, seg: int, ctx: Dictionary) -> void:
 	var p := profile()
 	var speed := kart.forward_speed
+	if ctx.get("goal") is Vector3:
+		_drive_to_goal(kart, ctx["goal"] as Vector3, p)
+		_update_items(delta, kart, kart.input, ctx, 0.0)
+		return
 	var seg_len := maxf(path.points[0].distance_to(path.point(1)), 1.0)
 	var look_m: float = float(p["look_m"]) + clampf(speed, 0.0, 60.0) * 0.45
 	var look := maxi(2, int(look_m / seg_len))
@@ -317,3 +321,25 @@ func _incoming_threat(kart: KartBody, ctx: Dictionary) -> Dictionary:
 		if t < float(best["time"]):
 			best = {"time": t, "behind": rel.dot(fwd) > 0.0}
 	return best
+
+
+## Battle arenas have no racing line: steer straight at `goal`, back up when stuck.
+func _drive_to_goal(kart: KartBody, goal: Vector3, p: Dictionary) -> void:
+	var local := kart.global_transform.affine_inverse() * goal
+	var inp := kart.input
+	var dist := Vector2(local.x, local.z).length()
+	if local.z < -2.0 and dist < 25.0:
+		# Goal is behind us: reverse-turn to face it instead of looping around.
+		inp.steer = clampf(-local.x, -1.0, 1.0)
+		inp.throttle = 0.0
+		inp.brake = 0.6
+	else:
+		inp.steer = clampf(local.x / maxf(absf(local.z), 2.0) * 2.4, -1.0, 1.0)
+		var top := kart.stats.top_speed * float(p["speed_scale"])
+		var want := minf(top, maxf(10.0, dist * 1.2))
+		inp.throttle = 1.0 if kart.forward_speed < want else 0.2
+		inp.brake = 0.0
+	inp.handbrake = false
+	inp.look_back = false
+	inp.drift = false
+	inp.nitro = p["nitro"] and kart.nitro.charge > 0.35 and absf(inp.steer) < 0.3
