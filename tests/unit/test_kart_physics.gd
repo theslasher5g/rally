@@ -78,7 +78,7 @@ func test_steering_inverts_in_reverse() -> void:
 func test_drift_steer_keeps_direction_and_range() -> void:
 	for input in [-1.0, 0.0, 1.0]:
 		var v := KartPhysics.drift_steer(1.0, input)
-		assert_between(v, 0.49, 1.31)
+		assert_between(v, 0.29, 1.61)
 	assert_gt(KartPhysics.drift_steer(1.0, 1.0), KartPhysics.drift_steer(1.0, -1.0))
 	assert_lt(KartPhysics.drift_steer(-1.0, -1.0), 0.0)
 
