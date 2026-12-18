@@ -1225,3 +1225,18 @@ Godot uses the following per-driver import settings for continuous playback of a
 ### H · Previously delivered
 
 The Hubert and Mia kart attachments, Mia’s acorn and Kiesel’s pebble are present at their Batch 3 and 4 paths.
+
+### Batch 6 (Night Cup rework: two new night tracks)
+
+Tracks `cave` and `funfair` (see `docs/GAME_DESIGN.md` section 4) are new, night-only and ship with full asset sets like every base track. Brief: `/mnt/project-files/mudrush/chatgpt_night_cup_tracks.md`.
+
+| ID | Path | Format | Size | Style / notes | Prio | Status |
+|---|---|---|---|---|---|---|
+| cave | `/assets/tracks/cave/track_cave.glb` + `.json` + `_preview.png` + `_driver_view.png` | GLB / JSON / PNG | — | Crystal cave loop with chasms, collapse states, `Ceiling_*`, `CaveLight_*`. | P1 | requested |
+| cave | `/assets/tracks/cave/cave_ground_main.png`, `_secondary`, `_wet` | PNG tiling | 2048x2048 | Rock/dust, clay, wet rock with puddles; each with `_normal` and `_orm`. | P1 | requested |
+| cave | `/assets/tracks/cave/skybox_cave.png` | PNG equirectangular | 4096x2048 | Cave ceiling and light shaft sky for openings. | P1 | requested |
+| cave | `/assets/tracks/cave/prop_cave_<name>.glb` | GLB, <5k tris each | — | Crystals, stalactites, stalagmites, mine carts, rope bridges, glow mushrooms. | P1 | requested |
+| funfair | `/assets/tracks/funfair/track_funfair.glb` + `.json` + `_preview.png` + `_driver_view.png` | GLB / JSON / PNG | — | Funfair loop with moving rides, light-show markers. | P1 | requested |
+| funfair | `/assets/tracks/funfair/funfair_ground_main.png`, `_secondary`, `_wet` | PNG tiling | 2048x2048 | Asphalt with confetti, wooden boardwalk, cobblestone; each with `_normal` and `_orm`. | P1 | requested |
+| funfair | `/assets/tracks/funfair/skybox_funfair.png` | PNG equirectangular | 4096x2048 | Comic night sky with fireworks haze and neon glow. | P1 | requested |
+| funfair | `/assets/tracks/funfair/prop_funfair_<name>.glb` | GLB, <5k tris each | — | Ferris wheel, carousel, tents, stalls, balloons, light chains, ticket booth. | P1 | requested |

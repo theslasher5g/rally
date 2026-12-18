@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="TrackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/track_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"funfair"
+display_key = "TRACK_FUNFAIR"
+track_asset_id = "funfair"
+twist_key = "TWIST_FUNFAIR"
+music_track = "funfair"
+region = "Funfair"
+surfaces = PackedStringArray("asphalt", "wood", "cobblestone")
+twist_id = &"rides_lightshow"
+time_of_day = &"night"
+variant_of = &""

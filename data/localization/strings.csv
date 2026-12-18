@@ -97,6 +97,10 @@ TRACK_VILLAGE,Mountain Village in Autumn,Bergdorf im Herbst
 TWIST_VILLAGE,Leaves make the road slippery; tractors and hay wagons are moving obstacles.,"Laub macht rutschig, Traktoren und Heuwagen als bewegliche Hindernisse."
 TRACK_HARBOR,Harbor City by Night,Nachtrennen Hafenstadt
 TWIST_HARBOR,Container cranes and ferries open and close paths; street lights are the only light.,"Containerkräne und Fähren öffnen und sperren Wege, nur Straßenlicht als Beleuchtung."
+TRACK_CAVE,Crystal Cave,Kristallhöhle
+TWIST_CAVE,"Parts of the cave collapse during the race; some bridges over shafts break.","Teile der Höhle stürzen im Rennen ein, manche Brücken über Schächte brechen."
+TRACK_FUNFAIR,Funfair by Night,Nacht-Jahrmarkt
+TWIST_FUNFAIR,"Carousels and ferris wheel move through the track; the light show blinds and reveals shortcuts.","Karussells und Riesenrad fahren durch die Strecke; die Lichtshow blendet und öffnet Abkürzungen."
 TRACK_NORDIC,Scandinavian Winter Forest,Skandinavischer Winterwald
 TWIST_NORDIC,"Northern lights, moose crossing, snow drifts build up over the laps.","Nordlicht, Elche kreuzen, Schneeverwehungen bauen sich über die Runden auf."
 TRACK_SAVANNA,Savanna (Safari Rally),Savanne (Safari-Rally)

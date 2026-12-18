@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="TrackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/track_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"cave"
+display_key = "TRACK_CAVE"
+track_asset_id = "cave"
+twist_key = "TWIST_CAVE"
+music_track = "cave"
+region = "Crystal cave"
+surfaces = PackedStringArray("rock", "dust", "water", "clay")
+twist_id = &"cave_collapse"
+time_of_day = &"night"
+variant_of = &""
