@@ -100,6 +100,9 @@ func _ready() -> void:
 		var glb := track as GlbTrack
 		race.kill_y = glb.kill_y
 		race.respawn_points = glb.respawn_points
+		if glb.shortcut_to != glb.shortcut_from:
+			race.shortcut_from = glb.shortcut_from
+			race.shortcut_to = glb.shortcut_to
 		race.item_box_points = glb.item_boxes
 		if is_open:
 			race.grid_points = glb.grid

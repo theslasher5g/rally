@@ -58,6 +58,12 @@ var respawn_points: Array[Dictionary] = []      # {seg: int, pos: Vector3}, sort
 var grid_points: Array[Transform3D] = []
 var item_box_points: Array[Vector3] = []
 var rng := RandomNumberGenerator.new()
+## Shortcut stretch (segment indices on the centerline, -1 = none). Inside it the wrong-way check is off
+## (the lane runs across the bend, not along the path) and the lane itself is slow and rough.
+var shortcut_from := -1
+var shortcut_to := -1
+const SHORTCUT_SPEED_CAP := 0.62       # share of top speed on the lane
+const SHORTCUT_SCRUB := 1.6            # extra deceleration (m/s^2 per m/s over the cap, smoothed) on the lane
 
 ## Battle modes: Callable(kart: KartBody) -> Variant (Vector3 goal or null). Bots drive straight to the goal.
 var bot_goal: Callable = Callable()
@@ -266,6 +272,7 @@ func _update_racer(r: Racer, delta: float, order: Array[Racer]) -> void:
 
 	r.items.update(delta)
 	_update_wrong_way(r, delta)
+	_update_shortcut_penalty(r, delta)
 	_update_respawn(r, delta)
 	_update_slipstream(r, delta)
 
@@ -322,10 +329,36 @@ func finish_in_order(order: Array[int]) -> void:
 	state = State.FINISHED
 
 
+func _in_shortcut_zone(seg: int, margin := 0) -> bool:
+	if shortcut_from < 0 or shortcut_to < 0:
+		return false
+	var n := path.count
+	var span := posmod(shortcut_to - shortcut_from, n) + 2 * margin
+	return posmod(seg - (shortcut_from - margin), n) <= span
+
+
+## The lane cuts the bend but is narrow, rough and slow: off the main road inside the zone the kart
+## is held to a share of its top speed, so the risk (no walls, loose surface) is paid for in time.
+func _update_shortcut_penalty(r: Racer, delta: float) -> void:
+	if not _in_shortcut_zone(r.seg):
+		return
+	var kart := r.kart
+	if kart.grounded_wheels == 0 or path.distance_to_line(kart.global_position, r.seg) < path.half_width * 0.9:
+		return
+	var cap := kart.stats.top_speed * SHORTCUT_SPEED_CAP
+	var v := kart.linear_velocity
+	var flat := Vector3(v.x, 0.0, v.z)
+	var sp := flat.length()
+	if sp > cap:
+		var cut := minf(sp - cap, (sp - cap) * SHORTCUT_SCRUB * delta + 6.0 * delta)
+		flat = flat.normalized() * (sp - cut)
+		kart.linear_velocity = Vector3(flat.x, v.y, flat.z)
+
+
 func _update_wrong_way(r: Racer, delta: float) -> void:
 	var kart := r.kart
 	var fwd := -kart.global_transform.basis.z
-	var going_back := kart.forward_speed > 3.0 and fwd.dot(path.tangent(r.seg)) < -0.2
+	var going_back := kart.forward_speed > 3.0 and fwd.dot(path.tangent(r.seg)) < -0.2 and not _in_shortcut_zone(r.seg, 4)
 	if going_back:
 		r.wrong_way_time += delta
 	else:
