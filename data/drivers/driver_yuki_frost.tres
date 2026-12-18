@@ -8,6 +8,7 @@ id = &"yuki_frost"
 display_key = "DRIVER_YUKI_FROST"
 char_id = "yuki_frost"
 unlock_level = 3
+voice_set = &"yuki"
 sort_order = 8
 gags = Array[StringName]([&"snowball"])
 passive_stat = &"grip"

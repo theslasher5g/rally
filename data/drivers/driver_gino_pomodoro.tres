@@ -8,5 +8,6 @@ id = &"gino_pomodoro"
 display_key = "DRIVER_GINO_POMODORO"
 char_id = "gino_pomodoro"
 unlock_level = 9
+voice_set = &"gino"
 sort_order = 10
 gags = Array[StringName]([&"pizza"])

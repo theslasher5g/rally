@@ -41,6 +41,8 @@ func get_sfx(sfx_name: StringName) -> AudioStream:
 		return _sfx_cache[sfx_name]
 	var path := AssetLoader.sfx_path(String(sfx_name))
 	var stream: AudioStream = load(path) if ResourceLoader.exists(path) else null
+	if stream is AudioStreamOggVorbis and String(sfx_name).ends_with("_loop"):
+		(stream as AudioStreamOggVorbis).loop = true   # no import settings shipped: loops must be set here
 	if stream == null:
 		stream = PlaceholderAudio.make_sfx(sfx_name)
 	_sfx_cache[sfx_name] = stream

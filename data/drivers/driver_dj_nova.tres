@@ -8,5 +8,6 @@ id = &"dj_nova"
 display_key = "DRIVER_DJ_NOVA"
 char_id = "dj_nova"
 unlock_level = 18
+voice_set = &"nova"
 sort_order = 13
 gags = Array[StringName]([&"scratch"])

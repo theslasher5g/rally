@@ -16,7 +16,8 @@ func _ready() -> void:
 		ka.name = "KartAudio"
 		ka.kart = kart
 		kart.add_child(ka)
-		AudioManager.voice.set_driver(kart.kart_id, &"default", kart.driver.display_key if kart.driver != null else "")
+		var vs: StringName = kart.driver.voice_set if kart.driver != null else &"default"
+		AudioManager.voice.set_driver(kart.kart_id, vs, kart.driver.display_key if kart.driver != null else "")
 	AudioManager.music.start_track(track_id, laps)
 
 

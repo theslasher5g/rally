@@ -7,4 +7,5 @@ script = ExtResource("1")
 id = &"driver_kodiak"
 display_key = "DRIVER_KODIAK"
 char_id = "kodiak"
+voice_set = &"kodiak"
 sort_order = 2

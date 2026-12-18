@@ -8,6 +8,7 @@ id = &"professor_pingu"
 display_key = "DRIVER_PROFESSOR_PINGU"
 char_id = "professor_pingu"
 unlock_level = 15
+voice_set = &"pingu"
 sort_order = 12
 gags = Array[StringName]([&"fish"])
 passive_stat = &"grip"

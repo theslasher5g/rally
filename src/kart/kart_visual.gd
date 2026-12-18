@@ -57,6 +57,9 @@ func _build_model() -> void:
 	for i in 4:
 		var wheel := _model.find_child(WHEEL_NAMES[i], true, false) as Node3D
 		if wheel == null:
+			# Two-wheelers ship Wheel_F / Wheel_R: front and rear share one node, no extra placeholder wheels.
+			wheel = _model.find_child("Wheel_F" if i < 2 else "Wheel_R", true, false) as Node3D
+		if wheel == null:
 			wheel = _make_placeholder_wheel(i)
 			holder.add_child(wheel)
 		_wheels.append(wheel)

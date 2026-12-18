@@ -63,6 +63,7 @@ func play_single(loop_name: StringName) -> void:
 	_single = true
 	var p := AudioStreamPlayer.new()
 	p.stream = load(path)
+	_set_loop(p.stream)
 	p.bus = "Music"
 	p.volume_db = AudioMath.to_db(SINGLE_LEVEL)
 	add_child(p)
@@ -115,11 +116,18 @@ func is_playing() -> bool:
 	return not _players.is_empty()
 
 
+## The audio files ship without import settings, so Ogg streams would play once and stop.
+static func _set_loop(stream: AudioStream) -> void:
+	if stream is AudioStreamOggVorbis:
+		(stream as AudioStreamOggVorbis).loop = true
+
+
 static func _load_stem(track: StringName, layer: StringName) -> AudioStream:
 	var path := AssetLoader.music_path(String(track), String(layer))
 	if ResourceLoader.exists(path):
 		var real: AudioStream = load(path)
 		if real != null:
+			_set_loop(real)
 			return real
 	return PlaceholderAudio.make_music(track, layer)
 
