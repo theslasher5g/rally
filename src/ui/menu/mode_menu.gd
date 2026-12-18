@@ -135,10 +135,11 @@ func _refresh_preview(mode: GameMode.Kind) -> void:
 		_preview.add_child(_cup_header(cup))
 		var grid := GridContainer.new()
 		grid.columns = 2
+		grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		grid.add_theme_constant_override("h_separation", 20)
 		grid.add_theme_constant_override("v_separation", 16)
 		for t in cup.tracks:
-			grid.add_child(_track_card(t, 330, 190))
+			grid.add_child(_track_card(t, 420, 220))
 		_preview.add_child(grid)
 	elif _track_spinner.visible and not _tracks.is_empty():
 		var t := _tracks[_track_spinner.index]
@@ -188,6 +189,8 @@ func _track_card(t: TrackData, w: int, h: int) -> Control:
 	n.text = tr(t.display_key) + ("  [x]" if locked else "")
 	n.add_theme_font_size_override("font_size", 26)
 	n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	n.clip_text = true
+	n.custom_minimum_size.x = w
 	box.add_child(n)
 	return box
 
