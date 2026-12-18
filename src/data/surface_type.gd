@@ -26,6 +26,8 @@ extends Resource
 @export_range(-2.0, 2.0, 0.01) var dirt_rate: float = 0.0
 @export var particle_scene: PackedScene
 @export var tire_track_decal: StringName = &""
+## How deep the kart sinks into this surface (metres, visual only; mud / shallow water).
+@export_range(0.0, 0.5, 0.01) var sink_depth: float = 0.0
 
 @export_group("Audio")
 @export var sfx_loop_name: StringName = &""

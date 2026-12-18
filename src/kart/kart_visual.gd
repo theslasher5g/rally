@@ -26,6 +26,8 @@ var _antenna_vel := Vector2.ZERO
 var _roll := 0.0
 var _pitch := 0.0
 var _squash := 0.0
+var _sink := 0.0
+var _wobble_t := 0.0
 var _last_velocity := Vector3.ZERO
 var _local_accel := Vector3.ZERO
 
@@ -194,7 +196,15 @@ func _update_body(delta: float) -> void:
 		spin = TAU * ease(kart.trick.spin_progress, -1.5)   # full barrel/yaw flip during a trick
 	elif kart.stun_time > 0.0:
 		spin = TAU * 2.0 * (1.0 - kart.stun_time / 1.3)     # visual spin-out after a hit
-	_holder.basis = Basis.from_euler(Vector3(_pitch, spin, _roll)).scaled(Vector3(sxz, sy, sxz))
+	# Mud / shallow water: the kart sinks in and wobbles as the wheels dig through the muck.
+	var target_sink := kart.surface.sink_depth if kart.grounded_wheels > 0 else 0.0
+	_sink = lerpf(_sink, target_sink, clampf(5.0 * delta, 0.0, 1.0))
+	_wobble_t += delta * (6.0 + absf(kart.forward_speed) * 0.5)
+	var wobble := _sink * clampf(absf(kart.forward_speed) / 12.0, 0.0, 1.0)
+	var roll := _roll + sin(_wobble_t) * wobble * 0.8
+	var pitch := _pitch + sin(_wobble_t * 0.7 + 1.3) * wobble * 0.5
+	_holder.position.y = -_sink
+	_holder.basis = Basis.from_euler(Vector3(pitch, spin, roll)).scaled(Vector3(sxz, sy, sxz))
 
 
 func _update_antenna(delta: float) -> void:

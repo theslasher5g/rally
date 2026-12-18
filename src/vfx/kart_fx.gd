@@ -13,6 +13,8 @@ var materials: Array[ShaderMaterial] = []
 var tracks: TireTracks
 var _sprays: Array[WheelFx] = []
 var _sparks: Array[WheelFx] = []
+var _clods: Array[WheelFx] = []        # one per wheel: rear = thrown back, front = thrown out sideways
+var _burst := 0.0                       # > 0 after driving into mud / water: full-power splash
 var _flame: WheelFx
 var _dirt_color := Color(0.35, 0.22, 0.12)
 var _mask_key := ""
@@ -32,6 +34,14 @@ func _ready() -> void:
 		sparks.position = Vector3(m.x, 0.12, m.z + 0.25)
 		add_child(sparks)
 		_sparks.append(sparks)
+	for i in KartBody.WHEEL_MOUNTS.size():
+		var cm := KartBody.WHEEL_MOUNTS[i]
+		var clod := WheelFx.create(WheelFx.Kind.CLODS)
+		clod.side = 0.0 if REAR_WHEELS.has(i) else signf(cm.x)
+		clod.position = Vector3(cm.x, 0.15, cm.z + (0.2 if REAR_WHEELS.has(i) else -0.1))
+		add_child(clod)
+		_clods.append(clod)
+	EventBus.kart_surface_changed.connect(_on_surface_changed)
 	_flame = WheelFx.create(WheelFx.Kind.FLAME)
 	_flame.position = Vector3(0.0, 0.45, 1.0)
 	add_child(_flame)
@@ -40,9 +50,16 @@ func _ready() -> void:
 	add_child(tracks)
 
 
+func _on_surface_changed(kart_id: int, surface_id: StringName) -> void:
+	if kart != null and kart_id == kart.kart_id and (surface_id == &"mud" or surface_id == &"water") \
+			and absf(kart.forward_speed) > 6.0:
+		_burst = 0.45
+
+
 func _process(delta: float) -> void:
 	if kart == null:
 		return
+	_burst = maxf(0.0, _burst - delta)
 	_update_dirt_visual(delta)
 	_update_particles()
 	_update_tracks()
@@ -81,6 +98,12 @@ func _update_particles() -> void:
 		var on := kart.wheel_contact[wheel] and speed > SPRAY_MIN_SPEED and _surface_sprays(s)
 		_sprays[k].apply_surface(s.id)
 		_sprays[k].set_state(on, s.dirt_color, intensity)
+	var chunky := s.id == &"mud" or s.id == &"water"
+	var clod_power := 1.0 if _burst > 0.0 else intensity
+	for k in _clods.size():
+		var on_c := chunky and kart.wheel_contact[k] and speed > SPRAY_MIN_SPEED
+		_clods[k].apply_surface(s.id)
+		_clods[k].set_state(on_c, s.dirt_color, clod_power)
 	var spark_color := DriftSystem.spark_color(kart.drift.level)
 	var sparking := kart.drift.active and kart.drift.level > 0
 	for sp in _sparks:

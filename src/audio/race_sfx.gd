@@ -5,6 +5,10 @@ extends Node
 
 const BOOST_SFX := {1: &"mini_turbo", 2: &"boost", 3: &"boost"}
 const ITEM_USE_SFX := {&"water_cannon": &"wash"}
+const COIN_VOLUME_DB := -19.0       # coins come in rows: keep the ping quiet
+const COIN_MIN_GAP_MS := 140
+
+var _last_coin_ms := 0
 
 
 func _ready() -> void:
@@ -18,7 +22,7 @@ func _ready() -> void:
 	EventBus.kart_hit.connect(_on_hit)
 	EventBus.item_received.connect(_on_item_received)
 	EventBus.item_used.connect(_on_item_used)
-	EventBus.coin_collected.connect(func(id, _t): _play_for(id, &"coin"))
+	EventBus.coin_collected.connect(_on_coin)
 	EventBus.kart_respawned.connect(func(id): _play_for(id, &"splash"))
 
 
@@ -40,6 +44,17 @@ func _play_for(kart_id: int, sfx_name: StringName, local_only := false) -> void:
 		AudioManager.play_sfx(sfx_name, "SFX")
 	else:
 		AudioManager.play_sfx(sfx_name, "SFX", kart.global_position)
+
+
+## Only the player hears their own coins (no pings from bots), quietly, slightly varied, rate limited.
+func _on_coin(kart_id: int, _total: int) -> void:
+	if not AudioManager.is_local(kart_id):
+		return
+	var now := Time.get_ticks_msec()
+	if now - _last_coin_ms < COIN_MIN_GAP_MS:
+		return
+	_last_coin_ms = now
+	AudioManager.play_sfx(&"coin", "SFX", null, randf_range(0.95, 1.1), COIN_VOLUME_DB)
 
 
 func _on_tick(_seconds_left: int) -> void:

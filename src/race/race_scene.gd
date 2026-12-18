@@ -69,6 +69,9 @@ func _ready() -> void:
 		track = RallyTrack.new(StringName(_track_id))
 		track.name = "RallyTrack"
 		half_width = (track as RallyTrack).half_width_for(StringName(_track_id))
+	elif _track_id == "farm" and GlbTrack.available(&"farm"):
+		track = GlbTrack.new(&"farm")
+		half_width = GlbTrack.HALF_WIDTH
 	else:
 		var scene_track := _instance_track_scene()
 		if scene_track != null:
@@ -169,7 +172,7 @@ func _ready() -> void:
 
 	if GameMode.has_items(_mode):
 		race.populate_pickups()
-	if track is FarmTrack:
+	if track is FarmTrack or track is GlbTrack:
 		_add_weather_twist()
 	elif track is RallyTrack:
 		_add_track_twist()
@@ -236,7 +239,7 @@ func _add_weather_twist() -> void:
 	weather.name = "WeatherTwist"
 	add_child(weather)
 	weather.setup(race, _laps, _env, _sun, player)
-	var farm := track as FarmTrack
+	var farm: Variant = track
 	for m in farm.materials:
 		weather.register_wet_material(m)
 	for p in farm.puddles:
@@ -483,6 +486,8 @@ func _build_environment() -> void:
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	if TrackDefs.has(StringName(_track_id)):
 		TrackDefs.apply_environment(TrackDefs.resolve(StringName(_track_id)), env, sun)
+	elif _track_id == "farm" and GlbTrack.available(&"farm"):
+		GlbTrack.apply_environment(env, sun)
 	var we := WorldEnvironment.new()
 	we.environment = env
 	_env = env

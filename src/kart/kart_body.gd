@@ -251,7 +251,7 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	# --- Suspension ---
 	grounded_wheels = 0
 	var normal_sum := Vector3.ZERO
-	var surface_acc := {"grip": 0.0, "speed": 0.0, "accel": 0.0, "drag": 0.0, "drift": 0.0}
+	var surface_acc := {"grip": 0.0, "speed": 0.0, "accel": 0.0, "drag": 0.0, "drift": 0.0, "sink": 0.0}
 	var ground_surface: SurfaceType = null
 	var ray_len := REST_LENGTH + WHEEL_RADIUS
 	for i in WHEEL_COUNT:
@@ -275,13 +275,14 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 		state.apply_force(normal * force_mag, mount_world - xform.origin)
 		wheel_spring_length[i] = spring_len
 		normal_sum += normal
-		var s := SurfaceRegistry.from_collider(hit["collider"])
+		var s := SurfaceRegistry.from_hit(hit["collider"], hit["position"])
 		ground_surface = s
 		surface_acc["grip"] += s.grip
 		surface_acc["speed"] += s.speed_multiplier
 		surface_acc["accel"] += s.acceleration_multiplier
 		surface_acc["drag"] += s.drag
 		surface_acc["drift"] += s.drift_factor
+		surface_acc["sink"] += s.sink_depth
 
 	# --- Surface blend (average of wheels in contact) ---
 	var eff_surface := surface
@@ -293,6 +294,7 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 		eff_surface.acceleration_multiplier = surface_acc["accel"] / n
 		eff_surface.drag = surface_acc["drag"] / n
 		eff_surface.drift_factor = surface_acc["drift"] / n
+		eff_surface.sink_depth = surface_acc["sink"] / n
 		eff_surface.dirt_color = ground_surface.dirt_color
 		eff_surface.dirt_rate = ground_surface.dirt_rate
 		eff_surface.tire_track_decal = ground_surface.tire_track_decal

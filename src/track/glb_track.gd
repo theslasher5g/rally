@@ -1,0 +1,482 @@
+class_name GlbTrack
+extends Node3D
+## Track built from a finished level GLB (assets/tracks/<id>/track_<id>.glb, made by the art
+## pipeline) instead of generated geometry. Marker conventions of the file:
+##   CL_000..CL_n      centreline, closed loop (CL_n connects to CL_000), driving direction = local -Z
+##   Road_* / Ground_* / Water_* / Solid_*   visible meshes, get trimesh collision (both sides)
+##   Wall_*-col        invisible collision walls, collide from both sides
+##   Spawn_<prop>_nnn  empties: prop instances, drawn as spatially grouped MultiMeshes
+##   Twist_weather_cycle_n, CP_nn, Grid_nn, Shortcut_Gate/Exit, Boost_nnn   gameplay markers
+## Exposes the same interface as FarmTrack (`centerline`, `materials`, `puddles`).
+
+const HALF_WIDTH := 7.5
+const VIEW_END := 220.0               # Spawn props are hidden beyond this distance (metres)
+const CELL := 96.0                    # spatial grouping of Spawn props
+const SUN_ELEVATION_DEG := 38.0
+const FOG_DENSITY := 0.0014           # light haze, noticeable from ~140 m
+const PROP_DIRS: Array[String] = ["res://assets/tracks/%s/", "res://assets/tracks/common/"]
+const FOLIAGE_SHADER := "res://src/track/shaders/foliage_wind.gdshader"
+const MUD_SHADER := "res://src/track/shaders/road_mud_patch.gdshader"
+const NO_SHADOW_PROPS: Array[String] = ["meadow", "daisy", "poppy", "rushes", "wheat", "maize", "sunflower",
+		"rail_post", "mailbox"]
+const BOOST_SECONDS := 1.3
+
+var track_id := &"farm"
+var half_width := HALF_WIDTH
+var centerline := PackedVector3Array()
+var materials: Array[StandardMaterial3D] = []
+var puddles: Array[Dictionary] = []
+var twist_markers := PackedVector3Array()
+var checkpoints: Array[Transform3D] = []
+var boost_pads: Array[Transform3D] = []
+var grid: Array[Transform3D] = []
+var shortcut_from := 0
+var shortcut_to := 0
+var shortcut_side := -1.0
+var mud_map: MudPatchMap
+
+var _scene: Node3D
+var _prop_cache: Dictionary = {}
+var _foliage_cache: Dictionary = {}
+var _boost_cooldown: Dictionary = {}
+var _water_boxes: Array[AABB] = []
+
+
+func _init(id: StringName = &"farm") -> void:
+	track_id = id
+	name = "GlbTrack"
+
+
+static func glb_path(id: StringName) -> String:
+	return "res://assets/tracks/%s/track_%s.glb" % [id, id]
+
+
+static func available(id: StringName) -> bool:
+	return ResourceLoader.exists(glb_path(id))
+
+
+func _ready() -> void:
+	build()
+
+
+func start_transform(lane_offset := 0.0) -> Transform3D:
+	var t := tangent_at(0)
+	var right := t.cross(Vector3.UP).normalized()
+	return Transform3D(Basis.looking_at(t, Vector3.UP), centerline[0] + right * lane_offset + Vector3.UP)
+
+
+func tangent_at(index: int) -> Vector3:
+	var n := centerline.size()
+	return (centerline[(index + 1) % n] - centerline[posmod(index, n)]).normalized()
+
+
+func segment_count() -> int:
+	return centerline.size()
+
+
+func build() -> void:
+	var packed := load(glb_path(track_id)) as PackedScene
+	if packed == null:
+		push_error("GlbTrack: cannot load %s" % glb_path(track_id))
+		return
+	_scene = packed.instantiate() as Node3D
+	add_child(_scene)
+	var nodes: Array[Node] = _scene.find_children("*", "Node3D", true, false)
+	var cl: Dictionary = {}
+	var spawns: Array[Node3D] = []
+	var surfaces: Array[MeshInstance3D] = []
+	var walls: Array[Node3D] = []
+	var markers: Dictionary = {}
+	for n in nodes:
+		var nm := String(n.name)
+		if nm.begins_with("Spawn_"):
+			spawns.append(n as Node3D)
+		elif nm.begins_with("CL_"):
+			cl[nm.substr(3).to_int()] = _xf(n as Node3D).origin
+		elif nm.begins_with("Wall_"):
+			walls.append(n as Node3D)
+		elif n is MeshInstance3D and (nm.begins_with("Road_") or nm.begins_with("Ground_")
+				or nm.begins_with("Water_") or nm.begins_with("Solid_")):
+			surfaces.append(n as MeshInstance3D)
+		elif nm.begins_with("CP_") or nm.begins_with("Grid_") or nm.begins_with("Boost_") \
+				or nm.begins_with("Twist_weather_cycle_") or nm.begins_with("Shortcut_"):
+			markers[nm] = _xf(n as Node3D)
+	_build_centerline(cl)
+	_build_surfaces(surfaces)
+	for w in walls:
+		_setup_wall(w)
+	_collect_markers(markers)
+	_build_puddles()
+	_build_spawns(spawns)
+	for s in spawns:
+		s.queue_free()
+
+
+# --- Markers -------------------------------------------------------------------------------
+
+func _xf(n: Node3D) -> Transform3D:
+	var xf := n.transform
+	var p := n.get_parent()
+	while p != null and p != _scene and p is Node3D:
+		xf = (p as Node3D).transform * xf
+		p = p.get_parent()
+	return xf
+
+
+## CL_000..CL_n in order; the loop closes from the last marker back to CL_000 (TrackPath wraps).
+func _build_centerline(cl: Dictionary) -> void:
+	var keys := cl.keys()
+	keys.sort()
+	centerline = PackedVector3Array()
+	for k in keys:
+		centerline.append(cl[k])
+	if centerline.size() < 8:
+		push_error("GlbTrack: centreline markers (CL_*) missing in %s" % glb_path(track_id))
+
+
+func _collect_markers(markers: Dictionary) -> void:
+	var names := markers.keys()
+	names.sort()
+	for nm: String in names:
+		var xf: Transform3D = markers[nm]
+		if nm.begins_with("CP_"):
+			checkpoints.append(xf)
+		elif nm.begins_with("Grid_"):
+			grid.append(xf)
+		elif nm.begins_with("Boost_"):
+			boost_pads.append(xf)
+		elif nm.begins_with("Twist_weather_cycle_"):
+			twist_markers.append(xf.origin)
+	if markers.has("Shortcut_Gate") and markers.has("Shortcut_Exit"):
+		shortcut_from = _nearest_segment((markers["Shortcut_Gate"] as Transform3D).origin)
+		shortcut_to = _nearest_segment((markers["Shortcut_Exit"] as Transform3D).origin)
+
+
+func _nearest_segment(p: Vector3) -> int:
+	var best := 0
+	var best_d := INF
+	for i in centerline.size():
+		var d := Vector2(centerline[i].x - p.x, centerline[i].z - p.z).length_squared()
+		if d < best_d:
+			best_d = d
+			best = i
+	return best
+
+
+# --- Surfaces and collision -----------------------------------------------------------------
+
+static func surface_for(node_name: String) -> StringName:
+	if node_name.begins_with("Road_mud") or node_name.begins_with("Road_gravel"):
+		return &"gravel"
+	if node_name.begins_with("Road_grass") or node_name.begins_with("Ground_"):
+		return &"grass"
+	if node_name.begins_with("Water_"):
+		return &"water"
+	if node_name.begins_with("Solid_barn"):
+		return &"wood"
+	return &"rock"
+
+
+func _build_surfaces(surfaces: Array[MeshInstance3D]) -> void:
+	var mud_meshes: Array[MeshInstance3D] = []
+	var gravel_mat: Material
+	var mud_mat: Material
+	var bounds := AABB()
+	var first := true
+	var seen: Array[Material] = []
+	for mi in surfaces:
+		var nm := String(mi.name)
+		var mat: Material = mi.mesh.surface_get_material(0) if mi.mesh != null and mi.mesh.get_surface_count() > 0 else null
+		if nm.begins_with("Road_mud"):
+			mud_meshes.append(mi)
+			mud_mat = mat
+			var b := mi.global_transform * mi.mesh.get_aabb()
+			bounds = b if first else bounds.merge(b)
+			first = false
+		elif nm.begins_with("Road_gravel") and gravel_mat == null:
+			gravel_mat = mat
+		if nm.begins_with("Water_"):
+			_water_boxes.append(mi.global_transform * mi.mesh.get_aabb())
+		if mat is StandardMaterial3D and not nm.begins_with("Water_") and not nm.begins_with("Solid_") and not seen.has(mat):
+			seen.append(mat)
+			materials.append(mat as StandardMaterial3D)
+	if not mud_meshes.is_empty():
+		bounds = bounds.grow(6.0)
+		mud_map = MudPatchMap.build(Rect2(bounds.position.x, bounds.position.z, bounds.size.x, bounds.size.z), 7331)
+		var patch_mat := _mud_patch_material(gravel_mat, mud_mat)
+		for mi in mud_meshes:
+			mi.material_override = patch_mat
+	for mi in surfaces:
+		var nm := String(mi.name)
+		_add_collision(mi, surface_for(nm), mud_map if nm.begins_with("Road_mud") else null)
+
+
+func _add_collision(mi: MeshInstance3D, surface: StringName, patch: MudPatchMap) -> void:
+	if mi.mesh == null:
+		return
+	var body := StaticBody3D.new()
+	body.name = "Col_%s" % mi.name
+	body.collision_layer = 1
+	body.set_meta(&"surface_id", surface)
+	if patch != null:
+		body.set_meta(&"patch_map", patch)
+	var shape := mi.mesh.create_trimesh_shape()
+	shape.backface_collision = true
+	var cs := CollisionShape3D.new()
+	cs.shape = shape
+	body.add_child(cs)
+	mi.add_child(body)
+
+
+## Invisible walls: hide the meshes and make sure the trimesh collides from both sides.
+func _setup_wall(w: Node3D) -> void:
+	var meshes: Array[MeshInstance3D] = []
+	if w is MeshInstance3D:
+		meshes.append(w as MeshInstance3D)
+	for m in w.find_children("*", "MeshInstance3D", true, false):
+		meshes.append(m as MeshInstance3D)
+	var shapes: Array[Node] = w.find_children("*", "CollisionShape3D", true, false)
+	if w.get_parent() is StaticBody3D:
+		shapes.append_array(w.get_parent().find_children("*", "CollisionShape3D", true, false))
+	var has_col := false
+	for s in shapes:
+		var shape := (s as CollisionShape3D).shape as ConcavePolygonShape3D
+		if shape != null:
+			shape.backface_collision = true
+			has_col = true
+	for m in meshes:
+		m.visible = false
+		if not has_col and m.mesh != null:
+			_add_collision(m, &"rock", null)
+	if w is StaticBody3D:
+		(w as StaticBody3D).collision_layer = 1
+
+
+func _mud_patch_material(gravel_src: Material, mud_src: Material) -> ShaderMaterial:
+	var sm := ShaderMaterial.new()
+	sm.shader = load(MUD_SHADER) as Shader
+	sm.set_shader_parameter("patch_mask", mud_map.texture)
+	sm.set_shader_parameter("mask_origin", mud_map.origin)
+	sm.set_shader_parameter("mask_size", mud_map.size)
+	if gravel_src is BaseMaterial3D:
+		var g := gravel_src as BaseMaterial3D
+		sm.set_shader_parameter("gravel_tint", g.albedo_color)
+		if g.albedo_texture != null:
+			sm.set_shader_parameter("gravel_tex", g.albedo_texture)
+	if mud_src is BaseMaterial3D:
+		var m := mud_src as BaseMaterial3D
+		sm.set_shader_parameter("mud_tint", Color(m.albedo_color.r * 0.7, m.albedo_color.g * 0.7, m.albedo_color.b * 0.7))
+		if m.albedo_texture != null:
+			sm.set_shader_parameter("mud_tex", m.albedo_texture)
+	return sm
+
+
+# --- Weather twist: puddles at the five Twist_weather_cycle markers -------------------------------
+
+func _build_puddles() -> void:
+	var i := 0
+	for p in twist_markers:
+		var in_water := false
+		for b in _water_boxes:
+			if p.x >= b.position.x and p.x <= b.end.x and p.z >= b.position.z and p.z <= b.end.z:
+				in_water = true
+		if in_water:
+			continue
+		var radius := 3.4
+		var body := StaticBody3D.new()
+		body.name = "Puddle%d" % i
+		i += 1
+		body.set_meta(&"surface_id", &"water")
+		body.position = p + Vector3.UP * 0.03
+		var cs := CollisionShape3D.new()
+		var cyl := CylinderShape3D.new()
+		cyl.radius = radius
+		cyl.height = 0.08
+		cs.shape = cyl
+		body.add_child(cs)
+		var mesh := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = radius
+		cm.bottom_radius = radius
+		cm.height = 0.02
+		cm.radial_segments = 20
+		mesh.mesh = cm
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color(0.32, 0.26, 0.2, 0.8)
+		mat.roughness = 0.05
+		mat.metallic_specular = 1.0
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mesh.material_override = mat
+		body.add_child(mesh)
+		add_child(body)
+		puddles.append({"body": body, "mesh": mesh})
+
+
+# --- Spawn props (MultiMesh per prop and map cell) -------------------------------------------------
+
+static func prop_name_of(node_name: String) -> String:
+	var s := node_name.trim_prefix("Spawn_")
+	var re := RegEx.new()
+	re.compile("[_@]?\\d+$")
+	return re.sub(s, "")
+
+
+func _prop_path(prop: String) -> String:
+	for d in PROP_DIRS:
+		var p := (d % track_id if d.contains("%s") else d) + prop + ".glb"
+		if ResourceLoader.exists(p):
+			return p
+	return ""
+
+
+func _build_spawns(spawns: Array[Node3D]) -> void:
+	var groups: Dictionary = {}     # "prop|cx|cz" -> Array[Transform3D]
+	for n in spawns:
+		var prop := prop_name_of(String(n.name))
+		var xf := _xf(n)
+		var key := "%s|%d|%d" % [prop, floori(xf.origin.x / CELL), floori(xf.origin.z / CELL)]
+		if not groups.has(key):
+			groups[key] = []
+		(groups[key] as Array).append(xf)
+	var root := Node3D.new()
+	root.name = "Props"
+	add_child(root)
+	for key: String in groups:
+		var bits := key.split("|")
+		var prop := bits[0]
+		var xforms: Array = groups[key]
+		var center := Vector3.ZERO
+		for xf: Transform3D in xforms:
+			center += xf.origin
+		center /= float(xforms.size())
+		var no_shadow := false
+		for s in NO_SHADOW_PROPS:
+			if prop.contains(s):
+				no_shadow = true
+		for part: Dictionary in _prop_parts(prop):
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.mesh = part["mesh"]
+			mm.instance_count = xforms.size()
+			for i in xforms.size():
+				var xf: Transform3D = xforms[i]
+				xf.origin -= center
+				mm.set_instance_transform(i, xf * (part["xf"] as Transform3D))
+			var mmi := MultiMeshInstance3D.new()
+			mmi.name = "%s_%s_%s" % [prop, bits[1], bits[2]]
+			mmi.multimesh = mm
+			mmi.position = center
+			mmi.visibility_range_end = VIEW_END
+			mmi.visibility_range_end_margin = 20.0
+			mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
+			if no_shadow:
+				mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			root.add_child(mmi)
+
+
+## Meshes of a prop GLB with their transform relative to the prop root (cached). Surfaces whose
+## material is called "*_foliage" get the wind shader.
+func _prop_parts(prop: String) -> Array:
+	if _prop_cache.has(prop):
+		return _prop_cache[prop]
+	var parts: Array = []
+	var path := _prop_path(prop)
+	if path == "":
+		push_warning("GlbTrack: prop %s not found" % prop)
+	else:
+		var scene := load(path) as PackedScene
+		if scene != null:
+			var inst := scene.instantiate() as Node3D
+			for node in inst.find_children("*", "MeshInstance3D", true, false):
+				var mi := node as MeshInstance3D
+				if mi.mesh == null:
+					continue
+				var xf := Transform3D.IDENTITY
+				var cur: Node = mi
+				while cur != null and cur != inst:
+					xf = (cur as Node3D).transform * xf
+					cur = cur.get_parent()
+				parts.append({"mesh": _with_foliage(prop, mi.mesh), "xf": xf})
+			inst.free()
+	_prop_cache[prop] = parts
+	return parts
+
+
+func _with_foliage(prop: String, mesh: Mesh) -> Mesh:
+	var has_foliage := false
+	for i in mesh.get_surface_count():
+		var m := mesh.surface_get_material(i)
+		if m != null and m.resource_name.ends_with("_foliage"):
+			has_foliage = true
+	if not has_foliage:
+		return mesh
+	var out := ArrayMesh.new()
+	var height := maxf(mesh.get_aabb().size.y, 0.5)
+	for i in mesh.get_surface_count():
+		var arrays := mesh.surface_get_arrays(i)
+		out.add_surface_from_arrays(mesh.surface_get_primitive_type(i), arrays)
+		var m := mesh.surface_get_material(i)
+		if m != null and m.resource_name.ends_with("_foliage"):
+			out.surface_set_material(i, _foliage_material(prop, m, height))
+		else:
+			out.surface_set_material(i, m)
+	return out
+
+
+func _foliage_material(prop: String, src: Material, height: float) -> ShaderMaterial:
+	var key := "%s/%s" % [prop, src.resource_name]
+	if _foliage_cache.has(key):
+		return _foliage_cache[key]
+	var sm := ShaderMaterial.new()
+	sm.shader = load(FOLIAGE_SHADER) as Shader
+	sm.set_shader_parameter("wind_height", height)
+	sm.set_shader_parameter("wind_strength", clampf(0.03 * height, 0.04, 0.25))
+	if src is BaseMaterial3D:
+		var b := src as BaseMaterial3D
+		sm.set_shader_parameter("albedo", b.albedo_color)
+		sm.set_shader_parameter("roughness", b.roughness)
+		sm.set_shader_parameter("use_cut", b.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR)
+		sm.set_shader_parameter("alpha_cut", b.alpha_scissor_threshold)
+		if b.albedo_texture != null:
+			sm.set_shader_parameter("albedo_tex", b.albedo_texture)
+	_foliage_cache[key] = sm
+	return sm
+
+
+# --- Boost pads ----------------------------------------------------------------------------------
+
+func _physics_process(delta: float) -> void:
+	if boost_pads.is_empty() or (NetSession.is_online() and not NetSession.is_host()):
+		return
+	for id in _boost_cooldown.keys():
+		_boost_cooldown[id] = float(_boost_cooldown[id]) - delta
+		if _boost_cooldown[id] <= 0.0:
+			_boost_cooldown.erase(id)
+	for n in get_tree().get_nodes_in_group(&"karts"):
+		var kart := n as KartBody
+		if kart == null or _boost_cooldown.has(kart.kart_id):
+			continue
+		for pad in boost_pads:
+			var l := pad.affine_inverse() * kart.global_position
+			if absf(l.x) < 3.6 and absf(l.z) < 3.0 and absf(l.y) < 2.5:
+				kart.grant_boost(BOOST_SECONDS)
+				EventBus.kart_boosted.emit(kart.kart_id, 2)
+				_boost_cooldown[kart.kart_id] = 1.5
+				break
+
+
+# --- Environment (sun, haze) ---------------------------------------------------------------------
+
+## Warm sun from the south-west at 38 degrees, cool sky light, light haze. The sky itself is
+## skybox_farm.png (RaceScene).
+static func apply_environment(env: Environment, sun: DirectionalLight3D) -> void:
+	var elev := deg_to_rad(SUN_ELEVATION_DEG)
+	var to_sun := Vector3(-cos(elev) * 0.7071, sin(elev), cos(elev) * 0.7071)    # -X = west, +Z = south
+	sun.basis = Basis.looking_at(-to_sun, Vector3.UP)
+	sun.light_color = Color(1.0, 0.93, 0.8)
+	sun.light_energy = 1.25
+	sun.directional_shadow_max_distance = 160.0
+	env.fog_enabled = true
+	env.fog_light_color = Color(0.74, 0.83, 0.93)
+	env.fog_density = FOG_DENSITY
+	env.fog_sky_affect = 0.2

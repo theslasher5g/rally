@@ -58,6 +58,26 @@ static func from_collider(collider: Object) -> SurfaceType:
 	return get_wet_surface(DEFAULT_ID)
 
 
+## Surface under a wheel. Bodies with the meta "patch_map" (a MudPatchMap) are only muddy in
+## irregular patches: the surface blends from the base surface towards mud by the patch weight.
+static func from_hit(collider: Object, pos: Vector3) -> SurfaceType:
+	var node := collider as Node
+	while node != null:
+		if node.has_meta(&"patch_map"):
+			var base := get_wet_surface(node.get_meta(&"surface_id"))
+			var w: float = (node.get_meta(&"patch_map") as MudPatchMap).weight_at(pos.x, pos.z)
+			if w <= 0.02:
+				return base
+			var s := Weather.blend_surface(base, get_surface(&"mud"), w)
+			if w >= 0.5:
+				s.id = &"mud"
+			return s
+		if node.has_meta(&"surface_id"):
+			return get_wet_surface(node.get_meta(&"surface_id"))
+		node = node.get_parent()
+	return get_wet_surface(DEFAULT_ID)
+
+
 static func _ensure_loaded() -> void:
 	if not _cache.is_empty():
 		return
