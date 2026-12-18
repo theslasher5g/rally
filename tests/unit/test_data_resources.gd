@@ -2,7 +2,7 @@ extends GutTest
 
 const SURFACES := ["asphalt", "grass", "mud", "sand", "ice", "snow", "water", "gravel", "black_sand",
 	"cobblestone", "leaves", "clay", "dust", "rock", "wood", "packed_snow", "rails", "curb"]
-const ITEMS := ["mud_bomb", "oil_slick", "tire_stack", "homing_rocket", "water_cannon", "leader_hunter", "rock_cannon", "spare_tire", "fog_light", "shield", "mud_armor", "nitro", "jump_ramp", "slipstream_capsule", "workshop_boost", "nitro_triple", "tow_rope", "compass", "magnet", "rear_reflector", "radio_call", "chaos_dice"]
+const ITEMS := ["mud_bomb", "tire_stack", "nitro", "jump_ramp", "shield", "air_horn", "homing_rocket", "water_cannon", "workshop_boost", "mud_armor", "disco_ball", "radio_call", "leader_hunter", "rock_cannon", "tow_rope", "mud_comet", "shrink_ray", "monster_wheels", "chaos_dice"]
 const VEHICLES := ["kart_default", "kart_quad", "kart_buggy", "kart_bike", "kart_truck", "kart_coupe"]
 const TRACKS := ["farm", "volcano", "glacier", "canyon", "jungle", "coast", "quarry", "village", "harbor",
 	"nordic", "savanna", "city", "city_night", "quarry_floodlight", "village_fog"]
@@ -92,6 +92,16 @@ func test_rarer_items_more_likely_at_the_back() -> void:
 	var chaos := load("res://data/items/chaos_dice.tres") as ItemData
 	assert_eq(chaos.weight_for_position(0), 0.0)
 	assert_gt(chaos.weight_for_position(7), 0.0)
+
+
+func test_comeback_and_defense_odds() -> void:
+	var comet := load("res://data/items/mud_comet.tres") as ItemData
+	var horn := load("res://data/items/air_horn.tres") as ItemData
+	for pos in 3:
+		assert_eq(comet.weight_for_position(pos), 0.0, "no comet in the top 3")
+	assert_gt(comet.weight_for_position(7), comet.weight_for_position(3))
+	assert_gt(horn.weight_for_position(0), horn.weight_for_position(7), "leader gets the horn more often")
+	assert_eq(ItemPool.ACTIVE_IDS.size(), ITEMS.size())
 
 
 func test_team_only_items_skipped_in_solo_roll() -> void:

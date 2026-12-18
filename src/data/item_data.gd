@@ -8,10 +8,10 @@ enum Rarity { COMMON, RARE, EPIC, LEGENDARY }
 ## sums to 100. Back of the field gets more Epic/Legendary. The item resources spread each tier's
 ## share over their eligible items, so `position_weights` of one position sum to 100 as well.
 const TIER_PERCENT: Dictionary = {
-	Rarity.COMMON: [62, 55, 48, 42, 36, 30, 26, 22],
+	Rarity.COMMON: [62, 55, 48, 41, 34, 27, 22, 16],
 	Rarity.RARE: [30, 33, 36, 37, 37, 36, 34, 32],
 	Rarity.EPIC: [8, 12, 16, 20, 25, 30, 34, 38],
-	Rarity.LEGENDARY: [0, 0, 0, 1, 2, 4, 6, 8],
+	Rarity.LEGENDARY: [0, 0, 0, 2, 4, 7, 10, 14],
 }
 
 @export var id: StringName = &"mud_bomb"

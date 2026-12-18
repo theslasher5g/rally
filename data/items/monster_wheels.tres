@@ -4,11 +4,11 @@
 
 [resource]
 script = ExtResource("1")
-id = &"compass"
-display_key = "ITEM_COMPASS"
-asset_id = "compass"
+id = &"monster_wheels"
+display_key = "ITEM_MONSTER_WHEELS"
+asset_id = "monster_wheels"
 uses = 1
-category = &"tactic"
-rarity = 0
+category = &"chaos"
+rarity = 2
 team_only = false
-position_weights = PackedFloat32Array(7.75, 6.875, 6.0, 5.25, 4.5, 3.75, 3.25, 2.75)
+position_weights = PackedFloat32Array(2.6667, 4, 3.2, 3.0303, 3.7879, 4.5455, 5.1515, 5.7576)

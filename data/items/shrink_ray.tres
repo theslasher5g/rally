@@ -4,11 +4,11 @@
 
 [resource]
 script = ExtResource("1")
-id = &"spare_tire"
-display_key = "ITEM_SPARE_TIRE"
-asset_id = "spare_tire"
+id = &"shrink_ray"
+display_key = "ITEM_SHRINK_RAY"
+asset_id = "shrink_ray"
 uses = 1
-category = &"defense"
-rarity = 0
+category = &"chaos"
+rarity = 2
 team_only = false
-position_weights = PackedFloat32Array(7.75, 6.875, 6.0, 5.25, 4.5, 3.75, 3.25, 2.75)
+position_weights = PackedFloat32Array(2.6667, 4, 3.2, 3.0303, 3.7879, 4.5455, 5.1515, 5.7576)

@@ -1,6 +1,6 @@
 # MUD RUSH: game design canon
 
-**Binding reference.** Content here comes from the project owner's design canon. Resources in `data/` must match it; change this file together with the data. All 22 items are live since M5 (`ItemPool.ACTIVE_IDS`). Timed effects live in `ItemStatus` (`KartBody.fx`); thrown objects are `ItemProjectile` subclasses.
+**Binding reference.** Content here comes from the project owner's design canon. Resources in `data/` must match it; change this file together with the data. 18 items are live (item pool reworked in the comeback pass) (`ItemPool.ACTIVE_IDS`). Timed effects live in `ItemStatus` (`KartBody.fx`); thrown objects are `ItemProjectile` subclasses.
 
 ## 1. Drivers: cosmetic, tiny optional passive
 
@@ -128,34 +128,31 @@ Points table for all cups: 15 / 12 / 10 / 8 / 6 / 4 / 2 / 1 (8 racers). Cup pric
 
 ## 6. Items
 
-Realistic and plausible; the comic part is only in the presentation. 22 item resources in `data/items/`. Rarity tiers: Common (Gewöhnlich), Rare (Selten), Epic (Episch), Legendary (Legendär). Exactly **one** legendary exists: the Chaos Dice.
+Realistic and plausible; the comic part is only in the presentation. 19 item resources in `data/items/` (18 in solo modes, `radio_call` is team-only). Rarity tiers: Common (Gewöhnlich), Rare (Selten), Epic (Episch), Legendary (Legendär). Exactly **one** legendary exists: the Chaos Dice.
 
-Mapping of the M3 items: `mud_bomb`, `oil_slick`, `homing_rocket` (now "Signal Rocket"), `shield`, `nitro` are live and keep their ids; `leader_hunter` (flare), `water_cannon`, `magnet`, `tow_rope` keep their ids and data; `mini_tornado` was removed (not realistic, replaced by the Rockfall Cannon). `nitro` is the 1x variant, `nitro_triple` the 3x variant.
+Pool rework (item-pool pass): the 22 items were cut to 14 clearly different core items plus 3 crazy comic items and the Chaos Dice. Removed as too similar: `oil_slick` (trap, same job as Tire Stack), `spare_tire` (= Shield), `fog_light`, `compass`, `slipstream_capsule` and `nitro_triple` (= Nitro variants), `magnet`, `rear_reflector` (replaced by the Air Horn). The Oil Slick projectile class stays only so projectile packet ids do not shift.
 
-| Item (EN / DE) | Id | Category | Rarity | Uses | Status | Effect |
-|---|---|---|---|---|---|---|
-| Mud Bomb / Schlammbombe | `mud_bomb` | Attack | Common | 1 | live (M3) | Thrown ahead or dropped behind; splats the target's screen and adds dirt. |
-| Oil Slick / Ölfleck | `oil_slick` | Attack | Common | 1 | live (M3) | Drops an oil puddle; karts driving over it lose grip and spin. |
-| Tire Stack / Reifenstapel | `tire_stack` | Attack | Common | 1 | live (M5) | Stack of tyres that rolls backwards down the track and bumps karts. |
-| Signal Rocket / Ziel-Rakete | `homing_rocket` | Attack | Rare | 1 | live (M3) | Rocket in flare-signal design, homes on the next kart ahead. |
-| Water Cannon / Wasserkanone | `water_cannon` | Attack | Rare | 1 | live (M5) | Hose that pushes the kart ahead and washes its dirt off (weakens Mud Armor). |
-| Leader Hunter Flare / Erster-Platz-Jäger | `leader_hunter` | Attack | Epic | 1 | live (M5) | Flare shell (light projectile) that hunts the 1st place kart. Never given to 1st or 2nd. |
-| Rockfall Cannon / Steinschlag-Kanone | `rock_cannon` | Attack | Epic | 1 | live (M5) | Fires rocks that bounce along the track ahead and block lanes. |
-| Spare Tire / Ersatzreifen | `spare_tire` | Defense | Common | 1 | live (M5) | Mounted at the rear; absorbs the next hit from behind and gives a short grip bonus. |
-| Fog Light / Nebelleuchte | `fog_light` | Defense | Common | 1 | live (M5) | For 15 s ignores fog, ash and sandstorm visibility penalties. |
-| Shield / Schutzschild | `shield` | Defense | Rare | 1 | live (M3) | Protective bubble that blocks exactly one hit. |
-| Mud Armor / Schlamm-Panzer | `mud_armor` | Defense | Epic | 1 | live (M5) | Protection scales with current dirtiness: the dirtier, the more hits are absorbed; each absorbed hit strips dirt. |
-| Turbo Nitro / Turbo-Nitro | `nitro` | Boost / Mobility | Common | 1 | live (M3) | One nitro charge (fills the nitro tank). |
-| Jump Ramp / Sprungrampe | `jump_ramp` | Boost / Mobility | Common | 1 | live (M5) | Folding ramp dropped ahead: jump over obstacles and shortcuts (others can use it too). |
-| Slipstream Capsule / Windschatten-Kapsel | `slipstream_capsule` | Boost / Mobility | Rare | 1 | live (M5) | 8 s: slipstream charges 3x faster and works from a wider angle. |
-| Workshop Boost / Werkstatt-Boost | `workshop_boost` | Boost / Mobility | Rare | 1 | live (M5) | Cleans the kart completely; the speed boost scales with the dirt removed. |
-| Turbo Nitro x3 / Turbo-Nitro x3 | `nitro_triple` | Boost / Mobility | Epic | 3 | live (M5) | Three nitro charges to spend at will. |
-| Tow Rope / Abschleppseil | `tow_rope` | Boost / Mobility | Epic | 1 | live (M5) | Hooks the kart ahead and tows you for 4 s. Not given to 1st or 2nd. |
-| Compass & Split Timer / Kompass/Zeitnahme | `compass` | Tactics | Common | 1 | live (M5) | 15 s: shows ideal line, gaps to the karts ahead and behind, and reveals shortcuts. |
-| Magnet / Magnet | `magnet` | Tactics | Rare | 1 | live (M5) | 10 s: pulls coins and item boxes within 25 m onto your line. |
-| Rear-view Reflector / Rückspiegel-Reflektor | `rear_reflector` | Tactics | Rare | 1 | live (M5) | 8 s window: reflects the next incoming projectile back at its sender. |
-| Radio Call / Funkspruch | `radio_call` | Tactics | Rare (team only) | 1 | live (M5) | Team modes only: teammate gets a short boost and sees your position. Never rolled in solo modes. |
-| Chaos Dice / Chaos-Würfel | `chaos_dice` | Chaos | Legendary | 1 | live (M5) | The one legendary: for 10 s a random effect hits the field: Mini Tyres (karts ahead lose speed and grip), Giant Wheels (your own huge tyres: ignore off-road, heavy, wide turns) or Inverted Controls (karts ahead steer inverted). |
+| Item (EN / DE) | Id | Category | Rarity | Effect |
+|---|---|---|---|---|
+| Mud Bomb / Schlammbombe | `mud_bomb` | Attack | Common | Thrown ahead or dropped behind; splats the target's screen and adds dirt. |
+| Tire Stack / Reifenstapel | `tire_stack` | Attack | Common | Tyres that roll backwards down the track and bump karts. |
+| Turbo Nitro / Turbo-Nitro | `nitro` | Boost | Common | One nitro charge. |
+| Jump Ramp / Sprungrampe | `jump_ramp` | Boost | Common | Folding ramp dropped ahead (shortcuts, others can use it). |
+| Shield / Schutzschild | `shield` | Defense | Common | Bubble that blocks exactly one hit. |
+| **Air Horn / Signalhorn** | `air_horn` | Defense | Common (more likely in front) | Sound wave shoots down every projectile within 24 m, including the Mud Comet, plus a tiny boost. The leader's answer to attacks. |
+| Signal Rocket / Ziel-Rakete | `homing_rocket` | Attack | Rare | Homes on the next kart ahead. |
+| Water Cannon / Wasserkanone | `water_cannon` | Attack | Rare | Pushes the kart ahead and washes its dirt off. |
+| Workshop Boost / Werkstatt-Boost | `workshop_boost` | Boost | Rare | Cleans the kart; boost scales with the dirt removed. |
+| Mud Armor / Schlamm-Panzer | `mud_armor` | Defense | Rare | Absorbs 1 (clean) to 4 (caked) hits. |
+| **Disco Ball / Disco-Kugel** | `disco_ball` | Chaos (crazy) | Rare | Karts within 45 m steer inverted for 4 s; you get a small boost. |
+| Radio Call / Funkspruch | `radio_call` | Tactics | Rare (team only) | Teammates get a boost and see your ping. |
+| Leader Hunter Flare / Erster-Platz-Jäger | `leader_hunter` | Attack | Epic | Fast flare that hunts 1st place. Not for 1st/2nd. |
+| Rockfall Cannon / Steinschlag-Kanone | `rock_cannon` | Attack | Epic | Rocks bounce along the track and block lanes. |
+| Tow Rope / Abschleppseil | `tow_rope` | Boost | Epic | Tows you behind the kart ahead for 4 s. Not for 1st/2nd. |
+| **Mud Comet / Schlamm-Komet** | `mud_comet` | Attack (comeback) | Epic, 4th place and back | The "blue shell" moment: flies over walls, cannot be reflected, always hunts 1st place, 2.2 s spin + full dirt, splash (9 m) hits karts next to the leader. The victim gets a `comet_warning` effect. Counters: Shield, Mud Armor (absorb hits), Air Horn (shoots it down). |
+| **Shrink Ray / Schrumpfstrahl** | `shrink_ray` | Chaos (crazy) | Epic | The kart ahead (2nd place if you lead) gets Mini Tyres for 7 s. |
+| **Monster Wheels / Monster-Reifen** | `monster_wheels` | Chaos (crazy) | Epic | 7 s Giant Wheels: ignore off-road, heavy, wide turns. |
+| Chaos Dice / Chaos-Würfel | `chaos_dice` | Chaos | Legendary, 4th place and back | The one legendary, now a real highlight (announced with a `chaos_show` effect and a BOOM popup). One of 5 effects: Shrink Party (karts ahead mini + inverted), Giant Rush (giant wheels + big boost), Mud Storm (everybody else caked in mud and slowed), Comet Rain (two Mud Comets on the karts ahead), Jackpot (huge boost + giant wheels, everybody else inverted 3 s). |
 
 ### Odds by race position
 
@@ -163,12 +160,12 @@ The back of the field gets rarer items. Chance per rarity tier in percent (every
 
 | Tier | 1st | 2nd | 3rd | 4th | 5th | 6th | 7th | 8th |
 |---|---|---|---|---|---|---|---|---|
-| Common | 62 | 55 | 48 | 42 | 36 | 30 | 26 | 22 |
+| Common | 62 | 55 | 48 | 41 | 34 | 27 | 22 | 16 |
 | Rare | 30 | 33 | 36 | 37 | 37 | 36 | 34 | 32 |
 | Epic | 8 | 12 | 16 | 20 | 25 | 30 | 34 | 38 |
-| Legendary | 0 | 0 | 0 | 1 | 2 | 4 | 6 | 8 |
+| Legendary | 0 | 0 | 0 | 2 | 4 | 7 | 10 | 14 |
 
-Inside a tier every eligible item has the same share. `leader_hunter` and `tow_rope` are not eligible for 1st and 2nd place (nobody to target / nothing to tow), their share goes to the other items of that tier. The per-item numbers are stored as `position_weights` (percent) in each item resource; `ItemData.roll` picks from them with the seeded RNG (deterministic for netcode). Team-only items (`radio_call`) are skipped unless `team_mode` is set.
+Inside a tier every eligible item has the same share, except `air_horn` (about 4x as likely for 1st as for 8th place) and `mud_comet` (1.6x share). `leader_hunter` and `tow_rope` are not eligible for 1st and 2nd place, `mud_comet` not for 1st to 3rd; their share goes to the other items of that tier. The per-item numbers are stored as `position_weights` (percent) in each item resource; `ItemData.roll` picks from them with the seeded RNG (deterministic for netcode). Team-only items (`radio_call`) are skipped unless `team_mode` is set.
 
 ## 7. Open design choices (proposals, change freely)
 

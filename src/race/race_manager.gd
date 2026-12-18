@@ -369,8 +369,6 @@ func _use_item(r: Racer, item: ItemData) -> void:
 			bomb.direction = dir
 			bomb.inherit_speed = maxf(0.0, kart.forward_speed * 0.3) if dir == fwd else 0.0
 			_spawn(bomb, r, kart.global_position + dir * 2.6 + Vector3.UP * 0.7)
-		&"oil_slick":
-			_spawn(OilSlick.new(), r, kart.global_position - fwd * 2.6)
 		&"homing_rocket":
 			var rocket := HomingRocket.new()
 			rocket.direction = fwd
@@ -383,6 +381,37 @@ func _use_item(r: Racer, item: ItemData) -> void:
 			var stack := TireStack.new()
 			stack.direction = -fwd
 			_spawn(stack, r, kart.global_position - fwd * 2.8 + Vector3.UP * 0.5)
+		&"mud_comet":
+			var comet := MudComet.new()
+			comet.direction = fwd
+			var lead2 := _sorted()[0]
+			if lead2 != r:
+				comet.target = lead2.kart
+			_spawn(comet, r, kart.global_position + fwd * 2.6 + Vector3.UP * 2.0)
+		&"air_horn":
+			_air_horn(r)
+		&"shrink_ray":
+			var order3 := _sorted()
+			var i3 := order3.find(r)
+			var victim: Racer = null
+			if i3 > 0:
+				victim = order3[i3 - 1]
+			elif order3.size() > 1:
+				victim = order3[1]
+			if victim != null:
+				victim.kart.fx.mini = 7.0
+				EventBus.item_effect_started.emit(victim.kart.kart_id, &"chaos_mini")
+				EventBus.comic_popup_requested.emit(&"pow", victim.kart.global_position + Vector3.UP * 1.5)
+		&"disco_ball":
+			for o in racers:
+				if o != r and o.kart.global_position.distance_to(kart.global_position) < 45.0:
+					o.kart.fx.invert = 4.0
+					EventBus.item_effect_started.emit(o.kart.kart_id, &"chaos_invert")
+			kart.grant_boost(0.6)
+			EventBus.comic_popup_requested.emit(&"bam", kart.global_position + Vector3.UP * 2.0)
+		&"monster_wheels":
+			kart.fx.giant = 7.0
+			EventBus.item_effect_started.emit(kart.kart_id, &"chaos_giant")
 		&"leader_hunter":
 			var flare := FlareShell.new()
 			flare.direction = fwd
@@ -399,24 +428,13 @@ func _use_item(r: Racer, item: ItemData) -> void:
 			_spawn(JumpRamp.new(), r, kart.global_position + fwd * 7.0)
 		&"water_cannon":
 			_water_cannon(r, fwd)
-		&"spare_tire":
-			kart.fx.spare = 25.0
 		&"mud_armor":
 			kart.fx.armor = 20.0
 			kart.fx.armor_hits = 1 + int(round(kart.dirt * 3.0))   # 1 (clean) .. 4 (caked in mud)
-		&"fog_light":
-			kart.fx.fog = 15.0
-			EventBus.item_effect_started.emit(kart.kart_id, &"fog_light")
-		&"slipstream_capsule":
-			kart.fx.draft = 8.0
 		&"workshop_boost":
 			var cleaned := kart.dirt
 			kart.dirt = 0.0
 			kart.grant_boost(0.8 + 2.4 * cleaned)       # boost scales with the dirt removed
-			EventBus.kart_boosted.emit(kart.kart_id, 3)
-		&"nitro_triple":
-			kart.grant_boost(2.2)
-			kart.fx.nitro_charges = 2                   # two more charges, spent with the nitro button
 			EventBus.kart_boosted.emit(kart.kart_id, 3)
 		&"tow_rope":
 			var order2 := _sorted()
@@ -424,14 +442,6 @@ func _use_item(r: Racer, item: ItemData) -> void:
 			if i2 > 0 and order2[i2 - 1].kart.global_position.distance_to(kart.global_position) < 90.0:
 				r.tow_target = order2[i2 - 1]
 				r.tow_time = TOW_SECONDS
-		&"compass":
-			kart.fx.compass = 15.0
-			EventBus.item_effect_started.emit(kart.kart_id, &"compass")
-		&"magnet":
-			kart.fx.magnet = 10.0
-			EventBus.item_effect_started.emit(kart.kart_id, &"magnet")
-		&"rear_reflector":
-			kart.fx.reflect = 8.0
 		&"radio_call":
 			_radio_call(r)
 		&"chaos_dice":
@@ -448,6 +458,18 @@ func _spawn(proj: ItemProjectile, r: Racer, pos: Vector3) -> void:
 	proj.tree_exited.connect(func() -> void: projectiles.erase(proj))
 	add_child(proj)
 	proj.global_position = pos
+
+
+## Air Horn: the sound wave shoots down every projectile within 24 m (comet, rockets, rocks,
+## bombs, tyres) and gives a short grip-and-speed kick. Common defense for the leader.
+func _air_horn(r: Racer) -> void:
+	for n in get_tree().get_nodes_in_group(&"projectiles"):
+		var pr := n as ItemProjectile
+		if pr != null and pr.global_position.distance_to(r.kart.global_position) < 24.0:
+			pr.shoot_down()
+	r.kart.grant_boost(0.4)
+	EventBus.item_effect_started.emit(r.kart.kart_id, &"air_horn")
+	EventBus.comic_popup_requested.emit(&"bam", r.kart.global_position + Vector3.UP * 2.0)
 
 
 ## Water Cannon: hoses the kart directly ahead (within 40 m): slows it, washes its dirt off and
@@ -497,24 +519,55 @@ func _radio_call(r: Racer) -> void:
 	EventBus.item_effect_started.emit(r.kart.kart_id, &"radio_ping")
 
 
-## Chaos Dice: one of three field effects, chosen with the race's seeded RNG.
+## Chaos Dice (the one legendary): one of five big field effects, chosen with the race's seeded RNG.
+## Always announced with a "chaos_show" effect (HUD banner / sound) and a comic popup.
 func _chaos_dice(r: Racer) -> void:
 	var ahead: Array[Racer] = []
+	var others: Array[Racer] = []
 	for o in racers:
-		if o != r and o.place < r.place:
+		if o == r:
+			continue
+		others.append(o)
+		if o.place < r.place:
 			ahead.append(o)
-	match rng.randi_range(0, 2):
-		0:
+	EventBus.item_effect_started.emit(r.kart.kart_id, &"chaos_show")
+	EventBus.comic_popup_requested.emit(&"boom", r.kart.global_position + Vector3.UP * 2.5)
+	match rng.randi_range(0, 4):
+		0:   # Shrink + steering swap for everybody ahead
 			for o in ahead:
 				o.kart.fx.mini = CHAOS_SECONDS
+				o.kart.fx.invert = CHAOS_SECONDS * 0.5
 			EventBus.item_effect_started.emit(r.kart.kart_id, &"chaos_mini")
-		1:
+		1:   # Giant wheels + big boost for you
 			r.kart.fx.giant = CHAOS_SECONDS
+			r.kart.grant_boost(2.5)
+			EventBus.kart_boosted.emit(r.kart.kart_id, 3)
 			EventBus.item_effect_started.emit(r.kart.kart_id, &"chaos_giant")
-		2:
-			for o in ahead:
-				o.kart.fx.invert = CHAOS_SECONDS
-			EventBus.item_effect_started.emit(r.kart.kart_id, &"chaos_invert")
+		2:   # Mud storm: everybody else is caked in mud and slowed
+			for o in others:
+				o.kart.dirt = 1.0
+				o.kart.linear_velocity *= 0.7
+				EventBus.comic_popup_requested.emit(&"splash", o.kart.global_position + Vector3.UP * 1.5)
+			EventBus.item_effect_started.emit(r.kart.kart_id, &"chaos_storm")
+		3:   # Comet rain: a Mud Comet on each of the two karts ahead (or the leaders)
+			var order := _sorted()
+			var n_comets := 0
+			for o in order:
+				if o == r or n_comets >= 2:
+					continue
+				var comet := MudComet.new()
+				comet.target = o.kart
+				comet.direction = -o.kart.global_transform.basis.z
+				_spawn(comet, r, o.kart.global_position - comet.direction * 40.0 + Vector3.UP * 6.0)
+				n_comets += 1
+			EventBus.item_effect_started.emit(r.kart.kart_id, &"chaos_comets")
+		4:   # Jackpot: huge boost, giant wheels, everybody else inverted for a moment
+			r.kart.grant_boost(3.5)
+			r.kart.fx.giant = CHAOS_SECONDS * 0.5
+			EventBus.kart_boosted.emit(r.kart.kart_id, 3)
+			for o in others:
+				o.kart.fx.invert = 3.0
+			EventBus.item_effect_started.emit(r.kart.kart_id, &"chaos_jackpot")
 
 
 ## Ranking: finished karts by finish time, everybody else by progress.
