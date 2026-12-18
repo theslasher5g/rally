@@ -7,4 +7,5 @@ script = ExtResource("1")
 id = &"driver_bella"
 display_key = "DRIVER_BELLA"
 char_id = "bella"
+voice_set = &"bella"
 sort_order = 1

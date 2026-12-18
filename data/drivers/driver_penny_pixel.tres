@@ -8,5 +8,6 @@ id = &"penny_pixel"
 display_key = "DRIVER_PENNY_PIXEL"
 char_id = "penny_pixel"
 unlock_level = 12
+voice_set = &"penny"
 sort_order = 11
 gags = Array[StringName]([&"selfie"])

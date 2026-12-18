@@ -12,6 +12,12 @@ const CHANCE := {
 	&"boost": 0.25, &"item": 0.2, &"final_lap": 1.0,
 }
 
+## Stand-in set while a driver's own voice files are not delivered yet (matching gender / character).
+const FALLBACK_SETS := {
+	&"bella": &"sue", &"yuki": &"mia", &"zara": &"sue", &"penny": &"sue",
+	&"kodiak": &"kiesel", &"gino": &"default", &"pingu": &"robot", &"nova": &"default",
+}
+
 var _sets: Dictionary = {}          # kart_id -> voice set
 var _places: Dictionary = {}        # kart_id -> last place
 var _kart_last: Dictionary = {}     # kart_id -> time of last line (seconds)
@@ -56,6 +62,8 @@ func get_clip(voice_set: StringName, event_id: StringName) -> AudioStream:
 		if ResourceLoader.exists(path):
 			real.append(load(path))
 			variants.append(v)
+	if real.is_empty() and FALLBACK_SETS.has(voice_set):
+		return get_clip(FALLBACK_SETS[voice_set], event_id)
 	if not real.is_empty():
 		var idx := _rng.randi() % real.size()
 		_last_variant = variants[idx]
