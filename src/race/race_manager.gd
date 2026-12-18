@@ -52,6 +52,8 @@ var _next_proj_id := 1
 var pickups: Array[Pickup] = []
 var rng := RandomNumberGenerator.new()
 
+## Battle modes: Callable(kart: KartBody) -> Variant (Vector3 goal or null). Bots drive straight to the goal.
+var bot_goal: Callable = Callable()
 var _karts: Array = []            # Array[KartBody] shared with projectiles
 var _last_tick := -1
 var _first_finish_time := -1.0
@@ -226,7 +228,8 @@ func _update_racer(r: Racer, delta: float, order: Array[Racer]) -> void:
 		if state == State.COUNTDOWN or kart.input_locked:
 			kart.input.clear()
 		else:
-			r.bot.update(delta, kart, path, r.seg, {"ahead": ahead, "behind": behind, "item": item_id,
+			var goal: Variant = bot_goal.call(kart) if bot_goal.is_valid() else null
+			r.bot.update(delta, kart, path, r.seg, {"goal": goal, "ahead": ahead, "behind": behind, "item": item_id,
 				"karts": _karts, "hazards": get_tree().get_nodes_in_group(&"bot_hazards"),
 				"projectiles": get_tree().get_nodes_in_group(&"projectiles"), "position": idx + 1})
 

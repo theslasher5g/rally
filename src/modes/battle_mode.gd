@@ -41,7 +41,37 @@ static func team_of(kart_id: int) -> int:
 	return kart_id % 2
 
 
+## Where a bot should drive to: nearest living enemy (balloon battle) or the flag objective (CTF).
+func bot_goal(kart: KartBody) -> Variant:
+	var id := kart.kart_id
+	var pos := kart.global_position
+	if kind == GameMode.Kind.BATTLE_CTF:
+		var team := team_of(id)
+		var enemy: Flag = _flags[1 - team]
+		var own: Flag = _flags[team]
+		if enemy.carrier == id:
+			return own.home
+		if own.carrier >= 0:
+			var thief := race.racer_for(own.carrier)
+			if thief != null:
+				return thief.kart.global_position   # hunt the flag thief
+		if own.node.global_position.distance_to(own.home) > 0.5 and own.carrier < 0:
+			return own.node.global_position         # return the dropped own flag
+		return enemy.node.global_position
+	var best: Variant = null
+	var best_d := INF
+	for r in race.racers:
+		if r.eliminated or r.kart.kart_id == id:
+			continue
+		var d := pos.distance_to(r.kart.global_position)
+		if d < best_d:
+			best_d = d
+			best = r.kart.global_position
+	return best
+
+
 func _ready() -> void:
+	race.bot_goal = bot_goal
 	time_left = GameMode.BATTLE_TIME_CTF if kind == GameMode.Kind.BATTLE_CTF else GameMode.BATTLE_TIME_BALLOON
 	EventBus.kart_hit.connect(_on_kart_hit)
 	_build_hud()

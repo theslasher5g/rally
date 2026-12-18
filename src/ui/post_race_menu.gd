@@ -45,7 +45,9 @@ func _ready() -> void:
 		if first == null:
 			first = b
 	if first != null:
-		first.grab_focus.call_deferred()
+		(func() -> void:
+			if is_instance_valid(first) and first.is_inside_tree():
+				first.grab_focus()).call_deferred()
 
 
 func _input(event: InputEvent) -> void:
