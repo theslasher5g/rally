@@ -68,7 +68,8 @@ func _add_cheat_button(root: Control) -> void:
 	b.offset_right = -20.0
 	b.offset_top = 20.0
 	b.offset_bottom = 76.0
-	root.add_child(b)
+	# Not into `root`: a MarginContainer forces every child to full rect (that blew the button up).
+	root.get_parent().add_child(b)
 
 
 func _cheat_unlock_all() -> void:
