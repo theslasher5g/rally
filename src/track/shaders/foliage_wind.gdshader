@@ -26,6 +26,7 @@ void fragment() {
 	vec4 t = texture(albedo_tex, UV);
 	ALBEDO = t.rgb * albedo.rgb;
 	ROUGHNESS = roughness;
+	BACKLIGHT = ALBEDO * 0.35;   // sun shining through leaves
 	if (use_cut) {
 		ALPHA = t.a * albedo.a;
 		ALPHA_SCISSOR_THRESHOLD = alpha_cut;

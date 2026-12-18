@@ -17,6 +17,8 @@ const FOG_DENSITY := 0.0014           # light haze, noticeable from ~140 m
 const PROP_DIRS: Array[String] = ["res://assets/tracks/%s/", "res://assets/tracks/common/"]
 const FOLIAGE_SHADER := "res://src/track/shaders/foliage_wind.gdshader"
 const MUD_SHADER := "res://src/track/shaders/road_mud_patch.gdshader"
+const WATER_SHADER := "res://src/track/shaders/farm_water.gdshader"
+const GROUND_SHADER := "res://src/track/shaders/farm_ground.gdshader"
 const NO_SHADOW_PROPS: Array[String] = ["meadow", "daisy", "poppy", "rushes", "wheat", "maize", "sunflower",
 		"rail_post", "mailbox"]
 const BOOST_SECONDS := 1.3
@@ -197,6 +199,10 @@ func _build_surfaces(surfaces: Array[MeshInstance3D]) -> void:
 			gravel_mat = mat
 		if nm.begins_with("Water_"):
 			_water_boxes.append(mi.global_transform * mi.mesh.get_aabb())
+		if nm.begins_with("Water_") or nm.begins_with("Deco_brook"):
+			mi.material_override = _water_material()
+		elif (nm.begins_with("Ground_") or nm.begins_with("Road_grass")) and mat is BaseMaterial3D:
+			mi.material_override = _ground_material(mat as BaseMaterial3D)
 		if mat is StandardMaterial3D and not nm.begins_with("Water_") and not nm.begins_with("Solid_") and not seen.has(mat):
 			seen.append(mat)
 			materials.append(mat as StandardMaterial3D)
@@ -252,6 +258,27 @@ func _setup_wall(w: Node3D) -> void:
 		(w as StaticBody3D).collision_layer = 1
 
 
+func _water_material() -> ShaderMaterial:
+	var sm := ShaderMaterial.new()
+	sm.shader = load(WATER_SHADER) as Shader
+	return sm
+
+
+func _ground_material(src: BaseMaterial3D) -> ShaderMaterial:
+	var sm := ShaderMaterial.new()
+	sm.shader = load(GROUND_SHADER) as Shader
+	sm.set_shader_parameter("tint", src.albedo_color)
+	if src.albedo_texture != null:
+		sm.set_shader_parameter("albedo_tex", src.albedo_texture)
+	if src.normal_enabled and src.normal_texture != null:
+		sm.set_shader_parameter("normal_tex", src.normal_texture)
+		sm.set_shader_parameter("use_normal", true)
+	if src.roughness_texture != null:
+		sm.set_shader_parameter("orm_tex", src.roughness_texture)
+		sm.set_shader_parameter("use_orm", true)
+	return sm
+
+
 func _mud_patch_material(gravel_src: Material, mud_src: Material) -> ShaderMaterial:
 	var sm := ShaderMaterial.new()
 	sm.shader = load(MUD_SHADER) as Shader
@@ -263,6 +290,17 @@ func _mud_patch_material(gravel_src: Material, mud_src: Material) -> ShaderMater
 		sm.set_shader_parameter("gravel_tint", g.albedo_color)
 		if g.albedo_texture != null:
 			sm.set_shader_parameter("gravel_tex", g.albedo_texture)
+	if gravel_src is BaseMaterial3D and mud_src is BaseMaterial3D:
+		var gb := gravel_src as BaseMaterial3D
+		var mb := mud_src as BaseMaterial3D
+		if gb.normal_texture != null and mb.normal_texture != null:
+			sm.set_shader_parameter("gravel_normal", gb.normal_texture)
+			sm.set_shader_parameter("mud_normal", mb.normal_texture)
+			if gb.roughness_texture != null:
+				sm.set_shader_parameter("gravel_orm", gb.roughness_texture)
+			if mb.roughness_texture != null:
+				sm.set_shader_parameter("mud_orm", mb.roughness_texture)
+			sm.set_shader_parameter("use_normals", true)
 	if mud_src is BaseMaterial3D:
 		var m := mud_src as BaseMaterial3D
 		sm.set_shader_parameter("mud_tint", Color(m.albedo_color.r * 0.7, m.albedo_color.g * 0.7, m.albedo_color.b * 0.7))
@@ -480,3 +518,18 @@ static func apply_environment(env: Environment, sun: DirectionalLight3D) -> void
 	env.fog_light_color = Color(0.74, 0.83, 0.93)
 	env.fog_density = FOG_DENSITY
 	env.fog_sky_affect = 0.2
+	# Astra's render look: filmic contrast, soft contact shadows, gentle bloom, a little more colour.
+	env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.tonemap_exposure = 0.92
+	env.tonemap_white = 6.0
+	env.ssao_enabled = true
+	env.ssao_radius = 1.6
+	env.ssao_intensity = 1.8
+	env.ssao_power = 1.6
+	env.glow_enabled = true
+	env.glow_intensity = 0.55
+	env.glow_bloom = 0.04
+	env.glow_hdr_threshold = 1.1
+	env.adjustment_enabled = true
+	env.adjustment_contrast = 1.06
+	env.adjustment_saturation = 1.06

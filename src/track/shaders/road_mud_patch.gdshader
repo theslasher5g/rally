@@ -4,6 +4,11 @@ shader_type spatial;
 uniform sampler2D gravel_tex : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D mud_tex : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D patch_mask : filter_linear, repeat_disable;
+uniform sampler2D gravel_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D gravel_orm : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D mud_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D mud_orm : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform bool use_normals = false;
 uniform vec4 gravel_tint : source_color = vec4(1.0);
 uniform vec4 mud_tint : source_color = vec4(0.62, 0.45, 0.30, 1.0);
 uniform vec2 mask_origin = vec2(0.0);
@@ -24,6 +29,16 @@ void fragment() {
 	vec3 d = texture(mud_tex, UV).rgb * mud_tint.rgb;
 	float rim = m * (1.0 - m) * 4.0;
 	ALBEDO = mix(g, d, m) * (1.0 - 0.22 * rim);
-	ROUGHNESS = mix(gravel_roughness, mud_roughness, m);
+	float rough = mix(gravel_roughness, mud_roughness, m);
+	if (use_normals) {
+		vec3 go = texture(gravel_orm, UV).rgb;
+		vec3 mo = texture(mud_orm, UV).rgb;
+		AO = mix(go.r, mo.r, m);
+		AO_LIGHT_AFFECT = 0.6;
+		rough *= mix(0.55 + go.g * 0.5, 0.8 + mo.g * 0.3, m);
+		NORMAL_MAP = mix(texture(gravel_normal, UV).rgb, texture(mud_normal, UV).rgb, m);
+		NORMAL_MAP_DEPTH = mix(1.0, 1.3, m);
+	}
+	ROUGHNESS = clamp(rough, 0.12, 1.0);
 	SPECULAR = mix(0.3, 0.7, m);
 }
