@@ -172,3 +172,7 @@ Inside a tier every eligible item has the same share, except `air_horn` (about 4
 - Who the Chaos Dice hits: the three effects are applied to the karts ahead of the user (Mini Tyres, Inverted Controls) or the user (Giant Wheels), so it helps the back of the field. The brief only said "10 seconds".
 - Item category "Boost" also holds Jump Ramp, Tow Rope and Workshop Boost as "Mobility".
 - Vehicle names, prices and cup prices are proposals.
+
+
+## Twist randomisation
+Lap levels (strength and order) and the assignment of the three level groups of blockers are derived from the race seed, so every race plays differently while host and clients stay in sync. Lap 1 is always the base state. Tracks should offer 2-3 shortcuts and 9+ twist spots (see `mudrush/chatgpt_track_addon_abkuerzungen_twist_varianten.md`).
