@@ -13,4 +13,3 @@ id = &"cup_sun"
 display_key = "CUP_SUN"
 tracks = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6")])
 sort_order = 2
-requires_cup = &"cup_ice"
