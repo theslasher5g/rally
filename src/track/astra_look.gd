@@ -25,6 +25,7 @@ const TABLE := {
 	&"city_night": [0, Color(0.71, 0.82, 1), 1.04, +0.20],
 	&"quarry_floodlight": [0, Color(0.71, 0.82, 1), 1.07, +0.20],
 	&"village_fog": [0.36, Color(0.84, 0.93, 1), 1.55, +0.12],
+	&"frozen_lake": [2.64, Color(1, 0.9, 0.78), 1.45, +0.12],
 }
 const FOG_VILLAGE := Color("#bbd4ed")
 const FOG_VILLAGE_DENSITY := 0.0035
