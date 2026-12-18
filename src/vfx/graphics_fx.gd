@@ -46,6 +46,12 @@ static func apply(env: Environment, sun: DirectionalLight3D, tod: StringName, ke
 		env.ssao_radius = 1.6
 		env.ssao_intensity = 2.2
 		env.ssao_power = 1.5
+	# Screen-space reflections: Astras Renders haben deutlich mehr Spiegelung auf den Flächen.
+	env.ssr_enabled = true
+	env.ssr_max_steps = 64
+	env.ssr_fade_in = 0.15
+	env.ssr_fade_out = 2.0
+	env.ssr_depth_tolerance = 0.2
 	env.ssil_enabled = true
 	env.ssil_radius = 4.0
 	env.ssil_intensity = 0.9
