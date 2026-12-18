@@ -1,0 +1,106 @@
+{
+	"length_days": 28,
+	"epoch_day": 20801,
+	"points": {
+		"races": 5,
+		"wins": 10,
+		"tt_records": 15,
+		"featured_multiplier": 2
+	},
+	"tiers": [
+		{
+			"points": 60,
+			"coins": 150
+		},
+		{
+			"points": 150,
+			"coins": 250,
+			"unlock": [
+				"stickers",
+				"sticker_flame"
+			]
+		},
+		{
+			"points": 280,
+			"coins": 350
+		},
+		{
+			"points": 450,
+			"coins": 500,
+			"unlock": [
+				"horns",
+				"horn_clown"
+			]
+		},
+		{
+			"points": 650,
+			"coins": 650
+		},
+		{
+			"points": 900,
+			"coins": 800,
+			"unlock": [
+				"paints",
+				"paint_gold"
+			]
+		},
+		{
+			"points": 1200,
+			"coins": 1200,
+			"unlock": [
+				"stickers",
+				"sticker_skull"
+			]
+		}
+	],
+	"themes": [
+		{
+			"id": "mud_month",
+			"track": "farm",
+			"name": {
+				"en": "Mud Month",
+				"de": "Matsch-Monat"
+			},
+			"desc": {
+				"en": "Mud everywhere. Double season points on Farm.",
+				"de": "Matsch überall. Doppelte Saison-Punkte auf der Farm."
+			}
+		},
+		{
+			"id": "frost_fever",
+			"track": "glacier",
+			"name": {
+				"en": "Frost Fever",
+				"de": "Frostfieber"
+			},
+			"desc": {
+				"en": "Slippery season. Double season points on Glacier.",
+				"de": "Rutschige Saison. Doppelte Saison-Punkte auf dem Gletscher."
+			}
+		},
+		{
+			"id": "dust_devils",
+			"track": "canyon",
+			"name": {
+				"en": "Dust Devils",
+				"de": "Staubteufel"
+			},
+			"desc": {
+				"en": "Hot and dusty. Double season points on Canyon.",
+				"de": "Heiß und staubig. Doppelte Saison-Punkte im Canyon."
+			}
+		},
+		{
+			"id": "jungle_jam",
+			"track": "jungle",
+			"name": {
+				"en": "Jungle Jam",
+				"de": "Dschungel-Jam"
+			},
+			"desc": {
+				"en": "Wet and wild. Double season points on Jungle.",
+				"de": "Nass und wild. Doppelte Saison-Punkte im Dschungel."
+			}
+		}
+	]
+}

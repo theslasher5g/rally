@@ -344,3 +344,24 @@ ITEM_MUD_COMET,Mud Comet,Schlamm-Komet
 ITEM_SHRINK_RAY,Shrink Ray,Schrumpfstrahl
 ITEM_DISCO_BALL,Disco Ball,Disco-Kugel
 ITEM_MONSTER_WHEELS,Monster Wheels,Monster-Reifen
+MENU_CHALLENGES,Challenges,Aufgaben
+MENU_LEADERBOARDS,Ranks,Ranglisten
+CH_TITLE,Challenges & Season,Aufgaben & Saison
+CH_DAILY,Daily Challenges,Tages-Aufgaben
+CH_WEEKLY,Weekly Challenges,Wochen-Aufgaben
+CH_SEASON,Season,Saison
+CH_TIER,Reward,Belohnung
+CH_COINS,coins,Münzen
+CH_POINTS,season pts,Saison-Punkte
+CH_CLAIM,Claim!,Abholen!
+CH_CLAIMED,Claimed,Abgeholt
+CH_LEFT,%s left,noch %s
+CH_STREAK,Daily streak: %d days. Bonus coins on every first daily claim!,Tages-Serie: %d Tage. Bonus-Münzen beim ersten Tages-Abholen!
+LB_TITLE,Time Trial Ranks,Zeitfahr-Ranglisten
+LB_PREV,<,<
+LB_NEXT,>,>
+LB_GLOBAL,Global,Weltweit
+LB_FRIENDS,Friends,Freunde
+LB_LOADING,Loading...,Lädt...
+LB_EMPTY,No times yet. Set one in Time Trial!,Noch keine Zeiten. Fahr eine im Zeitfahren!
+LB_OFFLINE,Offline: only your best time is shown.,Offline: nur deine Bestzeit wird angezeigt.

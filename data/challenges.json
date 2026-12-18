@@ -1,0 +1,260 @@
+{
+	"daily_count": 3,
+	"weekly_count": 3,
+	"rewards": {
+		"daily": {
+			"coins": 80,
+			"xp": 60,
+			"points": 20
+		},
+		"weekly": {
+			"coins": 300,
+			"xp": 220,
+			"points": 60
+		}
+	},
+	"streak_bonus_coins": 10,
+	"streak_max": 7,
+	"challenges": [
+		{
+			"id": "d_races",
+			"stat": "races",
+			"target": 3,
+			"kind": "daily",
+			"name": {
+				"en": "Finish {n} races",
+				"de": "Beende {n} Rennen"
+			}
+		},
+		{
+			"id": "d_wins",
+			"stat": "wins",
+			"target": 1,
+			"kind": "daily",
+			"name": {
+				"en": "Win a race",
+				"de": "Gewinne ein Rennen"
+			}
+		},
+		{
+			"id": "d_podiums",
+			"stat": "podiums",
+			"target": 2,
+			"kind": "daily",
+			"name": {
+				"en": "Reach the podium {n} times",
+				"de": "Komm {n}x aufs Podest"
+			}
+		},
+		{
+			"id": "d_drifts",
+			"stat": "drifts_max",
+			"target": 10,
+			"kind": "daily",
+			"name": {
+				"en": "Hit max drift level {n} times",
+				"de": "Erreiche {n}x die höchste Drift-Stufe"
+			}
+		},
+		{
+			"id": "d_boosts",
+			"stat": "boosts",
+			"target": 20,
+			"kind": "daily",
+			"name": {
+				"en": "Trigger {n} boosts",
+				"de": "Löse {n} Boosts aus"
+			}
+		},
+		{
+			"id": "d_items",
+			"stat": "items_used",
+			"target": 8,
+			"kind": "daily",
+			"name": {
+				"en": "Use {n} items",
+				"de": "Setze {n} Items ein"
+			}
+		},
+		{
+			"id": "d_mud",
+			"stat": "mud_entries",
+			"target": 12,
+			"kind": "daily",
+			"name": {
+				"en": "Drive through mud {n} times",
+				"de": "Fahr {n}x durch Matsch"
+			}
+		},
+		{
+			"id": "d_tricks",
+			"stat": "tricks",
+			"target": 6,
+			"kind": "daily",
+			"name": {
+				"en": "Perform {n} jump tricks",
+				"de": "Zeige {n} Sprung-Tricks"
+			}
+		},
+		{
+			"id": "d_tt",
+			"stat": "time_trials",
+			"target": 1,
+			"kind": "daily",
+			"name": {
+				"en": "Finish a time trial",
+				"de": "Beende ein Zeitfahren"
+			}
+		},
+		{
+			"id": "d_laps",
+			"stat": "laps",
+			"target": 9,
+			"kind": "daily",
+			"name": {
+				"en": "Drive {n} laps",
+				"de": "Fahr {n} Runden"
+			}
+		},
+		{
+			"id": "d_starts",
+			"stat": "perfect_starts",
+			"target": 1,
+			"kind": "daily",
+			"name": {
+				"en": "Nail a perfect start",
+				"de": "Schaffe einen perfekten Start"
+			}
+		},
+		{
+			"id": "d_coins",
+			"stat": "coins_collected",
+			"target": 60,
+			"kind": "daily",
+			"name": {
+				"en": "Collect {n} coins in races",
+				"de": "Sammle {n} Münzen in Rennen"
+			}
+		},
+		{
+			"id": "w_races",
+			"stat": "races",
+			"target": 15,
+			"kind": "weekly",
+			"name": {
+				"en": "Finish {n} races",
+				"de": "Beende {n} Rennen"
+			}
+		},
+		{
+			"id": "w_wins",
+			"stat": "wins",
+			"target": 5,
+			"kind": "weekly",
+			"name": {
+				"en": "Win {n} races",
+				"de": "Gewinne {n} Rennen"
+			}
+		},
+		{
+			"id": "w_podiums",
+			"stat": "podiums",
+			"target": 10,
+			"kind": "weekly",
+			"name": {
+				"en": "Reach the podium {n} times",
+				"de": "Komm {n}x aufs Podest"
+			}
+		},
+		{
+			"id": "w_drifts",
+			"stat": "drifts_max",
+			"target": 60,
+			"kind": "weekly",
+			"name": {
+				"en": "Hit max drift level {n} times",
+				"de": "Erreiche {n}x die höchste Drift-Stufe"
+			}
+		},
+		{
+			"id": "w_items",
+			"stat": "items_used",
+			"target": 50,
+			"kind": "weekly",
+			"name": {
+				"en": "Use {n} items",
+				"de": "Setze {n} Items ein"
+			}
+		},
+		{
+			"id": "w_tt",
+			"stat": "tt_records",
+			"target": 3,
+			"kind": "weekly",
+			"name": {
+				"en": "Set {n} time trial records",
+				"de": "Stelle {n} Zeitfahr-Rekorde auf"
+			}
+		},
+		{
+			"id": "w_comeback",
+			"stat": "comebacks",
+			"target": 2,
+			"kind": "weekly",
+			"name": {
+				"en": "Win {n} races after trailing far behind",
+				"de": "Gewinne {n} Rennen nach großem Rückstand"
+			}
+		},
+		{
+			"id": "w_clean",
+			"stat": "clean_wins",
+			"target": 2,
+			"kind": "weekly",
+			"name": {
+				"en": "Win {n} races without a hit",
+				"de": "Gewinne {n} Rennen ohne Treffer"
+			}
+		},
+		{
+			"id": "w_online",
+			"stat": "online_races",
+			"target": 5,
+			"kind": "weekly",
+			"name": {
+				"en": "Finish {n} online races",
+				"de": "Beende {n} Online-Rennen"
+			}
+		},
+		{
+			"id": "w_battle",
+			"stat": "battle_wins",
+			"target": 2,
+			"kind": "weekly",
+			"name": {
+				"en": "Win {n} battles",
+				"de": "Gewinne {n} Kämpfe"
+			}
+		},
+		{
+			"id": "w_gp",
+			"stat": "gp_completed",
+			"target": 1,
+			"kind": "weekly",
+			"name": {
+				"en": "Complete a Grand Prix",
+				"de": "Schließe einen Grand Prix ab"
+			}
+		},
+		{
+			"id": "w_mud",
+			"stat": "mud_entries",
+			"target": 80,
+			"kind": "weekly",
+			"name": {
+				"en": "Drive through mud {n} times",
+				"de": "Fahr {n}x durch Matsch"
+			}
+		}
+	]
+}

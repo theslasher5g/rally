@@ -11,6 +11,8 @@ const LOBBY_MENU := "res://scenes/menu/lobby_menu.tscn"
 const MODE_MENU := "res://scenes/menu/mode_menu.tscn"
 const GARAGE_MENU := "res://scenes/menu/garage_menu.tscn"
 const ACHIEVEMENTS_MENU := "res://scenes/menu/achievements_menu.tscn"
+const CHALLENGES_MENU := "res://scenes/menu/challenges_menu.tscn"
+const LEADERBOARD_MENU := "res://scenes/menu/leaderboard_menu.tscn"
 ## Scene opened by "Start race". The M3 race flow replaces this single constant.
 const RACE_SCENE := "res://scenes/race_test.tscn"
 
