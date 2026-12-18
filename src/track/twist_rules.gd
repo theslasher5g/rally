@@ -245,7 +245,7 @@ static func patch_lateral(p: Dictionary, level: float) -> float:
 ## Random permutation of the three level groups [0, 1, 2].
 static func _perm(rng: RandomNumberGenerator) -> Array[int]:
 	var a: Array[int] = [0, 1, 2]
-	for i in [2, 1]:
+	for i: int in [2, 1]:
 		var j := rng.randi() % (i + 1)
 		var t := a[i]
 		a[i] = a[j]
