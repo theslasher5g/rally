@@ -247,6 +247,9 @@ func _add_weather_twist() -> void:
 		weather.register_wet_material(m)
 	for p in farm.puddles:
 		weather.register_puddle(p["body"], p["mesh"])
+	if "wet_shaders" in farm:
+		for sm in farm.wet_shaders:
+			weather.register_wet_shader(sm)
 
 
 ## Twist of an M5 track (see TwistRules); deterministic from the race seed.

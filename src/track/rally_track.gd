@@ -237,6 +237,15 @@ func _tex(file: String) -> Texture2D:
 	return _tex_cache[file]
 
 
+## All cached surface materials (the weather twist darkens and glosses them when wet).
+func wet_materials() -> Array[StandardMaterial3D]:
+	var out: Array[StandardMaterial3D] = []
+	for m in _mat_cache.values():
+		if m is StandardMaterial3D:
+			out.append(m)
+	return out
+
+
 ## Textured material of a surface: albedo + normal map of the track's ground texture set.
 func surface_material(surface_id: StringName, uv_scale := Vector3.ONE, triplanar := false) -> StandardMaterial3D:
 	var key := "%s|%s|%s" % [surface_id, uv_scale, triplanar]
