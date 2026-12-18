@@ -152,7 +152,7 @@ func twist_slots() -> Dictionary:
 		var i := clampi(cum.bsearch(at) - 1, 0, n - 1)
 		var too_close := false
 		for s in spots:
-			var j := _nearest_segment(s["pos"])
+			var j := clampi(roundi(float(s["frac"]) * float(n - 1 if open else n)), 0, n - 1)
 			if absf(cum[j] - cum[i]) < 90.0:
 				too_close = true
 				break
