@@ -221,15 +221,24 @@ func _update_items(delta: float, kart: KartBody, inp: KartInput, ctx: Dictionary
 	var react := rng.randf() < float(p["react"]) * delta * 30.0
 	var use := false
 	match item:
-		&"nitro", &"nitro_triple", &"workshop_boost":
+		&"nitro", &"workshop_boost":
 			# Boost on straights; also to pass a kart right in front or to dig out of mud.
 			use = straight and not boosting and (held > 0.3 or front.dist < 35.0)
 			if not use and kart.surface != null and kart.surface.speed_multiplier < 0.85 and held > 1.0:
 				use = true
 		&"homing_rocket":
 			use = front.dist < 85.0 * rng_m or (front.dist < 120.0 and held > 1.0)
-		&"leader_hunter":
+		&"leader_hunter", &"mud_comet":
 			use = int(ctx.get("position", 1)) > 1 and held > 0.5
+		&"air_horn":
+			# Leader defense: blow the horn when a shot is about to land (comet included).
+			use = float(threat["time"]) < 1.0 and react
+		&"shrink_ray":
+			use = front.dist < 70.0 * rng_m or held > 2.5
+		&"disco_ball":
+			use = front.dist < 40.0 * rng_m or back.dist < 30.0 * rng_m
+		&"monster_wheels":
+			use = (kart.surface != null and kart.surface.speed_multiplier < 0.95) or held > 2.0
 		&"rock_cannon", &"water_cannon":
 			use = front.dist < 40.0 * rng_m and absf(front.lateral) < 3.0
 		&"mud_bomb":
@@ -238,22 +247,18 @@ func _update_items(delta: float, kart: KartBody, inp: KartInput, ctx: Dictionary
 			elif back.dist < 22.0 * rng_m and held > 0.3:
 				use = true
 				inp.look_back = true    # throw backwards at a chaser
-		&"oil_slick", &"tire_stack":
+		&"tire_stack":
 			# Traps go behind us, only when someone is chasing.
 			use = back.dist < 28.0 * rng_m
-		&"shield", &"mud_armor", &"spare_tire":
+		&"shield", &"mud_armor":
 			use = float(threat["time"]) < 0.9 and react
-		&"rear_reflector":
-			use = bool(threat["behind"]) and float(threat["time"]) < 1.2 and react
 		&"tow_rope":
 			use = front.dist < 80.0 * rng_m and front.dist > 12.0
 		&"jump_ramp":
 			use = back.dist < 25.0 * rng_m or held > 1.5
-		&"slipstream_capsule":
-			use = straight and held > 0.5
 		&"chaos_dice":
 			use = int(ctx.get("position", 1)) > 2 or held > 3.0
-		&"magnet", &"compass", &"fog_light", &"radio_call":
+		&"radio_call":
 			use = held > 1.0
 	# Fallback: do not hold an item forever (Easy waits longer, Hard rarely needs this).
 	if held > float(p["hold"]):
@@ -290,7 +295,7 @@ func _incoming_threat(kart: KartBody, ctx: Dictionary) -> Dictionary:
 		var pr := n as ItemProjectile
 		if pr == null or not is_instance_valid(pr) or pr.owner_id == kart.kart_id:
 			continue
-		if not pr.item_id in [&"homing_rocket", &"leader_hunter", &"rock_cannon", &"mud_bomb"]:
+		if not pr.item_id in [&"homing_rocket", &"leader_hunter", &"rock_cannon", &"mud_bomb", &"mud_comet"]:
 			continue
 		var rel := kart.global_position - pr.global_position
 		rel.y = 0.0
@@ -301,7 +306,7 @@ func _incoming_threat(kart: KartBody, ctx: Dictionary) -> Dictionary:
 		pdir.y = 0.0
 		if pdir.normalized().dot(rel / dist) < 0.85:
 			continue    # not flying at us
-		var t := dist / (52.0 if pr.item_id == &"homing_rocket" else 40.0)
+		var t := dist / (74.0 if pr.item_id == &"mud_comet" else (52.0 if pr.item_id == &"homing_rocket" else 40.0))
 		if t < float(best["time"]):
 			best = {"time": t, "behind": rel.dot(fwd) > 0.0}
 	return best

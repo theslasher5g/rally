@@ -108,7 +108,7 @@ func test_trick_boost_needs_trick_and_airtime() -> void:
 
 
 func test_item_pool_and_roulette() -> void:
-	assert_eq(ItemPool.active_items().size(), 22)
+	assert_eq(ItemPool.active_items().size(), 19)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	var a := ItemPool.roll(0, rng)

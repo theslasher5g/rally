@@ -4,11 +4,11 @@
 
 [resource]
 script = ExtResource("1")
-id = &"nitro_triple"
-display_key = "ITEM_NITRO_TRIPLE"
-asset_id = "nitro_triple"
-uses = 3
-category = &"boost"
+id = &"mud_comet"
+display_key = "ITEM_MUD_COMET"
+asset_id = "mud_comet"
+uses = 1
+category = &"attack"
 rarity = 2
 team_only = false
-position_weights = PackedFloat32Array(2.6667, 4.0, 3.2, 4.0, 5.0, 6.0, 6.8, 7.6)
+position_weights = PackedFloat32Array(0.0, 0.0, 0.0, 4.8485, 6.0606, 7.2727, 8.2424, 9.2121)

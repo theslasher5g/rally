@@ -58,6 +58,13 @@ func _physics_process(delta: float) -> void:
 				return
 
 
+## Air Horn: shot down by the sound wave (placed ramps are not affected).
+func shoot_down() -> void:
+	if item_id == &"jump_ramp":
+		return
+	_explode()
+
+
 ## Rear-view Reflector: the projectile now belongs to the reflecting kart and flies back.
 func _reflect(by: KartBody) -> void:
 	by.fx.reflect = 0.0
