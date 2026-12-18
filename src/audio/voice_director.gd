@@ -14,8 +14,8 @@ const CHANCE := {
 
 ## Stand-in set while a driver's own voice files are not delivered yet (matching gender / character).
 const FALLBACK_SETS := {
-	&"bella": &"sue", &"yuki": &"mia", &"zara": &"sue", &"penny": &"sue",
-	&"kodiak": &"kiesel", &"gino": &"default", &"pingu": &"robot", &"nova": &"default",
+	&"bella": [&"sue", 0.95], &"yuki": [&"mia", 1.1], &"zara": [&"sue", 0.86], &"penny": [&"sue", 1.14],
+	&"kodiak": [&"kiesel", 0.82], &"gino": [&"default", 0.9], &"pingu": [&"robot", 1.25], &"nova": [&"default", 1.12],
 }
 
 var _sets: Dictionary = {}          # kart_id -> voice set
@@ -25,6 +25,7 @@ var _global_last := -100.0
 var _rng := RandomNumberGenerator.new()
 var _cache: Dictionary = {}
 var _names: Dictionary = {}         # kart_id -> driver display key (subtitle speaker)
+var _last_pitch := 1.0              # pitch scale of the last get_clip call (stand-in voices)
 var _last_variant := 1              # variant picked by the last get_clip call
 
 
@@ -55,6 +56,7 @@ static func voice_path(voice_set: StringName, event_id: StringName, variant: int
 
 ## Picks a clip: a real file for a random available variant, else a placeholder blip.
 func get_clip(voice_set: StringName, event_id: StringName) -> AudioStream:
+	_last_pitch = 1.0
 	var real: Array[AudioStream] = []
 	var variants: Array[int] = []
 	for v in range(1, MAX_VARIANTS + 1):
@@ -63,7 +65,10 @@ func get_clip(voice_set: StringName, event_id: StringName) -> AudioStream:
 			real.append(load(path))
 			variants.append(v)
 	if real.is_empty() and FALLBACK_SETS.has(voice_set):
-		return get_clip(FALLBACK_SETS[voice_set], event_id)
+		var fb: Array = FALLBACK_SETS[voice_set]
+		var clip := get_clip(fb[0], event_id)
+		_last_pitch = float(fb[1])      # own pitch so stand-in voices do not sound like their donor
+		return clip
 	if not real.is_empty():
 		var idx := _rng.randi() % real.size()
 		_last_variant = variants[idx]
@@ -99,13 +104,18 @@ func say(kart_id: int, event_id: StringName) -> void:
 	if local:
 		# Caption matches the clip variant: SUB_<event>_<n> (see strings.csv).
 		EventBus.subtitle_requested.emit(str(_names.get(kart_id, "")), "SUB_%s_%d" % [event_id, _last_variant])
+	var pitch := _last_pitch
 	var kart := RaceSfx.find_kart(kart_id, get_tree())
 	if local or kart == null:
-		AudioManager.play_oneshot(clip, "Voice")
+		var p2 := AudioManager.play_oneshot(clip, "Voice")
+		if p2 != null:
+			p2.pitch_scale = pitch
 	else:
 		var p := AudioManager.play_oneshot(clip, "Voice", kart.global_position)
 		if p is AudioStreamPlayer3D:
 			p.max_distance = 50.0
+		if p != null:
+			p.pitch_scale = pitch
 
 
 func _on_boosted(kart_id: int, level: int) -> void:
