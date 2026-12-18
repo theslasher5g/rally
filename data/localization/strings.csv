@@ -132,6 +132,7 @@ OPT_PRESET_ULTRA,Ultra,Ultra
 OPT_FULLSCREEN,Fullscreen,Vollbild
 OPT_RESOLUTION,Resolution,Auflösung
 OPT_VSYNC,VSync,VSync
+OPT_TOON,Toon shading (next race),Toon-Schattierung (ab nächstem Rennen)
 OPT_FOV,Field of view,Sichtfeld
 OPT_VOL_MASTER,Master volume,Gesamtlautstärke
 OPT_VOL_MUSIC,Music,Musik

@@ -24,6 +24,8 @@ const WATER_SHADER := "res://src/track/shaders/farm_water.gdshader"
 const GROUND_SHADER := "res://src/track/shaders/farm_ground.gdshader"
 const NO_SHADOW_PROPS: Array[String] = ["meadow", "daisy", "poppy", "rushes", "wheat", "maize", "sunflower",
 		"rail_post", "mailbox"]
+const ASTRA_LIGHTS := "res://data/astra_lights.txt"
+const TOON_SHADER := "res://src/shaders/astra_toon.gdshader"
 const BOOST_SECONDS := 1.3
 
 const TIME_OF_DAY := {&"cave": &"night", &"funfair": &"night", &"harbor": &"night", &"nordic": &"dusk",
@@ -200,6 +202,8 @@ func _set_twist_level_initial() -> void:
 func _build_lights(lights: Array[Node3D]) -> void:
 	if not DARK_LIGHT_TRACKS.has(track_id):
 		return
+	if _build_astra_lights():
+		return
 	var step := maxi(1, int(ceil(float(lights.size()) / 40.0)))
 	for i in range(0, lights.size(), step):
 		var l := OmniLight3D.new()
@@ -210,6 +214,29 @@ func _build_lights(lights: Array[Node3D]) -> void:
 		l.shadow_enabled = false
 		l.position = _xf(lights[i]).origin
 		add_child(l)
+
+
+## Astra's lamp list (data/astra_lights.txt: map,marker,x,y,z,r,g,b,power_w,radius_m).
+func _build_astra_lights() -> bool:
+	var f := FileAccess.open(ASTRA_LIGHTS, FileAccess.READ)
+	if f == null:
+		return false
+	var count := 0
+	f.get_line()    # header
+	while not f.eof_reached():
+		var c := f.get_line().split(",")
+		if c.size() < 10 or c[0] != String(track_id):
+			continue
+		var l := OmniLight3D.new()
+		l.light_color = Color(float(c[5]), float(c[6]), float(c[7]))
+		var power := float(c[8])
+		l.light_energy = 1.6 * power / 5200.0
+		l.omni_range = 16.0 * (1.0 + 0.4 * (float(c[9]) - 1.0) / 2.4)
+		l.shadow_enabled = false
+		l.position = Vector3(float(c[2]), float(c[3]), float(c[4]))
+		add_child(l)
+		count += 1
+	return count > 0
 
 
 # --- Markers -------------------------------------------------------------------------------
@@ -332,6 +359,10 @@ func _build_surfaces(surfaces: Array[MeshInstance3D]) -> void:
 			mi.material_override = _water_material()
 		elif (nm.begins_with("Ground_grass") or nm.begins_with("Road_grass")) and mat is BaseMaterial3D:
 			mi.material_override = _ground_material(mat as BaseMaterial3D)
+		elif toon_enabled() and not nm.begins_with("Road_mud") and not nm.begins_with("Deco_brook"):
+			var tm := _toon_material(mat)
+			if tm != null:
+				mi.material_override = tm
 		if mat is StandardMaterial3D and not nm.begins_with("Water_") and not nm.begins_with("Solid_") and not seen.has(mat):
 			seen.append(mat)
 			materials.append(mat as StandardMaterial3D)
@@ -503,6 +534,12 @@ func _build_spawns(spawns: Array[Node3D]) -> void:
 	for n in spawns:
 		var prop := prop_name_of(String(n.name))
 		var xf := _xf(n)
+		var landmark: bool = n.has_meta("extras") and n.get_meta("extras") is Dictionary \
+				and (n.get_meta("extras") as Dictionary).has("landmark_m")
+		var sink := _sink_fraction(prop, landmark)
+		if sink > 0.0:
+			# Astra: new props stand on a flat base at Y = 0 and are lowered into the terrain.
+			xf.origin.y -= sink * _prop_height(prop) * xf.basis.get_scale().y
 		var key := "%s|%d|%d" % [prop, floori(xf.origin.x / CELL), floori(xf.origin.z / CELL)]
 		if not groups.has(key):
 			groups[key] = []
@@ -522,8 +559,6 @@ func _build_spawns(spawns: Array[Node3D]) -> void:
 		for s in NO_SHADOW_PROPS:
 			if prop.contains(s):
 				no_shadow = true
-		var sink := _sink_fraction(prop)
-		var prop_h := _prop_height(prop) if sink > 0.0 else 0.0
 		for part: Dictionary in _prop_parts(prop):
 			var mm := MultiMesh.new()
 			mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -532,9 +567,6 @@ func _build_spawns(spawns: Array[Node3D]) -> void:
 			for i in xforms.size():
 				var xf: Transform3D = xforms[i]
 				xf.origin -= center
-				if sink > 0.0:
-					# Astra: rocks have their origin on the flat base; sink them into the ground.
-					xf.origin.y -= sink * prop_h * xf.basis.get_scale().y
 				mm.set_instance_transform(i, xf * (part["xf"] as Transform3D))
 			var mmi := MultiMeshInstance3D.new()
 			mmi.name = "%s_%s_%s" % [prop, bits[1], bits[2]]
@@ -549,16 +581,30 @@ func _build_spawns(spawns: Array[Node3D]) -> void:
 
 
 const ROCK_FORMS := ["_small", "_medium", "_large", "_slab", "_spire", "_cap"]
+const ROCK_WORDS := ["rock", "kopje", "stone", "crystal", "geode", "rubble", "stalagmite", "pillar", "moraine"]
+const PLANT_WORDS := ["tree", "pine", "fir", "palm", "oak", "birch", "willow", "bush", "fern", "heath", "grass",
+		"shrub", "agave", "aloe", "cactus", "bamboo", "acacia", "baobab", "flower", "bells", "edelweiss"]
 const ROCK_SINK := 0.14
+const PLANT_SINK := 0.12
+const LANDMARK_SINK := 0.10
 
 
-## Fraction of its scaled height a prop is lowered into the ground (Astra: rocks 14 %).
-static func _sink_fraction(prop: String) -> float:
+## Fraction of its scaled height a prop is lowered into the ground (Astra: rocks 14 %, plants and
+## trees 12 %, landmark structures 10 %).
+static func _sink_fraction(prop: String, landmark: bool) -> float:
+	var rock := false
 	for f in ROCK_FORMS:
-		if prop.ends_with(f) and (prop.contains("rock") or prop.contains("kopje") or prop.contains("stone") \
-				or prop.contains("crystal") or prop.contains("geode") or prop.contains("rubble") \
-				or prop.contains("stalagmite") or prop.contains("pillar") or prop.contains("moraine")):
-			return ROCK_SINK
+		if prop.ends_with(f):
+			for w in ROCK_WORDS:
+				if prop.contains(w):
+					rock = true
+	if rock:
+		return ROCK_SINK
+	if landmark:
+		return LANDMARK_SINK
+	for w in PLANT_WORDS:
+		if prop.contains(w):
+			return PLANT_SINK
 	return 0.0
 
 
@@ -592,10 +638,65 @@ func _prop_parts(prop: String) -> Array:
 				while cur != null and cur != inst:
 					xf = (cur as Node3D).transform * xf
 					cur = cur.get_parent()
-				parts.append({"mesh": _with_foliage(prop, mi.mesh), "xf": xf})
+				parts.append({"mesh": _toonify(_with_foliage(prop, mi.mesh)), "xf": xf})
 			inst.free()
 	_prop_cache[prop] = parts
 	return parts
+
+
+## Optional graphics setting: opaque standard materials are replaced by Astra's three-step toon
+## shader (docs/ASTRA_TOON.md). Foliage, water, ground and transparent materials stay as they are.
+static func toon_enabled() -> bool:
+	return bool(Settings.get_value("graphics", "astra_toon"))
+
+
+static var _toon_cache: Dictionary = {}
+
+
+static func _toon_material(src: Material) -> Material:
+	if not (src is StandardMaterial3D):
+		return null
+	var m := src as StandardMaterial3D
+	if m.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED or m.cull_mode != BaseMaterial3D.CULL_BACK \
+			or m.albedo_texture == null or m.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED:
+		return null
+	if _toon_cache.has(m):
+		return _toon_cache[m]
+	var sm := ShaderMaterial.new()
+	sm.shader = load(TOON_SHADER)
+	sm.set_shader_parameter("base_tex", m.albedo_texture)
+	sm.set_shader_parameter("tint", m.albedo_color)
+	sm.set_shader_parameter("use_vertex_tint", m.vertex_color_use_as_albedo)
+	sm.set_shader_parameter("uv_scale", Vector2(m.uv1_scale.x, m.uv1_scale.y))
+	if m.normal_enabled and m.normal_texture != null:
+		sm.set_shader_parameter("normal_tex", m.normal_texture)
+	else:
+		sm.set_shader_parameter("normal_gain", 0.0)
+	if m.roughness_texture != null:
+		sm.set_shader_parameter("orm_tex", m.roughness_texture)
+		sm.set_shader_parameter("rough_factor", m.roughness)
+		sm.set_shader_parameter("metal_factor", 1.0 if m.metallic_texture != null else 0.0)
+	else:
+		sm.set_shader_parameter("rough_factor", m.roughness)
+		sm.set_shader_parameter("metal_factor", m.metallic)
+	_toon_cache[m] = sm
+	return sm
+
+
+static func _toonify(mesh: Mesh) -> Mesh:
+	if mesh == null or not toon_enabled():
+		return mesh
+	var out := mesh
+	var copied := false
+	for i in mesh.get_surface_count():
+		var tm := _toon_material(mesh.surface_get_material(i))
+		if tm == null:
+			continue
+		if not copied:
+			out = mesh.duplicate()
+			copied = true
+		out.surface_set_material(i, tm)
+	return out
 
 
 func _with_foliage(prop: String, mesh: Mesh) -> Mesh:
@@ -681,7 +782,8 @@ func _physics_process(delta: float) -> void:
 
 ## Warm sun from the south-west at 38 degrees, cool sky light, light haze. The sky itself is
 ## skybox_farm.png (RaceScene).
-static func apply_environment(env: Environment, sun: DirectionalLight3D, tod: StringName = &"day") -> void:
+static func apply_environment(env: Environment, sun: DirectionalLight3D, tod: StringName = &"day",
+		track: StringName = &"") -> void:
 	var elev := deg_to_rad(SUN_ELEVATION_DEG)
 	var to_sun := Vector3(-cos(elev) * 0.7071, sin(elev), cos(elev) * 0.7071)    # -X = west, +Z = south
 	sun.basis = Basis.looking_at(-to_sun, Vector3.UP)
@@ -716,3 +818,4 @@ static func apply_environment(env: Environment, sun: DirectionalLight3D, tod: St
 		if tod == &"night":
 			env.tonemap_exposure = 1.0
 			env.background_energy_multiplier = 0.9
+	AstraLook.apply(track, env, sun, tod == &"day")

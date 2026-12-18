@@ -48,6 +48,7 @@ static func defaults() -> Dictionary:
 			"msaa": 2,
 			"shadows": true,
 			"render_scale": 1.0,
+			"astra_toon": false,
 		},
 		"audio": {
 			"volume_master": 1.0, "volume_music": 0.8, "volume_sfx": 1.0,
