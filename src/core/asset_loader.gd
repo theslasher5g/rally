@@ -11,65 +11,65 @@ var _missing: Dictionary = {}
 
 # --- Path builders (single source of truth for the manifest naming) ---
 
-static func kart_model_path(id: String) -> String:
+func kart_model_path(id: String) -> String:
 	return "%s/karts/%s/kart_%s.glb" % [ROOT, id, id]
 
-static func kart_texture_path(id: String, kind: String) -> String:
+func kart_texture_path(id: String, kind: String) -> String:
 	return "%s/karts/%s/kart_%s_%s.png" % [ROOT, id, id, kind] # kind: albedo|normal|orm
 
-static func character_model_path(id: String) -> String:
+func character_model_path(id: String) -> String:
 	return "%s/characters/%s/char_%s.glb" % [ROOT, id, id]
 
 ## Driver model with the seat/steer/drift/boost clips (same skeleton as char_<id>.glb).
-static func character_anim_path(id: String) -> String:
+func character_anim_path(id: String) -> String:
 	return "%s/characters/%s/char_%s_anim.glb" % [ROOT, id, id]
 
-static func character_portrait_path(id: String) -> String:
+func character_portrait_path(id: String) -> String:
 	return "%s/characters/%s/char_%s_portrait.png" % [ROOT, id, id]
 
-static func character_icon_path(id: String) -> String:
+func character_icon_path(id: String) -> String:
 	return "%s/characters/%s/char_%s_icon.png" % [ROOT, id, id]
 
-static func item_model_path(id: String) -> String:
+func item_model_path(id: String) -> String:
 	return "%s/items/item_%s.glb" % [ROOT, id]
 
-static func item_icon_path(id: String) -> String:
+func item_icon_path(id: String) -> String:
 	return "%s/items/item_%s_icon.png" % [ROOT, id]
 
-static func vfx_sheet_path(vfx_name: String) -> String:
+func vfx_sheet_path(vfx_name: String) -> String:
 	return "%s/vfx/vfx_%s_sheet.png" % [ROOT, vfx_name]
 
-static func onomatopoeia_path(word: String) -> String:
+func onomatopoeia_path(word: String) -> String:
 	return "%s/vfx/onomatopoeia/ono_%s.png" % [ROOT, word]
 
-static func decal_path(decal_name: String) -> String:
+func decal_path(decal_name: String) -> String:
 	return "%s/decals/decal_%s.png" % [ROOT, decal_name]
 
-static func dirt_mask_path(surface: String) -> String:
+func dirt_mask_path(surface: String) -> String:
 	return "%s/dirt/dirt_mask_%s.png" % [ROOT, surface]
 
-static func ui_path(element: String) -> String:
+func ui_path(element: String) -> String:
 	return "%s/ui/ui_%s.png" % [ROOT, element]
 
-static func skybox_path(track_id: String) -> String:
+func skybox_path(track_id: String) -> String:
 	return "%s/tracks/%s/skybox_%s.png" % [ROOT, track_id, track_id]
 
-static func part_model_path(part_id: String) -> String:
+func part_model_path(part_id: String) -> String:
 	return "%s/parts/part_%s.glb" % [ROOT, part_id]   # part_id e.g. tires_drift, spoiler_wing
 
-static func sticker_path(part_id: String) -> String:
+func sticker_path(part_id: String) -> String:
 	return "%s/parts/%s.png" % [ROOT, part_id]        # part_id e.g. sticker_star
 
-static func font_path(font_name: String) -> String:
+func font_path(font_name: String) -> String:
 	return "%s/ui/fonts/font_%s.ttf" % [ROOT, font_name]   # title | body | body_bold
 
-static func achievement_icon_path(icon: String, unlocked := true) -> String:
+func achievement_icon_path(icon: String, unlocked := true) -> String:
 	return "%s/steam/achievements/%s%s.png" % [ROOT, icon, "" if unlocked else "_off"]
 
-static func sfx_path(sfx_name: String) -> String:
+func sfx_path(sfx_name: String) -> String:
 	return "%s/audio/sfx_%s.ogg" % [ROOT, sfx_name]
 
-static func music_path(track: String, layer: String) -> String:
+func music_path(track: String, layer: String) -> String:
 	return "%s/audio/music_%s_%s.ogg" % [ROOT, track, layer]
 
 
