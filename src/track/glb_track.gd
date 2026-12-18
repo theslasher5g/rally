@@ -2,7 +2,10 @@ class_name GlbTrack
 extends Node3D
 ## Track built from a finished level GLB (assets/tracks/<id>/track_<id>.glb, made by the art
 ## pipeline) instead of generated geometry. Marker conventions of the file:
-##   CL_000..CL_n      centreline, closed loop (CL_n connects to CL_000), driving direction = local -Z
+##   CL_000..CL_n      centreline, driving direction = local -Z. Loop: CL_n connects to CL_000. Point-to-point
+##                     (a Finish_Line marker exists): open line from CL_000 to the Finish_Line
+##   Respawn_nnn / ItemBox_nnn / Kill_Plane / Hazard_* / Edge_*   respawn spots, item boxes, fall limit, danger info
+##   Twist_<id>_nnn    twist description markers (id = twist), TwistSpot_nnn / TwistCross_nnn candidate spots
 ##   Road_* / Ground_* / Water_* / Solid_*   visible meshes, get trimesh collision (both sides)
 ##   Wall_*-col        invisible collision walls, collide from both sides
 ##   Spawn_<prop>_nnn  empties: prop instances, drawn as spatially grouped MultiMeshes
@@ -23,7 +26,21 @@ const NO_SHADOW_PROPS: Array[String] = ["meadow", "daisy", "poppy", "rushes", "w
 		"rail_post", "mailbox"]
 const BOOST_SECONDS := 1.3
 
+const TIME_OF_DAY := {&"cave": &"night", &"funfair": &"night", &"harbor": &"night", &"nordic": &"dusk",
+		&"city_night": &"night", &"quarry_floodlight": &"night", &"village_fog": &"fog"}
+const DARK_LIGHT_TRACKS: Array[StringName] = [&"cave", &"funfair", &"harbor", &"city_night", &"quarry_floodlight"]
+const SURFACE_IDS: Array[String] = ["asphalt", "black_sand", "clay", "cobblestone", "curb", "dust", "grass", "gravel",
+		"ice", "leaves", "mud", "packed_snow", "rails", "rock", "sand", "snow", "water", "wood"]
+
 var track_id := &"farm"
+var asset_id := &"farm"             # directory of the GLB (variants like city_night use the base track's file)
+var open := false                   # point-to-point: no lap closure
+var twist_id: StringName = &""      # from the Twist_<id>_nnn markers (&"weather_cycle" on the farm)
+var kill_y := -10.0
+var respawn_points: Array[Dictionary] = []   # {seg, pos}
+var item_boxes: Array[Vector3] = []
+var shortcut_gate: StaticBody3D = null       # API parity with RallyTrack (twists); GLB tracks have none
+var _collapse: Array[Node3D] = []
 var half_width := HALF_WIDTH
 var centerline := PackedVector3Array()
 var materials: Array[StandardMaterial3D] = []
@@ -46,7 +63,15 @@ var _water_boxes: Array[AABB] = []
 
 func _init(id: StringName = &"farm") -> void:
 	track_id = id
+	asset_id = asset_of(id)
 	name = "GlbTrack"
+
+
+## Directory id of the GLB: the id itself, or the base track for variants (city_night -> city).
+static func asset_of(id: StringName) -> StringName:
+	if ResourceLoader.exists(glb_path(id)):
+		return id
+	return TrackDefs.base_id(id) if TrackDefs.VARIANTS.has(id) else id
 
 
 static func glb_path(id: StringName) -> String:
@@ -54,7 +79,41 @@ static func glb_path(id: StringName) -> String:
 
 
 static func available(id: StringName) -> bool:
-	return ResourceLoader.exists(glb_path(id))
+	return ResourceLoader.exists(glb_path(asset_of(id)))
+
+
+static func time_of_day(id: StringName) -> StringName:
+	return TIME_OF_DAY.get(id, &"day")
+
+
+## Position on the centreline at a lap fraction (0..1) plus a lateral offset (for the twist objects).
+func point_at(frac: float, lateral := 0.0) -> Vector3:
+	var i := _frac_index(frac)
+	var t := tangent_at(i)
+	return centerline[i] + t.cross(Vector3.UP).normalized() * lateral
+
+
+func dir_at(frac: float) -> Vector3:
+	return tangent_at(_frac_index(frac))
+
+
+func _frac_index(frac: float) -> int:
+	var n := centerline.size()
+	return clampi(roundi(frac * float(n - 1)), 0, n - 1) if open else posmod(roundi(frac * float(n)), n)
+
+
+func set_shortcut_open(_open: bool) -> void:
+	pass
+
+
+## Twist level 0..1 for the cave collapse: one of the two Solid_collapse groups blocks the road.
+func set_twist_level(level: float) -> void:
+	for n in _collapse:
+		var group_a := String(n.name).begins_with("Solid_collapse_a")
+		var active := group_a != (level >= 0.5)
+		n.visible = active
+		for cs in n.find_children("*", "CollisionShape3D", true, false):
+			(cs as CollisionShape3D).set_deferred("disabled", not active)
 
 
 func _ready() -> void:
@@ -77,9 +136,9 @@ func segment_count() -> int:
 
 
 func build() -> void:
-	var packed := load(glb_path(track_id)) as PackedScene
+	var packed := load(glb_path(asset_id)) as PackedScene
 	if packed == null:
-		push_error("GlbTrack: cannot load %s" % glb_path(track_id))
+		push_error("GlbTrack: cannot load %s" % glb_path(asset_id))
 		return
 	_scene = packed.instantiate() as Node3D
 	add_child(_scene)
@@ -89,6 +148,7 @@ func build() -> void:
 	var surfaces: Array[MeshInstance3D] = []
 	var walls: Array[Node3D] = []
 	var markers: Dictionary = {}
+	var lights: Array[Node3D] = []
 	for n in nodes:
 		var nm := String(n.name)
 		if nm.begins_with("Spawn_"):
@@ -101,8 +161,14 @@ func build() -> void:
 				or nm.begins_with("Water_") or nm.begins_with("Solid_")):
 			surfaces.append(n as MeshInstance3D)
 		elif nm.begins_with("CP_") or nm.begins_with("Grid_") or nm.begins_with("Boost_") \
-				or nm.begins_with("Twist_weather_cycle_") or nm.begins_with("Shortcut_"):
+				or nm.begins_with("Twist_") or nm.begins_with("Shortcut_") or nm.begins_with("Respawn_") \
+				or nm.begins_with("ItemBox_") or nm == "Kill_Plane" or nm == "Finish_Line":
 			markers[nm] = _xf(n as Node3D)
+		elif nm.begins_with("Solid_collapse_"):
+			_collapse.append(n as Node3D)
+		elif nm.begins_with("Light_") or nm.begins_with("CaveLight"):
+			lights.append(n as Node3D)
+	open = markers.has("Finish_Line")
 	_build_centerline(cl)
 	_build_surfaces(surfaces)
 	for w in walls:
@@ -112,6 +178,29 @@ func build() -> void:
 	_build_spawns(spawns)
 	for s in spawns:
 		s.queue_free()
+	_build_lights(lights)
+	_set_twist_level_initial()
+
+
+func _set_twist_level_initial() -> void:
+	if not _collapse.is_empty():
+		set_twist_level(0.0)
+
+
+## Warm/cold lamp markers become real lights on dark tracks (capped, no shadows).
+func _build_lights(lights: Array[Node3D]) -> void:
+	if not DARK_LIGHT_TRACKS.has(track_id):
+		return
+	var step := maxi(1, int(ceil(float(lights.size()) / 40.0)))
+	for i in range(0, lights.size(), step):
+		var l := OmniLight3D.new()
+		var nm := String(lights[i].name)
+		l.light_color = Color(0.7, 0.85, 1.0) if nm.contains("cold") else Color(1.0, 0.78, 0.5)
+		l.light_energy = 1.6
+		l.omni_range = 16.0
+		l.shadow_enabled = false
+		l.position = _xf(lights[i]).origin
+		add_child(l)
 
 
 # --- Markers -------------------------------------------------------------------------------
@@ -133,10 +222,14 @@ func _build_centerline(cl: Dictionary) -> void:
 	for k in keys:
 		centerline.append(cl[k])
 	if centerline.size() < 8:
-		push_error("GlbTrack: centreline markers (CL_*) missing in %s" % glb_path(track_id))
+		push_error("GlbTrack: centreline markers (CL_*) missing in %s" % glb_path(asset_id))
 
 
 func _collect_markers(markers: Dictionary) -> void:
+	if open:
+		var fin := (markers["Finish_Line"] as Transform3D).origin
+		if centerline[centerline.size() - 1].distance_to(fin) > 2.0:
+			centerline.append(fin)
 	var names := markers.keys()
 	names.sort()
 	for nm: String in names:
@@ -149,9 +242,26 @@ func _collect_markers(markers: Dictionary) -> void:
 			boost_pads.append(xf)
 		elif nm.begins_with("Twist_weather_cycle_"):
 			twist_markers.append(xf.origin)
+			twist_id = &"weather_cycle"
+		elif nm.begins_with("Twist_"):
+			twist_id = StringName(_twist_name(nm))
+		elif nm.begins_with("Respawn_"):
+			respawn_points.append({"seg": _nearest_segment(xf.origin), "pos": xf.origin})
+		elif nm.begins_with("ItemBox_"):
+			item_boxes.append(xf.origin)
+	if markers.has("Kill_Plane"):
+		kill_y = (markers["Kill_Plane"] as Transform3D).origin.y
+	respawn_points.sort_custom(func(a, b): return int(a["seg"]) < int(b["seg"]))
 	if markers.has("Shortcut_Gate") and markers.has("Shortcut_Exit"):
 		shortcut_from = _nearest_segment((markers["Shortcut_Gate"] as Transform3D).origin)
 		shortcut_to = _nearest_segment((markers["Shortcut_Exit"] as Transform3D).origin)
+
+
+static func _twist_name(marker: String) -> String:
+	var re := RegEx.new()
+	re.compile("^Twist_(.+)_\\d+$")
+	var m := re.search(marker)
+	return m.get_string(1) if m != null else ""
 
 
 func _nearest_segment(p: Vector3) -> int:
@@ -170,12 +280,22 @@ func _nearest_segment(p: Vector3) -> int:
 static func surface_for(node_name: String) -> StringName:
 	if node_name.begins_with("Road_mud") or node_name.begins_with("Road_gravel"):
 		return &"gravel"
-	if node_name.begins_with("Road_grass") or node_name.begins_with("Ground_"):
-		return &"grass"
 	if node_name.begins_with("Water_"):
 		return &"water"
 	if node_name.begins_with("Solid_barn"):
 		return &"wood"
+	# Road_<surface>[_nnn] / Ground_<surface>[_nnn]: the surface name is part of the node name.
+	for prefix in ["Road_", "Ground_"]:
+		if node_name.begins_with(prefix):
+			var rest := node_name.trim_prefix(prefix)
+			var best := ""
+			for sid in SURFACE_IDS:
+				if (rest == sid or rest.begins_with(sid + "_")) and sid.length() > best.length():
+					best = sid
+			if best != "":
+				return StringName(best)
+	if node_name.begins_with("Road_grass") or node_name.begins_with("Ground_"):
+		return &"grass"
 	return &"rock"
 
 
@@ -201,7 +321,7 @@ func _build_surfaces(surfaces: Array[MeshInstance3D]) -> void:
 			_water_boxes.append(mi.global_transform * mi.mesh.get_aabb())
 		if nm.begins_with("Water_") or nm.begins_with("Deco_brook"):
 			mi.material_override = _water_material()
-		elif (nm.begins_with("Ground_") or nm.begins_with("Road_grass")) and mat is BaseMaterial3D:
+		elif (nm.begins_with("Ground_grass") or nm.begins_with("Road_grass")) and mat is BaseMaterial3D:
 			mi.material_override = _ground_material(mat as BaseMaterial3D)
 		if mat is StandardMaterial3D and not nm.begins_with("Water_") and not nm.begins_with("Solid_") and not seen.has(mat):
 			seen.append(mat)
@@ -361,7 +481,7 @@ static func prop_name_of(node_name: String) -> String:
 
 func _prop_path(prop: String) -> String:
 	for d in PROP_DIRS:
-		var p := (d % track_id if d.contains("%s") else d) + prop + ".glb"
+		var p := (d % asset_id if d.contains("%s") else d) + prop + ".glb"
 		if ResourceLoader.exists(p):
 			return p
 	return ""
@@ -507,7 +627,7 @@ func _physics_process(delta: float) -> void:
 
 ## Warm sun from the south-west at 38 degrees, cool sky light, light haze. The sky itself is
 ## skybox_farm.png (RaceScene).
-static func apply_environment(env: Environment, sun: DirectionalLight3D) -> void:
+static func apply_environment(env: Environment, sun: DirectionalLight3D, tod: StringName = &"day") -> void:
 	var elev := deg_to_rad(SUN_ELEVATION_DEG)
 	var to_sun := Vector3(-cos(elev) * 0.7071, sin(elev), cos(elev) * 0.7071)    # -X = west, +Z = south
 	sun.basis = Basis.looking_at(-to_sun, Vector3.UP)
@@ -536,3 +656,9 @@ static func apply_environment(env: Environment, sun: DirectionalLight3D) -> void
 	env.adjustment_enabled = true
 	env.adjustment_contrast = 1.12
 	env.adjustment_saturation = 1.0
+	if tod != &"day":
+		# Night / dusk / fog presets of the graybox tracks on top of the render look (sun, fog, moonlight).
+		TrackDefs.apply_environment({"tod": tod}, env, sun)
+		if tod == &"night":
+			env.tonemap_exposure = 1.0
+			env.background_energy_multiplier = 0.9

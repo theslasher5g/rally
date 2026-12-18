@@ -22,7 +22,7 @@ var wetness := 0.0
 var follow: KartBody
 
 var _race: RaceManager
-var _track: RallyTrack
+var _track: Node3D
 var _env: Environment
 var _sun: DirectionalLight3D
 var _laps := 3
@@ -41,7 +41,7 @@ var _hint_layer: CanvasLayer
 var _hint_time := 0.0
 
 
-func setup(race: RaceManager, laps: int, env: Environment, sun: DirectionalLight3D, track: RallyTrack,
+func setup(race: RaceManager, laps: int, env: Environment, sun: DirectionalLight3D, track: Node3D,
 		twist: StringName, seed_value := 12345) -> void:
 	_race = race
 	_laps = laps
@@ -51,6 +51,9 @@ func setup(race: RaceManager, laps: int, env: Environment, sun: DirectionalLight
 	twist_id = twist
 	_seed = seed_value
 	_levels = TwistRules.levels(twist_id, seed_value, laps)
+	if laps == 1:
+		# Single run (point-to-point): pick a seeded non-trivial state instead of the always calm lap 1.
+		_levels = [TwistRules.levels(twist_id, seed_value, 3)[1]]
 	level = _levels[0]
 	_level_visual = level
 	if env != null:
@@ -121,7 +124,7 @@ func _leader_lap() -> int:
 
 
 func _apply_level(initial: bool) -> void:
-	if _track != null and _track.shortcut_gate != null:
+	if _track != null and _track.get(&"shortcut_gate") != null:
 		_track.set_shortcut_open(TwistRules.shortcut_open(twist_id, level))
 	var text := TwistRules.hint(twist_id, level)
 	if text != "" and (not initial or twist_id == &"tides" or twist_id == &"flash_flood"):
@@ -153,9 +156,9 @@ func _build_objects() -> void:
 		shape.size = size
 		cs.shape = shape
 		body.add_child(cs)
-		var dir := _track.dir_at(frac)
-		var right := dir.cross(Vector3.UP).normalized()
-		var base := _track.point_at(frac, 0.0)
+		var dir: Vector3 = _track.dir_at(frac)
+		var right: Vector3 = dir.cross(Vector3.UP).normalized()
+		var base: Vector3 = _track.point_at(frac, 0.0)
 		body.name = "%s_%d" % [spec["type"], _objects.size()]
 		# Long axis along the crossing direction for crossers, along the road otherwise.
 		var look := right if spec["type"] == &"crosser" else dir
