@@ -106,12 +106,18 @@ func _ready() -> void:
 	if AssetLoader.has_asset(bubble_path):
 		var bubble := TextureRect.new()
 		bubble.texture = load(bubble_path)
-		bubble.position = Vector2(canvas_size.x - 360, canvas_size.y - 200)
-		bubble.size = Vector2(240, 240)
+		bubble.position = Vector2(canvas_size.x - 330, canvas_size.y - 250)
+		bubble.size = Vector2(250, 200)
 		bubble.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		bubble.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		root.add_child(bubble)
-	_speed_label = _make_label(root, 56, Vector2(canvas_size.x - 300, canvas_size.y - 120))
+	_speed_label = _make_label(root, 56, Vector2(canvas_size.x - 330, canvas_size.y - 210))
+	_speed_label.size = Vector2(250, 80)
+	_speed_label.add_theme_font_size_override(&"font_size", 40)
+	_speed_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_speed_label.add_theme_color_override(&"font_color", Color(0.1, 0.08, 0.06))
+	_speed_label.add_theme_color_override(&"font_outline_color", Color(1, 1, 1, 0.9))
 	_center_label = _make_label(root, 150, Vector2(0, canvas_size.y * 0.31))
 	_center_label.size = Vector2(canvas_size.x, 200)
 	_center_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -146,7 +152,7 @@ func _process(delta: float) -> void:
 	_lap_label.text = "%s %d/%d" % [tr("HUD_LAP"), r.progress.current_lap(), race.laps]
 	_time_label.text = _format_time(race.race_time)
 	_coins_label.text = "%s %d" % [tr("HUD_COINS"), kart.coins]
-	_speed_label.text = "%d" % int(absf(kart.forward_speed) * 3.6)
+	_speed_label.text = "%d km/h" % int(absf(kart.forward_speed) * 3.6)
 	_update_item(r)
 	_update_nitro()
 	if _message_time > 0.0:
