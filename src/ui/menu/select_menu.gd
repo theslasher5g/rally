@@ -23,6 +23,8 @@ var _coins_label: Label
 
 func _ready() -> void:
 	back_scene = MAIN_MENU
+	title_key = "SELECT_TITLE"
+	bg_name = "select"
 	_drivers.assign(load_resources(DRIVER_DIR))
 	_karts.assign(load_resources(KART_DIR))
 	var sel: Dictionary = SaveManager.data["selected"]
@@ -68,7 +70,7 @@ static func kart_ratios(k: KartStats) -> Dictionary:
 
 func _build(root: Control) -> void:
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 40)
+	row.add_theme_constant_override("separation", 30)
 	root.add_child(row)
 
 	_preview = PreviewStage.new()
@@ -76,44 +78,40 @@ func _build(root: Control) -> void:
 	_preview.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	row.add_child(_preview)
 
-	var panel := PanelContainer.new()
-	panel.custom_minimum_size.x = 700
-	row.add_child(panel)
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 8)
-	panel.add_child(col)
+	col.custom_minimum_size.x = 600
+	col.add_theme_constant_override("separation", 6)
+	row.add_child(col)
 
-	var head := HBoxContainer.new()
-	col.add_child(head)
-	var title := make_label("SELECT_TITLE", "TitleLabel")
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	head.add_child(title)
 	_coins_label = Label.new()
-	_coins_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	head.add_child(_coins_label)
+	_coins_label.theme_type_variation = &"HintLabel"
+	_coins_label.add_theme_color_override("font_color", ComicTheme.YELLOW)
+	_coins_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	col.add_child(_coins_label)
 
-	col.add_child(make_label("SELECT_DRIVER"))
+	col.add_child(_section_label("SELECT_DRIVER"))
 	_driver_spinner = OptionSpinner.new().setup(_driver_labels(), _driver_index)
-	_driver_spinner.custom_minimum_size.x = 640
 	_driver_spinner.changed.connect(func(i: int) -> void:
 		_driver_index = i
 		_refresh())
 	_driver_spinner.focus_entered.connect(func() -> void: _preview.show_driver(_drivers[_driver_index].char_id))
 	col.add_child(_driver_spinner)
 
-	col.add_child(make_label("SELECT_KART"))
+	col.add_child(_section_label("SELECT_KART"))
 	_kart_spinner = OptionSpinner.new().setup(_kart_labels(), _kart_index)
-	_kart_spinner.custom_minimum_size.x = 640
 	_kart_spinner.changed.connect(func(i: int) -> void:
 		_kart_index = i
 		_refresh())
 	_kart_spinner.focus_entered.connect(func() -> void: _preview.show_kart(_karts[_kart_index].model_id))
 	col.add_child(_kart_spinner)
 	_kart_bars = VBoxContainer.new()
+	_kart_bars.add_theme_constant_override("separation", 2)
 	col.add_child(_kart_bars)
 
 	_status = make_label("")
 	_status.text = ""
+	_status.theme_type_variation = &"HintLabel"
+	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status.add_theme_color_override("font_color", ComicTheme.YELLOW)
 	col.add_child(_status)
 
@@ -121,16 +119,24 @@ func _build(root: Control) -> void:
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	col.add_child(spacer)
 
-	_go_button = make_button("SELECT_START", _on_go, 640)
-	col.add_child(_go_button)
-	var garage := make_button("SELECT_GARAGE", func() -> void: go(GARAGE_MENU), 640)
-	var back := make_button("MENU_BACK", _on_back, 640)
-	for b: Button in [_go_button, garage, back]:
-		b.custom_minimum_size.y = 64    # keeps all three buttons inside the panel at 1080p
-	col.add_child(garage)
-	col.add_child(back)
+	# "Weiter" and the garage side by side (mockup shows one wide Weiter button).
+	var actions := HBoxContainer.new()
+	actions.add_theme_constant_override("separation", 10)
+	col.add_child(actions)
+	_go_button = make_button("SELECT_START", _on_go, 300)
+	_go_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	actions.add_child(_go_button)
+	var garage := make_button("SELECT_GARAGE", func() -> void: go(GARAGE_MENU), 250, "icon_garage")
+	garage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	actions.add_child(garage)
 
 	_refresh()
+
+
+func _section_label(key: String) -> Label:
+	var l := make_label(key, "HintLabel")
+	l.add_theme_color_override("font_color", ComicTheme.TEAL)
+	return l
 
 
 func _first_focus() -> Control:
@@ -175,25 +181,7 @@ func _refresh() -> void:
 
 
 func _fill_bars(box: VBoxContainer, ratios: Dictionary) -> void:
-	for c in box.get_children():
-		box.remove_child(c)
-		c.queue_free()
-	for key: String in ratios:
-		var h := HBoxContainer.new()
-		var l := Label.new()
-		l.text = tr(key)
-		l.custom_minimum_size.x = 230
-		l.add_theme_font_size_override("font_size", 24)
-		h.add_child(l)
-		var bar := ProgressBar.new()
-		bar.min_value = 0.0
-		bar.max_value = 1.0
-		bar.value = ratios[key]
-		bar.show_percentage = false
-		bar.custom_minimum_size = Vector2(380, 22)
-		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		h.add_child(bar)
-		box.add_child(h)
+	StatBars.fill(box, ratios, {}, 300)
 
 
 ## True when the current vehicle is not unlocked yet (drivers are all free; vehicles come from cup trophies).
@@ -210,7 +198,7 @@ func _required_cup_name() -> String:
 
 func _update_action() -> void:
 	_go_button.disabled = is_selection_locked()
-	_go_button.text = tr("SELECT_START")
+	_go_button.text = tr("SELECT_START").to_upper()
 	if _go_button.disabled:
 		_status.text = tr("SELECT_LOCKED_CUP") % _required_cup_name()
 	else:

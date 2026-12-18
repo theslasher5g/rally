@@ -1,14 +1,17 @@
 extends MenuScreen
 ## Achievement list: icon, name, description and progress for every achievement.
-## Hidden achievements stay "???" until reached. Dark brown rows, light text, yellow focus.
+## Hidden achievements stay "???" until reached. Two-column tile grid (mockup_achievements): dark tiles,
+## light text, teal progress bars, yellow focus tile.
 
-const ICON_SIZE := 88
+const ICON_SIZE := 84
 
 var _first_row: Button
 
 
 func _ready() -> void:
 	back_scene = MAIN_MENU
+	title_key = "ACH_TITLE"
+	bg_name = "achievements"
 	super()
 
 
@@ -19,33 +22,32 @@ func _build(root: Control) -> void:
 		if Achievements.progress_of(d) >= int(d["target"]):
 			done += 1
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 12)
+	col.add_theme_constant_override("separation", 6)
 	root.add_child(col)
-	var head := HBoxContainer.new()
-	col.add_child(head)
-	var title := make_label("ACH_TITLE", "TitleLabel")
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	head.add_child(title)
 	var count := Label.new()
 	count.text = "%d / %d" % [done, defs.size()]
 	count.add_theme_color_override("font_color", ComicTheme.YELLOW)
-	head.add_child(count)
+	count.add_theme_font_size_override("font_size", 32)
+	count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	col.add_child(count)
 
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
 	col.add_child(scroll)
-	var list := VBoxContainer.new()
-	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list.add_theme_constant_override("separation", 10)
-	scroll.add_child(list)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 10)
+	scroll.add_child(grid)
 	var locale := TranslationServer.get_locale()
 	for d in defs:
 		var row := _make_row(d, locale)
 		if _first_row == null:
 			_first_row = row
-		list.add_child(row)
-	col.add_child(make_button("MENU_BACK", _on_back, 460))
+		grid.add_child(row)
 
 
 func _first_focus() -> Control:
@@ -59,27 +61,23 @@ func _make_row(d: Dictionary, locale: String) -> Button:
 	var hidden := bool(d.get("hidden", false)) and not reached
 
 	var row := Button.new()
+	row.theme_type_variation = &"RowButton"
 	row.focus_mode = Control.FOCUS_ALL
-	row.custom_minimum_size = Vector2(0, ICON_SIZE + 28)
+	row.custom_minimum_size = Vector2(0, ICON_SIZE + 40)
 	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	row.mouse_entered.connect(row.grab_focus)
-	var normal := ComicTheme.make_box(ComicTheme.MUD.darkened(0.35) if not reached else ComicTheme.MUD, ComicTheme.INK, 4, 12, 4)
-	row.add_theme_stylebox_override("normal", normal)
-	row.add_theme_stylebox_override("hover", normal)
-	row.add_theme_stylebox_override("pressed", normal)
-	row.add_theme_stylebox_override("focus", ComicTheme.make_box(ComicTheme.YELLOW, ComicTheme.INK, 6, 12, 8))
 
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for side in ["left", "right"]:
-		margin.add_theme_constant_override("margin_" + side, 16)
-	for side in ["top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 8)
+		margin.add_theme_constant_override("margin_" + side, 26)
+	margin.add_theme_constant_override("margin_top", 10)
+	margin.add_theme_constant_override("margin_bottom", 16)
 	row.add_child(margin)
 	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 20)
+	h.add_theme_constant_override("separation", 16)
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	margin.add_child(h)
 
@@ -100,23 +98,24 @@ func _make_row(d: Dictionary, locale: String) -> Button:
 	h.add_child(text)
 	var name_l := Label.new()
 	name_l.text = "???" if hidden else AchievementRules.text(d, "name", locale)
-	name_l.add_theme_font_size_override("font_size", 32)
+	name_l.add_theme_font_size_override("font_size", 30)
+	name_l.clip_text = true
 	var desc_l := Label.new()
 	desc_l.text = tr("ACH_HIDDEN_DESC") if hidden else AchievementRules.text(d, "desc", locale)
-	desc_l.add_theme_font_size_override("font_size", 24)
+	desc_l.add_theme_font_size_override("font_size", 20)
 	desc_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text.add_child(name_l)
 	text.add_child(desc_l)
 
 	var side := VBoxContainer.new()
 	side.alignment = BoxContainer.ALIGNMENT_CENTER
-	side.custom_minimum_size.x = 260
+	side.custom_minimum_size.x = 150
 	side.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	h.add_child(side)
 	var count_l := Label.new()
 	count_l.text = tr("ACH_DONE") if reached else ("" if hidden else "%d / %d" % [progress, target])
 	count_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	count_l.add_theme_font_size_override("font_size", 28)
+	count_l.add_theme_font_size_override("font_size", 24)
 	side.add_child(count_l)
 	if not hidden and not reached:
 		var bar := ProgressBar.new()
@@ -124,7 +123,7 @@ func _make_row(d: Dictionary, locale: String) -> Button:
 		bar.max_value = float(target)
 		bar.value = float(progress)
 		bar.show_percentage = false
-		bar.custom_minimum_size = Vector2(240, 18)
+		bar.custom_minimum_size = Vector2(140, 18)
 		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		side.add_child(bar)
 
@@ -132,6 +131,7 @@ func _make_row(d: Dictionary, locale: String) -> Button:
 	var labels: Array[Label] = [name_l, desc_l, count_l]
 	var set_colors := func(focused: bool) -> void:
 		for l in labels:
+			l.add_theme_constant_override("outline_size", 0 if focused else 4)
 			l.add_theme_color_override("font_color",
 					ComicTheme.INK if focused else (ComicTheme.PAPER if reached else ComicTheme.DISABLED.lightened(0.25)))
 	set_colors.call(false)

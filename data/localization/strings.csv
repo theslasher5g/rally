@@ -397,3 +397,10 @@ LB_FRIENDS,Friends,Freunde
 LB_LOADING,Loading...,Lädt...
 LB_EMPTY,No times yet. Set one in Time Trial!,Noch keine Zeiten. Fahr eine im Zeitfahren!
 LB_OFFLINE,Offline: only your best time is shown.,Offline: nur deine Bestzeit wird angezeigt.
+MENU_HINT_BACK,Back,Zurück
+MENU_HINT_CONFIRM,Confirm,Bestätigen
+RES_TITLE,Race results,Rennergebnis
+RES_DRIVER,Driver,Fahrer
+RES_POINTS,Points,Punkte
+LB_COL_DRIVER,Driver,Fahrer
+LB_COL_TIME,Best time,Bestzeit

@@ -2,26 +2,28 @@ extends MenuScreen
 ## Daily and weekly challenges plus the season track. A finished challenge or reached season tier
 ## is a button: press it to claim the reward. Dark rows, light text, yellow focus (like achievements).
 
-const ROW_HEIGHT := 92
+const ROW_HEIGHT := 112
 
 var _first: Button
 
 
 func _ready() -> void:
 	back_scene = MAIN_MENU
+	title_key = "CH_TITLE"
+	bg_name = "challenges"
 	Challenges.refresh()
 	super()
 
 
 func _build(root: Control) -> void:
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 12)
+	col.add_theme_constant_override("separation", 8)
 	root.add_child(col)
-	col.add_child(make_label("CH_TITLE", "TitleLabel"))
 
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
 	col.add_child(scroll)
 	var list := VBoxContainer.new()
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -37,13 +39,25 @@ func _build(root: Control) -> void:
 		s.text = tr("CH_STREAK") % streak
 		s.add_theme_color_override("font_color", ComicTheme.YELLOW)
 		list.add_child(s)
+	var daily := _grid(list)
 	for d in ChallengeRules.active(SaveManager.data, Challenges.cfg, "daily"):
-		list.add_child(_challenge_row(d, locale))
+		daily.add_child(_challenge_row(d, locale))
 	_section(list, tr("CH_WEEKLY"), _countdown(ChallengeRules.seconds_to_next_week(now)))
+	var weekly := _grid(list)
 	for d in ChallengeRules.active(SaveManager.data, Challenges.cfg, "weekly"):
-		list.add_child(_challenge_row(d, locale))
+		weekly.add_child(_challenge_row(d, locale))
 	_season_section(list, locale, now)
-	col.add_child(make_button("MENU_BACK", _on_back, 460))
+
+
+## Two-column tile grid like the mockup.
+func _grid(list: Control) -> GridContainer:
+	var g := GridContainer.new()
+	g.columns = 2
+	g.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	g.add_theme_constant_override("h_separation", 12)
+	g.add_theme_constant_override("v_separation", 10)
+	list.add_child(g)
+	return g
 
 
 func _first_focus() -> Control:
@@ -55,6 +69,8 @@ func _section(list: Control, title: String, right: String) -> void:
 	var t := Label.new()
 	t.text = title
 	t.theme_type_variation = &"TitleLabel"
+	t.add_theme_font_size_override("font_size", 46)
+	t.add_theme_constant_override("outline_size", 10)
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(t)
 	var r := Label.new()
@@ -146,27 +162,25 @@ func _unlock_name(category: String, id: String) -> String:
 func _make_row(title: String, detail: String, right: String, ready: bool, claimed: bool, bar: float,
 		icon_name := "") -> Button:
 	var row := Button.new()
+	row.theme_type_variation = &"RowButton"
 	row.focus_mode = Control.FOCUS_ALL
 	row.custom_minimum_size = Vector2(0, ROW_HEIGHT)
 	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	row.mouse_entered.connect(row.grab_focus)
-	var fill := ComicTheme.MUD.darkened(0.35) if claimed else (ComicTheme.MUD_LIGHT if ready else ComicTheme.MUD)
-	var normal := ComicTheme.make_box(fill, ComicTheme.YELLOW if ready else ComicTheme.INK, 4, 12, 4)
-	for state in ["normal", "hover", "pressed"]:
-		row.add_theme_stylebox_override(state, normal)
-	row.add_theme_stylebox_override("focus", ComicTheme.make_box(ComicTheme.YELLOW, ComicTheme.INK, 6, 12, 8))
+	if claimed:
+		row.modulate = Color(1, 1, 1, 0.65)
 
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for side in ["left", "right"]:
-		margin.add_theme_constant_override("margin_" + side, 18)
-	for side in ["top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 8)
+		margin.add_theme_constant_override("margin_" + side, 26)
+	margin.add_theme_constant_override("margin_top", 10)
+	margin.add_theme_constant_override("margin_bottom", 16)
 	row.add_child(margin)
 	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 20)
+	h.add_theme_constant_override("separation", 14)
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	margin.add_child(h)
 
@@ -174,7 +188,7 @@ func _make_row(title: String, detail: String, right: String, ready: bool, claime
 	if icon_name != "" and AssetLoader.has_asset(icon_path):
 		var icon := TextureRect.new()
 		icon.texture = load(icon_path)
-		icon.custom_minimum_size = Vector2(72, 72)
+		icon.custom_minimum_size = Vector2(76, 76)
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -188,29 +202,31 @@ func _make_row(title: String, detail: String, right: String, ready: bool, claime
 	h.add_child(text)
 	var title_l := Label.new()
 	title_l.text = title
-	title_l.add_theme_font_size_override("font_size", 30)
+	title_l.add_theme_font_size_override("font_size", 28)
+	title_l.clip_text = true
 	var detail_l := Label.new()
 	detail_l.text = detail
-	detail_l.add_theme_font_size_override("font_size", 22)
+	detail_l.add_theme_font_size_override("font_size", 20)
+	detail_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text.add_child(title_l)
 	text.add_child(detail_l)
 
 	var side := VBoxContainer.new()
 	side.alignment = BoxContainer.ALIGNMENT_CENTER
-	side.custom_minimum_size.x = 260
+	side.custom_minimum_size.x = 170
 	side.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	h.add_child(side)
 	var right_l := Label.new()
 	right_l.text = right
 	right_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	right_l.add_theme_font_size_override("font_size", 28)
+	right_l.add_theme_font_size_override("font_size", 24)
 	side.add_child(right_l)
 	if bar >= 0.0:
 		var b := ProgressBar.new()
 		b.max_value = 1.0
 		b.value = bar
 		b.show_percentage = false
-		b.custom_minimum_size = Vector2(240, 18)
+		b.custom_minimum_size = Vector2(160, 18)
 		b.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		side.add_child(b)
 
@@ -219,6 +235,7 @@ func _make_row(title: String, detail: String, right: String, ready: bool, claime
 		var c := ComicTheme.INK if focused else (
 				ComicTheme.DISABLED.lightened(0.25) if claimed else (ComicTheme.YELLOW if ready else ComicTheme.PAPER))
 		for l in labels:
+			l.add_theme_constant_override("outline_size", 0 if focused else 4)
 			l.add_theme_color_override("font_color", c)
 	set_colors.call(false)
 	row.focus_entered.connect(func() -> void: set_colors.call(true))

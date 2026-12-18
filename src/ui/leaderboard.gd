@@ -10,6 +10,7 @@ const COL_UP := Color(0.3, 1.0, 0.4)
 const COL_DOWN := Color(1.0, 0.35, 0.3)
 const COL_SAME := Color(0.8, 0.8, 0.8)
 
+var _done := false
 var _rows: Array = []   # [{id, name, points (-1 = none), delta (+ up, - down, 0 same), is_player, new (no previous)}]
 
 
@@ -35,59 +36,164 @@ func setup(order: Array[int], names: Dictionary, player_id: int, points := {}, p
 
 
 func _ready() -> void:
-	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.7)
-	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(dim)
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	center.theme = ComicTheme.build()
-	add_child(center)
+	var root := Control.new()
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.theme = ComicTheme.build()
+	add_child(root)
+	var backdrop := ComicBackdrop.new()
+	backdrop.bg_name = "results"
+	root.add_child(backdrop)
+	var stage := Control.new()
+	stage.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(stage)
+	var content := MenuFrame.build(stage, tr("RES_TITLE"))
+	_add_trophy(stage)
+
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 6)
-	center.add_child(col)
-	var title := Label.new()
-	title.text = tr("LB_TITLE")
-	title.add_theme_font_size_override("font_size", 40)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	col.add_child(title)
+	content.add_child(col)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 14)
+	head.add_child(_label(tr("RES_DRIVER").to_upper(), 0, HORIZONTAL_ALIGNMENT_LEFT, false, ComicTheme.YELLOW, 24, 136))
+	head.get_child(0).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if _has_points():
+		head.add_child(_label(tr("RES_POINTS").to_upper(), 140, HORIZONTAL_ALIGNMENT_RIGHT, false, ComicTheme.YELLOW, 24))
+		head.add_child(_label("", 120, HORIZONTAL_ALIGNMENT_LEFT, false, ComicTheme.YELLOW, 24))
+	col.add_child(head)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	col.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 6)
+	scroll.add_child(list)
+	var own: Button = null
 	for i in _rows.size():
-		col.add_child(_make_row(i, _rows[i]))
-	var b := Button.new()
-	b.text = tr("LB_CONTINUE")
-	b.custom_minimum_size = Vector2(520, 70)
-	b.pressed.connect(func() -> void:
-		finished.emit()
-		queue_free())
-	col.add_child(b)
+		var r := _make_row(i, _rows[i])
+		list.add_child(r)
+		if _rows[i]["is_player"]:
+			own = r
+
+	var footer := HintFooter.new()
+	footer.show_back = false
+	footer.confirm_key = "LB_CONTINUE"
+	footer.confirm_pressed.connect(_continue)
+	stage.add_child(footer)
+	# Own row has the focus (scrolls into view); accept on any row continues.
 	(func() -> void:
-		if is_instance_valid(b) and b.is_inside_tree():
-			b.grab_focus()).call_deferred()
+		var target: Button = own if own != null else (list.get_child(0) as Button if list.get_child_count() > 0 else null)
+		if target != null and is_instance_valid(target) and target.is_inside_tree():
+			target.grab_focus()).call_deferred()
 
 
-func _make_row(i: int, row: Dictionary) -> HBoxContainer:
+func _has_points() -> bool:
+	return not _rows.is_empty() and int(_rows[0]["points"]) >= 0
+
+
+func _continue() -> void:
+	if _done:
+		return
+	_done = true
+	finished.emit()
+	queue_free()
+
+
+## Gold cup in the frame's top right corner (like mockup_results).
+func _add_trophy(stage: Control) -> void:
+	var path := AssetLoader.ui_path("cup_trophy")
+	if not AssetLoader.has_asset(path):
+		return
+	var t := TextureRect.new()
+	t.texture = load(path)
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	t.anchor_left = 1450.0 / 1920.0
+	t.anchor_right = 1670.0 / 1920.0
+	t.anchor_top = 50.0 / 1080.0
+	t.anchor_bottom = 270.0 / 1080.0
+	t.rotation_degrees = 8.0
+	stage.add_child(t)
+
+
+func _make_row(i: int, row: Dictionary) -> Button:
+	var me: bool = row["is_player"]
+	var b := Button.new()
+	b.theme_type_variation = &"ResultsRowYou" if me else &"ResultsRow"
+	b.focus_mode = Control.FOCUS_ALL
+	b.custom_minimum_size = Vector2(0, 90)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.pressed.connect(_continue)
+	b.mouse_entered.connect(b.grab_focus)
+	var margin := MarginContainer.new()
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for side in ["left", "right"]:
+		margin.add_theme_constant_override("margin_" + side, 30)
+	margin.add_theme_constant_override("margin_top", 8)
+	margin.add_theme_constant_override("margin_bottom", 14)
+	b.add_child(margin)
 	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 16)
-	var cells := [
-		["%d." % (i + 1), 70, HORIZONTAL_ALIGNMENT_RIGHT],
-		[row["name"], 260, HORIZONTAL_ALIGNMENT_LEFT],
-		[("%d" % row["points"]) if row["points"] >= 0 else "", 90, HORIZONTAL_ALIGNMENT_RIGHT],
-	]
-	for c in cells:
-		h.add_child(_label(c[0], c[1], c[2], row["is_player"]))
-	var arrow := "" if row["new"] else ("▲ %d" % row["delta"] if row["delta"] > 0 else ("▼ %d" % -row["delta"] if row["delta"] < 0 else "–"))
-	var al := _label(arrow, 90, HORIZONTAL_ALIGNMENT_LEFT, false)
-	al.add_theme_color_override("font_color", COL_UP if row["delta"] > 0 else (COL_DOWN if row["delta"] < 0 else COL_SAME))
-	h.add_child(al)
-	return h
+	h.add_theme_constant_override("separation", 14)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	margin.add_child(h)
+	var place := AssetLoader.ui_path("place_%d" % (i + 1))
+	if i < 8 and AssetLoader.has_asset(place):
+		var m := TextureRect.new()
+		m.texture = load(place)
+		m.custom_minimum_size = Vector2(64, 64)
+		m.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		m.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		m.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		m.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		h.add_child(m)
+	else:
+		h.add_child(_label("%d." % (i + 1), 64, HORIZONTAL_ALIGNMENT_CENTER, me, ComicTheme.PAPER, 32))
+	var name_l := _label(String(row["name"]), 0, HORIZONTAL_ALIGNMENT_LEFT, me, ComicTheme.PAPER, 32)
+	name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name_l.clip_text = true
+	h.add_child(name_l)
+	if int(row["points"]) >= 0:
+		h.add_child(_label("%d" % row["points"], 140, HORIZONTAL_ALIGNMENT_RIGHT, me, ComicTheme.PAPER, 32))
+		var arrow := "" if row["new"] else ("▲ %d" % row["delta"] if row["delta"] > 0 else ("▼ %d" % -row["delta"] if row["delta"] < 0 else "–"))
+		var al := _label(arrow, 120, HORIZONTAL_ALIGNMENT_LEFT, me, COL_SAME, 28)
+		if not me:
+			var ac: Color = COL_UP if row["delta"] > 0 else (COL_DOWN if row["delta"] < 0 else COL_SAME)
+			al.add_theme_color_override("font_color", ac)
+			al.set_meta("base_color", ac)
+		h.add_child(al)
+	# Dark text on the yellow focus/own row, light text with outline on dark rows.
+	var labels: Array = []
+	for c in h.get_children():
+		if c is Label:
+			labels.append(c)
+	b.focus_entered.connect(func() -> void:
+		for l: Label in labels:
+			l.add_theme_constant_override("outline_size", 0)
+			l.add_theme_color_override("font_color", ComicTheme.INK))
+	b.focus_exited.connect(func() -> void:
+		for l: Label in labels:
+			l.add_theme_constant_override("outline_size", 0 if me else 4)
+			if me:
+				l.add_theme_color_override("font_color", ComicTheme.INK)
+			elif l.get_meta("base_color", null) != null:
+				l.add_theme_color_override("font_color", l.get_meta("base_color")))
+	return b
 
 
-func _label(text: String, width: int, align: HorizontalAlignment, highlight: bool) -> Label:
+## `me` rows (yellow) use dark text. The colour is remembered so focus changes can restore it.
+func _label(text: String, width: int, align: HorizontalAlignment, me: bool, color: Color, size: int, extra := 0) -> Label:
 	var l := Label.new()
 	l.text = text
-	l.custom_minimum_size.x = width
+	l.custom_minimum_size.x = width + extra
 	l.horizontal_alignment = align
-	l.add_theme_font_size_override("font_size", 30)
-	if highlight:
-		l.add_theme_color_override("font_color", Color(1, 0.9, 0.2))
+	l.add_theme_font_size_override("font_size", size)
+	var c := ComicTheme.INK if me else color
+	l.add_theme_color_override("font_color", c)
+	l.set_meta("base_color", c)
+	l.add_theme_constant_override("outline_size", 0 if me else 4)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return l

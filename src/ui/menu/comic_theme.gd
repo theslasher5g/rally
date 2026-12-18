@@ -4,16 +4,16 @@ extends RefCounted
 ## and yellow focus highlights. Uses final UI textures from the manifest when present and
 ## falls back to flat styleboxes otherwise.
 
-const INK := Color(0.07, 0.05, 0.04)
-const MUD := Color(0.30, 0.19, 0.11)
-const MUD_LIGHT := Color(0.45, 0.30, 0.18)
-const PAPER := Color(0.99, 0.95, 0.80)
-const YELLOW := Color(1.0, 0.82, 0.12)
-const RED := Color(0.9, 0.25, 0.12)
-const DISABLED := Color(0.62, 0.57, 0.52)
-## Tints that turn the cream UI textures into dark mud-brown so PAPER text has strong contrast.
-const BUTTON_TINT := Color(0.42, 0.30, 0.2)
-const PANEL_TINT := Color(0.30, 0.20, 0.13)
+const INK := Color("201931")
+const MUD := Color("713d2d")
+const MUD_LIGHT := Color("4a3349")
+const PAPER := Color("fff2cd")
+const YELLOW := Color("ffce30")
+const RED := Color("f54a27")
+const TEAL := Color("39dbdc")
+const DISABLED := Color("8d8590")
+## Fixed 9-slice border of all panel/button/row textures from Astra's UI kit (assets/ui/README.md).
+const SLICE := 48
 
 
 static func make_box(fill: Color, border := INK, border_w := 5, radius := 14, shadow := 6) -> StyleBoxFlat:
@@ -32,10 +32,8 @@ static func make_box(fill: Color, border := INK, border_w := 5, radius := 14, sh
 	return sb
 
 
-## Textured 9-slice box if the manifest texture exists, otherwise null.
-## `tint` multiplies the (light cream) texture so light text stays readable: the raw textures are
-## cream, which made the cream text unreadable (cream on cream).
-static func _textured(element: String, fallback: StyleBoxFlat, tint := Color.WHITE) -> StyleBox:
+## Textured 9-slice box (48 px border, 22 px padding) if the manifest texture exists, otherwise `fallback`.
+static func _textured(element: String, fallback: StyleBox, tint := Color.WHITE) -> StyleBox:
 	var path := AssetLoader.ui_path(element)
 	if not AssetLoader.has_asset(path):
 		return fallback
@@ -43,9 +41,16 @@ static func _textured(element: String, fallback: StyleBoxFlat, tint := Color.WHI
 	tb.texture = load(path)
 	tb.modulate_color = tint
 	for side in [SIDE_LEFT, SIDE_RIGHT, SIDE_TOP, SIDE_BOTTOM]:
-		tb.set_texture_margin(side, 48)
+		tb.set_texture_margin(side, SLICE)
 		tb.set_content_margin(side, 22)
+	tb.content_margin_top = 12
+	tb.content_margin_bottom = 20    # optical centre sits ~5 px above the geometric centre (README)
 	return tb
+
+
+## Public helper for screens that need a kit texture as 9-slice box (rows, tabs, panels).
+static func box(element: String, fallback_fill := MUD_LIGHT) -> StyleBox:
+	return _textured(element, make_box(fallback_fill))
 
 
 static func build() -> Theme:
@@ -56,17 +61,51 @@ static func build() -> Theme:
 		t.default_font = body_font
 	var title_font := _font("title")
 
-	# Buttons (also used by the option spinners through the "OptionRow" variation).
-	t.set_stylebox("normal", "Button", _textured("button", make_box(MUD_LIGHT), BUTTON_TINT))
+	# Buttons: dark row (list_row), yellow focus, red pressed, grey disabled. OptionSpinner uses the same.
+	t.set_stylebox("normal", "Button", _textured("list_row", make_box(MUD_LIGHT)))
 	t.set_stylebox("hover", "Button", _textured("button_focus", make_box(YELLOW.darkened(0.15))))
 	t.set_stylebox("focus", "Button", _textured("button_focus", make_box(YELLOW, INK, 6, 14, 10)))
-	t.set_stylebox("pressed", "Button", _textured("button_focus", make_box(RED)))
-	t.set_stylebox("disabled", "Button", make_box(MUD.darkened(0.2), DISABLED, 4, 14, 2))
+	t.set_stylebox("pressed", "Button", _textured("button_pressed", make_box(RED)))
+	t.set_stylebox("disabled", "Button", _textured("button_disabled", make_box(MUD.darkened(0.2), DISABLED, 4, 14, 2)))
 	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-		t.set_color(state, "Button", PAPER if state == "font_color" else INK)
-	t.set_color("font_disabled_color", "Button", DISABLED)
+		t.set_color(state, "Button", PAPER if state in ["font_color", "font_pressed_color"] else INK)
+	t.set_color("font_disabled_color", "Button", INK.lightened(0.15))
 	t.set_color("font_hover_pressed_color", "Button", INK)
 	t.set_constant("outline_size", "Button", 0)
+	t.set_font_size("font_size", "Button", 40)
+	if title_font != null:
+		t.set_font("font", "Button", title_font)
+
+	# Tabs (options): inactive = dark tab, active/focused = yellow tab.
+	t.add_type("TabButton")
+	t.set_type_variation("TabButton", "Button")
+	t.set_stylebox("normal", "TabButton", _textured("tab_inactive", make_box(MUD_LIGHT)))
+	t.set_stylebox("hover", "TabButton", _textured("tab_active", make_box(YELLOW)))
+	t.set_stylebox("focus", "TabButton", _textured("tab_active", make_box(YELLOW)))
+	t.set_stylebox("pressed", "TabButton", _textured("tab_active", make_box(YELLOW)))
+
+	# List rows (achievements, challenges, standings): plain Button content in small font.
+	t.add_type("RowButton")
+	t.set_type_variation("RowButton", "Button")
+	t.set_stylebox("normal", "RowButton", _textured("list_row", make_box(MUD_LIGHT)))
+	t.set_stylebox("hover", "RowButton", _textured("list_row_focus", make_box(YELLOW)))
+	t.set_stylebox("focus", "RowButton", _textured("list_row_focus", make_box(YELLOW)))
+	t.set_stylebox("pressed", "RowButton", _textured("list_row_focus", make_box(YELLOW)))
+	t.set_stylebox("disabled", "RowButton", _textured("list_row", make_box(MUD_LIGHT)))
+	t.set_font_size("font_size", "RowButton", 28)
+	t.set_font("font", "RowButton", _font("body_bold") if _font("body_bold") != null else body_font)
+
+	# Standings rows: results_row, own row = yellow results_row_you.
+	t.add_type("ResultsRow")
+	t.set_type_variation("ResultsRow", "RowButton")
+	t.set_stylebox("normal", "ResultsRow", _textured("results_row", make_box(MUD_LIGHT)))
+	t.set_stylebox("hover", "ResultsRow", _textured("results_row_you", make_box(YELLOW)))
+	t.set_stylebox("focus", "ResultsRow", _textured("results_row_you", make_box(YELLOW)))
+	t.add_type("ResultsRowYou")
+	t.set_type_variation("ResultsRowYou", "RowButton")
+	for state in ["normal", "hover", "focus", "pressed"]:
+		t.set_stylebox(state, "ResultsRowYou", _textured("results_row_you", make_box(YELLOW)))
+	t.set_color("font_color", "ResultsRowYou", INK)
 
 	# Text input (lobby address): dark field, light text.
 	t.set_stylebox("normal", "LineEdit", make_box(INK.lightened(0.1), INK, 4, 10, 0))
@@ -77,12 +116,18 @@ static func build() -> Theme:
 	t.set_color("selection_color", "LineEdit", Color(YELLOW, 0.45))
 
 	# Panels
-	t.set_stylebox("panel", "PanelContainer", _textured("panel", make_box(MUD, INK, 6, 22, 10), PANEL_TINT))
+	t.set_stylebox("panel", "PanelContainer", _textured("panel_dark", make_box(MUD, INK, 6, 22, 10)))
+	t.add_type("PanelDark")
+	t.set_type_variation("PanelDark", "PanelContainer")
+	t.set_stylebox("panel", "PanelDark", _textured("panel_dark", make_box(MUD, INK, 6, 22, 10)))
+	t.add_type("PanelLight")
+	t.set_type_variation("PanelLight", "PanelContainer")
+	t.set_stylebox("panel", "PanelLight", _textured("panel", make_box(PAPER, INK, 6, 22, 10)))
 
 	# Labels
 	t.set_color("font_color", "Label", PAPER)
 	t.set_color("font_outline_color", "Label", INK)
-	t.set_constant("outline_size", "Label", 8)
+	t.set_constant("outline_size", "Label", 5)
 	t.set_font_size("font_size", "Label", 30)
 
 	var title := "TitleLabel"
@@ -101,13 +146,13 @@ static func build() -> Theme:
 	t.set_color("font_color", hint, PAPER.darkened(0.2))
 	t.set_constant("outline_size", hint, 6)
 
-	# Sliders
-	var track := make_box(INK, INK, 3, 8, 0)
-	track.content_margin_top = 8
-	track.content_margin_bottom = 8
+	# Sliders: dark groove, teal fill, kit knob.
+	var track := make_box(INK.lightened(0.04), INK, 3, 10, 0)
+	track.content_margin_top = 9
+	track.content_margin_bottom = 9
 	t.set_stylebox("slider", "HSlider", track)
-	t.set_stylebox("grabber_area", "HSlider", make_box(YELLOW, INK, 3, 8, 0))
-	t.set_stylebox("grabber_area_highlight", "HSlider", make_box(YELLOW.lightened(0.2), INK, 3, 8, 0))
+	t.set_stylebox("grabber_area", "HSlider", make_box(TEAL, INK, 3, 10, 0))
+	t.set_stylebox("grabber_area_highlight", "HSlider", make_box(YELLOW, INK, 3, 10, 0))
 	t.set_constant("center_grabber", "HSlider", 0)
 	t.set_constant("grabber_offset", "HSlider", 0)
 	var knob := _ui_icon("slider_knob")
@@ -115,9 +160,22 @@ static func build() -> Theme:
 	t.set_icon("grabber_highlight", "HSlider", knob if knob != null else _knob_icon(true))
 	t.set_stylebox("focus", "HSlider", StyleBoxEmpty.new())
 
-	# Progress bars (stat bars)
-	t.set_stylebox("background", "ProgressBar", make_box(INK, INK, 3, 8, 0))
-	t.set_stylebox("fill", "ProgressBar", make_box(YELLOW, INK, 3, 8, 0))
+	# Progress bars (stat bars): dark groove, teal fill.
+	t.set_stylebox("background", "ProgressBar", make_box(INK.lightened(0.04), INK, 3, 10, 0))
+	t.set_stylebox("fill", "ProgressBar", make_box(TEAL, TEAL.darkened(0.45), 2, 10, 0))
+	var accent := "AccentBar"
+	t.add_type(accent)
+	t.set_type_variation(accent, "ProgressBar")
+	t.set_stylebox("fill", accent, make_box(YELLOW, YELLOW.darkened(0.5), 2, 10, 0))
+
+	# Scrollbars
+	var groove := make_box(INK.lightened(0.04), INK, 2, 8, 0)
+	groove.content_margin_left = 6
+	groove.content_margin_right = 6
+	t.set_stylebox("scroll", "VScrollBar", groove)
+	t.set_stylebox("grabber", "VScrollBar", make_box(TEAL, INK, 2, 8, 0))
+	t.set_stylebox("grabber_highlight", "VScrollBar", make_box(YELLOW, INK, 2, 8, 0))
+	t.set_stylebox("grabber_pressed", "VScrollBar", make_box(YELLOW, INK, 2, 8, 0))
 
 	# Scroll containers keep controller focus visible
 	t.set_stylebox("focus", "ScrollContainer", StyleBoxEmpty.new())

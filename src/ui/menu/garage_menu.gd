@@ -22,6 +22,8 @@ var _view_driver := false
 
 func _ready() -> void:
 	back_scene = SELECT_MENU
+	title_key = "GARAGE_TITLE"
+	bg_name = "garage"
 	for slot in SLOT_ORDER:
 		var list: Array = []
 		for p: PartData in _load_parts("res://data/parts"):
@@ -63,39 +65,46 @@ func _build(root: Control) -> void:
 	row.add_theme_constant_override("separation", 30)
 	root.add_child(row)
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 10)
+	col.custom_minimum_size.x = 690
+	col.add_theme_constant_override("separation", 6)
 	row.add_child(col)
 	var right := VBoxContainer.new()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.add_theme_constant_override("separation", 6)
 	row.add_child(right)
 	_preview = PreviewStage.new()
 	_preview.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_preview.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right.add_child(_preview)
+	_bars = VBoxContainer.new()
+	_bars.add_theme_constant_override("separation", 2)
+	right.add_child(_bars)
 	var view_btn := make_button("GARAGE_VIEW_DRIVER", func() -> void:
 		_view_driver = not _view_driver
-		_refresh(), 460)
+		_refresh(), 400)
 	view_btn.name = "ViewButton"
-	view_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	view_btn.custom_minimum_size.y = 64
+	view_btn.add_theme_font_size_override("font_size", 32)
 	right.add_child(view_btn)
-	right.add_child(make_label("GARAGE_PREVIEW_HINT", "HintLabel"))
-	var head := HBoxContainer.new()
-	col.add_child(head)
-	var title := make_label("GARAGE_TITLE", "TitleLabel")
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	head.add_child(title)
+
 	_header = Label.new()
-	head.add_child(_header)
+	_header.theme_type_variation = &"HintLabel"
+	_header.add_theme_color_override("font_color", ComicTheme.YELLOW)
+	_header.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	col.add_child(_header)
 	for slot in SLOT_ORDER:
 		var slot_row := HBoxContainer.new()
-		slot_row.add_theme_constant_override("separation", 16)
+		slot_row.add_theme_constant_override("separation", 12)
 		col.add_child(slot_row)
+		slot_row.add_child(_slot_icon(slot))
 		var slot_label := make_label(SLOT_KEYS[slot])
-		slot_label.custom_minimum_size.x = 210
+		slot_label.custom_minimum_size.x = 150
 		slot_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		slot_row.add_child(slot_label)
 		var sp := OptionSpinner.new().setup(_labels(slot), _index[slot])
-		sp.custom_minimum_size.x = 440
+		sp.custom_minimum_size = Vector2(300, 64)
+		sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		sp.add_theme_font_size_override("font_size", 32)
 		sp.changed.connect(func(i: int) -> void:
 			_index[slot] = i
 			_focus_slot = slot
@@ -105,19 +114,30 @@ func _build(root: Control) -> void:
 			_refresh())
 		_spinners[slot] = sp
 		slot_row.add_child(sp)
-	_bars = VBoxContainer.new()
-	col.add_child(_bars)
 	_status = make_label("")
 	_status.text = ""
+	_status.theme_type_variation = &"HintLabel"
 	_status.add_theme_color_override("font_color", ComicTheme.YELLOW)
 	col.add_child(_status)
-	var action_row := HBoxContainer.new()
-	action_row.add_theme_constant_override("separation", 16)
-	col.add_child(action_row)
+	var spacer := Control.new()
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	col.add_child(spacer)
 	_action = make_button("GARAGE_EQUIP", _on_action, 330)
-	action_row.add_child(_action)
-	action_row.add_child(make_button("MENU_BACK", _on_back, 330))
+	col.add_child(_action)
 	_refresh()
+
+
+## Kit slot icon (ui_slot_<slot>.png, only for slots that have one) or an empty spacer of the same size.
+func _slot_icon(slot: String) -> Control:
+	var icon := TextureRect.new()
+	icon.custom_minimum_size = Vector2(60, 60)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var path := AssetLoader.ui_path("slot_" + slot)
+	if AssetLoader.has_asset(path):
+		icon.texture = load(path)
+	return icon
 
 
 func _first_focus() -> Control:
@@ -158,6 +178,17 @@ func _preview_stats() -> KartStats:
 	return KartBuild.build(body, _part("tires"), _part("spoiler"))
 
 
+## Stats of the kart with the parts that are currently equipped (baseline for the up/down arrows).
+func _equipped_stats() -> KartStats:
+	var body := KartBuild.load_kart(str(SaveManager.data["selected"]["kart"]))
+	var parts := {}
+	for slot in ["tires", "spoiler"]:
+		var list: Array = _parts[slot]
+		var i := _find(list, SaveManager.equipped(slot))
+		parts[slot] = list[i] if i >= 0 else null
+	return KartBuild.build(body, parts["tires"], parts["spoiler"])
+
+
 func _refresh() -> void:
 	_header.text = "%s %d   %s: %d" % [tr("SELECT_LEVEL"), int(SaveManager.data["level"]),
 			tr("SELECT_COINS"), int(SaveManager.data["coins"])]
@@ -165,26 +196,7 @@ func _refresh() -> void:
 		var sp: OptionSpinner = _spinners[slot]
 		sp.choices = _labels(slot)
 		sp.index = _index[slot]
-	for c in _bars.get_children():
-		_bars.remove_child(c)
-		c.queue_free()
-	var ratios := _ratios(_preview_stats())
-	for key: String in ratios:
-		var h := HBoxContainer.new()
-		var l := Label.new()
-		l.text = tr(key)
-		l.custom_minimum_size.x = 230
-		l.add_theme_font_size_override("font_size", 24)
-		h.add_child(l)
-		var bar := ProgressBar.new()
-		bar.min_value = 0.0
-		bar.max_value = 1.0
-		bar.value = ratios[key]
-		bar.show_percentage = false
-		bar.custom_minimum_size = Vector2(380, 22)
-		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		h.add_child(bar)
-		_bars.add_child(h)
+	StatBars.fill(_bars, _ratios(_preview_stats()), _ratios(_equipped_stats()), 240)
 	_update_action()
 	_update_preview()
 
@@ -195,7 +207,7 @@ func _update_preview() -> void:
 		return
 	var view_btn := find_child("ViewButton", true, false) as Button
 	if view_btn:
-		view_btn.text = tr("GARAGE_VIEW_KART") if _view_driver else tr("GARAGE_VIEW_DRIVER")
+		view_btn.text = (tr("GARAGE_VIEW_KART") if _view_driver else tr("GARAGE_VIEW_DRIVER")).to_upper()
 	if _view_driver:
 		var did := str(SaveManager.data["selected"]["driver"])
 		var dpath := "res://data/drivers/%s.tres" % did
@@ -226,19 +238,19 @@ func _update_action() -> void:
 	if _owned(p):
 		var eq_id := "" if p == null else String(p.id)
 		if SaveManager.equipped(_focus_slot) == eq_id:
-			_action.text = tr("GARAGE_EQUIPPED")
+			_action.text = tr("GARAGE_EQUIPPED").to_upper()
 			_action.disabled = true
 		else:
-			_action.text = tr("GARAGE_EQUIP")
+			_action.text = tr("GARAGE_EQUIP").to_upper()
 		return
 	match Progression.purchase_block(SaveManager.data, _entry(p)):
 		"":
-			_action.text = "%s (%d)" % [tr("SELECT_BUY"), p.unlock_cost]
+			_action.text = ("%s (%d)" % [tr("SELECT_BUY"), p.unlock_cost]).to_upper()
 		"level":
-			_action.text = tr("GARAGE_NEED_LEVEL") % p.unlock_level
+			_action.text = (tr("GARAGE_NEED_LEVEL") % p.unlock_level).to_upper()
 			_action.disabled = true
 		_:
-			_action.text = tr("SELECT_NEED_COINS") % p.unlock_cost
+			_action.text = (tr("SELECT_NEED_COINS") % p.unlock_cost).to_upper()
 			_action.disabled = true
 
 
