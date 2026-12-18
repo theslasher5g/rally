@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CupData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://src/data/cup_data.gd" id="1"]
+[ext_resource type="Script" path="res://src/data/track_data.gd" id="2"]
+[ext_resource type="Resource" path="res://data/tracks/village_fog.tres" id="3"]
+[ext_resource type="Resource" path="res://data/tracks/quarry_floodlight.tres" id="4"]
+[ext_resource type="Resource" path="res://data/tracks/cave.tres" id="5"]
+[ext_resource type="Resource" path="res://data/tracks/volcano.tres" id="6"]
+
+[resource]
+script = ExtResource("1")
+id = &"cup_remix"
+display_key = "CUP_REMIX"
+tracks = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6")])
+sort_order = 4
