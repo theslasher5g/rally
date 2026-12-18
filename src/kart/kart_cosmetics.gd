@@ -40,9 +40,7 @@ static func _apply_tires(model: Node3D, id: String) -> void:
 		if wheel == null:
 			continue
 		var radius := _wheel_radius(wheel)
-		for c in wheel.get_children():
-			if c is MeshInstance3D:
-				(c as MeshInstance3D).visible = false
+		_hide_meshes(wheel)
 		var tire := AssetLoader.instantiate_model(path)
 		tire.name = "TirePart"
 		tire.scale = Vector3.ONE * (radius / TIRE_PART_RADIUS)
@@ -53,15 +51,38 @@ static func _apply_spoiler(model: Node3D, id: String) -> void:
 	if id == "" or id == DEFAULT_SPOILER:
 		return
 	var path := AssetLoader.part_model_path(id)
-	var anchor := model.find_child("Spoiler", true, false) as Node3D
+	var anchor := _find_spoiler_anchor(model)
 	if anchor == null or not AssetLoader.has_asset(path):
 		return
-	for c in anchor.get_children():
-		if c is MeshInstance3D:
-			(c as MeshInstance3D).visible = false
+	# Base spoiler must disappear completely (anchor itself and all nested meshes),
+	# otherwise the new part overlaps it.
+	_hide_meshes(anchor)
 	var spoiler := AssetLoader.instantiate_model(path)
 	spoiler.name = "SpoilerPart"
-	anchor.add_child(spoiler)
+	if anchor is MeshInstance3D and anchor.get_parent() is Node3D:
+		# A hidden mesh would hide its children too: attach next to it with the same transform.
+		spoiler.transform = anchor.transform
+		anchor.get_parent().add_child(spoiler)
+	else:
+		anchor.add_child(spoiler)
+
+
+## Finds the base spoiler node: exact "Spoiler" first, then any node whose name contains "spoiler".
+static func _find_spoiler_anchor(model: Node3D) -> Node3D:
+	var exact := model.find_child("Spoiler", true, false) as Node3D
+	if exact != null:
+		return exact
+	return model.find_child("*poiler*", true, false) as Node3D
+
+
+## Hides `node` (if it is a mesh) and every nested mesh, skipping already-applied part nodes.
+static func _hide_meshes(node: Node) -> void:
+	if node is MeshInstance3D:
+		(node as MeshInstance3D).visible = false
+	for c in node.get_children():
+		if c.name == "SpoilerPart" or c.name == "TirePart":
+			continue
+		_hide_meshes(c)
 
 
 ## Projects the sticker texture onto the hood with a Decal.
