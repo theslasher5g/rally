@@ -11,6 +11,7 @@ const EASE_SPEED := 2.5          # activation per second of blockers and patches
 const LEVEL_FADE := 0.2          # visual fade speed of fog, sun and sky between laps
 const WET_RATE := 0.05
 const HINT_SECONDS := 4.0
+const MODEL_DIR := "res://assets/tracks/"
 
 var twist_id: StringName = &""
 var lap := 1
@@ -140,40 +141,139 @@ func _apply_level(initial: bool) -> void:
 # --- Objects -------------------------------------------------------------------------------
 
 func _build_objects() -> void:
-	for spec in TwistRules.placements(twist_id, _seed, _track.half_width):
-		var frac: float = spec["frac"]
-		var size: Vector3 = spec["size"]
+	var slots: Dictionary = _track.twist_slots() if _track.has_method("twist_slots") else {}
+	for spec in TwistRules.placements(twist_id, _seed, _track.half_width, slots):
 		var body := AnimatableBody3D.new()
 		body.sync_to_physics = true
 		body.collision_layer = 1
 		body.set_meta(&"surface_id", spec["surface"])
-		var mesh := BoxMesh.new()
-		mesh.size = size
-		var mi := MeshInstance3D.new()
-		mi.mesh = mesh
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = spec["color"]
-		mat.roughness = 0.85
-		mi.material_override = mat
-		body.add_child(mi)
+		var visual := _build_visual(spec, body)
+		var size: Vector3 = spec["size"]
 		var cs := CollisionShape3D.new()
 		var shape := BoxShape3D.new()
 		shape.size = size
 		cs.shape = shape
 		body.add_child(cs)
-		var dir: Vector3 = _track.dir_at(frac)
+		var dir: Vector3
+		var base: Vector3
+		if spec.has("pos"):
+			base = spec["pos"]
+			dir = spec["dir"]
+		else:
+			dir = _track.dir_at(spec["frac"])
+			base = _track.point_at(spec["frac"], 0.0)
 		var right: Vector3 = dir.cross(Vector3.UP).normalized()
-		var base: Vector3 = _track.point_at(frac, 0.0)
 		body.name = "%s_%d" % [spec["type"], _objects.size()]
 		# Long axis along the crossing direction for crossers, along the road otherwise.
 		var look := right if spec["type"] == &"crosser" else dir
 		body.transform = Transform3D(Basis.looking_at(look, Vector3.UP), base)
 		_track.add_child(body)
 		_objects.append({"spec": spec, "body": body, "shape": cs, "base": base, "right": right,
-				"look": look, "active": 0.0 if spec["type"] != &"crosser" else 1.0})
+				"look": look, "visual": visual, "prev_lat": 0.0,
+				"active": 0.0 if spec["type"] != &"crosser" else 1.0})
 		if spec["type"] != &"crosser":
 			cs.disabled = true
 			body.visible = false
+
+
+## Visual of one twist object below `body`: the Astra model of the spec fitted to its footprint
+## (updates `spec["size"]` to the collision box that matches the model), water as a rippling plane,
+## else a coloured box. Returns the container node.
+func _build_visual(spec: Dictionary, body: Node3D) -> Node3D:
+	var vis := Node3D.new()
+	vis.name = "Visual"
+	body.add_child(vis)
+	var size: Vector3 = spec["size"]
+	var kind: StringName = spec["type"]
+	var path := String(spec.get("model", ""))
+	if path != "" and ResourceLoader.exists(MODEL_DIR + path):
+		var scene := load(MODEL_DIR + path) as PackedScene
+		if scene != null:
+			var first := scene.instantiate() as Node3D
+			var bb := _aabb_of(first)
+			if bb.size.x > 0.01 and bb.size.y > 0.01 and bb.size.z > 0.01:
+				var c := bb.get_center()
+				match kind:
+					&"crosser":
+						var copies: int = TwistRules.HERD_COPIES.get(path.get_file(), 1)
+						var each := size.z / float(copies) * (0.9 if copies > 1 else 1.0)
+						var sc := each / bb.size.z
+						var nsize := Vector3(maxf(bb.size.x * sc, 1.2), bb.size.y * sc, size.z)
+						spec["size"] = nsize
+						for k in copies:
+							var node := first if k == 0 else scene.instantiate() as Node3D
+							node.scale = Vector3.ONE * sc
+							var zk := (float(k) - float(copies - 1) * 0.5) * size.z / float(copies)
+							node.position = Vector3(-c.x * sc, -nsize.y * 0.5 - bb.position.y * sc, zk - c.z * sc)
+							vis.add_child(node)
+						return vis
+					&"blocker":
+						var sc := size.y / bb.size.y
+						if bb.size.x * sc > size.x * 1.3:
+							sc = size.x * 1.3 / bb.size.x
+						var tiles := maxi(1, roundi(size.x / (bb.size.x * sc)))
+						var nsize := Vector3(float(tiles) * bb.size.x * sc, bb.size.y * sc, maxf(bb.size.z * sc, 0.5))
+						spec["size"] = nsize
+						for k in tiles:
+							var node := first if k == 0 else scene.instantiate() as Node3D
+							node.scale = Vector3.ONE * sc
+							var xk := (float(k) - float(tiles - 1) * 0.5) * bb.size.x * sc
+							node.position = Vector3(xk - c.x * sc, -nsize.y * 0.5 - bb.position.y * sc, -c.z * sc)
+							vis.add_child(node)
+						return vis
+					_:
+						# patch: stretched over its footprint; flat decals keep their thickness, mounds
+						# (dunes, snow drifts) grow with the footprint and get a low collision slab.
+						var sx := size.x / bb.size.x
+						var sz := size.z / bb.size.z
+						var mound := bb.size.y > 0.4
+						var sy := clampf(sqrt(sx * sz), 0.5, 2.0) if mound else 1.0
+						var h := minf(bb.size.y * sy * 0.55, 0.9) if mound else maxf(size.y, 0.06)
+						spec["size"] = Vector3(size.x, h, size.z)
+						first.scale = Vector3(sx, sy, sz)
+						first.position = Vector3(-c.x * sx, h * 0.5 - bb.end.y * sy, -c.z * sz)
+						vis.add_child(first)
+						return vis
+			first.free()
+	if spec["surface"] == &"water" and kind == &"patch":
+		var plane := MeshInstance3D.new()
+		var pm := PlaneMesh.new()
+		pm.size = Vector2(size.x, size.z)
+		plane.mesh = pm
+		var sm := ShaderMaterial.new()
+		sm.shader = load(GlbTrack.WATER_SHADER) as Shader
+		plane.material_override = sm
+		plane.position.y = size.y * 0.5 + 0.01
+		vis.add_child(plane)
+		return vis
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = spec["color"]
+	mat.roughness = 0.85
+	mi.material_override = mat
+	vis.add_child(mi)
+	return vis
+
+
+static func _aabb_of(root: Node3D) -> AABB:
+	var out := AABB()
+	var first := true
+	for node in root.find_children("*", "MeshInstance3D", true, false):
+		var mi := node as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		var xf := Transform3D.IDENTITY
+		var cur: Node = mi
+		while cur != null and cur != root:
+			xf = (cur as Node3D).transform * xf
+			cur = cur.get_parent()
+		var b := xf * mi.mesh.get_aabb()
+		out = b if first else out.merge(b)
+		first = false
+	return out
 
 
 func _update_object(o: Dictionary, clock: float, delta: float) -> void:
@@ -186,6 +286,10 @@ func _update_object(o: Dictionary, clock: float, delta: float) -> void:
 	match spec["type"]:
 		&"crosser":
 			var lat := TwistRules.crosser_lateral(spec["period"], spec["phase"], _track.half_width, clock)
+			var vis := o.get("visual") as Node3D
+			if vis != null and absf(lat - float(o["prev_lat"])) > 0.0005:
+				vis.rotation.y = PI if lat > float(o["prev_lat"]) else 0.0     # model front is +Z: face the way it drives
+			o["prev_lat"] = lat
 			body.global_transform = Transform3D(Basis.looking_at(look, Vector3.UP),
 					base + right * lat + Vector3.UP * (size.y * 0.5))
 		_:
