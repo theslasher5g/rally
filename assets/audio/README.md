@@ -15,3 +15,7 @@
 | sfx_{countdown_beep,countdown_go,final_lap,lap,win,crowd_cheer,crowd_aww,crowd_loop,checkpoint,wrong_way,position_up,position_down}.ogg | — | — | Rennsignale und mehrstimmig synthetisiertes Publikum. Nur crowd_loop wiederholen. |
 | sfx_ui_{move,select,back,locked,unlock,trophy,levelup,coin_count}.ogg | — | — | Kurze, gestimmte Klicks und aufsteigende Belohnungsfolgen. |
 | Produktion | | | Eigene Kompositionen, mit FluidSynth und TimGM6mb gerendert. Die Tonzentren der Varianten sind aus den Tagesaufnahmen abgeleitet. Die BPM folgen den Dateilängen der Original-Loops und dem Briefing, einzelne Strecken-JSONs verwenden andere Werte. |
+| music_{canyon,city,coast,farm,glacier,harbor,jungle,nordic,quarry,savanna,village,volcano,cave,funfair}_intro.ogg | 120, 128, 118, 112, 124, 108, 132, 116, 126, 122, 114, 140, 120, 136 | C, D, G, C, C, C, As, A, D, B♭, G, B♭, D, C | Zweitaktige Flug-Fanfaren über offenen Quinten. Zuordnung in derselben Reihenfolge, kein Loop. |
+| sfx_{ice,snow,dust,leaves,wood,cobble,rails,water}_loop.ogg | — | — | Je zwei Sekunden. Kratzen, Knirschen, feiner Staub, Rascheln, Bohlen, Pflaster, Schienenstöße und Wasser. |
+| sfx_item_{id}_{use,hit}.ogg und sfx_item_{mud_armor,shield,monster_wheels}_end.ogg | — | — | 19 Item-Paare mit jeweils eigenem Auslöser und Treffer. Für die drei Dauer-Items gibt es zusätzlich einen Ausklang. |
+| sfx_twist_{cave_collapse,funfair_lights,sandstorm,tide,flash_flood,aurora,rockfall,crane,ferry_horn,tram,blast}.ogg | — | — | Einzelereignisse, 1,73 bis 2,81 s. |
