@@ -621,7 +621,10 @@ func _end_of_race() -> void:
 	sorted_racers.sort_custom(func(a, b) -> bool: return a.place < b.place)
 	for r in sorted_racers:
 		order.append(r.kart.kart_id)
+	var previous: Array[int] = []
 	if GameSession.active:
+		if _mode == GameMode.Kind.GRAND_PRIX and GameSession.standings.races_done > 0:
+			previous = GameSession.standings.ranking()
 		GameSession.report_race(places)
 	if player != null and not _autorace:
 		_report_achievements()
@@ -629,14 +632,20 @@ func _end_of_race() -> void:
 	if _reward_panel != null and is_instance_valid(_reward_panel):
 		await _reward_panel.closed
 	Engine.time_scale = 1.0
-	if _mode != GameMode.Kind.TIME_TRIAL and order.size() >= 3:
-		var podium := Podium.new()
-		podium.name = "Podium"
-		add_child(podium)
-		var top: Array[int] = [order[0], order[1], order[2]]
-		podium.show_podium(top, 6.0, _drivers)
-		await podium.finished
-		cam.camera.make_current()
+	if _mode != GameMode.Kind.TIME_TRIAL and order.size() >= 2:
+		var names := {}
+		for id in order:
+			names[id] = tr("GP_PLAYER") if player != null and id == player.kart_id else "%s %d" % [tr("GP_CPU"), id]
+		var lb_order := order
+		var pts := {}
+		if _mode == GameMode.Kind.GRAND_PRIX and GameSession.active:
+			lb_order = GameSession.standings.ranking()
+			pts = GameSession.standings.points
+		var board := Leaderboard.new()
+		board.name = "Leaderboard"
+		board.setup(lb_order, names, player.kart_id if player != null else -1, pts, previous)
+		add_child(board)
+		await board.finished
 	_show_post_menu()
 
 
@@ -670,9 +679,6 @@ func _show_post_menu() -> void:
 			lines.append(tr("TT_NEW_RECORD"))
 	elif _mode == GameMode.Kind.GRAND_PRIX:
 		lines.append("%s %d/%d" % [tr("GP_RACE"), GameSession.track_index + 1, GameSession.cup.tracks.size()])
-		for id in GameSession.standings.ranking():
-			var who := tr("GP_PLAYER") if id == player.kart_id else "%s %d" % [tr("GP_CPU"), id]
-			lines.append("%s  %d" % [who, GameSession.standings.points[id]])
 	var actions: Array = []
 	if _mode == GameMode.Kind.GRAND_PRIX and GameSession.has_next_race():
 		actions.append(["POST_NEXT", &"next"])
