@@ -13,7 +13,6 @@ signal kart_wrong_way(kart_id: int, active: bool)
 signal kart_respawned(kart_id: int)
 signal coin_collected(kart_id: int, total: int)
 signal start_boost_result(kart_id: int, kind: StringName)
-signal start_rev_feedback(kart_id: int, kind: StringName)  # throttle first pressed: &"stall"|&"okay"|&"perfect"|&"late"
 
 # --- Kart events ---
 signal kart_boosted(kart_id: int, level: int)
