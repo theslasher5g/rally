@@ -14,6 +14,8 @@ const GROUND_OFFSET := KartBody.MOUNT_Y - RIDE_HEIGHT - KartBody.WHEEL_RADIUS
 @export var model_id: String = "default"
 ## Equipped garage parts (slot -> part id); applied after the model is built.
 var cosmetics: Dictionary = {}
+## Asset id of the driver sitting in the kart (assets/characters/<id>); "" = empty seat.
+var driver_char_id := ""
 
 var _model: Node3D
 var _wheels: Array[Node3D] = []
@@ -68,6 +70,7 @@ func _build_model() -> void:
 	_apply_materials(has_real)
 	if not cosmetics.is_empty():
 		KartCosmetics.apply(_model, cosmetics, _body_material if has_real else null)
+	_add_driver(holder)
 	var fx := KartFx.new()
 	fx.name = "KartFx"
 	fx.kart = kart
@@ -76,6 +79,40 @@ func _build_model() -> void:
 
 
 var _holder: Node3D
+const DRIVER_HEIGHT := 0.95
+const DRIVER_SEAT := Vector3(0.0, 0.32, 0.12)
+
+
+## Seats the chosen driver in the kart: scaled to a fixed height, feet/hips on the seat,
+## idle animation looping. Falls back to the default driver so the seat is never empty.
+func _add_driver(holder: Node3D) -> void:
+	var id := driver_char_id if driver_char_id != "" else "rusty"
+	var path := AssetLoader.character_model_path(id)
+	if not AssetLoader.has_asset(path):
+		return
+	var drv := AssetLoader.instantiate_model(path, Vector3(0.6, 1.2, 0.6))
+	drv.name = "Driver"
+	holder.add_child(drv)
+	var aabb := AABB()
+	var first := true
+	for mi in drv.find_children("*", "MeshInstance3D", true, false):
+		var m := mi as MeshInstance3D
+		var b := drv.global_transform.affine_inverse() * m.global_transform * m.get_aabb()
+		aabb = b if first else aabb.merge(b)
+		first = false
+	if not first and aabb.size.y > 0.01:
+		var k := DRIVER_HEIGHT / aabb.size.y
+		drv.scale = Vector3.ONE * k
+		drv.position = DRIVER_SEAT - Vector3((aabb.position.x + aabb.size.x * 0.5) * k, aabb.position.y * k, (aabb.position.z + aabb.size.z * 0.5) * k)
+	else:
+		drv.position = DRIVER_SEAT
+	CelMaterial.add_outline(drv, 0.02)
+	var ap := drv.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if ap != null and ap.has_animation("idle"):
+		var a := ap.get_animation("idle")
+		if a != null:
+			a.loop_mode = Animation.LOOP_LINEAR
+		ap.play("idle")
 var _materials: Array[ShaderMaterial] = []
 var _body_material: ShaderMaterial
 

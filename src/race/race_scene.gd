@@ -147,6 +147,8 @@ func _ready() -> void:
 		var visual := KartVisual.new()
 		visual.name = "Visual"
 		visual.kart = kart
+		if kart.driver != null:
+			visual.driver_char_id = kart.driver.char_id
 		if slot == PLAYER_SLOT and not _net_active:
 			visual.cosmetics = KartCosmetics.from_save()
 		kart.add_child(visual)
