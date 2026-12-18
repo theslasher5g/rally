@@ -77,4 +77,5 @@ func _build_visual() -> Node3D:
 		mat.roughness = 0.35
 	mi.material_override = mat
 	holder.add_child(mi)
+	CelMaterial.add_outline(holder, 0.03)
 	return holder
