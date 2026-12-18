@@ -78,6 +78,7 @@ func _build(root: Control) -> void:
 	col.add_child(_info)
 	_start = make_button("SELECT_START", _on_start, 380)
 	col.add_child(_start)
+	col.add_child(make_button("MENU_BACK", _on_back, 380))
 	_refresh()
 
 

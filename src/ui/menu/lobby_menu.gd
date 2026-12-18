@@ -48,7 +48,7 @@ func _build(root: Control) -> void:
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_theme_constant_override("separation", 14)
 	root.add_child(box)
-	box.add_child(make_label("MENU_ONLINE"))
+	box.add_child(make_label("MENU_ONLINE", "TitleLabel"))
 	_status = make_label("LOBBY_CONNECTING", "HintLabel")
 	_status.text = ""
 	box.add_child(_status)
@@ -79,6 +79,7 @@ func _build(root: Control) -> void:
 			_set_status("invalid address")
 		else:
 			_set_status(tr("LOBBY_CONNECTING"))))
+	_connect_box.add_child(make_button("MENU_BACK", _on_back))
 
 	# Connected: roster and start.
 	_lobby_box = VBoxContainer.new()
