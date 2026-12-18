@@ -15,6 +15,7 @@ func _init() -> void:
 	var racer = rs.race.racer_for(rs.player.kart_id)
 	racer.bot = BotDriver.new(BotDriver.Difficulty.NORMAL, 5); rs.player.use_local_input = false
 	Engine.time_scale = 6.0; Engine.max_physics_steps_per_frame = 24
+	var mode: String = OS.get_cmdline_user_args()[1] if OS.get_cmdline_user_args().size() > 1 else "fall"
 	var hist := {}
 	var t0 := Time.get_ticks_msec()
 	while Time.get_ticks_msec() - t0 < 200000:
@@ -23,10 +24,10 @@ func _init() -> void:
 			var k: KartBody = r.kart
 			var h: Array = hist.get(k.kart_id, [])
 			var cl: Vector3 = rs.race.path.point(r.seg)
-			h.append("t=%.2f seg=%d pos=%s road_y=%.1f spd=%.1f gw=%d" % [rs.race.race_time, r.seg, str(k.global_position.snapped(Vector3(0.1,0.1,0.1))), cl.y, k.forward_speed, k.grounded_wheels])
+			h.append("steer=%.2f thr=%.1f brk=%.1f t=%.2f seg=%d pos=%s road_y=%.1f spd=%.1f gw=%d" % [k.input.steer, k.input.throttle, k.input.brake, rs.race.race_time, r.seg, str(k.global_position.snapped(Vector3(0.1,0.1,0.1))), cl.y, k.forward_speed, k.grounded_wheels])
 			if h.size() > 40: h.pop_front()
 			hist[k.kart_id] = h
-			if k.global_position.y < cl.y - 4.0 and rs.race.race_time > 3.0:
+			if (k.global_position.y < cl.y - 4.0 or (r.stuck_time > 0.8 and mode == "stuck")) and rs.race.race_time > 3.0:
 				print("[FALL] kart %d seg %d" % [k.kart_id, r.seg])
 				for j in range(0, h.size(), 3): print("[FALL]  ", h[j])
 				print("[FALL] centerline: ", [rs.race.path.point(r.seg-1), rs.race.path.point(r.seg), rs.race.path.point(r.seg+1), rs.race.path.point(r.seg+2)], " hw=", rs.race.path.half_width)
