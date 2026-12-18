@@ -35,6 +35,8 @@ const HIT_SLOWMO_TIME := 0.35
 static var _slowmo_token := 0
 const HARD_LANDING_SPEED := 7.0
 const MUD_SPLAT_MIN_SPEED := 14.0
+## Mud on the "windshield": small drops along the bottom edge instead of one big splat.
+const MUD_DROP_COUNT := 9
 
 @export var kart: KartBody
 ## Split screen: only show popups that happen near this player's kart.
@@ -47,7 +49,7 @@ var _speedlines: ColorRect
 var _blur: ColorRect
 var _blur_mat: ShaderMaterial
 var _flash: ColorRect
-var _splat: TextureRect
+var _splat: Control
 var _splat_alpha := 0.0
 var _popups: Array[Control] = []
 var _lines_mat: ShaderMaterial
@@ -59,15 +61,29 @@ var _was_boosting := false
 func _ready() -> void:
 	layer = 5
 	_rng.seed = 11
-	_splat = TextureRect.new()
-	_splat.texture = AssetLoader.load_texture_or(AssetLoader.decal_path("mud_splat"),
-		func() -> Texture2D: return PlaceholderTextures.splat())
-	_splat.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_splat.stretch_mode = TextureRect.STRETCH_SCALE
+	_splat = Control.new()
 	_splat.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_splat.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_splat.modulate.a = 0.0
 	add_child(_splat)
+	var grad := Gradient.new()
+	grad.colors = PackedColorArray([Color(0.30, 0.18, 0.09, 1.0), Color(0.30, 0.18, 0.09, 1.0), Color(0.30, 0.18, 0.09, 0.0)])
+	grad.offsets = PackedFloat32Array([0.0, 0.62, 1.0])
+	var drop_tex := GradientTexture2D.new()
+	drop_tex.gradient = grad
+	drop_tex.fill = GradientTexture2D.FILL_RADIAL
+	drop_tex.fill_from = Vector2(0.5, 0.5)
+	drop_tex.fill_to = Vector2(1.0, 0.5)
+	drop_tex.width = 64
+	drop_tex.height = 64
+	for i in MUD_DROP_COUNT:
+		var d := TextureRect.new()
+		d.texture = drop_tex
+		d.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		d.stretch_mode = TextureRect.STRETCH_SCALE
+		d.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_splat.add_child(d)
+	_scatter_drops()
 
 	_blur = ColorRect.new()
 	_blur.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -120,7 +136,7 @@ func _process(delta: float) -> void:
 	_blur_mat.set_shader_parameter("intensity", speedlines_intensity)
 	_blur.visible = blur_on and speedlines_intensity > 0.05
 	_splat_alpha = maxf(0.0, _splat_alpha - delta / 2.5)
-	_splat.modulate.a = clampf(_splat_alpha * 1.2, 0.0, 0.6)
+	_splat.modulate.a = clampf(_splat_alpha * 1.2, 0.0, 0.9)
 	for k in _cooldown.keys():
 		_cooldown[k] -= delta
 
@@ -133,7 +149,18 @@ func flash(strength := 0.5) -> void:
 
 
 func splat_mud(strength := 1.0) -> void:
+	if _splat_alpha < 0.05:
+		_scatter_drops()
 	_splat_alpha = maxf(_splat_alpha, strength)
+
+
+## Random small drops in the bottom ~16 % of the screen.
+func _scatter_drops() -> void:
+	var vs := get_viewport().get_visible_rect().size if is_inside_tree() else Vector2(1280, 720)
+	for d: Control in _splat.get_children():
+		var r := _rng.randf_range(0.018, 0.045) * vs.y
+		d.size = Vector2(r * 2.0, r * _rng.randf_range(2.0, 2.8))
+		d.position = Vector2(_rng.randf() * (vs.x - d.size.x), vs.y * _rng.randf_range(0.84, 0.99) - d.size.y * 0.5)
 
 
 func active_popups() -> int:
