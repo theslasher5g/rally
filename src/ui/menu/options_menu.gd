@@ -27,24 +27,28 @@ var _preset_spinner: OptionSpinner
 
 func _ready() -> void:
 	back_scene = MAIN_MENU
+	title_key = "MENU_OPTIONS"
+	bg_name = "options"
+	footer_hint = "OPT_HINT"
 	super()
 
 
 func _build(root: Control) -> void:
-	var panel := PanelContainer.new()
-	root.add_child(panel)
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 16)
-	panel.add_child(col)
-	col.add_child(make_label("MENU_OPTIONS", "TitleLabel"))
+	col.add_theme_constant_override("separation", 12)
+	root.add_child(col)
 
 	var tabs := HBoxContainer.new()
-	tabs.add_theme_constant_override("separation", 12)
+	tabs.add_theme_constant_override("separation", 10)
 	col.add_child(tabs)
 	_tab_buttons.clear()
 	for i in TABS.size():
-		var b := make_button(TABS[i], _select_tab.bind(i), 260)
-		b.custom_minimum_size.y = 62
+		var b := make_button(TABS[i], _select_tab.bind(i), 200)
+		b.theme_type_variation = &"TabButton"
+		b.custom_minimum_size.y = 72
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.add_theme_font_size_override("font_size", 34)
+		b.clip_text = true
 		b.focus_neighbor_bottom = NodePath()
 		tabs.add_child(b)
 		_tab_buttons.append(b)
@@ -52,19 +56,12 @@ func _build(root: Control) -> void:
 	_scroll = ScrollContainer.new()
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.follow_focus = true
 	col.add_child(_scroll)
 	_content = VBoxContainer.new()
 	_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_content.add_theme_constant_override("separation", 10)
+	_content.add_theme_constant_override("separation", 8)
 	_scroll.add_child(_content)
-
-	var footer := HBoxContainer.new()
-	footer.add_theme_constant_override("separation", 20)
-	col.add_child(footer)
-	footer.add_child(make_button("MENU_BACK", _on_back, 300))
-	var hint := make_label("OPT_HINT", "HintLabel")
-	hint.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	footer.add_child(hint)
 	_fill_tab()
 
 
@@ -83,7 +80,13 @@ func _fill_tab() -> void:
 		c.queue_free()
 	_first = null
 	for i in _tab_buttons.size():
-		_tab_buttons[i].modulate = Color.WHITE if i == _tab else Color(0.75, 0.75, 0.75)
+		var tb := _tab_buttons[i]
+		if i == _tab:
+			tb.add_theme_stylebox_override("normal", ComicTheme.box("tab_active", ComicTheme.YELLOW))
+			tb.add_theme_color_override("font_color", ComicTheme.INK)
+		else:
+			tb.remove_theme_stylebox_override("normal")
+			tb.remove_theme_color_override("font_color")
 	match _tab:
 		0: _fill_graphics()
 		1: _fill_audio()
@@ -101,8 +104,8 @@ func _row(label_key: String, control: Control) -> void:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 20)
 	var l := make_label(label_key)
-	l.custom_minimum_size.x = 520
-	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	l.custom_minimum_size = Vector2(400, 64)
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	h.add_child(l)
 	h.add_child(control)
 	_content.add_child(h)
@@ -112,15 +115,17 @@ func _row(label_key: String, control: Control) -> void:
 
 func _spinner(label_key: String, labels: Array[String], current: int, on_change: Callable) -> OptionSpinner:
 	var s := OptionSpinner.new().setup(labels, current)
+	s.custom_minimum_size = Vector2(460, 64)
+	s.add_theme_font_size_override("font_size", 32)
 	s.changed.connect(on_change)
 	_row(label_key, s)
 	return s
 
 
 func _toggle(label_key: String, section: String, key: String) -> void:
-	var on: bool = bool(Settings.get_value(section, key))
-	_spinner(label_key, [tr("OPT_OFF"), tr("OPT_ON")], 1 if on else 0,
-		func(i: int) -> void: Settings.set_value(section, key, i == 1))
+	var sw := ToggleSwitch.new().setup(bool(Settings.get_value(section, key)))
+	sw.changed.connect(func(i: int) -> void: Settings.set_value(section, key, i == 1))
+	_row(label_key, sw)
 
 
 func _slider(label_key: String, section: String, key: String, lo: float, hi: float, step: float) -> void:
@@ -129,11 +134,13 @@ func _slider(label_key: String, section: String, key: String, lo: float, hi: flo
 	h.max_value = hi
 	h.step = step
 	h.value = float(Settings.get_value(section, key))
-	h.custom_minimum_size = Vector2(380, 44)
+	h.custom_minimum_size = Vector2(380, 56)
+	h.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.focus_mode = Control.FOCUS_ALL
 	var value_label := Label.new()
-	value_label.custom_minimum_size.x = 90
+	value_label.custom_minimum_size.x = 100
+	value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	value_label.text = _fmt(h.value, hi)
 	h.value_changed.connect(func(v: float) -> void:
 		Settings.set_value(section, key, v)
@@ -206,8 +213,8 @@ func _fill_controls() -> void:
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 20)
 		var l := make_label(ACTION_KEYS.get(action, String(action)))
-		l.custom_minimum_size.x = 400
-		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		l.custom_minimum_size = Vector2(380, 64)
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		h.add_child(l)
 		var kb := _bind_button(action, false)
 		var pad := _bind_button(action, true)
@@ -224,7 +231,9 @@ func _fill_controls() -> void:
 
 func _bind_button(action: StringName, joy: bool) -> Button:
 	var b := Button.new()
-	b.custom_minimum_size = Vector2(330, 62)
+	b.custom_minimum_size = Vector2(330, 68)
+	b.add_theme_font_size_override("font_size", 28)
+	b.clip_text = true
 	b.focus_mode = Control.FOCUS_ALL
 	b.text = _binding_text(action, joy)
 	b.mouse_entered.connect(b.grab_focus)

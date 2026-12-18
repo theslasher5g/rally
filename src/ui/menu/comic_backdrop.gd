@@ -1,6 +1,12 @@
 class_name ComicBackdrop
 extends Control
-## Animated comic background: sunburst rays and a halftone dot field. Pure drawing, no assets.
+## Menu background. Uses Astra's per-menu illustration (assets/ui/ui_bg_<name>.png, full HD, cover-fit,
+## slow breathing zoom) plus passing speed lines. Without the texture it falls back to the procedural
+## sunburst + halftone dots.
+
+## Name of the background ("main", "mode", ...). Empty = universal ui_menu_bg.png, missing file = procedural fallback.
+var bg_name := ""
+var _tex: Texture2D
 
 @export var ray_color_a := Color(0.95, 0.55, 0.12)
 @export var ray_color_b := Color(0.85, 0.38, 0.1)
@@ -15,6 +21,9 @@ var _splat_seed: Array[Vector4] = []
 
 
 func _ready() -> void:
+	var path := AssetLoader.ui_path("bg_" + bg_name if bg_name != "" else "menu_bg")
+	if AssetLoader.has_asset(path):
+		_tex = load(path)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	show_behind_parent = true
@@ -31,6 +40,10 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var rect := get_rect()
+	if _tex != null:
+		_draw_texture_cover(rect.size)
+		_draw_speed_lines(rect.size)
+		return
 	var center := rect.size * Vector2(0.62, 0.5)
 	var radius := rect.size.length()
 	var step := TAU / float(ray_count)
@@ -70,3 +83,11 @@ func _draw_speed_lines(sz: Vector2) -> void:
 		var y := fposmod(float(i) * 0.173 + 0.05, 1.0) * sz.y
 		var x := fposmod(_t * (260.0 + i * 40.0) + i * 420.0, sz.x + 400.0) - 400.0
 		draw_line(Vector2(x, y), Vector2(x + 220.0 + i * 20.0, y), Color(1, 1, 1, 0.16), 4.0)
+
+
+## Cover-fit with a very slow breathing zoom (1.00 to 1.025) so the illustration is never static.
+func _draw_texture_cover(sz: Vector2) -> void:
+	var ts := _tex.get_size()
+	var k := maxf(sz.x / ts.x, sz.y / ts.y) * (1.0 + 0.0125 * (1.0 + sin(_t * 0.35)))
+	var draw_size := ts * k
+	draw_texture_rect(_tex, Rect2((sz - draw_size) / 2.0, draw_size), false)

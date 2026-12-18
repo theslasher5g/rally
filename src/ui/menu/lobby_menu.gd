@@ -5,8 +5,8 @@ extends MenuScreen
 var _status: Label
 var _roster: Label
 var _address: LineEdit
-var _connect_box: VBoxContainer
-var _lobby_box: VBoxContainer
+var _connect_box: HBoxContainer
+var _lobby_box: HBoxContainer
 var _local_button: Button
 var _ready_button: Button
 var _start_button: Button
@@ -29,6 +29,8 @@ var _first: Control
 
 func _ready() -> void:
 	back_scene = MAIN_MENU
+	title_key = "MENU_ONLINE"
+	bg_name = "lobby"
 	super()
 	NetSession.roster_changed.connect(_refresh)
 	NetSession.connection_succeeded.connect(_refresh)
@@ -42,78 +44,107 @@ func _build(root: Control) -> void:
 	NetSession.end_race()
 	NetSession.local_name = SteamService.get_persona_name()
 	var box := VBoxContainer.new()
-	box.set_anchors_preset(Control.PRESET_CENTER)
-	box.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	box.grow_vertical = Control.GROW_DIRECTION_BOTH
-	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	box.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	box.add_theme_constant_override("separation", 14)
+	box.add_theme_constant_override("separation", 8)
 	root.add_child(box)
-	box.add_child(make_label("MENU_ONLINE", "TitleLabel"))
+	var body := Control.new()      # both states overlap here; `_refresh` shows one of them
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(body)
 	_status = make_label("LOBBY_CONNECTING", "HintLabel")
 	_status.text = ""
+	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_status.add_theme_color_override("font_color", ComicTheme.YELLOW)
 	box.add_child(_status)
 
-	# Not connected: ways to host or join.
-	_connect_box = VBoxContainer.new()
-	_connect_box.add_theme_constant_override("separation", 12)
-	box.add_child(_connect_box)
+	# Not connected: ways to host or join on the left, globe + direct IP join on the right.
+	_connect_box = HBoxContainer.new()
+	_connect_box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_connect_box.add_theme_constant_override("separation", 40)
+	body.add_child(_connect_box)
+	var left := _column(_connect_box, 560)
 	_local_button = make_button("LOBBY_LOCAL_PLAYERS", _cycle_locals)
-	_connect_box.add_child(_local_button)
-	_first = make_button("LOBBY_QUICK", func() -> void: _steam(func() -> bool: return NetSession.lobby.quick_match()))
-	_connect_box.add_child(_first)
-	_connect_box.add_child(make_button("LOBBY_PUBLIC", func() -> void:
-		_steam(func() -> bool: return NetSession.lobby.create(SteamLobby.LobbyType.PUBLIC))))
-	_connect_box.add_child(make_button("LOBBY_FRIENDS", func() -> void:
-		_steam(func() -> bool: return NetSession.lobby.create(SteamLobby.LobbyType.FRIENDS_ONLY))))
-	_connect_box.add_child(make_button("LOBBY_PRIVATE", func() -> void:
-		_steam(func() -> bool: return NetSession.lobby.create(SteamLobby.LobbyType.PRIVATE))))
-	_connect_box.add_child(make_button("LOBBY_HOST_LAN", func() -> void:
-		_set_status(tr("LOBBY_CONNECTING") if NetSession.host_enet() == OK else "port in use")))
+	left.add_child(_local_button)
+	_first = make_button("LOBBY_QUICK", func() -> void: _steam(func() -> bool: return NetSession.lobby.quick_match()), 460, "icon_online")
+	left.add_child(_first)
+	left.add_child(make_button("LOBBY_PUBLIC", func() -> void:
+		_steam(func() -> bool: return NetSession.lobby.create(SteamLobby.LobbyType.PUBLIC)), 460, "icon_online"))
+	left.add_child(make_button("LOBBY_FRIENDS", func() -> void:
+		_steam(func() -> bool: return NetSession.lobby.create(SteamLobby.LobbyType.FRIENDS_ONLY)), 460, "icon_online"))
+	left.add_child(make_button("LOBBY_PRIVATE", func() -> void:
+		_steam(func() -> bool: return NetSession.lobby.create(SteamLobby.LobbyType.PRIVATE)), 460, "icon_online"))
+	left.add_child(make_button("LOBBY_HOST_LAN", func() -> void:
+		_set_status(tr("LOBBY_CONNECTING") if NetSession.host_enet() == OK else "port in use"), 460, "icon_online"))
+	for c in left.get_children():
+		(c as Control).custom_minimum_size.y = 70
+	var right := _column(_connect_box, 0)
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.alignment = BoxContainer.ALIGNMENT_CENTER
+	var globe_path := AssetLoader.ui_path("icon_online")
+	if AssetLoader.has_asset(globe_path):
+		var globe := TextureRect.new()
+		globe.texture = load(globe_path)
+		globe.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		globe.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		globe.custom_minimum_size = Vector2(0, 250)
+		globe.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		right.add_child(globe)
 	_address = LineEdit.new()
 	_address.placeholder_text = "127.0.0.1"
-	_address.custom_minimum_size = Vector2(460, 64)
-	_connect_box.add_child(_address)
-	_connect_box.add_child(make_button("LOBBY_JOIN", func() -> void:
+	_address.custom_minimum_size = Vector2(0, 64)
+	_address.add_theme_font_size_override("font_size", 30)
+	right.add_child(_address)
+	right.add_child(make_button("LOBBY_JOIN", func() -> void:
 		var addr := _address.text.strip_edges()
 		if NetSession.join_enet(addr if addr != "" else "127.0.0.1") != OK:
 			_set_status("invalid address")
 		else:
-			_set_status(tr("LOBBY_CONNECTING"))))
-	_connect_box.add_child(make_button("MENU_BACK", _on_back))
+			_set_status(tr("LOBBY_CONNECTING")), 300))
 
-	# Connected: roster and start.
-	_lobby_box = VBoxContainer.new()
-	_lobby_box.add_theme_constant_override("separation", 12)
-	box.add_child(_lobby_box)
+	# Connected: roster, ready/start and leave on the left, host options on the right.
+	_lobby_box = HBoxContainer.new()
+	_lobby_box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_lobby_box.add_theme_constant_override("separation", 40)
+	body.add_child(_lobby_box)
+	var lleft := _column(_lobby_box, 560)
 	_roster = Label.new()
-	_lobby_box.add_child(_roster)
+	_roster.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	lleft.add_child(_roster)
 	_ready_button = make_button("LOBBY_READY", func() -> void:
 		var me: Dictionary = NetSession.roster.get(NetSession.my_id(), {})
-		NetSession.set_ready(not bool(me.get("ready", false))))
-	_lobby_box.add_child(_ready_button)
+		NetSession.set_ready(not bool(me.get("ready", false))), 460, "check")
+	lleft.add_child(_ready_button)
+	_start_button = make_button("LOBBY_START", _start_race, 460, "icon_play")
+	lleft.add_child(_start_button)
+	lleft.add_child(make_button("LOBBY_LEAVE", func() -> void: NetSession.close(), 460, "icon_quit"))
+	var lright := _column(_lobby_box, 0)
+	lright.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	# Host options: mode, track and mirror (mirror and track only apply to race modes).
 	var mode_labels: Array[String] = []
 	for m in ONLINE_MODES:
 		mode_labels.append(tr(GameMode.name_key(m)))
 	_mode_spinner = OptionSpinner.new().setup(mode_labels, 0)
 	_mode_spinner.changed.connect(func(_i: int) -> void: _refresh())
-	_lobby_box.add_child(_mode_spinner)
+	lright.add_child(_mode_spinner)
 	_tracks = ModeMenu.load_tracks()
 	_track_spinner = OptionSpinner.new().setup(ModeMenu.track_labels(_tracks), 0)
-	_lobby_box.add_child(_track_spinner)
+	lright.add_child(_track_spinner)
 	_mirror_spinner = OptionSpinner.new().setup([tr("MODE_MIRROR_OFF"), tr("MODE_MIRROR_ON")] as Array[String], 0)
-	_lobby_box.add_child(_mirror_spinner)
+	lright.add_child(_mirror_spinner)
 	var bot_labels: Array[String] = [tr("LOBBY_BOTS_AUTO"), tr("LOBBY_BOTS_EASY"), tr("LOBBY_BOTS_NORMAL"), tr("LOBBY_BOTS_HARD")]
 	_bots_spinner = OptionSpinner.new().setup(bot_labels, 0)
 	_bots_spinner.changed.connect(func(i: int) -> void: NetSession.bot_level = i - 1)
-	_lobby_box.add_child(_bots_spinner)
+	lright.add_child(_bots_spinner)
 	var bonus_spinner := OptionSpinner.new().setup([tr("LOBBY_DRIVER_BONUSES_OFF"), tr("LOBBY_DRIVER_BONUSES_ON")] as Array[String], 1 if GameSession.driver_bonuses else 0)
 	bonus_spinner.changed.connect(func(i: int) -> void: GameSession.driver_bonuses = i == 1)
-	_lobby_box.add_child(bonus_spinner)
-	_start_button = make_button("LOBBY_START", _start_race)
-	_lobby_box.add_child(_start_button)
-	_lobby_box.add_child(make_button("LOBBY_LEAVE", func() -> void: NetSession.close()))
+	lright.add_child(bonus_spinner)
+
+
+## A vertical column inside a two-column row; `min_width` 0 = no minimum.
+func _column(parent: Control, min_width: int) -> VBoxContainer:
+	var c := VBoxContainer.new()
+	c.custom_minimum_size.x = min_width
+	c.add_theme_constant_override("separation", 6)
+	parent.add_child(c)
+	return c
 
 
 func _start_race() -> void:
@@ -202,7 +233,7 @@ func _refresh() -> void:
 	var online := NetSession.is_online() and not NetSession.roster.is_empty()
 	_connect_box.visible = not online
 	_lobby_box.visible = online
-	_local_button.text = "%s: %d" % [tr("LOBBY_LOCAL_PLAYERS"), NetSession.local_players]
+	_local_button.text = ("%s: %d" % [tr("LOBBY_LOCAL_PLAYERS"), NetSession.local_players]).to_upper()
 	if not online:
 		return
 	var lines: PackedStringArray = ["%s %d/%d" % [tr("LOBBY_PLAYERS"), NetSession.human_count(), NetSession.MAX_HUMANS]]

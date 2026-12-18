@@ -11,6 +11,12 @@ const MODES: Array[GameMode.Kind] = [
 	GameMode.Kind.BATTLE_BALLOON, GameMode.Kind.BATTLE_CTF,
 ]
 
+const MODE_ICONS := {
+	GameMode.Kind.GRAND_PRIX: "mode_grand_prix", GameMode.Kind.SINGLE_RACE: "mode_single_race",
+	GameMode.Kind.TIME_TRIAL: "mode_time_trial", GameMode.Kind.BATTLE_BALLOON: "mode_battle_balloon",
+	GameMode.Kind.BATTLE_CTF: "mode_battle_ctf",
+}
+
 var _cups: Array[CupData] = []
 var _tracks: Array[TrackData] = []
 var _mode_spinner: OptionSpinner
@@ -39,6 +45,8 @@ static func track_labels(tracks: Array[TrackData]) -> Array[String]:
 
 func _ready() -> void:
 	back_scene = SELECT_MENU
+	title_key = "MODE_TITLE"
+	bg_name = "mode"
 	_cups.assign(SelectMenu.load_resources(CUP_DIR))
 	_tracks = load_tracks()
 	super()
@@ -49,24 +57,20 @@ func _build(root: Control) -> void:
 	row.add_theme_constant_override("separation", 40)
 	root.add_child(row)
 	var col := VBoxContainer.new()
+	col.custom_minimum_size.x = 520
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
-	col.add_theme_constant_override("separation", 14)
+	col.add_theme_constant_override("separation", 8)
 	row.add_child(col)
-	var panel := PanelContainer.new()
-	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	row.add_child(panel)
 	_preview = VBoxContainer.new()
+	_preview.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_preview.alignment = BoxContainer.ALIGNMENT_CENTER
-	_preview.add_theme_constant_override("separation", 14)
-	panel.add_child(_preview)
-	col.add_child(make_label("MODE_TITLE", "TitleLabel"))
+	_preview.add_theme_constant_override("separation", 10)
+	row.add_child(_preview)
 
 	var mode_labels: Array[String] = []
 	for m in MODES:
 		mode_labels.append(tr(GameMode.name_key(m)))
 	_mode_spinner = OptionSpinner.new().setup(mode_labels, 0)
-	_mode_spinner.custom_minimum_size.x = 520
 	_mode_spinner.changed.connect(func(_i: int) -> void: _refresh())
 	col.add_child(_mode_spinner)
 
@@ -88,10 +92,15 @@ func _build(root: Control) -> void:
 	col.add_child(_bonus_spinner)
 
 	_info = Label.new()
+	_info.theme_type_variation = &"HintLabel"
+	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_info.add_theme_color_override("font_color", ComicTheme.YELLOW)
 	col.add_child(_info)
-	_start = make_button("SELECT_START", _on_start, 380)
+	var spacer := Control.new()
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	col.add_child(spacer)
+	_start = make_button("SELECT_START", _on_start, 440)
 	col.add_child(_start)
-	col.add_child(make_button("MENU_BACK", _on_back, 380))
 	_refresh()
 
 
@@ -121,7 +130,7 @@ func _refresh() -> void:
 		reason = tr("MODE_LOCKED_MIRROR")
 	_info.text = reason
 	_start.disabled = reason != ""
-	_start.text = tr("SELECT_START")
+	_start.text = tr("SELECT_START").to_upper()
 	_refresh_preview(mode)
 
 
@@ -137,23 +146,38 @@ func _refresh_preview(mode: GameMode.Kind) -> void:
 		grid.columns = 2
 		grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		grid.add_theme_constant_override("h_separation", 20)
-		grid.add_theme_constant_override("v_separation", 16)
+		grid.add_theme_constant_override("v_separation", 10)
 		for t in cup.tracks:
-			grid.add_child(_track_card(t, 420, 220))
+			grid.add_child(_track_card(t, 320, 168))
 		_preview.add_child(grid)
 	elif _track_spinner.visible and not _tracks.is_empty():
 		var t := _tracks[_track_spinner.index]
-		_preview.add_child(_track_card(t, 620, 380))
+		_preview.add_child(_track_card(t, 640, 340))
 		var twist := Label.new()
 		twist.text = tr(t.twist_key)
 		twist.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		twist.custom_minimum_size.x = 620
+		twist.custom_minimum_size.x = 640
+		twist.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		twist.add_theme_font_size_override("font_size", 24)
 		_preview.add_child(twist)
 	else:
-		var l := make_label(GameMode.name_key(_mode()), "TitleLabel")
+		_preview.add_child(_mode_icon(mode, 220))
+		var l := make_label(GameMode.name_key(mode), "TitleLabel")
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_preview.add_child(l)
+
+
+## Kit icon of a game mode (ui_mode_*.png), centred; an empty spacer when the texture is missing.
+func _mode_icon(mode: GameMode.Kind, px: int) -> Control:
+	var path := AssetLoader.ui_path(MODE_ICONS.get(mode, "mode_single_race"))
+	var icon := TextureRect.new()
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.custom_minimum_size = Vector2(px, px)
+	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	if AssetLoader.has_asset(path):
+		icon.texture = load(path)
+	return icon
 
 
 func _cup_header(cup: CupData) -> Control:
@@ -187,7 +211,7 @@ func _track_card(t: TrackData, w: int, h: int) -> Control:
 	box.add_child(map)
 	var n := Label.new()
 	n.text = tr(t.display_key) + ("  [x]" if locked else "")
-	n.add_theme_font_size_override("font_size", 26)
+	n.add_theme_font_size_override("font_size", 24)
 	n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	n.clip_text = true
 	n.custom_minimum_size.x = w

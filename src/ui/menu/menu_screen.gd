@@ -18,25 +18,63 @@ const RACE_SCENE := "res://scenes/race_test.tscn"
 
 ## Scene to open when "back" is pressed. Empty = back does nothing (main menu).
 var back_scene := ""
+## Set by subclasses before `super()` in `_ready`:
+## `title_key` != "" gives the framed layout (big title, dark panel with checker header, footer hints);
+## `bg_name` picks assets/ui/ui_bg_<name>.png ("" = universal ui_menu_bg.png).
+var title_key := ""
+var bg_name := ""
+## Centre text of the footer (e.g. "LB/RB: switch tab").
+var footer_hint := ""
 var _last_focus: Control
+var _stage: Control
+
 
 
 func _ready() -> void:
 	theme = ComicTheme.build()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(ComicBackdrop.new())
-	var root := MarginContainer.new()
-	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for side in ["left", "right"]:
-		root.add_theme_constant_override("margin_" + side, 90)
-	for side in ["top", "bottom"]:
-		root.add_theme_constant_override("margin_" + side, 60)
-	add_child(root)
-	_build(root)
+	_assemble()
 	EventBus.locale_changed.connect(_on_locale_changed)
 	get_viewport().gui_focus_changed.connect(_on_focus_changed)
-	_pop_in(root)
+	_pop_in(_stage)
 	_grab_initial_focus.call_deferred()
+
+
+## Builds backdrop, stage (frame/title/footer) and the subclass content. Also used on language change.
+func _assemble() -> void:
+	var backdrop := ComicBackdrop.new()
+	backdrop.bg_name = bg_name
+	add_child(backdrop)
+	_stage = Control.new()
+	_stage.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_stage)
+	var content: Control
+	if title_key != "":
+		content = _build_frame()
+	else:
+		var m := MarginContainer.new()
+		m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		for side in ["left", "right"]:
+			m.add_theme_constant_override("margin_" + side, 90)
+		for side in ["top", "bottom"]:
+			m.add_theme_constant_override("margin_" + side, 60)
+		_stage.add_child(m)
+		content = m
+	_build(content)
+
+
+## Dark panel with checker header and divider, big yellow title overlapping its top edge and the
+## hint footer. Returns the content area for `_build`.
+func _build_frame() -> Control:
+	var content := MenuFrame.build(_stage, tr(title_key))
+	var footer := HintFooter.new()
+	footer.center_text = tr(footer_hint) if footer_hint != "" else ""
+	footer.back_pressed.connect(func() -> void:
+		play_ui_sound("ui_back")
+		_on_back())
+	_stage.add_child(footer)
+	return content
 
 
 func _build(_root: Control) -> void:
@@ -71,10 +109,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 ## Creates a themed, focusable button that plays UI sounds.
-func make_button(text_key: String, on_press: Callable, min_width := 460) -> Button:
+func make_button(text_key: String, on_press: Callable, min_width := 460, icon_name := "") -> Button:
 	var b := Button.new()
-	b.text = tr(text_key)
-	b.custom_minimum_size = Vector2(min_width, 78)
+	b.text = tr(text_key).to_upper()
+	b.custom_minimum_size = Vector2(min_width, 80)
+	if icon_name != "":
+		set_button_icon(b, icon_name)
 	b.focus_mode = Control.FOCUS_ALL
 	b.pressed.connect(func() -> void:
 		play_ui_sound("ui_select")
@@ -82,6 +122,18 @@ func make_button(text_key: String, on_press: Callable, min_width := 460) -> Butt
 	b.mouse_entered.connect(b.grab_focus)
 	pop_on_focus(b)
 	return b
+
+
+## Kit icon (ui_<name>.png) at the left of a button; no-op when the texture is missing.
+static func set_button_icon(b: Button, icon_name: String) -> void:
+	var path := AssetLoader.ui_path(icon_name)
+	if not AssetLoader.has_asset(path):
+		return
+	b.icon = load(path)
+	b.expand_icon = true
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.add_theme_constant_override("icon_max_width", 64)
+	b.add_theme_constant_override("h_separation", 14)
 
 
 ## Comic "pop": the focused control grows and tilts slightly, then settles back.
@@ -127,15 +179,7 @@ func _on_locale_changed(_locale: String) -> void:
 		child.queue_free()
 	_last_focus = null
 	await get_tree().process_frame
-	var root := MarginContainer.new()
-	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for side in ["left", "right"]:
-		root.add_theme_constant_override("margin_" + side, 90)
-	for side in ["top", "bottom"]:
-		root.add_theme_constant_override("margin_" + side, 60)
-	add_child(ComicBackdrop.new())
-	add_child(root)
-	_build(root)
+	_assemble()
 	_grab_initial_focus.call_deferred()
 
 
