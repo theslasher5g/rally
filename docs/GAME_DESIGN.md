@@ -86,7 +86,7 @@ New surface resources for the tracks (values in `data/surfaces/`, tuned relative
 
 Existing: asphalt, grass, mud, sand, ice, snow, water. Molten lava is not a surface but an out-of-bounds hazard (respawn); cooled lava fields on the volcano track use `rock`.
 
-## 4. Tracks (12 tracks, 3 variants)
+## 4. Tracks (14 tracks, 3 variants)
 
 Every track brief for the artist must follow this table. `TrackData` carries `surfaces`, `twist_id`, `region`, `time_of_day` and `variant_of`. Variants reuse the base track (same layout and assets) with another time of day or weather.
 
@@ -104,16 +104,18 @@ Every track brief for the artist must follow this table. `TrackData` carries `su
 | 10 | Scandinavian Winter Forest / Skandinavischer Winterwald | `nordic` | packed_snow, ice | `aurora_moose_drifts` | Northern lights, moose crossing, snow drifts build up over the laps. |
 | 11 | Savanna (Safari Rally) / Savanne (Safari-Rally) | `savanna` | clay, sand, grass | `season_cycle_herds` | Dry season and rainy season alternate; animal herds cross the track. |
 | 12 | City Centre Circuit / Stadtkern-Rennstrecke | `city` | asphalt, curb, cobblestone | `roadworks_tram` | Roadworks close different lanes every lap; a tram crosses the track. |
+| 13 | Crystal Cave / Kristallhöhle | `cave` | rock, dust, water, clay | `cave_collapse` | Night Cup only. Parts of the cave collapse during the race (two geometry states), bridges over shafts break; chasms respawn the kart. Light only from light shafts and crystals. |
+| 14 | Funfair by Night / Nacht-Jahrmarkt | `funfair` | asphalt, wood, cobblestone | `rides_lightshow` | Night Cup only. Carousels, ferris wheel and roller-coaster rails move through the track and open or close lanes; the light show blinds periodically and reveals a shortcut. |
 
-Variants (only used in the Night Cup):
+Variants (`city_night` is in the Night Cup; `quarry_floodlight` and `village_fog` are reserved for challenges and season events):
 
 | Resource | Base | Time of day | Difference |
 |---|---|---|---|
 | `city_night` | `city` | night | Same circuit at night: street lights and car lights only. |
 | `quarry_floodlight` | `quarry` | night | Same mine at night under floodlight towers. |
-| `village_fog` | `village` | fog | Same village in dense autumn fog (short visibility, uses the fog light item). |
+| `village_fog` | `village` | fog | Same village in dense autumn fog (short visibility, uses the fog light item). Not in a cup since the Night Cup rework; reserved for daily challenges and season events. |
 
-The harbor track is night-only by design. Savanna is in two cups on purpose (as specified).
+The harbor, cave and funfair tracks are night-only by design. Savanna is in two cups on purpose (as specified).
 
 ## 5. Cups
 
@@ -124,7 +126,7 @@ Points table for all cups: 15 / 12 / 10 / 8 / 6 / 4 / 2 / 1 (8 racers). Cup pric
 | Mud Cup / Matsch-Cup | `cup_mud` | farm, jungle, quarry, savanna | 0 |
 | Ice Cup / Eis-Cup | `cup_ice` | glacier, nordic, village, volcano | 800 |
 | Sun Cup / Sonnen-Cup | `cup_sun` | canyon, coast, city, savanna | 1200 |
-| Night Cup / Nacht-Cup | `cup_night` | harbor, city_night, quarry_floodlight, village_fog | 1800 |
+| Night Cup / Nacht-Cup | `cup_night` | harbor, cave, funfair, city_night | 1800 |
 
 ## 6. Items
 

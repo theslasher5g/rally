@@ -16,7 +16,7 @@ EventBus -> Settings -> Localization -> AssetLoader -> SteamService -> SaveManag
 | DebugOverlay | F3 stats, F4 free cam, NetSim settings |
 
 ## Data-driven content
-The binding content canon (vehicles, surfaces, 12 tracks, 4 cups, 22 items with rarity odds) is `docs/GAME_DESIGN.md`. Drivers are cosmetic and have no stats; only `KartStats` (vehicles) carry performance.
+The binding content canon (vehicles, surfaces, 14 tracks, 4 cups, 22 items with rarity odds) is `docs/GAME_DESIGN.md`. Drivers are cosmetic and have no stats; only `KartStats` (vehicles) carry performance.
 `SurfaceType`, `KartStats`, `DriverData`, `ItemData`, `TrackData`, `CupData` are Resource classes in `src/data`; instances live in `data/`.
 Surfaces carry grip, speed, acceleration, drag, drift factor, dirt colour/rate, particles, decal, audio and rumble.
 Track collision shapes will reference a `SurfaceType` through node metadata `surface_id` (M1).

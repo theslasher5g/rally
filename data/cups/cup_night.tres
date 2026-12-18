@@ -3,9 +3,9 @@
 [ext_resource type="Script" path="res://src/data/cup_data.gd" id="1"]
 [ext_resource type="Script" path="res://src/data/track_data.gd" id="2"]
 [ext_resource type="Resource" path="res://data/tracks/harbor.tres" id="3"]
-[ext_resource type="Resource" path="res://data/tracks/city_night.tres" id="4"]
-[ext_resource type="Resource" path="res://data/tracks/quarry_floodlight.tres" id="5"]
-[ext_resource type="Resource" path="res://data/tracks/village_fog.tres" id="6"]
+[ext_resource type="Resource" path="res://data/tracks/cave.tres" id="4"]
+[ext_resource type="Resource" path="res://data/tracks/funfair.tres" id="5"]
+[ext_resource type="Resource" path="res://data/tracks/city_night.tres" id="6"]
 
 [resource]
 script = ExtResource("1")
