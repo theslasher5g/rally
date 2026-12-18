@@ -21,6 +21,7 @@ func setup(labels: Array[String], current: int) -> OptionSpinner:
 	action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
 	pressed.connect(_on_pressed)
 	mouse_entered.connect(grab_focus)
+	MenuScreen.pop_on_focus(self)
 	return self
 
 
