@@ -27,6 +27,11 @@ func _ready() -> void:
 	EventBus.lap_completed.connect(_on_lap)
 	EventBus.race_finished.connect(_on_finished)
 	EventBus.kart_boosted.connect(_on_boosted)
+	EventBus.start_boost_result.connect(func(id: int, kind: StringName) -> void:
+		if kind == &"perfect":
+			_play_for(id, &"start_boost")
+		elif kind == &"stall":
+			_play_for(id, &"start_fail"))
 	EventBus.kart_drift_level_changed.connect(_on_drift_level)
 	EventBus.kart_landed.connect(_on_landed)
 	EventBus.kart_hit.connect(_on_hit)
