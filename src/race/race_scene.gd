@@ -569,7 +569,7 @@ func _start_sequence() -> void:
 		add_child(fly)
 		# About 55 m/s along the centerline so long tracks stay readable (at least 9 s, at most 28 s).
 		var length := 0.0
-		var pts := track.centerline
+		var pts: PackedVector3Array = track.centerline
 		for i in pts.size():
 			length += pts[i].distance_to(pts[(i + 1) % pts.size()])
 		fly.play_flyover(pts, clampf(length / 55.0, 9.0, 28.0))
@@ -651,7 +651,7 @@ func _update_spectate() -> void:
 	cam.target = running[idx].kart
 
 
-## All karts are done: report to the session, show the podium, then the post-race menu.
+## All karts are done: report to the session, show the leaderboard, then the post-race menu.
 func _end_of_race() -> void:
 	var places := {}
 	var order: Array[int] = []
