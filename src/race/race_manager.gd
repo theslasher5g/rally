@@ -489,7 +489,6 @@ func _use_item(r: Racer, item: ItemData) -> void:
 			if victim != null:
 				victim.kart.fx.mini = 7.0
 				EventBus.item_effect_started.emit(victim.kart.kart_id, &"shrunk")
-				EventBus.comic_popup_requested.emit(&"pow", victim.kart.global_position + Vector3.UP * 1.5)
 		&"disco_ball":
 			for o in racers:
 				if o != r and o.kart.global_position.distance_to(kart.global_position) < 45.0:
@@ -580,8 +579,8 @@ func _water_cannon(r: Racer, fwd: Vector3) -> void:
 	best.linear_velocity *= 0.8
 	if best.fx.armor > 0.0:
 		best.fx.armor_hits = maxi(0, best.fx.armor_hits - 1)
-	EventBus.comic_popup_requested.emit(&"splash", best.global_position + Vector3.UP * 1.5)
 	EventBus.kart_hit.emit(best.kart_id, &"water_cannon")
+	EventBus.kart_hit_by.emit(best.kart_id, r.kart.kart_id, &"water_cannon")
 
 
 ## Tow Rope: pulls the kart towards the one that was ahead when the item was used.

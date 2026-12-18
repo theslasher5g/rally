@@ -25,8 +25,7 @@ func _step(delta: float) -> void:
 
 
 func _on_kart_hit(kart: KartBody) -> void:
-	if kart.apply_hit(item_id, 1.0):
-		EventBus.comic_popup_requested.emit(&"wham", kart.global_position + Vector3.UP * 1.5)
+	kart.apply_hit(item_id, 1.0)
 	_explode()
 
 

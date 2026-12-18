@@ -95,6 +95,7 @@ func _ready() -> void:
 	EventBus.comic_popup_requested.connect(_on_popup_requested)
 	EventBus.kart_landed.connect(_on_landed)
 	EventBus.kart_hit.connect(_on_hit)
+	EventBus.kart_hit_by.connect(_on_hit_by)
 	EventBus.kart_surface_changed.connect(_on_surface_changed)
 
 
@@ -139,10 +140,26 @@ func active_popups() -> int:
 	return _popups.size()
 
 
+## Only lettering right at the local kart gets through (shield absorbed a hit, mud storm ...);
+## everything that happens to other karts is ignored, so bot-vs-bot never pops up.
+const POPUP_NEAR_RANGE := 2.6
+
+
 func _on_popup_requested(word: StringName, world_position: Vector3) -> void:
-	if local_only and kart != null and kart.global_position.distance_to(world_position) > LOCAL_POPUP_RANGE:
+	if kart == null or kart.global_position.distance_to(world_position) > POPUP_NEAR_RANGE:
 		return
 	show_popup(word, world_position)
+
+
+## The local kart hit somebody else: lettering over the victim.
+func _on_hit_by(victim_id: int, attacker_id: int, source: StringName) -> void:
+	if kart == null or attacker_id != kart.kart_id or victim_id == kart.kart_id:
+		return
+	for k in get_tree().get_nodes_in_group(&"karts"):
+		if k is KartBody and k.kart_id == victim_id:
+			_cooldown.erase(hit_word(source))
+			show_popup(hit_word(source), k.global_position + Vector3.UP * 1.5, 1.2)
+			return
 
 
 ## Spawns a popup at `world_position` (projected through the current 3D camera).

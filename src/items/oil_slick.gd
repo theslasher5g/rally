@@ -31,7 +31,6 @@ func _on_kart_hit(kart: KartBody) -> void:
 	kart.drift.cancel()
 	kart.angular_velocity += Vector3.UP * (4.0 if randf() < 0.5 else -4.0)
 	EventBus.kart_hit.emit(kart.kart_id, item_id)
-	EventBus.comic_popup_requested.emit(&"whoosh", kart.global_position + Vector3.UP * 1.5)
 	_explode()
 
 

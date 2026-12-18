@@ -53,6 +53,7 @@ func _physics_process(delta: float) -> void:
 			if reflectable and kart.fx.reflect > 0.0:
 				_reflect(kart)
 				continue
+			kart.last_attacker_id = owner_id
 			_on_kart_hit(kart)
 			if _dead:
 				return
