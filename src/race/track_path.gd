@@ -6,14 +6,17 @@ extends RefCounted
 var points: PackedVector3Array
 var half_width := 8.0
 var count := 0
+## Open (point-to-point) tracks: no wrap-around, indices are clamped to the first/last point.
+var open := false
 
 var _tangents: PackedVector3Array = PackedVector3Array()
 var _curvature: PackedFloat32Array = PackedFloat32Array()
 
 
-func _init(centerline := PackedVector3Array(), road_half_width := 8.0) -> void:
+func _init(centerline := PackedVector3Array(), road_half_width := 8.0, is_open := false) -> void:
 	points = centerline
 	half_width = road_half_width
+	open = is_open
 	count = points.size()
 	_rebuild()
 
@@ -22,16 +25,28 @@ func _rebuild() -> void:
 	_tangents.resize(count)
 	_curvature.resize(count)
 	for i in count:
-		_tangents[i] = (points[(i + 1) % count] - points[i]).normalized()
+		_tangents[i] = (points[nxt(i)] - points[i]).normalized()
+	if open and count > 1:
+		_tangents[count - 1] = _tangents[count - 2]
 	for i in count:
 		# Signed turning (radians, + = left) over the next few segments.
 		var a := _tangents[i]
-		var b := _tangents[(i + 3) % count]
+		var b := _tangents[wrap_index(i + 3)]
 		_curvature[i] = atan2(a.cross(b).y, a.dot(b))
 
 
 func wrap_index(i: int) -> int:
-	return posmod(i, count)
+	return clampi(i, 0, count - 1) if open else posmod(i, count)
+
+
+## Index of the point after i (the last point of an open track is its own successor).
+func nxt(i: int) -> int:
+	return mini(i + 1, count - 1) if open else (i + 1) % count
+
+
+## Number of segment positions between start and finish (open: count - 1, closed: count).
+func span() -> int:
+	return count - 1 if open else count
 
 
 func tangent(i: int) -> Vector3:
@@ -62,6 +77,8 @@ func max_curvature_ahead(i: int, ahead: int) -> float:
 
 ## Signed difference b - a on the loop, in (-count/2, count/2].
 func signed_delta(a: float, b: float) -> float:
+	if open:
+		return b - a
 	var d := fposmod(b - a, float(count))
 	if d > count * 0.5:
 		d -= count
@@ -93,7 +110,7 @@ func nearest_index(pos: Vector3, hint := -1, window := 10) -> int:
 func segment_position(pos: Vector3, index: int) -> float:
 	var i := wrap_index(index)
 	var a := points[i]
-	var b := points[(i + 1) % count]
+	var b := points[nxt(i)]
 	var ab := b - a
 	var len2 := maxf(ab.length_squared(), 0.0001)
 	var t := (pos - a).dot(ab) / len2
@@ -118,7 +135,7 @@ func distance_to_line(pos: Vector3, index: int) -> float:
 	for k in range(-1, 2):
 		var i := wrap_index(index + k)
 		var a := points[i]
-		var b := points[(i + 1) % count]
+		var b := points[nxt(i)]
 		var ab := b - a
 		var t := clampf((pos - a).dot(ab) / maxf(ab.length_squared(), 0.0001), 0.0, 1.0)
 		best = minf(best, (a + ab * t - pos).length())
@@ -139,5 +156,5 @@ func racing_line_offset(i: int, aggression := 0.6) -> float:
 func total_length() -> float:
 	var l := 0.0
 	for i in count:
-		l += points[i].distance_to(points[(i + 1) % count])
+		l += points[i].distance_to(points[nxt(i)])
 	return l

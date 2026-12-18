@@ -70,13 +70,13 @@ func _ready() -> void:
 	elif _track_id == "graybox":
 		track = GrayboxTrack.new()
 		track.name = "GrayboxTrack"
+	elif GlbTrack.available(StringName(_track_id)):
+		track = GlbTrack.new(StringName(_track_id))
+		half_width = GlbTrack.HALF_WIDTH
 	elif TrackDefs.has(StringName(_track_id)):
 		track = RallyTrack.new(StringName(_track_id))
 		track.name = "RallyTrack"
 		half_width = (track as RallyTrack).half_width_for(StringName(_track_id))
-	elif _track_id == "farm" and GlbTrack.available(&"farm"):
-		track = GlbTrack.new(&"farm")
-		half_width = GlbTrack.HALF_WIDTH
 	else:
 		var scene_track := _instance_track_scene()
 		if scene_track != null:
@@ -88,11 +88,21 @@ func _ready() -> void:
 			half_width = FarmTrack.HALF_WIDTH
 	add_child(track)
 
-	var path := TrackPath.new(track.centerline, half_width)
+	var is_open: bool = track is GlbTrack and (track as GlbTrack).open
+	if is_open:
+		_laps = 1       # point-to-point: one run from start to finish
+	var path := TrackPath.new(track.centerline, half_width, is_open)
 	race = RaceManager.new()
 	race.name = "RaceManager"
 	add_child(race)
 	race.setup(path, _laps, int(NetSession.race_config.get("seed", 12345)) if _net_active else 12345)
+	if track is GlbTrack:
+		var glb := track as GlbTrack
+		race.kill_y = glb.kill_y
+		race.respawn_points = glb.respawn_points
+		race.item_box_points = glb.item_boxes
+		if is_open:
+			race.grid_points = glb.grid
 
 	var stats: KartStats = KartBuild.from_save(SaveManager.data)
 	_bonuses_on = bool(NetSession.race_config.get("driver_bonuses", false)) if _net_active else GameSession.driver_bonuses
@@ -179,9 +189,9 @@ func _ready() -> void:
 
 	if GameMode.has_items(_mode):
 		race.populate_pickups()
-	if track is FarmTrack or track is GlbTrack:
+	if track is FarmTrack or (track is GlbTrack and (track as GlbTrack).twist_id == &"weather_cycle"):
 		_add_weather_twist()
-	elif track is RallyTrack:
+	elif track is RallyTrack or track is GlbTrack:
 		_add_track_twist()
 
 	for i in _players:
@@ -258,13 +268,18 @@ func _add_weather_twist() -> void:
 
 ## Twist of an M5 track (see TwistRules); deterministic from the race seed.
 func _add_track_twist() -> void:
-	var rt := track as RallyTrack
+	var rt: Node3D = track
+	var twist_name: StringName = (track as RallyTrack).def["twist"] if track is RallyTrack else (track as GlbTrack).twist_id
+	if not TwistRules.is_known(twist_name):
+		return
 	var twist := TrackTwist.new()
 	twist.name = "TrackTwist"
 	add_child(twist)
 	twist.follow = player
-	twist.setup(race, _laps, _env, _sun, rt, rt.def["twist"],
+	twist.setup(race, _laps, _env, _sun, rt, twist_name,
 			int(NetSession.race_config.get("seed", 12345)) if _net_active else 12345)
+	if track is GlbTrack:
+		twist.level_changed.connect(func(level, _lap): (track as GlbTrack).set_twist_level(level))
 
 
 ## Respawn of a local kart. Online clients ask the host, which owns the checkpoint data.
@@ -489,17 +504,19 @@ func _build_environment() -> void:
 	sky_mat.sky_horizon_color = Color(0.75, 0.88, 1.0)
 	sky.sky_material = sky_mat
 	env.sky = sky
-	var sky_path := AssetLoader.skybox_path("farm")
-	if _track_id == "farm" and ResourceLoader.exists(sky_path):
+	var sky_path := AssetLoader.skybox_path(_track_id)
+	if not ResourceLoader.exists(sky_path):
+		sky_path = AssetLoader.skybox_path(String(GlbTrack.asset_of(StringName(_track_id))))
+	if GlbTrack.available(StringName(_track_id)) and ResourceLoader.exists(sky_path):
 		var pano := PanoramaSkyMaterial.new()
 		pano.panorama = load(sky_path)
 		sky.sky_material = pano
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	Headlights.level = 0.0
-	if TrackDefs.has(StringName(_track_id)):
+	if GlbTrack.available(StringName(_track_id)):
+		GlbTrack.apply_environment(env, sun, GlbTrack.time_of_day(StringName(_track_id)))
+	elif TrackDefs.has(StringName(_track_id)):
 		TrackDefs.apply_environment(TrackDefs.resolve(StringName(_track_id)), env, sun)
-	elif _track_id == "farm" and GlbTrack.available(&"farm"):
-		GlbTrack.apply_environment(env, sun)
 	var we := WorldEnvironment.new()
 	we.environment = env
 	_env = env

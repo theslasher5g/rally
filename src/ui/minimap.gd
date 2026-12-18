@@ -47,7 +47,8 @@ func _draw() -> void:
 	var pts := PackedVector2Array()
 	for pt in path.points:
 		pts.append(to_map(pt))
-	pts.append(pts[0])
+	if not path.open:
+		pts.append(pts[0])
 	draw_polyline(pts, Color(0, 0, 0, 0.9), 9.0)
 	draw_polyline(pts, Color(0.85, 0.85, 0.9), 5.0)
 	# Start line.

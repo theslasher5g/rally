@@ -50,6 +50,11 @@ var team_mode := false
 var projectiles: Array[ItemProjectile] = []   # live thrown items (host), replicated to clients
 var _next_proj_id := 1
 var pickups: Array[Pickup] = []
+## Set by the track loader (GlbTrack): fall limit, respawn markers, grid and item box markers.
+var kill_y := -10.0
+var respawn_points: Array[Dictionary] = []      # {seg: int, pos: Vector3}, sorted by seg
+var grid_points: Array[Transform3D] = []
+var item_box_points: Array[Vector3] = []
 var rng := RandomNumberGenerator.new()
 
 ## Battle modes: Callable(kart: KartBody) -> Variant (Vector3 goal or null). Bots drive straight to the goal.
@@ -74,7 +79,7 @@ func setup(track_path: TrackPath, lap_count := 3, seed_value := 12345) -> void:
 func add_racer(kart: KartBody, bot_level := -1) -> Racer:
 	var r := Racer.new()
 	r.kart = kart
-	r.progress = RaceProgress.new(path.count, GATE_COUNT, laps)
+	r.progress = RaceProgress.new(path.span(), GATE_COUNT, laps, path.open)
 	if bot_level >= 0:
 		r.bot = BotDriver.new(bot_level as BotDriver.Difficulty, 1000 + kart.kart_id)
 		kart.use_local_input = false
@@ -92,6 +97,11 @@ func add_pickup(p: Pickup) -> void:
 
 ## Lays out item boxes and coins along the track.
 func populate_pickups() -> void:
+	if not item_box_points.is_empty():
+		for p in item_box_points:
+			add_pickup(Pickup.make(Pickup.Kind.ITEM_BOX, p + Vector3.UP * 0.1))
+		_populate_coins()
+		return
 	var step := path.count / 6
 	for row in 6:
 		var s := 8 + row * step
@@ -99,8 +109,12 @@ func populate_pickups() -> void:
 			s += 6      # keep boxes off the jump ramp
 		for lane in [-4.5, 0.0, 4.5]:
 			add_pickup(Pickup.make(Pickup.Kind.ITEM_BOX, _road_point(s, lane)))
+	_populate_coins()
+
+
+func _populate_coins() -> void:
 	for group in 8:
-		var s0 := 4 + group * (path.count / 8)
+		var s0 := 4 + group * (path.span() / 8)
 		for k in 5:
 			var s := s0 + k * 2
 			if s >= 40 and s <= 50:
@@ -114,6 +128,9 @@ func _road_point(seg: int, lateral: float) -> Vector3:
 
 ## Start grid: two karts per row, `slot` 0 = pole position. Returns a transform behind the line.
 func grid_transform(slot: int) -> Transform3D:
+	if slot < grid_points.size():
+		var g := grid_points[slot]
+		return Transform3D(g.basis, g.origin + Vector3.UP * 1.0)
 	var row := slot / 2
 	var idx := -1 - row
 	var lane := -2.6 if slot % 2 == 0 else 2.6
@@ -293,7 +310,7 @@ func _update_respawn(r: Racer, delta: float) -> void:
 	else:
 		r.stuck_time = 0.0
 	var off_track := path.distance_to_line(kart.global_position, r.seg) > OFF_TRACK_DISTANCE
-	if off_track or kart.global_position.y < -10.0 or r.flipped_time > FLIPPED_SECONDS or r.stuck_time > STUCK_SECONDS:
+	if off_track or kart.global_position.y < kill_y or r.flipped_time > FLIPPED_SECONDS or r.stuck_time > STUCK_SECONDS:
 		if OS.get_cmdline_user_args().has("--debug-respawn"):
 			print("[respawn] k%d t=%.1f seg=%d off=%s flip=%s stuck=%s speed=%.1f pos=%s thr=%.1f surf=%s gw=%d stun=%.1f slip=%.1f contacts=%s" % [kart.kart_id, race_time, r.seg, off_track, r.flipped_time > FLIPPED_SECONDS, r.stuck_time > STUCK_SECONDS, kart.forward_speed, kart.global_position.snapped(Vector3.ONE), kart.input.throttle, kart.surface.id, kart.grounded_wheels, kart.stun_time, kart.slip_time, kart.get_colliding_bodies().map(func(b): return str(b.name)) ])
 		respawn(r)
@@ -302,7 +319,19 @@ func _update_respawn(r: Racer, delta: float) -> void:
 ## Puts the kart back on the track at its last checkpoint.
 func respawn(r: Racer) -> void:
 	var s := r.progress.last_checkpoint_segment
-	var xf := Transform3D(Basis.looking_at(path.tangent(s), Vector3.UP), path.point(s) + Vector3.UP * 1.0)
+	var pos := path.point(s)
+	if not respawn_points.is_empty():
+		# Marker placed before the danger: the last one at least ~25 m behind where the kart went wrong
+		# (but never before the last checkpoint, which keeps shortcuts from being used as free lifts).
+		var from := maxi(path.wrap_index(r.seg - 3), s)
+		var best := -1
+		for i in respawn_points.size():
+			if int(respawn_points[i]["seg"]) <= from:
+				best = i
+		if best >= 0 and int(respawn_points[best]["seg"]) >= s:
+			s = int(respawn_points[best]["seg"])
+			pos = respawn_points[best]["pos"]
+	var xf := Transform3D(Basis.looking_at(path.tangent(s), Vector3.UP), pos + Vector3.UP * 1.0)
 	r.kart.teleport_to(xf)
 	r.seg = path.wrap_index(s)
 	r.wrong_way_time = 0.0

@@ -12,10 +12,10 @@ extends RefCounted
 ##  patch:   thin surface slab (ice, leaves, snow drift, sand dune, flood water), same gating.
 
 const MONOTONIC := [&"day_night_freeze", &"aurora_moose_drifts"]
-const ALTERNATING := [&"flash_flood", &"tides", &"season_cycle_herds"]
+const ALTERNATING := [&"flash_flood", &"tides", &"season_cycle_herds", &"cave_collapse"]
 const KNOWN := [&"ash_fog_rockfall", &"day_night_freeze", &"sandstorm_dunes", &"flash_flood", &"tides",
 		&"blasting_traffic", &"leaves_farm_traffic", &"cranes_ferries", &"aurora_moose_drifts",
-		&"season_cycle_herds", &"roadworks_tram"]
+		&"season_cycle_herds", &"roadworks_tram", &"cave_collapse", &"rides_lightshow"]
 
 ## Localization keys of the lap hints (strings.csv). Shortcut twists use <key>_OPEN / <key>_CLOSED.
 const SHORTCUT_HINTS := [&"flash_flood", &"tides"]

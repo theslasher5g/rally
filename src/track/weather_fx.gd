@@ -37,15 +37,15 @@ func _process(_delta: float) -> void:
 
 ## Sets all strengths (0..1). Zero turns the matching effect off completely.
 func set_strengths(rain: float, snow: float, dust: float, heat: float) -> void:
-	_set(_rain, rain, 0.05)
-	_set(_snow, snow, 0.05)
-	_set(_dust, dust, 0.1)
+	_set_fx(_rain, rain, 0.05)
+	_set_fx(_snow, snow, 0.05)
+	_set_fx(_dust, dust, 0.1)
 	if _heat_layer != null:
 		_heat_rect.visible = heat > 0.02
 		_heat_mat.set_shader_parameter(&"strength", heat)
 
 
-func _set(p: GPUParticles3D, strength: float, min_ratio: float) -> void:
+func _set_fx(p: GPUParticles3D, strength: float, min_ratio: float) -> void:
 	if p == null:
 		return
 	p.emitting = strength > 0.02
