@@ -28,6 +28,15 @@ func _build(root: Control) -> void:
 	col.add_theme_constant_override("separation", 14)
 	root.add_child(col)
 	col.add_child(make_label("LB_TITLE", "TitleLabel"))
+	var trophy_path := AssetLoader.ui_path("rank_trophy")
+	if AssetLoader.has_asset(trophy_path):
+		var trophy := TextureRect.new()
+		trophy.texture = load(trophy_path)
+		trophy.custom_minimum_size = Vector2(96, 96)
+		trophy.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		trophy.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		trophy.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		col.add_child(trophy)
 	var nav := HBoxContainer.new()
 	nav.alignment = BoxContainer.ALIGNMENT_CENTER
 	nav.add_theme_constant_override("separation", 20)

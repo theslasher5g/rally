@@ -97,6 +97,15 @@ func _season_section(list: Control, locale: String, now: int) -> void:
 	var name_t: Dictionary = th.get("name", {})
 	_section(list, "%s: %s" % [tr("CH_SEASON"), String(name_t.get(locale.substr(0, 2), name_t.get("en", "")))],
 			_countdown(ChallengeRules.season_seconds_left(now, seasons)))
+	var badge_path := AssetLoader.ui_path("season_badge_%s" % String(th.get("id", "")))
+	if AssetLoader.has_asset(badge_path):
+		var badge := TextureRect.new()
+		badge.texture = load(badge_path)
+		badge.custom_minimum_size = Vector2(140, 140)
+		badge.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		badge.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		badge.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		list.add_child(badge)
 	var desc_t: Dictionary = th.get("desc", {})
 	var desc := Label.new()
 	desc.text = String(desc_t.get(locale.substr(0, 2), desc_t.get("en", "")))
