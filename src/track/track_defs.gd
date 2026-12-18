@@ -24,8 +24,8 @@ const TOD := {
 		"fog": 0.0, "fog_color": Color(0.8, 0.85, 0.9), "lamps": false},
 	&"dusk": {"sun": 0.55, "top": Color(0.30, 0.28, 0.55), "hor": Color(1.0, 0.62, 0.42),
 		"fog": 0.001, "fog_color": Color(0.85, 0.6, 0.5), "lamps": false},
-	&"night": {"sun": 0.08, "top": Color(0.02, 0.03, 0.10), "hor": Color(0.08, 0.10, 0.20),
-		"fog": 0.003, "fog_color": Color(0.05, 0.06, 0.12), "lamps": true},
+	&"night": {"sun": 0.45, "top": Color(0.05, 0.08, 0.22), "hor": Color(0.18, 0.24, 0.42),
+		"fog": 0.002, "fog_color": Color(0.14, 0.18, 0.32), "lamps": true},
 	&"fog": {"sun": 0.5, "top": Color(0.62, 0.62, 0.64), "hor": Color(0.72, 0.72, 0.74),
 		"fog": 0.022, "fog_color": Color(0.72, 0.72, 0.74), "lamps": false},
 }
@@ -85,7 +85,7 @@ static func _build() -> void:
 			"k1": 2, "a1": 0.10, "p1": 0.0, "k2": 4, "a2": 0.12, "p2": 1.0, "n": 18,
 			"road": &"asphalt", "base": &"asphalt", "wall": Color(0.55, 0.30, 0.15),
 			"ranges": [[0.22, 0.26, &"rails"], [0.62, 0.66, &"rails"]],
-			"scenery": &"containers", "shortcut": &"", "lamps": true},
+			"scenery": &"containers", "shortcut": &"", "lamps": true, "towers": true},
 		&"nordic": {"twist": &"aurora_moose_drifts", "tod": &"dusk", "R": 165.0, "aspect": 1.2,
 			"k1": 3, "a1": 0.19, "p1": 2.4, "k2": 2, "a2": 0.13, "p2": 1.1, "n": 18,
 			"road": &"packed_snow", "base": &"snow", "wall": Color(0.85, 0.90, 0.95),
@@ -153,4 +153,8 @@ static func apply_environment(def: Dictionary, env: Environment, sun: Directiona
 	env.fog_density = t["fog"]
 	env.fog_light_color = t["fog_color"]
 	if def["tod"] == &"night":
-		env.ambient_light_energy = 0.35
+		# Moonlight: cool blue key light plus a flat blue ambient so the track stays readable.
+		sun.light_color = Color(0.62, 0.74, 1.0)
+		env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		env.ambient_light_color = Color(0.32, 0.4, 0.62)
+		env.ambient_light_energy = 0.9
