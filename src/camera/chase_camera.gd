@@ -21,6 +21,7 @@ var _fov_bonus := 0.0
 var _roll := 0.0
 var _look_back_blend := 0.0
 var _trauma := 0.0
+var _hit_punch := 0.0
 var _noise_time := 0.0
 var _initialized := false
 
@@ -96,7 +97,8 @@ func _process(delta: float) -> void:
 	look_at(kart_xform.origin + Vector3.UP * look_height * 0.9 + dir * 2.0, Vector3.UP)
 	camera.position = shake_offset
 	camera.rotation.z = _roll + shake_roll
-	camera.fov = base_fov + _fov_bonus
+	_hit_punch = move_toward(_hit_punch, 0.0, delta * 40.0)
+	camera.fov = base_fov + _fov_bonus + _hit_punch * shake_scale
 
 
 ## Pulls the camera in front of walls so it never clips through geometry.
@@ -127,3 +129,4 @@ func _on_landed(id: int, impact: float) -> void:
 func _on_hit(id: int, _source: StringName) -> void:
 	if target and id == target.kart_id:
 		add_trauma(0.7)
+		_hit_punch = -6.0   # quick FOV snap on impact

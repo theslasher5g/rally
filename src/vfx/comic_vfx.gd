@@ -7,6 +7,7 @@ extends CanvasLayer
 const MAX_POPUPS := 6
 const POPUP_TIME := 0.9
 const SPEEDLINES_SHADER := preload("res://src/shaders/speedlines.gdshader")
+const RADIAL_BLUR_SHADER := preload("res://src/shaders/radial_blur.gdshader")
 ## word -> [text, fill colour, outline colour]
 const WORD_STYLE := {
 	&"bam": ["BAM!", Color(1.0, 0.85, 0.1), Color(0.55, 0.05, 0.05)],
@@ -28,6 +29,8 @@ const LOCAL_POPUP_RANGE := 30.0
 var speedlines_intensity := 0.0
 
 var _speedlines: ColorRect
+var _blur: ColorRect
+var _blur_mat: ShaderMaterial
 var _flash: ColorRect
 var _splat: TextureRect
 var _splat_alpha := 0.0
@@ -50,6 +53,15 @@ func _ready() -> void:
 	_splat.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_splat.modulate.a = 0.0
 	add_child(_splat)
+
+	_blur = ColorRect.new()
+	_blur.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_blur.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_blur_mat = ShaderMaterial.new()
+	_blur_mat.shader = RADIAL_BLUR_SHADER
+	_blur.material = _blur_mat
+	_blur.visible = false
+	add_child(_blur)
 
 	_speedlines = ColorRect.new()
 	_speedlines.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -89,7 +101,10 @@ func _process(delta: float) -> void:
 	var size := get_viewport().get_visible_rect().size
 	_lines_mat.set_shader_parameter("intensity", speedlines_intensity)
 	_lines_mat.set_shader_parameter("aspect", size.x / maxf(size.y, 1.0))
-	_speedlines.visible = speedlines_intensity > 0.01
+	_speedlines.visible = speedlines_intensity > 0.01 and bool(Settings.get_value("gameplay", "speedlines"))
+	var blur_on := bool(Settings.get_value("gameplay", "radial_blur"))
+	_blur_mat.set_shader_parameter("intensity", speedlines_intensity)
+	_blur.visible = blur_on and speedlines_intensity > 0.05
 	_splat_alpha = maxf(0.0, _splat_alpha - delta / 2.5)
 	_splat.modulate.a = clampf(_splat_alpha * 1.2, 0.0, 0.6)
 	for k in _cooldown.keys():
