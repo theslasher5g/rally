@@ -244,6 +244,12 @@ LOBBY_LOCAL_PLAYERS,Local players,Lokale Spieler
 LOBBY_PLAYERS,Players,Spieler
 LOBBY_READY,Ready,Bereit
 LOBBY_START,Start race,Rennen starten
+LOBBY_BOTS_AUTO,Bots: auto,Bots: automatisch
+LOBBY_BOTS_EASY,Bots: easy,Bots: leicht
+LOBBY_BOTS_NORMAL,Bots: normal,Bots: normal
+LOBBY_BOTS_HARD,Bots: hard,Bots: schwer
+LOBBY_SEARCHING,Searching for a race,Suche nach einem Rennen
+LOBBY_QUICK_START_IN,Race starts in,Rennen startet in
 LOBBY_LEAVE,Leave lobby,Lobby verlassen
 LOBBY_CONNECTING,Connecting...,Verbinde...
 LOBBY_STEAM_MISSING,Steam is not available,Steam ist nicht verfügbar

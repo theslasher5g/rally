@@ -16,6 +16,15 @@ enum Mode { OFFLINE, HOST, CLIENT }
 
 const DEFAULT_PORT := 24680
 const MAX_HUMANS := 8
+## Bot level in online races: -1 = automatic (by number of humans), else BotDriver.Difficulty.
+const BOT_AUTO := -1
+## Rubberbanding multiplier for online bots (they keep slower humans in the pack).
+const ONLINE_RUBBER := 1.6
+## Quick match: seconds the host waits for more players before filling up with bots.
+const QUICK_WAIT_S := 20.0
+const QUICK_JOIN_BONUS_S := 5.0
+const QUICK_MAX_WAIT_S := 35.0
+const QUICK_FULL_WAIT_S := 5.0
 ## Grid slots handed out to human players in order; the remaining slots are bots.
 const HUMAN_SLOTS: Array[int] = [5, 4, 6, 3, 2, 7, 1, 0]
 const RACE_SCENE := "res://scenes/race_test.tscn"
@@ -29,6 +38,10 @@ var roster: Dictionary = {}
 ## Set when a race is about to start / is running. Empty offline.
 var race_config: Dictionary = {}
 var lobby: SteamLobby
+## Bot level the host picked for the next race (BOT_AUTO or a BotDriver.Difficulty).
+var bot_level := BOT_AUTO
+## True while this host is waiting in a quick-match lobby (auto start with bot fill-up).
+var quick_host := false
 
 var _sim_now := 0.0
 
@@ -104,6 +117,7 @@ func close(reason := "") -> void:
 		multiplayer.multiplayer_peer.close()
 		multiplayer.multiplayer_peer = null
 	lobby.leave()
+	quick_host = false
 	mode = Mode.OFFLINE
 	roster.clear()
 	race_config = {}
@@ -205,7 +219,7 @@ func all_ready() -> bool:
 # --- Race start ---
 
 ## Builds the race config: one entry per human with their grid slot. Pure, so it is testable.
-static func build_config(roster_data: Dictionary, seed_value: int, laps: int, track: String, mirror := false, driver_bonuses := false, game_mode := GameMode.Kind.SINGLE_RACE) -> Dictionary:
+static func build_config(roster_data: Dictionary, seed_value: int, laps: int, track: String, mirror := false, driver_bonuses := false, game_mode := GameMode.Kind.SINGLE_RACE, bots := BOT_AUTO) -> Dictionary:
 	var humans: Array = []
 	var ids := roster_data.keys()
 	ids.sort()
@@ -218,7 +232,24 @@ static func build_config(roster_data: Dictionary, seed_value: int, laps: int, tr
 			humans.append({"peer": id, "local": li, "name": str(roster_data[id]["name"]),
 				"slot": slot, "kart_id": kart_id_for_slot(slot), "driver": str(roster_data[id].get("driver", ""))})
 			next += 1
-	return {"seed": seed_value, "laps": laps, "track": track, "mirror": mirror, "driver_bonuses": driver_bonuses, "mode": int(game_mode), "humans": humans}
+	var level := bots if bots >= 0 else auto_bot_level(humans.size())
+	return {"seed": seed_value, "laps": laps, "track": track, "mirror": mirror, "driver_bonuses": driver_bonuses, "mode": int(game_mode), "humans": humans, "bots": level}
+
+
+## Automatic bot level: alone in the lobby is relaxed, a full lobby of humans gets real opposition.
+static func auto_bot_level(human_total: int) -> int:
+	if human_total <= 1:
+		return BotDriver.Difficulty.EASY
+	if human_total >= 5:
+		return BotDriver.Difficulty.HARD
+	return BotDriver.Difficulty.NORMAL
+
+
+## Quick match seconds left after a player joined (more players -> a little more waiting, capped).
+static func quick_deadline(elapsed: float, deadline: float, humans: int) -> float:
+	if humans >= MAX_HUMANS:
+		return minf(deadline, elapsed + QUICK_FULL_WAIT_S)
+	return minf(deadline + QUICK_JOIN_BONUS_S, QUICK_MAX_WAIT_S)
 
 
 ## Same mapping as the offline race scene (slot 5 is kart 0).
@@ -229,7 +260,9 @@ static func kart_id_for_slot(slot: int) -> int:
 func start_race(laps := 3, track := "farm", mirror := false, driver_bonuses := false, game_mode := GameMode.Kind.SINGLE_RACE) -> void:
 	if not is_host():
 		return
-	var cfg := build_config(roster, int(Time.get_unix_time_from_system()), laps, track, mirror, driver_bonuses, game_mode)
+	var cfg := build_config(roster, int(Time.get_unix_time_from_system()), laps, track, mirror, driver_bonuses, game_mode, bot_level)
+	quick_host = false
+	lobby.close_for_race()
 	_cl_start.rpc(cfg)
 	_begin_race(cfg)
 

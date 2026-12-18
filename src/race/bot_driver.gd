@@ -28,6 +28,9 @@ const PROFILES := {
 var difficulty: Difficulty = Difficulty.NORMAL
 var rng := RandomNumberGenerator.new()
 
+## Multiplier on the rubberbanding strength (online: bots keep the field close around humans).
+var rubber_scale := 1.0
+
 var _mistake_time := 0.0
 var _mistake_steer := 0.0
 var _mistake_brake := false
@@ -139,6 +142,7 @@ func update(delta: float, kart: KartBody, path: TrackPath, seg: int, ctx: Dictio
 
 ## Rubberbanding by rank gap: trailing bots get up to +rubber speed, a runaway leader eases off.
 func _rubber(kart: KartBody, ctx: Dictionary, amount: float) -> float:
+	amount *= rubber_scale
 	var ahead: float = ctx.get("ahead", INF)
 	var behind: float = ctx.get("behind", INF)
 	if ahead != INF and ahead > 40.0:

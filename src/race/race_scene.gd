@@ -154,7 +154,9 @@ func _ready() -> void:
 			level = _difficulty if slot != PLAYER_SLOT else BotDriver.Difficulty.HARD
 		elif human and _players > 1:
 			kart.local_input = LocalInput.new(devices[human_index])
-		race.add_racer(kart, level)
+		var racer := race.add_racer(kart, level)
+		if racer.bot != null and _net_active:
+			racer.bot.rubber_scale = NetSession.ONLINE_RUBBER
 		if human and _mirror and _players <= 1:
 			kart.mirror_steer = true
 		kart_by_id[kart.kart_id] = kart
@@ -278,6 +280,7 @@ func _setup_net() -> void:
 	_track_id = str(cfg["track"])
 	_mode = int(cfg.get("mode", GameMode.Kind.SINGLE_RACE)) as GameMode.Kind
 	_mirror = bool(cfg.get("mirror", false)) and GameMode.supports_mirror(_mode)
+	_difficulty = clampi(int(cfg.get("bots", BotDriver.Difficulty.NORMAL)), 0, 2) as BotDriver.Difficulty
 	var mine := 0
 	for h: Dictionary in cfg["humans"]:
 		_net_slots[int(h["slot"])] = h
