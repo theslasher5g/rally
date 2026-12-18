@@ -6,6 +6,9 @@ extends MenuScreen
 const CUP_DIR := "res://data/cups"
 const TRACK_DIR := "res://data/tracks"
 
+## Single race: 0 = the track's own lap count, otherwise a fixed number of laps.
+const LAP_CHOICES: Array[int] = [0, 1, 2, 3, 5]
+
 const MODES: Array[GameMode.Kind] = [
 	GameMode.Kind.GRAND_PRIX, GameMode.Kind.SINGLE_RACE, GameMode.Kind.TIME_TRIAL,
 	GameMode.Kind.BATTLE_BALLOON, GameMode.Kind.BATTLE_CTF,
@@ -23,6 +26,7 @@ var _mode_spinner: OptionSpinner
 var _cup_spinner: OptionSpinner
 var _track_spinner: OptionSpinner
 var _mirror_spinner: OptionSpinner
+var _laps_spinner: OptionSpinner
 var _bonus_spinner: OptionSpinner
 var _start: Button
 var _info: Label
@@ -82,6 +86,12 @@ func _build(root: Control) -> void:
 	_track_spinner.changed.connect(func(_i: int) -> void: _refresh())
 	col.add_child(_track_spinner)
 
+	var lap_labels: Array[String] = []
+	for n in LAP_CHOICES:
+		lap_labels.append(tr("MODE_LAPS_DEFAULT") if n == 0 else tr("MODE_LAPS_N") % n)
+	_laps_spinner = OptionSpinner.new().setup(lap_labels, 0)
+	col.add_child(_laps_spinner)
+
 	_mirror_spinner = OptionSpinner.new().setup([tr("MODE_MIRROR_OFF"), tr("MODE_MIRROR_ON")] as Array[String], 0)
 	_mirror_spinner.changed.connect(func(_i: int) -> void: _refresh())
 	col.add_child(_mirror_spinner)
@@ -116,6 +126,7 @@ func _refresh() -> void:
 	var mode := _mode()
 	_cup_spinner.visible = mode == GameMode.Kind.GRAND_PRIX and not _cups.is_empty()
 	_track_spinner.visible = mode == GameMode.Kind.SINGLE_RACE or mode == GameMode.Kind.TIME_TRIAL
+	_laps_spinner.visible = mode == GameMode.Kind.SINGLE_RACE
 	_mirror_spinner.visible = GameMode.supports_mirror(mode)
 	var reason := ""
 	if mode == GameMode.Kind.GRAND_PRIX and not _cups.is_empty() \
@@ -251,6 +262,8 @@ func _on_start() -> void:
 			GameSession.start_grand_prix(cup, mirror)
 		GameMode.Kind.SINGLE_RACE, GameMode.Kind.TIME_TRIAL:
 			GameSession.start_single(mode, _tracks[_track_spinner.index], mirror)
+			if mode == GameMode.Kind.SINGLE_RACE and LAP_CHOICES[_laps_spinner.index] > 0:
+				GameSession.laps = LAP_CHOICES[_laps_spinner.index]
 		_:
 			GameSession.start_battle(mode)
 	go(RACE_SCENE)

@@ -268,6 +268,8 @@ MODE_SINGLE_RACE,Single race,Einzelrennen
 MODE_TIME_TRIAL,Time trial,Zeitfahren
 MODE_BATTLE_BALLOON,Battle: balloons,Battle: Ballons
 MODE_BATTLE_CTF,Battle: capture the flag,Battle: Flagge erobern
+MODE_LAPS_DEFAULT,Laps: track default,Runden: Streckenstandard
+MODE_LAPS_N,Laps: %d,Runden: %d
 MODE_MIRROR_OFF,Mirror: off,Spiegelmodus: aus
 MODE_MIRROR_ON,Mirror: on,Spiegelmodus: an
 MODE_LOCKED_CUP,Finish the %s on the podium to unlock this cup.,Komm im %s aufs Podest und schalte diesen Cup frei.
