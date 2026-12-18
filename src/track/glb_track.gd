@@ -522,6 +522,8 @@ func _build_spawns(spawns: Array[Node3D]) -> void:
 		for s in NO_SHADOW_PROPS:
 			if prop.contains(s):
 				no_shadow = true
+		var sink := _sink_fraction(prop)
+		var prop_h := _prop_height(prop) if sink > 0.0 else 0.0
 		for part: Dictionary in _prop_parts(prop):
 			var mm := MultiMesh.new()
 			mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -530,6 +532,9 @@ func _build_spawns(spawns: Array[Node3D]) -> void:
 			for i in xforms.size():
 				var xf: Transform3D = xforms[i]
 				xf.origin -= center
+				if sink > 0.0:
+					# Astra: rocks have their origin on the flat base; sink them into the ground.
+					xf.origin.y -= sink * prop_h * xf.basis.get_scale().y
 				mm.set_instance_transform(i, xf * (part["xf"] as Transform3D))
 			var mmi := MultiMeshInstance3D.new()
 			mmi.name = "%s_%s_%s" % [prop, bits[1], bits[2]]
@@ -541,6 +546,28 @@ func _build_spawns(spawns: Array[Node3D]) -> void:
 			if no_shadow:
 				mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			root.add_child(mmi)
+
+
+const ROCK_FORMS := ["_small", "_medium", "_large", "_slab", "_spire", "_cap"]
+const ROCK_SINK := 0.14
+
+
+## Fraction of its scaled height a prop is lowered into the ground (Astra: rocks 14 %).
+static func _sink_fraction(prop: String) -> float:
+	for f in ROCK_FORMS:
+		if prop.ends_with(f) and (prop.contains("rock") or prop.contains("kopje") or prop.contains("stone") \
+				or prop.contains("crystal") or prop.contains("geode") or prop.contains("rubble") \
+				or prop.contains("stalagmite") or prop.contains("pillar") or prop.contains("moraine")):
+			return ROCK_SINK
+	return 0.0
+
+
+func _prop_height(prop: String) -> float:
+	var top := 0.0
+	for part: Dictionary in _prop_parts(prop):
+		var bb: AABB = (part["xf"] as Transform3D) * (part["mesh"] as Mesh).get_aabb()
+		top = maxf(top, bb.end.y)
+	return top
 
 
 ## Meshes of a prop GLB with their transform relative to the prop root (cached). Surfaces whose
