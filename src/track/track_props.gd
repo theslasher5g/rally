@@ -8,7 +8,7 @@ extends RefCounted
 
 const TRACK_DIR := "res://assets/tracks"
 const DETAIL_INFIX := "_detail_"
-const MAX_CLUSTERS := 220
+const MAX_CLUSTERS := 400
 ## Landmarks that span or sit on the road and must not be scattered at random.
 const LANDMARK_SKIP: Array[String] = ["bridge", "stream", "gate", "puddle", "arch", "skybox", "broken"]
 
@@ -26,7 +26,7 @@ static func build(track_id: StringName, centerline: PackedVector3Array, half_wid
 	rng.seed = seed_value
 	_scatter_details(root, base, centerline, half_width, rng, is_blocked, ground_y)
 	if landmarks:
-		_place_landmarks(root, base, centerline, half_width, rng, is_blocked)
+		_place_landmarks(root, base, centerline, half_width, rng, is_blocked, ground_y)
 	return root
 
 
@@ -69,8 +69,9 @@ static func _scatter_details(root: Node3D, base: String, cl: PackedVector3Array,
 	var n := cl.size()
 	var clusters := mini(n / 2, MAX_CLUSTERS)
 	for c in clusters:
-		var seg := rng.randi() % n
-		var side := 1.0 if rng.randf() < 0.5 else -1.0
+		# gleichmäßig über die ganze Strecke verteilt (statt reinem Zufall), damit die Dichte konstant bleibt
+		var seg := int((float(c) + rng.randf()) / float(clusters) * n) % n
+		var side := 1.0 if c % 2 == 0 else -1.0
 		if is_blocked.is_valid() and is_blocked.call(seg, side):
 			continue
 		var tdir := _tangent(cl, seg)
@@ -83,6 +84,7 @@ static func _scatter_details(root: Node3D, base: String, cl: PackedVector3Array,
 			if ground_y.is_valid():
 				pos.y = float(ground_y.call(pos.x, pos.z))
 			var s := rng.randf_range(0.9, 1.25)
+			pos.y -= 0.08 * s  # leicht einsinken, damit nichts schwebt
 			var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * s)
 			if not xforms.has(file):
 				xforms[file] = []
@@ -92,7 +94,7 @@ static func _scatter_details(root: Node3D, base: String, cl: PackedVector3Array,
 
 
 static func _place_landmarks(root: Node3D, base: String, cl: PackedVector3Array, half_width: float,
-		rng: RandomNumberGenerator, is_blocked: Callable) -> void:
+		rng: RandomNumberGenerator, is_blocked: Callable, ground_y := Callable()) -> void:
 	var prefix := "prop_%s_" % base
 	var files: Array[String] = []
 	for f in list_glb("%s/%s" % [TRACK_DIR, base]):
@@ -115,7 +117,7 @@ static func _place_landmarks(root: Node3D, base: String, cl: PackedVector3Array,
 			continue
 		var right := _tangent(cl, seg).cross(Vector3.UP).normalized()
 		var pos := cl[seg] + right * side * (half_width + 10.0 + rng.randf() * 14.0)
-		pos.y = cl[seg].y
+		pos.y = float(ground_y.call(pos.x, pos.z)) if ground_y.is_valid() else cl[seg].y
 		var node := AssetLoader.instantiate_model(files[k % files.size()])
 		node.position = pos
 		node.rotation.y = rng.randf() * TAU
