@@ -39,7 +39,11 @@ static func _normalised_points(id: StringName) -> PackedVector2Array:
 		return _cache[id]
 	var out := PackedVector2Array()
 	var line := PackedVector2Array()
-	if TrackDefs.has(id):
+	var base := TrackDefs.base_id(id)
+	if TrackMapData.LINES.has(base):
+		for p: Vector2 in TrackMapData.LINES[base]:
+			line.append(p)
+	elif TrackDefs.has(id):
 		var def := TrackDefs.resolve(id)
 		for p in TrackSpline.build_centerline(TrackDefs.control_points(def), 12.0):
 			line.append(Vector2(p.x, p.z))
@@ -79,7 +83,8 @@ func _draw() -> void:
 	for p in _points:
 		pts.append(origin + p * side)
 	var closed: PackedVector2Array = pts.duplicate()
-	closed.append(pts[0])
+	if not TrackMapData.OPEN.has(TrackDefs.base_id(track_id)):
+		closed.append(pts[0])      # point-to-point tracks stay open: start and finish are not connected
 	var w := maxf(4.0, side * 0.05)
 	draw_polyline(closed, ComicTheme.INK, w + 6.0, true)
 	draw_polyline(closed, _road if not locked else ComicTheme.DISABLED, w, true)
