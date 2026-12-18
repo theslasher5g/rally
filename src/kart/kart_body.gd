@@ -53,6 +53,7 @@ var driver: DriverData
 var driver_bonuses_on := false
 var _stuck_time := 0.0
 var _is_stuck := false
+var tow_target: KartBody = null   # Tow Rope: kart being followed (visual rope)
 var shield_time := 0.0   # >0: the next hit is absorbed
 var stun_time := 0.0     # >0: spinning out after a hit, no control
 var slip_time := 0.0     # >0: oil slick, almost no grip
@@ -334,7 +335,6 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 			grant_boost(trick_boost)
 			boosted.emit(2)
 			EventBus.kart_boosted.emit(kart_id, 2)
-			EventBus.comic_popup_requested.emit(&"whoosh", global_position + Vector3.UP * 1.5)
 		airtime = 0.0
 		_pending_landing_speed = 0.0
 

@@ -488,18 +488,18 @@ func _use_item(r: Racer, item: ItemData) -> void:
 				victim = order3[1]
 			if victim != null:
 				victim.kart.fx.mini = 7.0
-				EventBus.item_effect_started.emit(victim.kart.kart_id, &"chaos_mini")
+				EventBus.item_effect_started.emit(victim.kart.kart_id, &"shrunk")
 				EventBus.comic_popup_requested.emit(&"pow", victim.kart.global_position + Vector3.UP * 1.5)
 		&"disco_ball":
 			for o in racers:
 				if o != r and o.kart.global_position.distance_to(kart.global_position) < 45.0:
 					o.kart.fx.invert = 4.0
-					EventBus.item_effect_started.emit(o.kart.kart_id, &"chaos_invert")
+					EventBus.item_effect_started.emit(o.kart.kart_id, &"inverted")
 			kart.grant_boost(0.6)
-			EventBus.comic_popup_requested.emit(&"bam", kart.global_position + Vector3.UP * 2.0)
+			EventBus.item_effect_started.emit(kart.kart_id, &"disco_ball")
 		&"monster_wheels":
 			kart.fx.giant = 7.0
-			EventBus.item_effect_started.emit(kart.kart_id, &"chaos_giant")
+			EventBus.item_effect_started.emit(kart.kart_id, &"giant_wheels")
 		&"leader_hunter":
 			var flare := FlareShell.new()
 			flare.direction = fwd
@@ -530,6 +530,8 @@ func _use_item(r: Racer, item: ItemData) -> void:
 			if i2 > 0 and order2[i2 - 1].kart.global_position.distance_to(kart.global_position) < 90.0:
 				r.tow_target = order2[i2 - 1]
 				r.tow_time = TOW_SECONDS
+				kart.tow_target = r.tow_target.kart
+				EventBus.item_effect_started.emit(kart.kart_id, &"tow_rope")
 		&"radio_call":
 			_radio_call(r)
 		&"chaos_dice":
@@ -557,7 +559,6 @@ func _air_horn(r: Racer) -> void:
 			pr.shoot_down()
 	r.kart.grant_boost(0.4)
 	EventBus.item_effect_started.emit(r.kart.kart_id, &"air_horn")
-	EventBus.comic_popup_requested.emit(&"bam", r.kart.global_position + Vector3.UP * 2.0)
 
 
 ## Water Cannon: hoses the kart directly ahead (within 40 m): slows it, washes its dirt off and
@@ -593,6 +594,7 @@ func _update_tow(r: Racer, delta: float) -> void:
 	to.y = 0.0
 	if r.tow_time <= 0.0 or to.length() < 4.0 or r.tow_target.finish_time >= 0.0:
 		r.tow_target = null
+		kart.tow_target = null
 		return
 	kart.apply_central_force(to.normalized() * kart.mass * 28.0)
 	kart.grant_boost(0.1)
@@ -608,7 +610,8 @@ func _radio_call(r: Racer) -> void:
 
 
 ## Chaos Dice (the one legendary): one of five big field effects, chosen with the race's seeded RNG.
-## Always announced with a "chaos_show" effect (HUD banner / sound) and a comic popup.
+## Always announced: "chaos_show" (shock ring) plus one outcome effect that the HUD shows as a banner.
+## Every outcome visibly changes something: karts shrink/grow, steering swaps, mud, comets, boost.
 func _chaos_dice(r: Racer) -> void:
 	var ahead: Array[Racer] = []
 	var others: Array[Racer] = []
@@ -619,12 +622,15 @@ func _chaos_dice(r: Racer) -> void:
 		if o.place < r.place:
 			ahead.append(o)
 	EventBus.item_effect_started.emit(r.kart.kart_id, &"chaos_show")
-	EventBus.comic_popup_requested.emit(&"boom", r.kart.global_position + Vector3.UP * 2.5)
 	match rng.randi_range(0, 4):
-		0:   # Shrink + steering swap for everybody ahead
-			for o in ahead:
+		0:   # Shrink + steering swap for everybody ahead (the leader: everybody else)
+			var victims := ahead if not ahead.is_empty() else others
+			for o in victims:
 				o.kart.fx.mini = CHAOS_SECONDS
 				o.kart.fx.invert = CHAOS_SECONDS * 0.5
+				EventBus.item_effect_started.emit(o.kart.kart_id, &"shrunk")
+				EventBus.item_effect_started.emit(o.kart.kart_id, &"inverted")
+			r.kart.grant_boost(0.8)
 			EventBus.item_effect_started.emit(r.kart.kart_id, &"chaos_mini")
 		1:   # Giant wheels + big boost for you
 			r.kart.fx.giant = CHAOS_SECONDS
@@ -655,6 +661,7 @@ func _chaos_dice(r: Racer) -> void:
 			EventBus.kart_boosted.emit(r.kart.kart_id, 3)
 			for o in others:
 				o.kart.fx.invert = 3.0
+				EventBus.item_effect_started.emit(o.kart.kart_id, &"inverted")
 			EventBus.item_effect_started.emit(r.kart.kart_id, &"chaos_jackpot")
 
 

@@ -77,6 +77,11 @@ func _build_model() -> void:
 	fx.kart = kart
 	fx.materials = _materials
 	add_child(fx)
+	var ifx := ItemEffectsFx.new()
+	ifx.name = "ItemEffectsFx"
+	ifx.kart = kart
+	ifx.model = _model
+	add_child(ifx)
 
 
 var _holder: Node3D

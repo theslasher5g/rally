@@ -38,7 +38,6 @@ func _on_kart_hit(kart: KartBody) -> void:
 	v.y = maxf(v.y, LAUNCH_SPEED)
 	kart.linear_velocity = v
 	kart.grant_boost(0.6)
-	EventBus.comic_popup_requested.emit(&"whoosh", kart.global_position + Vector3.UP * 1.5)
 
 
 func _placeholder_visual() -> Node3D:
