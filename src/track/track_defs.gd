@@ -32,6 +32,8 @@ const TOD := {
 
 ## Base tracks. Layout: `R` radius (m), `aspect` stretch along x, two harmonics (k, a, p).
 ## `road` is the default surface, `ranges` are [from, to, surface] as lap fractions.
+## `patches`: [from, to, surface, count] = einzelne Hindernisfelder (z. B. Sand) auf der Fahrlinie,
+## denen man ausweichen muss; die Fahrlinie selbst bleibt schnell.
 ## `scenery`: trees, rocks, buildings, containers, cacti. `shortcut`: surface or "" (none).
 static var _defs: Dictionary = {}
 
@@ -58,8 +60,9 @@ static func _build() -> void:
 			"scenery": &"trees", "shortcut": &"snow", "gate": false, "lamps": false},
 		&"canyon": {"twist": &"sandstorm_dunes", "tod": &"day", "R": 175.0, "aspect": 1.5,
 			"k1": 2, "a1": 0.15, "p1": 2.0, "k2": 4, "a2": 0.10, "p2": 0.7, "n": 18,
-			"road": &"dust", "base": &"sand", "wall": Color(0.62, 0.38, 0.22),
-			"ranges": [[0.22, 0.38, &"sand"], [0.62, 0.70, &"rock"]],
+			"road": &"gravel", "base": &"sand", "wall": Color(0.62, 0.38, 0.22),
+			"ranges": [[0.62, 0.70, &"rock"]],
+			"patches": [[0.20, 0.40, &"sand", 7]],
 			"scenery": &"rocks", "shortcut": &"sand", "gate": false, "lamps": false},
 		&"jungle": {"twist": &"flash_flood", "tod": &"day", "R": 155.0, "aspect": 1.2,
 			"k1": 3, "a1": 0.22, "p1": 0.1, "k2": 5, "a2": 0.08, "p2": 2.2, "n": 20,
@@ -69,7 +72,8 @@ static func _build() -> void:
 		&"coast": {"twist": &"tides", "tod": &"day", "R": 180.0, "aspect": 1.7,
 			"k1": 2, "a1": 0.12, "p1": 0.9, "k2": 3, "a2": 0.10, "p2": 2.5, "n": 18,
 			"road": &"asphalt", "base": &"sand", "wall": Color(0.90, 0.88, 0.82),
-			"ranges": [[0.28, 0.40, &"cobblestone"], [0.58, 0.68, &"sand"]],
+			"ranges": [[0.28, 0.40, &"cobblestone"]],
+			"patches": [[0.56, 0.70, &"sand", 5]],
 			"scenery": &"buildings", "shortcut": &"sand", "lamps": false},
 		&"quarry": {"twist": &"blasting_traffic", "tod": &"day", "R": 150.0, "aspect": 1.15,
 			"k1": 4, "a1": 0.17, "p1": 0.6, "k2": 2, "a2": 0.14, "p2": 1.8, "n": 20,
@@ -94,7 +98,8 @@ static func _build() -> void:
 		&"savanna": {"twist": &"season_cycle_herds", "tod": &"day", "R": 185.0, "aspect": 1.4,
 			"k1": 2, "a1": 0.16, "p1": 1.5, "k2": 3, "a2": 0.11, "p2": 0.5, "n": 18,
 			"road": &"clay", "base": &"grass", "wall": Color(0.55, 0.45, 0.25),
-			"ranges": [[0.26, 0.42, &"sand"], [0.68, 0.80, &"grass"]],
+			"ranges": [[0.68, 0.80, &"grass"]],
+			"patches": [[0.24, 0.44, &"sand", 6]],
 			"scenery": &"cacti", "shortcut": &"grass", "gate": false, "lamps": false},
 		&"city": {"twist": &"roadworks_tram", "tod": &"day", "R": 160.0, "aspect": 1.35,
 			"k1": 4, "a1": 0.13, "p1": 0.8, "k2": 2, "a2": 0.12, "p2": 2.0, "n": 20,
