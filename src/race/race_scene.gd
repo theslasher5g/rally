@@ -57,6 +57,30 @@ func _exit_tree() -> void:
 	Headlights.level = 0.0
 
 
+## True for the slot that owns the local save's cosmetics (offline player, or first local human online).
+func human_index_is_first(slot: int) -> bool:
+	if _net_active:
+		var ns: Dictionary = _net_slots.get(slot, {})
+		return not ns.is_empty() and int(ns.get("local", 0)) == 0
+	return slot == PLAYER_SLOT
+
+
+## Resource ids (file name without .tres) in a data folder, minus the excluded ones.
+static func _list_ids(dir_path: String, exclude: Array[String]) -> Array[String]:
+	var out: Array[String] = []
+	var names := DirAccess.get_files_at(dir_path)
+	names.sort()
+	for f in names:
+		var f2 := f.trim_suffix(".remap")
+		if not f2.ends_with(".tres"):
+			continue
+		var id := f2.trim_suffix(".tres")
+		if id in exclude:
+			continue
+		out.append(id)
+	return out
+
+
 func _ready() -> void:
 	_apply_session()
 	_parse_args()
@@ -122,6 +146,18 @@ func _ready() -> void:
 	var net_local_ids: Array[int] = []
 	var net_remote_owner: Dictionary = {}
 	var devices := LocalInput.assign_devices(_players, Input.get_connected_joypads())
+	# Bots: own random kart + driver each, avoiding what the humans picked. Seeded so that
+	# every online peer picks the same ones.
+	var bot_rng := RandomNumberGenerator.new()
+	bot_rng.seed = int(NetSession.race_config.get("seed", 0)) if _net_active else randi()
+	var used_drivers: Array[String] = [str(SaveManager.data.get("selected", {}).get("driver", ""))]
+	var used_karts: Array[String] = [str(SaveManager.data.get("selected", {}).get("kart", ""))]
+	if _net_active:
+		for hs in _net_slots.values():
+			used_drivers.append(str(hs.get("driver", "")))
+			used_karts.append(str(hs.get("kart", "")))
+	var bot_drivers := _list_ids("res://data/drivers", used_drivers)
+	var bot_karts := _list_ids("res://data/karts", used_karts)
 	for slot in KART_COUNT:
 		if not GameMode.has_bots(_mode):
 			# Time trial: no bots. Offline alone on the track, online only the human slots.
@@ -130,13 +166,31 @@ func _ready() -> void:
 		var kart := KartBody.new()
 		kart.name = "Kart%d" % slot
 		kart.kart_id = 0 if slot == PLAYER_SLOT else (slot + 1 if slot < PLAYER_SLOT else slot)
-		kart.stats = stats
 		kart.driver_bonuses_on = _bonuses_on
 		var driver_id := ""
+		var kart_pick := ""
+		var is_local_human := false
 		if _net_active:
-			driver_id = str(_net_slots.get(slot, {}).get("driver", ""))
+			var ns: Dictionary = _net_slots.get(slot, {})
+			driver_id = str(ns.get("driver", ""))
+			kart_pick = str(ns.get("kart", ""))
+			is_local_human = not ns.is_empty() and int(ns["peer"]) == NetSession.my_id()
 		elif slot == PLAYER_SLOT:
 			driver_id = str(SaveManager.data.get("selected", {}).get("driver", ""))
+			is_local_human = true
+		var is_human_slot := is_local_human or (_net_active and _net_slots.has(slot))
+		if not is_human_slot:
+			# Bot: random unused driver and kart (reuse when the pool is empty).
+			if bot_drivers.is_empty():
+				bot_drivers = _list_ids("res://data/drivers", [])
+			if bot_karts.is_empty():
+				bot_karts = _list_ids("res://data/karts", [])
+			driver_id = bot_drivers.pop_at(bot_rng.randi() % bot_drivers.size()) if not bot_drivers.is_empty() else ""
+			kart_pick = bot_karts.pop_at(bot_rng.randi() % bot_karts.size()) if not bot_karts.is_empty() else ""
+		if is_local_human:
+			kart.stats = stats
+		else:
+			kart.stats = KartBuild.load_kart(kart_pick)
 		var driver_res := "res://data/drivers/driver_%s.tres" % driver_id
 		if not ResourceLoader.exists(driver_res):
 			driver_res = "res://data/drivers/%s.tres" % driver_id
@@ -154,8 +208,8 @@ func _ready() -> void:
 		visual.kart = kart
 		if kart.driver != null:
 			visual.driver_char_id = kart.driver.char_id
-		if slot == PLAYER_SLOT and not _net_active:
-			visual.model_id = stats.model_id
+		visual.model_id = kart.stats.model_id
+		if is_local_human and human_index_is_first(slot):
 			visual.cosmetics = KartCosmetics.from_save()
 		kart.add_child(visual)
 		var human_index := HUMAN_SLOTS.find(slot)
