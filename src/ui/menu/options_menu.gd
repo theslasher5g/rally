@@ -166,6 +166,7 @@ func _fill_graphics() -> void:
 	_spinner("OPT_RESOLUTION", res_labels, res_index,
 		func(i: int) -> void: Settings.set_value("graphics", "resolution", RESOLUTIONS[i]))
 	_toggle("OPT_VSYNC", "graphics", "vsync")
+	_toggle("OPT_TOON", "graphics", "astra_toon")
 	_slider("OPT_FOV", "graphics", "fov", 60.0, 100.0, 1.0)
 
 

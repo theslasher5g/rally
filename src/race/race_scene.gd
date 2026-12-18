@@ -536,7 +536,7 @@ func _build_environment() -> void:
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	Headlights.level = 0.0
 	if GlbTrack.available(StringName(_track_id)):
-		GlbTrack.apply_environment(env, sun, GlbTrack.time_of_day(StringName(_track_id)))
+		GlbTrack.apply_environment(env, sun, GlbTrack.time_of_day(StringName(_track_id)), StringName(_track_id))
 	elif TrackDefs.has(StringName(_track_id)):
 		TrackDefs.apply_environment(TrackDefs.resolve(StringName(_track_id)), env, sun)
 	var tod: StringName = &"day"
