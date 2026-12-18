@@ -155,6 +155,7 @@ func _ready() -> void:
 		if kart.driver != null:
 			visual.driver_char_id = kart.driver.char_id
 		if slot == PLAYER_SLOT and not _net_active:
+			visual.model_id = stats.model_id
 			visual.cosmetics = KartCosmetics.from_save()
 		kart.add_child(visual)
 		var human_index := HUMAN_SLOTS.find(slot)
