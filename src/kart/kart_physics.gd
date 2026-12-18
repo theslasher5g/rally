@@ -11,10 +11,10 @@ const BASE_GRIP_RATE := 9.0         # 1/s lateral velocity removal at grip 1.0
 const DRIFT_GRIP_FACTOR := 0.35
 ## While drifting the kart is held at a slip angle (nose points into the turn, velocity points
 ## along the outer arc). Counter-steer widens the angle slightly, steering in reduces it.
-const DRIFT_SLIP_MIN := 0.22     # rad
-const DRIFT_SLIP_MAX := 0.48     # rad
-const DRIFT_HOLD_RATE := 5.5     # 1/s: how firmly the slip angle is held (x grip)
-const DRIFT_EXIT_TIME := 0.3     # s: grip blends back to normal after a drift
+const DRIFT_SLIP_MIN := 0.3     # rad
+const DRIFT_SLIP_MAX := 0.78     # rad
+const DRIFT_HOLD_RATE := 3.6     # 1/s: how firmly the slip angle is held (x grip)
+const DRIFT_EXIT_TIME := 0.35    # s: grip blends back to normal after a drift
 const DRIFT_HOP_SPEED := 2.6     # m/s upward kick when the drift starts
 const HANDBRAKE_GRIP_FACTOR := 0.2
 const BOOST_TOP_SPEED_MULT := 1.3
@@ -82,9 +82,9 @@ static func yaw_rate(steer: float, forward_speed: float, stats: KartStats, surfa
 ## Mario-Kart style drift steering: the input only widens/tightens the arc around the drift direction.
 ## Counter-steering (against the drift direction) stays in the drift and widens the arc clearly,
 ## steering into it tightens the arc; neutral keeps a medium arc.
-const DRIFT_ARC_WIDE := 0.4
+const DRIFT_ARC_WIDE := 0.2
 const DRIFT_ARC_NEUTRAL := 1.0
-const DRIFT_ARC_TIGHT := 1.55
+const DRIFT_ARC_TIGHT := 1.7
 
 
 static func drift_steer(drift_dir: float, steer_input: float) -> float:
@@ -120,3 +120,10 @@ static func drift_target_lateral(drift_dir: float, steer_input: float, forward_s
 ## Lateral grip rate while drifting (holds the slip angle rather than letting the kart skate).
 static func drift_hold_rate(stats: KartStats, surface: SurfaceType) -> float:
 	return DRIFT_HOLD_RATE * stats.grip * clampf(surface.grip, 0.3, 1.0) / maxf(0.5, surface.drift_factor)
+
+
+## Yaw rate (rad/s) that swings the nose back onto the travel direction right after a drift ends,
+## so an early release keeps the path instead of curling further into the old drift direction.
+static func drift_exit_yaw(lateral_speed: float, forward_speed: float, exit_t: float) -> float:
+	var slip := clampf(lateral_speed / maxf(2.0, absf(forward_speed)), -1.0, 1.0)
+	return -slip * 5.0 * (1.0 - clampf(exit_t, 0.0, 1.0))
