@@ -27,6 +27,9 @@ var _drift_label: Label
 var _minimap: Minimap
 var _message_time := 0.0
 var _rev_label: Label
+var _timing_bar: Control
+var _timing_marker: ColorRect
+const TIMING_SPAN := 1.5   # seconds before GO shown on the start timing bar
 var _last_item_id: StringName = &"_"
 var _last_rolling := false
 
@@ -128,6 +131,7 @@ func _ready() -> void:
 	_rev_label.size = Vector2(canvas_size.x, 100)
 	_rev_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
+	_build_timing_bar(root, canvas_size)
 	EventBus.start_rev_feedback.connect(_on_start_rev)
 	EventBus.race_countdown_tick.connect(_on_tick)
 	EventBus.race_started.connect(func(): _show_message(tr("HUD_GO"), 1.2))
@@ -162,11 +166,52 @@ func _process(delta: float) -> void:
 	_speed_label.text = "%d km/h" % int(absf(kart.forward_speed) * 3.6)
 	_update_item(r)
 	_update_nitro()
+	_update_timing_bar()
 	if _message_time > 0.0:
 		_message_time -= delta
 		if _message_time <= 0.0:
 			_center_label.text = ""
 			_rev_label.text = ""
+
+
+## Start timing bar: the marker runs from left to GO on the right. Press the gas when it
+## enters the blue zone (red = too early, orange = okay).
+func _build_timing_bar(root: Control, canvas_size: Vector2) -> void:
+	var w := 600.0
+	_timing_bar = Control.new()
+	_timing_bar.position = Vector2((canvas_size.x - w) * 0.5, canvas_size.y * 0.31 + 260)
+	_timing_bar.size = Vector2(w, 36)
+	_timing_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_timing_bar.visible = false
+	root.add_child(_timing_bar)
+	var zones := [[TIMING_SPAN, StartBoost.OKAY_WINDOW, &"stall"], [StartBoost.OKAY_WINDOW, StartBoost.PERFECT_WINDOW, &"okay"],
+		[StartBoost.PERFECT_WINDOW, 0.0, &"perfect"]]
+	for z in zones:
+		var rect := ColorRect.new()
+		rect.position = Vector2(w * (1.0 - z[0] / TIMING_SPAN), 0)
+		rect.size = Vector2(w * (z[0] - z[1]) / TIMING_SPAN, 36)
+		rect.color = StartBoost.rev_color(z[2])
+		rect.color.a = 0.8
+		rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_timing_bar.add_child(rect)
+	_timing_marker = ColorRect.new()
+	_timing_marker.size = Vector2(8, 52)
+	_timing_marker.position = Vector2(0, -8)
+	_timing_marker.color = Color.WHITE
+	_timing_marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_timing_bar.add_child(_timing_marker)
+	var hint := _make_label(_timing_bar, 30, Vector2(0, 44))
+	hint.text = tr("HUD_START_HINT")
+	hint.size = Vector2(w, 40)
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+
+func _update_timing_bar() -> void:
+	var counting := race.state == RaceManager.State.COUNTDOWN
+	_timing_bar.visible = counting
+	if counting:
+		var f := clampf(1.0 - race.countdown_left / TIMING_SPAN, 0.0, 1.0)
+		_timing_marker.position.x = _timing_bar.size.x * f - 4.0
 
 
 func _update_item(r: RaceManager.Racer) -> void:
@@ -225,6 +270,7 @@ func _on_start_rev(id: int, kind: StringName) -> void:
 	var key := {&"stall": "HUD_START_EARLY", &"okay": "HUD_START_OKAY", &"perfect": "HUD_START_PERFECT",
 		&"late": "HUD_START_LATE"}.get(kind, "") as String
 	if key == "":
+		_rev_label.text = ""
 		return
 	_rev_label.text = tr(key)
 	_rev_label.add_theme_color_override(&"font_color", StartBoost.rev_color(kind))

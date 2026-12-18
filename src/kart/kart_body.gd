@@ -181,6 +181,11 @@ func _update_stuck(delta: float) -> void:
 		EventBus.kart_stuck.emit(kart_id, now)
 
 
+## Wheels spin without grip: gas held on the grid during the countdown, or a failed start.
+func is_revving() -> bool:
+	return (input_locked and input.throttle > 0.1) or stall_time > 0.0
+
+
 func effective_throttle() -> float:
 	if input_locked or stun_time > 0.0 or stall_time > 0.0:
 		return 0.0
