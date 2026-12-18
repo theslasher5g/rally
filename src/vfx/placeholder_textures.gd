@@ -31,6 +31,19 @@ static func tire_track(width := 64, length := 256, color := Color(0.05, 0.03, 0.
 	return ImageTexture.create_from_image(img)
 
 
+## Thin white ring with soft edges (water ripple); tinted bluish-white.
+static func ripple_ring(size := 128) -> ImageTexture:
+	var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
+	var c := Vector2(size, size) * 0.5
+	for y in size:
+		for x in size:
+			var d := Vector2(x + 0.5, y + 0.5).distance_to(c) / (size * 0.5)
+			var a := clampf(1.0 - absf(d - 0.8) / 0.12, 0.0, 1.0)
+			var inner := clampf(1.0 - absf(d - 0.5) / 0.08, 0.0, 1.0) * 0.5
+			img.set_pixel(x, y, Color(0.85, 0.95, 1.0, maxf(a, inner) * 0.85))
+	return ImageTexture.create_from_image(img)
+
+
 ## Irregular blob for the screen mud splat.
 static func splat(size := 256, color := Color(0.35, 0.22, 0.12)) -> ImageTexture:
 	var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
