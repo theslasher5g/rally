@@ -93,6 +93,7 @@ static func blend_surface(base: SurfaceType, mud: SurfaceType, weight: float) ->
 	s.dirt_rate = lerpf(base.dirt_rate, mud.dirt_rate, weight)
 	s.dirt_color = base.dirt_color.lerp(mud.dirt_color, weight)
 	s.rumble_strength = lerpf(base.rumble_strength, mud.rumble_strength, weight)
+	s.sink_depth = lerpf(base.sink_depth, mud.sink_depth, weight)
 	if weight >= 0.5:
 		s.tire_track_decal = mud.tire_track_decal
 	return s
