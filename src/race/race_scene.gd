@@ -606,9 +606,41 @@ func _update_mode(_delta: float) -> void:
 			var t := _battle.spectate_target()
 			if t != null:
 				cam.target = t
+	_update_spectate()
 	if not _post_started and race.state == RaceManager.State.FINISHED and _is_cinematic():
 		_post_started = true
 		_end_of_race()
+
+
+## After the local player crossed the line, the chase camera follows the best kart still racing;
+## ui_left / ui_right switch between the remaining karts.
+func _update_spectate() -> void:
+	if _battle != null or cam == null or player == null or not _is_cinematic() or _post_started:
+		return
+	var me := race.racer_for(player.kart_id)
+	if me == null or me.finish_time < 0.0 or race.state == RaceManager.State.FINISHED:
+		return
+	var running: Array = []
+	for r in race.racers:
+		if r.finish_time < 0.0:
+			running.append(r)
+	if running.is_empty():
+		return
+	running.sort_custom(func(a, b) -> bool: return a.place < b.place)
+	var idx := -1
+	for i in running.size():
+		if running[i].kart == cam.target:
+			idx = i
+	var step := 0
+	if Input.is_action_just_pressed(&"ui_right"):
+		step = 1
+	elif Input.is_action_just_pressed(&"ui_left"):
+		step = -1
+	if idx < 0:
+		idx = 0
+	elif step != 0:
+		idx = posmod(idx + step, running.size())
+	cam.target = running[idx].kart
 
 
 ## All karts are done: report to the session, show the podium, then the post-race menu.
