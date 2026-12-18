@@ -78,11 +78,43 @@ static func grant_level_rewards(data: Dictionary, catalog: Array[Dictionary]) ->
 	return granted
 
 
+## Trophy tier for a final Grand Prix rank (1-based): 1 = gold, 2 = silver, 3 = bronze, 0 = none.
+static func trophy_tier(rank: int) -> int:
+	return rank if rank >= 1 and rank <= 3 else 0
+
+
+## Records the trophy of a finished cup (keeps the best tier) and unlocks what it opens: the next
+## cups with any trophy, vehicles with gold. Returns "category:id" strings of new unlocks.
+static func grant_cup_rewards(data: Dictionary, cup_id: String, rank: int, catalog: Array[Dictionary]) -> Array[String]:
+	var granted: Array[String] = []
+	var tier := trophy_tier(rank)
+	if tier == 0:
+		return granted
+	var trophies: Dictionary = data["trophies"]
+	if not trophies.has(cup_id) or tier < int(trophies[cup_id]):
+		trophies[cup_id] = tier
+	var unlocked: Dictionary = data["unlocked"]
+	for e in catalog:
+		if String(e.get("cup", "")) != cup_id:
+			continue
+		if e["category"] != "cups" and tier != 1:
+			continue
+		var list: Array = unlocked.get(e["category"], [])
+		if not list.has(e["id"]):
+			list.append(e["id"])
+			unlocked[e["category"]] = list
+			granted.append("%s:%s" % [e["category"], e["id"]])
+	return granted
+
+
 ## Why an entry cannot be bought right now. "" = it can be bought (or is already owned).
+## "cup" = it is a trophy reward and cannot be bought at all.
 static func purchase_block(data: Dictionary, e: Dictionary) -> String:
 	var list: Array = data["unlocked"].get(e["category"], [])
 	if list.has(e["id"]):
 		return ""
+	if String(e.get("cup", "")) != "":
+		return "cup"
 	if int(data.get("level", 1)) < int(e["level"]):
 		return "level"
 	if int(e["cost"]) <= 0:

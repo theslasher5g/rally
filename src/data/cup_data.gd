@@ -7,6 +7,9 @@ extends Resource
 @export var tracks: Array[TrackData] = []
 @export var unlock_cost: int = 0
 @export var unlock_level: int = 0                       # 0 = not level-gated; see UnlockCatalog
+## Cup that must be finished on the podium (top 3) to unlock this one. Empty = open from the start.
+@export var requires_cup: StringName = &""
+@export var sort_order: int = 0                         # order in the menus
 @export var points_table: PackedInt32Array = PackedInt32Array([15, 12, 10, 8, 6, 4, 2, 1])
 
 

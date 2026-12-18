@@ -22,6 +22,15 @@ static func _default_tracks() -> Array:
 	return out
 
 
+## Ids of a category that are owned from the start (drivers, vehicles and the first cup).
+static func _default_ids(category: String, first: Array) -> Array:
+	var out: Array = first.duplicate()
+	for e in UnlockCatalog.entries():
+		if e["category"] == category and UnlockCatalog.is_default(e) and not out.has(e["id"]):
+			out.append(e["id"])
+	return out
+
+
 static func default_data() -> Dictionary:
 	return {
 		"version": SAVE_VERSION,
@@ -29,11 +38,11 @@ static func default_data() -> Dictionary:
 		"xp": 0,
 		"level": 1,
 		"unlocked": {
-			"drivers": ["driver_default"],
-			"karts": ["kart_default"],
+			"drivers": _default_ids("drivers", ["driver_default"]),
+			"karts": _default_ids("karts", ["kart_default"]),
 			"tires": ["tires_default"],
 			"tracks": _default_tracks(),
-			"cups": ["cup_mud"],
+			"cups": _default_ids("cups", ["cup_mud"]),
 			"spoilers": ["spoiler_default"],
 			"paints": ["paint_default"],
 			"stickers": [],
@@ -51,6 +60,8 @@ static func default_data() -> Dictionary:
 			"horn": "horn_default",
 			"pose": "pose_default",
 		},
+		# Best Grand Prix trophy per cup id: 1 = gold, 2 = silver, 3 = bronze.
+		"trophies": {},
 		"stats": {"races": 0, "wins": 0, "distance_m": 0.0},
 		"best_times": {},
 		"ghosts": {},

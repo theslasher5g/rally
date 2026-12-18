@@ -134,3 +134,40 @@ func test_migrate_v1_save_keeps_progress_and_adds_new_fields() -> void:
 	assert_true(m["unlocked"]["tracks"].has("farm"), "defaults are re-added")
 	assert_eq(m["equipped"]["tires"], "tires_default")
 	assert_true(m["unlocked"].has("paints"))
+
+
+# --- Cup trophies ---
+
+func test_trophy_tier() -> void:
+	assert_eq(Progression.trophy_tier(1), 1)
+	assert_eq(Progression.trophy_tier(3), 3)
+	assert_eq(Progression.trophy_tier(4), 0)
+
+
+func test_gold_unlocks_vehicle_and_next_cup() -> void:
+	var data := SaveManager.default_data()
+	var catalog := UnlockCatalog.entries()
+	assert_false(data["unlocked"]["cups"].has("cup_ice"))
+	var got := Progression.grant_cup_rewards(data, "cup_mud", 1, catalog)
+	assert_has(got, "karts:kart_quad")
+	assert_has(got, "cups:cup_ice")
+	assert_eq(int(data["trophies"]["cup_mud"]), 1)
+
+
+func test_podium_without_gold_opens_cup_but_not_vehicle() -> void:
+	var data := SaveManager.default_data()
+	var got := Progression.grant_cup_rewards(data, "cup_mud", 3, UnlockCatalog.entries())
+	assert_has(got, "cups:cup_ice")
+	assert_does_not_have(got, "karts:kart_quad")
+	assert_eq(Progression.grant_cup_rewards(data, "cup_mud", 5, UnlockCatalog.entries()).size(), 0)
+	Progression.grant_cup_rewards(data, "cup_mud", 1, UnlockCatalog.entries())
+	assert_eq(int(data["trophies"]["cup_mud"]), 1, "best tier is kept")
+
+
+func test_trophy_entries_cannot_be_bought() -> void:
+	var data := SaveManager.default_data()
+	data["coins"] = 999999
+	data["level"] = Progression.MAX_LEVEL
+	var e := UnlockCatalog.make_entry("karts", "kart_x", "K", 0, 0, "cup_mud")
+	assert_eq(Progression.purchase_block(data, e), "cup")
+	assert_false(UnlockCatalog.is_default(e))

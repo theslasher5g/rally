@@ -4,7 +4,7 @@
 
 ## 1. Drivers: cosmetic, tiny optional passive
 
-Drivers (`DriverData`) are cosmetic: model, portrait, icon, voice set, horn, win pose, gags, unlock price. Performance (speed, accel, weight, handling, grip) comes from the **vehicle** (`KartStats`). Gags are visual/audio only (`DriverGags`, local, never networked, no effect on physics, items or position).
+Drivers (`DriverData`) are cosmetic: model, portrait, icon, voice set, horn, win pose, gags. All drivers are free from the start. Performance (speed, accel, weight, handling, grip) comes from the **vehicle** (`KartStats`). Gags are visual/audio only (`DriverGags`, local, never networked, no effect on physics, items or position).
 
 Optional passive: at most one value, max **+-3 %** (`DriverBonus.MAX_PERCENT`), default 0. It applies only if the lobby switch **"Fahrer-Boni"** (`GameSession.driver_bonuses`, default OFF) is on. Limit is enforced by `DriverBonus` and tested in `tests/unit/test_driver_bonus.gd`. There must never be a "best driver".
 
@@ -21,25 +21,25 @@ Optional passive: at most one value, max **+-3 %** (`DriverBonus.MAX_PERCENT`), 
 
 Six vehicles (the default plus five new ones), all grounded in real rally and off-road machines. Stats are `KartStats` values in `data/karts/`; the kart builder (progression thread) combines parts of these. The extra fields (`vehicle_class`, `wheel_count`, `lean_max_deg`, `ground_clearance`, `off_road_resistance`, `knockback_multiplier`) are data hooks that the physics will consume later; `KartPhysics` ignores them for now.
 
-| Vehicle (EN / DE) | Resource | Class | Speed | Accel | Mass | Handling | Grip | Drift | Price | Character |
+| Vehicle (EN / DE) | Resource | Class | Speed | Accel | Mass | Handling | Grip | Drift | Unlock | Character |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Mud Runner / Matsch-Flitzer | `kart_default` | kart | 38 | 18 | 1.0 | 1.0 | 1.0 | 1.0 | 0 | Balanced all-rounder rally kart. |
-| Mud Crab / Matsch-Krabbe | `kart_quad` | quad | 34 | 20 | 0.9 | 1.0 | 1.35 | 0.8 | 300 | ATV: wide tyres, best traction in mud and snow, slow and stable. |
-| Dune Hopper / Dünen-Hüpfer | `kart_buggy` | buggy | 42 | 22 | 0.8 | 1.15 | 0.9 | 1.2 | 300 | Light sand buggy with long-travel suspension: quick, good over jumps and sand, a bit loose. |
-| Dirt Hornet / Dreck-Hornisse | `kart_bike` | bike | 41 | 24 | 0.55 | 1.6 | 0.85 | 1.4 | 600 | Enduro motorbike: lightest, sharpest steering, fastest drift charge, but low grip and thrown around by hits. |
-| Iron Bull / Eiserner Bulle | `kart_truck` | truck | 37 | 16 | 2.0 | 0.7 | 1.15 | 0.7 | 600 | Trophy truck: very heavy, high clearance, shrugs off hits, slow to accelerate and turn. |
-| Gravel Fury / Schotter-Furie | `kart_coupe` | coupe | 45 | 15 | 1.15 | 0.85 | 0.85 | 1.5 | 750 | Rear-wheel-drive gravel rally coupe: highest top speed, tail-happy, loves long asphalt and gravel. |
+| Mud Runner / Matsch-Flitzer | `kart_default` | kart | 38 | 18 | 1.0 | 1.0 | 1.0 | 1.0 | free | Balanced all-rounder rally kart. |
+| Mud Crab / Matsch-Krabbe | `kart_quad` | quad | 34 | 20 | 0.9 | 1.0 | 1.35 | 0.8 | Gold in Mud Cup | ATV: wide tyres, best traction in mud and snow, slow and stable. |
+| Dune Hopper / Dünen-Hüpfer | `kart_buggy` | buggy | 42 | 22 | 0.8 | 1.15 | 0.9 | 1.2 | free | Light sand buggy with long-travel suspension: quick, good over jumps and sand, a bit loose. |
+| Dirt Hornet / Dreck-Hornisse | `kart_bike` | bike | 41 | 24 | 0.55 | 1.6 | 0.85 | 1.4 | free | Enduro motorbike: lightest, sharpest steering, fastest drift charge, but low grip and thrown around by hits. |
+| Iron Bull / Eiserner Bulle | `kart_truck` | truck | 37 | 16 | 2.0 | 0.7 | 1.15 | 0.7 | Gold in Ice Cup | Trophy truck: very heavy, high clearance, shrugs off hits, slow to accelerate and turn. |
+| Gravel Fury / Schotter-Furie | `kart_coupe` | coupe | 45 | 15 | 1.15 | 0.85 | 0.85 | 1.5 | Gold in Sun Cup | Rear-wheel-drive gravel rally coupe: highest top speed, tail-happy, loves long asphalt and gravel. |
 
 Extra hooks per vehicle:
 
 | Resource | Wheels | Max lean | Ground clearance | Off-road resistance | Knock-back |
 |---|---|---|---|---|---|
 | `kart_default` | 4 | 0° | 0.5 m | 0.5 | x1.0 |
-| `kart_quad` | 4 | 0° | 0.6 m | 0.85 | x0.9 |
-| `kart_buggy` | 4 | 0° | 0.8 m | 0.6 | x1.1 |
-| `kart_bike` | 2 | 35° | 0.7 m | 0.7 | x1.8 |
-| `kart_truck` | 4 | 0° | 0.9 m | 0.75 | x0.5 |
-| `kart_coupe` | 4 | 0° | 0.3 m | 0.25 | x0.9 |
+| `kart_quad` | free | 0° | 0.6 m | 0.85 | x0.9 |
+| `kart_buggy` | Gold in Mud Cup | 0° | 0.8 m | 0.6 | x1.1 |
+| `kart_bike` | free | 35° | 0.7 m | 0.7 | x1.8 |
+| `kart_truck` | free | 0° | 0.9 m | 0.75 | x0.5 |
+| `kart_coupe` | Gold in Ice Cup | 0° | 0.3 m | 0.25 | x0.9 |
 
 ### Balance and showcase tracks (Paradestrecken)
 
@@ -119,14 +119,14 @@ The harbor, cave and funfair tracks are night-only by design. Savanna is in two 
 
 ## 5. Cups
 
-Points table for all cups: 15 / 12 / 10 / 8 / 6 / 4 / 2 / 1 (8 racers). Cup prices are coin prices for the progression system.
+Points table for all cups: 15 / 12 / 10 / 8 / 6 / 4 / 2 / 1 (8 racers). Nothing here is bought with coins: the final Grand Prix rank gives a trophy (1st gold, 2nd silver, 3rd bronze). A podium (top 3) opens the next cup, gold also unlocks the cup's vehicle. Coins only buy cosmetics and parts (garage). Free from the start: all drivers, Mud Runner, Dune Hopper (buggy) and Dirt Hornet (bike).
 
-| Cup | Resource | Tracks | Price |
-|---|---|---|---|
-| Mud Cup / Matsch-Cup | `cup_mud` | farm, jungle, quarry, savanna | 0 |
-| Ice Cup / Eis-Cup | `cup_ice` | glacier, nordic, village, volcano | 800 |
-| Sun Cup / Sonnen-Cup | `cup_sun` | canyon, coast, city, savanna | 1200 |
-| Night Cup / Nacht-Cup | `cup_night` | harbor, cave, funfair, city_night | 1800 |
+| Cup | Resource | Tracks | Opens with | Gold trophy gives |
+|---|---|---|---|---|
+| Mud Cup / Matsch-Cup | `cup_mud` | farm, jungle, quarry, savanna | start | Mud Crab (quad) |
+| Ice Cup / Eis-Cup | `cup_ice` | glacier, nordic, village, volcano | podium in Mud Cup | Iron Bull (truck) |
+| Sun Cup / Sonnen-Cup | `cup_sun` | canyon, coast, city, savanna | podium in Ice Cup | Gravel Fury (coupe) |
+| Night Cup / Nacht-Cup | `cup_night` | harbor, cave, funfair, city_night | podium in Sun Cup | trophy only |
 
 ## 6. Items
 
@@ -173,7 +173,7 @@ Inside a tier every eligible item has the same share, except `air_horn` (about 4
 
 - Who the Chaos Dice hits: the three effects are applied to the karts ahead of the user (Mini Tyres, Inverted Controls) or the user (Giant Wheels), so it helps the back of the field. The brief only said "10 seconds".
 - Item category "Boost" also holds Jump Ramp, Tow Rope and Workshop Boost as "Mobility".
-- Vehicle names, prices and cup prices are proposals.
+- Vehicle names are proposals.
 
 
 ## Twist randomisation

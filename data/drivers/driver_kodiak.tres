@@ -7,4 +7,4 @@ script = ExtResource("1")
 id = &"driver_kodiak"
 display_key = "DRIVER_KODIAK"
 char_id = "kodiak"
-unlock_cost = 400
+sort_order = 2
