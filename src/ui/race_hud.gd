@@ -106,10 +106,11 @@ func _ready() -> void:
 	if AssetLoader.has_asset(bubble_path):
 		var bubble := TextureRect.new()
 		bubble.texture = load(bubble_path)
+		# expand_mode first: otherwise the 512 px texture forces the minimum size and the bubble overflows the screen.
+		bubble.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		bubble.stretch_mode = TextureRect.STRETCH_SCALE
 		bubble.position = Vector2(canvas_size.x - 330, canvas_size.y - 250)
 		bubble.size = Vector2(250, 200)
-		bubble.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		bubble.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		root.add_child(bubble)
 	_speed_label = _make_label(root, 56, Vector2(canvas_size.x - 330, canvas_size.y - 210))
