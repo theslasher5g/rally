@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="KartStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/kart_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"kart_snowcat"
+display_key = "KART_SNOWCAT"
+top_speed = 36.0
+acceleration = 19.0
+mass = 1.0
+handling = 1.05
+grip = 1.0
+drift_boost = 0.9
+unlock_cost = 1800
+unlock_level = 8
+sort_order = 6
+model_id = "snowcat"
+vehicle_class = &"kart"
+wheel_count = 4
+lean_max_deg = 0.0
+ground_clearance = 0.45
+off_road_resistance = 0.5
+knockback_multiplier = 1.0
+surface_grip = {&"ice": 1.5, &"snow": 1.5, &"packed_snow": 1.4, &"asphalt": 0.8}

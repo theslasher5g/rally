@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="DriverData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/driver_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"professor_pingu"
+display_key = "DRIVER_PROFESSOR_PINGU"
+char_id = "professor_pingu"
+unlock_level = 15
+sort_order = 12
+gags = Array[StringName]([&"fish"])
+passive_stat = &"grip"
+passive_surface = &"snow"
+passive_percent = 2.0
