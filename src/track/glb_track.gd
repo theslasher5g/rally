@@ -481,6 +481,22 @@ func _foliage_material(prop: String, src: Material, height: float) -> ShaderMate
 	return sm
 
 
+## Feeds the kart positions to the foliage shader so plants bend away from passing karts.
+func _process(_delta: float) -> void:
+	if _foliage_cache.is_empty():
+		return
+	var arr := PackedVector4Array()
+	for n in get_tree().get_nodes_in_group(&"karts"):
+		var kart := n as KartBody
+		if kart != null and arr.size() < 8:
+			arr.append(Vector4(kart.global_position.x, kart.global_position.y, kart.global_position.z,
+					kart.linear_velocity.length()))
+	while arr.size() < 8:
+		arr.append(Vector4(0.0, 0.0, 0.0, -1.0))
+	for sm in _foliage_cache.values():
+		(sm as ShaderMaterial).set_shader_parameter("karts", arr)
+
+
 # --- Boost pads ----------------------------------------------------------------------------------
 
 func _physics_process(delta: float) -> void:
