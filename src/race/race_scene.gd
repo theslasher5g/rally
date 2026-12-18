@@ -492,6 +492,11 @@ func _build_environment() -> void:
 		TrackDefs.apply_environment(TrackDefs.resolve(StringName(_track_id)), env, sun)
 	elif _track_id == "farm" and GlbTrack.available(&"farm"):
 		GlbTrack.apply_environment(env, sun)
+	var tod: StringName = &"day"
+	if TrackDefs.has(StringName(_track_id)):
+		tod = TrackDefs.resolve(StringName(_track_id))["tod"]
+	GraphicsFx.apply(env, sun, tod, env.sky.sky_material is PanoramaSkyMaterial)
+	add_child(GraphicsFx.make_post_layer(tod))
 	var we := WorldEnvironment.new()
 	we.environment = env
 	_env = env
