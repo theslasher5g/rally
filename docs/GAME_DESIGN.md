@@ -24,11 +24,11 @@ Six vehicles (the default plus five new ones), all grounded in real rally and of
 | Vehicle (EN / DE) | Resource | Class | Speed | Accel | Mass | Handling | Grip | Drift | Price | Character |
 |---|---|---|---|---|---|---|---|---|---|---|
 | Mud Runner / Matsch-Flitzer | `kart_default` | kart | 38 | 18 | 1.0 | 1.0 | 1.0 | 1.0 | 0 | Balanced all-rounder rally kart. |
-| Mud Crab / Matsch-Krabbe | `kart_quad` | quad | 32 | 20 | 0.9 | 1.0 | 1.35 | 0.8 | 300 | ATV: wide tyres, best traction in mud and snow, slow and stable. |
-| Dune Hopper / Dünen-Hüpfer | `kart_buggy` | buggy | 42 | 22 | 0.8 | 1.15 | 0.9 | 1.2 | 400 | Light sand buggy with long-travel suspension: quick, good over jumps and sand, a bit loose. |
-| Dirt Hornet / Dreck-Hornisse | `kart_bike` | bike | 40 | 24 | 0.55 | 1.6 | 0.8 | 1.4 | 600 | Enduro motorbike: lightest, sharpest steering, fastest drift charge, but low grip and thrown around by hits. |
-| Iron Bull / Eiserner Bulle | `kart_truck` | truck | 36 | 14 | 2.0 | 0.7 | 1.15 | 0.7 | 700 | Trophy truck: very heavy, high clearance, shrugs off hits, slow to accelerate and turn. |
-| Gravel Fury / Schotter-Furie | `kart_coupe` | coupe | 48 | 15 | 1.15 | 0.9 | 0.9 | 1.5 | 900 | Rear-wheel-drive gravel rally coupe: highest top speed, tail-happy, loves long asphalt and gravel. |
+| Mud Crab / Matsch-Krabbe | `kart_quad` | quad | 34 | 20 | 0.9 | 1.0 | 1.35 | 0.8 | 300 | ATV: wide tyres, best traction in mud and snow, slow and stable. |
+| Dune Hopper / Dünen-Hüpfer | `kart_buggy` | buggy | 42 | 22 | 0.8 | 1.15 | 0.9 | 1.2 | 300 | Light sand buggy with long-travel suspension: quick, good over jumps and sand, a bit loose. |
+| Dirt Hornet / Dreck-Hornisse | `kart_bike` | bike | 41 | 24 | 0.55 | 1.6 | 0.85 | 1.4 | 600 | Enduro motorbike: lightest, sharpest steering, fastest drift charge, but low grip and thrown around by hits. |
+| Iron Bull / Eiserner Bulle | `kart_truck` | truck | 37 | 16 | 2.0 | 0.7 | 1.15 | 0.7 | 600 | Trophy truck: very heavy, high clearance, shrugs off hits, slow to accelerate and turn. |
+| Gravel Fury / Schotter-Furie | `kart_coupe` | coupe | 45 | 15 | 1.15 | 0.85 | 0.85 | 1.5 | 750 | Rear-wheel-drive gravel rally coupe: highest top speed, tail-happy, loves long asphalt and gravel. |
 
 Extra hooks per vehicle:
 
@@ -39,7 +39,22 @@ Extra hooks per vehicle:
 | `kart_buggy` | 4 | 0° | 0.8 m | 0.6 | x1.1 |
 | `kart_bike` | 2 | 35° | 0.7 m | 0.7 | x1.8 |
 | `kart_truck` | 4 | 0° | 0.9 m | 0.75 | x0.5 |
-| `kart_coupe` | 4 | 0° | 0.3 m | 0.3 | x0.9 |
+| `kart_coupe` | 4 | 0° | 0.3 m | 0.25 | x0.9 |
+
+### Balance and showcase tracks (Paradestrecken)
+
+No vehicle is a must-buy: Gravel Fury's top speed was cut from 48 to 45 (and its grip, handling and off-road resistance lowered, price 900 to 750), so it only leads on fast, grippy surfaces and loses on loose or technical ones. Every vehicle has 2-3 showcase tracks where it is best:
+
+| Vehicle | Showcase tracks | Why |
+|---|---|---|
+| Mud Runner | village, savanna | Mixed surfaces reward the all-rounder; no weak spot. |
+| Mud Crab | farm, jungle, nordic | Grip 1.35 and off-road 0.85 beat mud, clay, water and packed snow. |
+| Dune Hopper | canyon, coast, savanna | Sand and dust plus jumps: light, long-travel suspension. |
+| Dirt Hornet | city, village, harbor | Narrow, twisty lines: handling 1.6 and fastest drift charge. |
+| Iron Bull | quarry, volcano, jungle | Rough ground, rocks, water and hits: clearance, mass, knock-back x0.5. |
+| Gravel Fury | city, harbor, quarry | Top speed pays off on asphalt and hard gravel; weak on mud, sand, snow and in traffic. |
+
+Design rule: a vehicle's lead on its showcase tracks is about 2-4 % lap time; on its worst surfaces it is 3-5 % behind the all-rounder.
 
 ### Motorbike physics notes (`kart_bike`)
 

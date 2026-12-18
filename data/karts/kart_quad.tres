@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = &"kart_quad"
 display_key = "KART_QUAD"
-top_speed = 32.0
+top_speed = 34.0
 acceleration = 20.0
 mass = 0.9
 handling = 1.0
