@@ -11,6 +11,7 @@ var kart: KartBody
 var materials: Array[ShaderMaterial] = []
 
 var tracks: TireTracks
+var ripples: WaterRipples
 var _sprays: Array[WheelFx] = []
 var _sparks: Array[WheelFx] = []
 var _clods: Array[WheelFx] = []        # one per wheel: rear = thrown back, front = thrown out sideways
@@ -48,12 +49,17 @@ func _ready() -> void:
 	tracks = TireTracks.new()
 	tracks.name = "TireTracks"
 	add_child(tracks)
+	ripples = WaterRipples.new()
+	ripples.name = "WaterRipples"
+	add_child(ripples)
 
 
 func _on_surface_changed(kart_id: int, surface_id: StringName) -> void:
 	if kart != null and kart_id == kart.kart_id and (surface_id == &"mud" or surface_id == &"water") \
 			and absf(kart.forward_speed) > 6.0:
 		_burst = 0.45
+		if surface_id == &"water" and ripples != null and kart.grounded_wheels > 0:
+			ripples.splash(kart.global_position, kart.global_transform.basis.y)
 
 
 func _process(delta: float) -> void:
@@ -116,7 +122,11 @@ func _update_tracks() -> void:
 	var up := xf.basis.y
 	var heading := -xf.basis.z
 	var decal := kart.surface.tire_track_decal
-	for i in REAR_WHEELS:
+	var in_water := kart.surface.id == &"water"
+	var speed := absf(kart.forward_speed)
+	for i in KartBody.WHEEL_MOUNTS.size():
 		var mount := xf * KartBody.WHEEL_MOUNTS[i]
 		var ground := mount - up * (kart.wheel_spring_length[i] + KartBody.WHEEL_RADIUS)
-		tracks.update_wheel(i, ground, up, heading, decal, kart.wheel_contact[i], kart.surface.dirt_color)
+		if REAR_WHEELS.has(i):
+			tracks.update_wheel(i, ground, up, heading, decal, kart.wheel_contact[i], kart.surface.dirt_color)
+		ripples.update_wheel(i, ground, up, in_water, kart.wheel_contact[i], speed)
