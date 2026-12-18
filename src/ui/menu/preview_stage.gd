@@ -120,6 +120,7 @@ func show_kart(model_id: String) -> void:
 func show_driver(char_id: String) -> void:
 	var path := AssetLoader.character_model_path(char_id)
 	_show(path, DRIVER_PLACEHOLDER, 2.4)
+	CelMaterial.add_outline(_current, 0.02)
 
 
 func current_model() -> Node3D:

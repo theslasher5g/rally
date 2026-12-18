@@ -59,6 +59,7 @@ func _add_driver(driver: DriverData, place: int, is_local_player: bool) -> void:
 		return
 	model.position = Vector3(STAND_X[place], STAND_HEIGHTS[place] + 0.35, 0.1)
 	add_child(model)
+	CelMaterial.add_outline(model, 0.015)
 	var ap := model.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	if ap == null:
 		return

@@ -37,6 +37,16 @@ static func make_kart(albedo: Texture2D, normal: Texture2D, orm: Texture2D, dirt
 	return m
 
 
+## Adds a thin comic outline (inverted hull as material overlay) to every mesh below `root`
+## without touching its own materials. Used for drivers and items; the track stays outline-free.
+static func add_outline(root: Node, width := 0.02, color := Color(0.06, 0.04, 0.03)) -> void:
+	if root == null:
+		return
+	var outline := make_outline(width, color)
+	for mi in root.find_children("*", "MeshInstance3D", true, false):
+		(mi as MeshInstance3D).material_overlay = outline
+
+
 ## Applies `material` to every MeshInstance3D below `root`.
 static func apply_to_meshes(root: Node, material: Material) -> void:
 	for mi in root.find_children("*", "MeshInstance3D", true, false):
