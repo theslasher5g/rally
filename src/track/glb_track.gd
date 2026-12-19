@@ -231,6 +231,8 @@ func build() -> void:
 			spawns.append(n as Node3D)
 		elif nm.begins_with("CL_"):
 			cl[nm.substr(3).to_int()] = _xf(n as Node3D).origin
+		elif nm == "Walls_Offset":
+			walls_preoffset = true       # the GLB already has its walls placed outside the road edge
 		elif nm.begins_with("Wall_"):
 			walls.append(n as Node3D)
 		elif n is MeshInstance3D and (nm.begins_with("Road_") or nm.begins_with("Ground_")
@@ -504,7 +506,10 @@ func _setup_wall(w: Node3D) -> void:
 		var cshape := s as CollisionShape3D
 		var shape := cshape.shape as ConcavePolygonShape3D
 		if shape != null:
-			cshape.shape = _pushed_wall_shape(shape, cshape.global_transform)
+			if walls_preoffset:
+				shape.backface_collision = true
+			else:
+				cshape.shape = _pushed_wall_shape(shape, cshape.global_transform)
 			has_col = true
 	for m in meshes:
 		m.visible = false
@@ -528,6 +533,7 @@ func _setup_wall(w: Node3D) -> void:
 ## gravel) in front of it that can be driven (slowly, faster with a boost). The invisible wall shapes are
 ## moved outwards by WALL_PUSH metres, away from the nearest centreline point.
 const WALL_PUSH := 5.0
+var walls_preoffset := false    # empty node `Walls_Offset` in the GLB: skip the WALL_PUSH shift
 
 
 func _pushed_wall_shape(shape: ConcavePolygonShape3D, xf: Transform3D) -> ConcavePolygonShape3D:
