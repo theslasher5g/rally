@@ -2,7 +2,7 @@
   "id": "coast",
   "name_en": "Coastal Run",
   "name_de": "Küstenstraße",
-  "lap_length_m": 2270,
+  "lap_length_m": 2381,
   "default_laps": 3,
   "time_of_day": "day",
   "weather": "clear",
@@ -11,47 +11,110 @@
     "cobblestone",
     "sand"
   ],
-  "road_width_m": 15,
-  "direction": "clockwise",
-  "centerline_nodes": 227,
+  "road_width_m": 16,
+  "direction": "counterclockwise",
+  "centerline_nodes": 238,
   "checkpoints": 10,
   "has_shortcut": true,
   "twist": {
     "id": "tides",
     "markers": {
-      "Twist_tides_000": "Pegel am Leuchtturm",
-      "Twist_tides_001": "Gezeitenlinie, Deco_tide_000 bei Flut um 0,95 m anheben und Sandabkürzung sperren",
-      "Twist_tides_002": "Gezeitenlinie, Deco_tide_000 bei Flut um 0,95 m anheben und Sandabkürzung sperren",
-      "Twist_tides_003": "Gezeitenlinie, Deco_tide_000 bei Flut um 0,95 m anheben und Sandabkürzung sperren"
-    }
+      "Twist_tides_000": "Strand · Wellen im Takt",
+      "Twist_tides_001": "Gasse · Netz am Bootskran",
+      "Twist_tides_002": "Nur bei Ebbe auf die Sandbank · Shortcut_1_Start"
+    },
+    "timing": [
+      {
+        "node": "Twist_tides_000",
+        "station_m": 461,
+        "warning_s": 1.5,
+        "period_s": 8,
+        "safe_lane_m": 5
+      },
+      {
+        "node": "Twist_tides_001",
+        "station_m": 1730,
+        "warning_s": 1.5,
+        "period_s": 12,
+        "safe_lane_m": 5
+      }
+    ],
+    "gate": "Twist_tides_002",
+    "gate_mesh": "Deco_switch_000"
   },
   "landmark": "Leuchtturmkai",
   "wow_moments": [
     "Leuchtturmkai",
-    "Fischerhafen",
-    "Gezeitenstrand",
-    "Palmenpromenade"
+    "Serpentinen",
+    "Lichttunnel",
+    "Steinbogen",
+    "Brandung"
   ],
   "music_bpm": 124,
   "sky_preset": "skybox_coast.png",
-  "notes": "GLB track_coast.glb, lokal -Z, CL-Ring schließen. Tiefes Nachmittagslicht über dem Meer. Spawn-Sichtweite 220 m. Kurzweg bei 1356–1560 m.",
+  "notes": "Drei Kehren öffnen den Blick auf die Promenade. Durch den Lichttunnel hinunter zum Kopfsteinpflaster und über die Slipanlage. Geschlossene Runde. Stationen in Metern. Route 0 ist die Hauptlinie, 1 und 2 die Kurzwege ab Abzweig. Zeitgewinne geschätzt. Vor jedem Rampenabsprung ein Boost. Twist-Sperre bei Bedarf über extras.raise_m anheben.",
   "layout_type": "loop",
   "shortcuts": [
     {
-      "name": "Ebbestrand",
-      "length_m": 72.4,
-      "from_m": 1356.5,
-      "to_m": 1559.5,
-      "estimated_gain_s": 3.4,
+      "name": "Ebbe am Strand",
+      "length_m": 82.0,
+      "from_m": 410,
+      "to_m": 580,
+      "estimated_gain_s": 3.1,
       "twist_dependent": true
     },
     {
-      "name": "Promenade",
-      "length_m": 75.6,
-      "from_m": 1935.5,
-      "to_m": 2103.5,
-      "estimated_gain_s": 2.9,
+      "name": "Fischergasse",
+      "length_m": 93.3,
+      "from_m": 1645,
+      "to_m": 1825,
+      "estimated_gain_s": 2.5,
       "twist_dependent": false
+    }
+  ],
+  "boosts": [
+    {
+      "node": "Boost_000",
+      "route": 0,
+      "station_m": 255
+    },
+    {
+      "node": "Boost_001",
+      "route": 0,
+      "station_m": 1090
+    },
+    {
+      "node": "Boost_002",
+      "route": 0,
+      "station_m": 1460
+    },
+    {
+      "node": "Boost_003",
+      "route": 0,
+      "station_m": 1990
+    },
+    {
+      "node": "Boost_004",
+      "route": 1,
+      "station_m": 11
+    }
+  ],
+  "jumps": [
+    {
+      "node": "Jump_000",
+      "route": 0,
+      "station_m": 2020,
+      "landing_from_m": 2032,
+      "landing_length_m": 32,
+      "gap_m": 0
+    },
+    {
+      "node": "Jump_001",
+      "route": 1,
+      "station_m": 33,
+      "landing_from_m": 36,
+      "landing_length_m": 30,
+      "gap_m": 0
     }
   ]
 }
