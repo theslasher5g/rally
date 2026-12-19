@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="TrackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/track_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"ski_resort"
+display_key = "TRACK_SKI_RESORT"
+track_asset_id = "ski_resort"
+twist_key = "TWIST_SKI_RESORT"
+music_track = "glacier"
+region = "Alpen"
+surfaces = PackedStringArray("ice", "snow", "packed_snow", "water")
+twist_id = &"avalanche_lifts"
+time_of_day = &"day"
+variant_of = &""
