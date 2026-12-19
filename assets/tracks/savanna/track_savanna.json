@@ -82,7 +82,7 @@
     {
       "node": "Boost_001",
       "route": 0,
-      "station_m": 358
+      "station_m": 322
     },
     {
       "node": "Boost_002",
@@ -104,8 +104,8 @@
     {
       "node": "Jump_000",
       "route": 0,
-      "station_m": 397,
-      "landing_from_m": 409,
+      "station_m": 358,
+      "landing_from_m": 370,
       "landing_length_m": 32,
       "gap_m": 0
     },

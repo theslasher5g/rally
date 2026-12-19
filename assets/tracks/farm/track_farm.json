@@ -11,7 +11,7 @@
     },
     {
       "name": "Scheunenhof",
-      "length_m": 62.6,
+      "length_m": 62.5,
       "from_m": 1239,
       "to_m": 1389,
       "estimated_gain_s": 3.0,
@@ -102,7 +102,7 @@
     {
       "node": "Boost_004",
       "route": 2,
-      "station_m": 9
+      "station_m": 6
     }
   ],
   "jumps": [
@@ -117,9 +117,9 @@
     {
       "node": "Jump_001",
       "route": 2,
-      "station_m": 25,
-      "landing_from_m": 28,
-      "landing_length_m": 23,
+      "station_m": 18,
+      "landing_from_m": 19,
+      "landing_length_m": 20,
       "gap_m": 0
     }
   ]

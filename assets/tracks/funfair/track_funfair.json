@@ -58,7 +58,7 @@
   ],
   "music_bpm": 140,
   "sky_preset": "skybox_funfair.png",
-  "notes": "Nach dem Riesenradplatz teilt sich der Weg im Spiegelkabinett. Über die Bohlenbrücke zur Halfpipe und unter der Achterbahn ins Karussell. Geschlossene Runde. Stationen in Metern. Route 0 ist die Hauptlinie, 1 und 2 die Kurzwege ab Abzweig. Zeitgewinne geschätzt. Vor jedem Rampenabsprung ein Boost. Twist-Sperre bei Bedarf über extras.raise_m anheben.",
+  "notes": "Nach dem Riesenradplatz teilt sich der Weg im Spiegelkabinett. Über die Bohlenbrücke zur Halfpipe und unter der Achterbahn ins Karussell. Geschlossene Runde. Stationen in Metern. Route 0 ist die Hauptlinie, 1 und 2 die Kurzwege ab Abzweig. Zeitgewinne geschätzt. Vor jedem Rampenabsprung ein Boost. Twist-Sperre bei Bedarf über extras.raise_m anheben. Für den Spiegelweg Mover_mirror_gate_000 in Phase 3 um 8 m anheben. Deco_switch_000 bleibt versenkt.",
   "layout_type": "loop",
   "shortcuts": [
     {

@@ -2,7 +2,7 @@
   "id": "frozen_lake",
   "name_en": "Frozen Lake",
   "name_de": "Zugefrorener See",
-  "lap_length_m": 2321,
+  "lap_length_m": 2320,
   "default_laps": 3,
   "time_of_day": "day",
   "weather": "clear",
@@ -79,14 +79,14 @@
     },
     {
       "name": "Eisbrecherrinne",
-      "length_m": 112.3,
+      "length_m": 112.4,
       "from_m": 1670,
       "to_m": 1870,
       "estimated_gain_s": 2.5,
       "twist_dependent": false
     }
   ],
-  "notes": "Die Eisfläche bleibt eben. Der Uferstart liegt 13 m darüber. Über Insel und höheres Dorf geht es zur schmalen Brücke und gegen das Polarlicht. Geschlossene Runde. Stationen in Metern. Route 0 ist die Hauptlinie, 1 und 2 die Kurzwege ab Abzweig. Zeitgewinne geschätzt. Vor jedem Rampenabsprung ein Boost. Twist-Sperre bei Bedarf über extras.raise_m anheben.",
+  "notes": "Die Eisfläche bleibt eben. Der Uferstart liegt 13 m darüber. Über Insel und höheres Dorf geht es zur schmalen Brücke und gegen das Polarlicht. Geschlossene Runde. Stationen in Metern. Route 0 ist die Hauptlinie, 1 und 2 die Kurzwege ab Abzweig. Zeitgewinne geschätzt. Vor jedem Rampenabsprung ein Boost. Twist-Sperre bei Bedarf über extras.raise_m anheben. Die fünf Hazard-Flächen sind nicht tödlich. An den Rissfeldern zunächst schmale, später breite Wasserflächen einblenden. Nach 3 s im Wasser zum Respawn.",
   "boosts": [
     {
       "node": "Boost_000",

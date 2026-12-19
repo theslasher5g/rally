@@ -69,7 +69,7 @@
   ],
   "music_bpm": 105,
   "sky_preset": "skybox_cave.png",
-  "notes": "Vom leuchtenden Dom auf die obere Schachtbrücke. Nach der Spiegelfurt geht es unter der eigenen Strecke zum See und durch das Tageslicht. Geschlossene Runde. Stationen in Metern. Route 0 ist die Hauptlinie, 1 und 2 die Kurzwege ab Abzweig. Zeitgewinne geschätzt. Vor jedem Rampenabsprung ein Boost. Twist-Sperre bei Bedarf über extras.raise_m anheben.",
+  "notes": "Vom leuchtenden Dom auf die obere Schachtbrücke. Nach der Spiegelfurt geht es unter der eigenen Strecke zum See und durch das Tageslicht. Geschlossene Runde. Stationen in Metern. Route 0 ist die Hauptlinie, 1 und 2 die Kurzwege ab Abzweig. Zeitgewinne geschätzt. Vor jedem Rampenabsprung ein Boost. Twist-Sperre bei Bedarf über extras.raise_m anheben. Solid_collapse_a und b paarweise umschalten. Bei 004/005 auch das in twist.bridges genannte Fahrbahndeck und seine Kollision abschalten. Einfahrt zuvor sperren.",
   "layout_type": "loop",
   "shortcuts": [
     {
@@ -82,7 +82,7 @@
     },
     {
       "name": "Kristallröhre",
-      "length_m": 143.8,
+      "length_m": 143.9,
       "from_m": 395,
       "to_m": 625,
       "estimated_gain_s": 3.2,
