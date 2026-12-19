@@ -122,6 +122,7 @@ func _ready() -> void:
 	race.setup(path, _laps, int(NetSession.race_config.get("seed", 12345)) if _net_active else 12345)
 	if _track_id != GameMode.ARENA_TRACK_ID:
 		HazardPatches.build(track, StringName(_track_id), path)
+		CornerZones.build(track, StringName(_track_id), path)
 	if track is GlbTrack:
 		var glb := track as GlbTrack
 		race.kill_y = glb.kill_y

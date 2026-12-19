@@ -62,7 +62,7 @@ var rng := RandomNumberGenerator.new()
 ## (the lane runs across the bend, not along the path) and the lane itself is slow and rough.
 var shortcut_from := -1
 var shortcut_to := -1
-const SHORTCUT_SPEED_CAP := 0.62       # share of top speed on the lane
+const SHORTCUT_SPEED_CAP := 0.5        # share of top speed on the lane (only a boost lifts the cap)
 const SHORTCUT_SCRUB := 1.6            # extra deceleration (m/s^2 per m/s over the cap, smoothed) on the lane
 
 ## Battle modes: Callable(kart: KartBody) -> Variant (Vector3 goal or null). Bots drive straight to the goal.
@@ -328,6 +328,8 @@ func _update_shortcut_penalty(r: Racer, delta: float) -> void:
 	if not _in_shortcut_zone(r.seg):
 		return
 	var kart := r.kart
+	if kart.is_boosting():
+		return          # shortcuts are only worth it with a boost
 	if kart.grounded_wheels == 0 or path.distance_to_line(kart.global_position, r.seg) < path.half_width * 0.9:
 		return
 	var cap := kart.stats.top_speed * SHORTCUT_SPEED_CAP
