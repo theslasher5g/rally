@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"rally_rocket"
+display_key = "ITEM_RALLY_ROCKET"
+asset_id = "rally_rocket"
+uses = 1
+category = &"boost"
+rarity = 2
+team_only = false
+position_weights = PackedFloat32Array(0.0, 0.0, 0.0, 0.0, 2.7273, 5.6075, 8.6538, 12)

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"mud_wave"
+display_key = "ITEM_MUD_WAVE"
+asset_id = "mud_wave"
+uses = 1
+category = &"attack"
+rarity = 0
+team_only = false
+position_weights = PackedFloat32Array(9.434, 8.3333, 7.1429, 6.1947, 4.5455, 3.7383, 2.8846, 2)

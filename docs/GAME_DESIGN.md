@@ -156,18 +156,16 @@ Pool rework (item-pool pass): the 22 items were cut to 14 clearly different core
 | **Monster Wheels / Monster-Reifen** | `monster_wheels` | Chaos (crazy) | Epic | 7 s Giant Wheels: ignore off-road, heavy, wide turns. |
 | Chaos Dice / Chaos-Würfel | `chaos_dice` | Chaos | Legendary, 4th place and back | The one legendary, now a real highlight (announced with a `chaos_show` effect and a BOOM popup). One of 5 effects: Shrink Party (karts ahead mini + inverted), Giant Rush (giant wheels + big boost), Mud Storm (everybody else caked in mud and slowed), Comet Rain (two Mud Comets on the karts ahead), Jackpot (huge boost + giant wheels, everybody else inverted 3 s). |
 
-### Odds by race position
+### Odds by race position (item balance pass)
 
-The back of the field gets rarer items. Chance per rarity tier in percent (every column sums to 100; legendary starts at 4th place). Defined in `ItemData.TIER_PERCENT`.
+Odds are percent per race position and are stored as `position_weights` in each item resource (every position sums to 100; `ItemData.roll` uses the seeded RNG, deterministic for netcode). Team-only items (`radio_call`) are skipped unless `team_mode` is set. Rows are rounded, 1st..8th place:
 
-| Tier | 1st | 2nd | 3rd | 4th | 5th | 6th | 7th | 8th |
-|---|---|---|---|---|---|---|---|---|
-| Common | 62 | 55 | 48 | 41 | 34 | 27 | 22 | 16 |
-| Rare | 30 | 33 | 36 | 37 | 37 | 36 | 34 | 32 |
-| Epic | 8 | 12 | 16 | 20 | 25 | 30 | 34 | 38 |
-| Legendary | 0 | 0 | 0 | 2 | 4 | 7 | 10 | 14 |
+- **Front (1st-3rd):** defense and traps dominate: Air Horn, Shield, Mud Bomb, Tire Stack, Mud Armor.
+- **Middle:** attacks (Homing Rocket, Rock Cannon, Water Cannon) and Nitro / Workshop Boost.
+- **Back (5th-8th):** more speed and comeback items: Nitro, **Triple Nitro**, **Rally Rocket**, Tow Rope, Leader Hunter, Mud Comet, Monster Wheels, Chaos Dice. Tow Rope range was raised to 160 m so it works reliably.
+- Not eligible for 1st/2nd: Tow Rope, Leader Hunter, Triple Nitro (3rd+), Rally Rocket and Mud Comet (4th/5th+).
 
-Inside a tier every eligible item has the same share, except `air_horn` (about 4x as likely for 1st as for 8th place) and `mud_comet` (1.6x share). `leader_hunter` and `tow_rope` are not eligible for 1st and 2nd place, `mud_comet` not for 1st to 3rd; their share goes to the other items of that tier. The per-item numbers are stored as `position_weights` (percent) in each item resource; `ItemData.roll` picks from them with the seeded RNG (deterministic for netcode). Team-only items (`radio_call`) are skipped unless `team_mode` is set.
+New items: **Triple Nitro** (`triple_nitro`, boost: three 1.4 s boosts 1.5 s apart), **Rally Rocket** (`rally_rocket`, boost/comeback like Bullet Bill: 4.5 s of AI-flown, invulnerable rocket flight at boost speed, only 5th place and back), **Mud Wave** (`mud_wave`, attack: wall of mud in a cone, 28 m ahead, slows and dirties every kart hit). Air Horn now also rattles (slows 22 %) karts within 16 m so it is more than a defence.
 
 ## 7. Open design choices (proposals, change freely)
 

@@ -1,18 +1,8 @@
 class_name ItemData
 extends Resource
-## One power-up. Pick weights are per race position: index 0 = 1st place ... index 7 = 8th place.
+## One power-up. Pick weights (percent, each position sums to 100) are per race position: index 0 = 1st place ... index 7 = 8th place.
 
 enum Rarity { COMMON, RARE, EPIC, LEGENDARY }
-
-## Chance (percent) of each rarity tier per race position (index 0 = 1st ... 7 = 8th). Every column
-## sums to 100. Back of the field gets more Epic/Legendary. The item resources spread each tier's
-## share over their eligible items, so `position_weights` of one position sum to 100 as well.
-const TIER_PERCENT: Dictionary = {
-	Rarity.COMMON: [62, 55, 48, 41, 34, 27, 22, 16],
-	Rarity.RARE: [30, 33, 36, 37, 37, 36, 34, 32],
-	Rarity.EPIC: [8, 12, 16, 20, 25, 30, 34, 38],
-	Rarity.LEGENDARY: [0, 0, 0, 2, 4, 7, 10, 14],
-}
 
 @export var id: StringName = &"mud_bomb"
 @export var display_key: String = "ITEM_MUD_BOMB"
@@ -54,8 +44,3 @@ static func roll(items: Array[ItemData], position_index: int, rng: RandomNumberG
 			return it
 	return pool[pool.size() - 1]
 
-
-## Tier chance in percent for a rarity at a 0-based race position.
-static func tier_percent(tier: Rarity, position_index: int) -> float:
-	var col: Array = TIER_PERCENT[tier]
-	return float(col[clampi(position_index, 0, col.size() - 1)])

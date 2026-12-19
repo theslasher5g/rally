@@ -11,4 +11,4 @@ uses = 1
 category = &"attack"
 rarity = 2
 team_only = false
-position_weights = PackedFloat32Array(2.6667, 4, 3.2, 3.0303, 3.7879, 4.5455, 5.1515, 5.7576)
+position_weights = PackedFloat32Array(3.7736, 4.6296, 4.4643, 4.4248, 4.5455, 4.6729, 3.8462, 3)

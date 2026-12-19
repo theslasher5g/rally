@@ -11,4 +11,4 @@ uses = 1
 category = &"boost"
 rarity = 0
 team_only = false
-position_weights = PackedFloat32Array(8.6111, 7.8571, 7.2727, 6.5079, 5.6667, 4.6552, 3.9286, 2.9091)
+position_weights = PackedFloat32Array(6.6038, 7.4074, 8.0357, 8.8496, 9.0909, 8.4112, 7.6923, 6)

@@ -1,13 +1,13 @@
 class_name ItemPool
 extends RefCounted
-## The items that can come out of an item box in the current build (18 items: 14 core, 3 crazy comic items, the Chaos Dice; see docs/GAME_DESIGN.md).
+## The items that can come out of an item box in the current build (22 items; see docs/GAME_DESIGN.md).
 ## Probabilities by race position live in the ItemData resources (`position_weights`).
 
 const ACTIVE_IDS: Array[StringName] = [
 	&"mud_bomb", &"tire_stack", &"nitro", &"jump_ramp", &"shield", &"air_horn",
 	&"homing_rocket", &"water_cannon", &"workshop_boost", &"mud_armor", &"disco_ball", &"radio_call",
 	&"leader_hunter", &"rock_cannon", &"tow_rope", &"mud_comet", &"shrink_ray", &"monster_wheels",
-	&"chaos_dice",
+	&"chaos_dice", &"mud_wave", &"triple_nitro", &"rally_rocket",   # appended: net item index = position here
 ]
 
 ## Item ids that exist as thrown/placed objects (index = id in the projectile packets, M5 netcode).
@@ -70,4 +70,7 @@ static func color_for(id: StringName) -> Color:
 		&"disco_ball": return Color(1.0, 0.4, 0.85)
 		&"monster_wheels": return Color(0.9, 0.35, 0.1)
 		&"chaos_dice": return Color(0.75, 0.3, 0.95)
+		&"mud_wave": return Color(0.5, 0.33, 0.15)
+		&"triple_nitro": return Color(0.1, 0.8, 1.0)
+		&"rally_rocket": return Color(1.0, 0.45, 0.1)
 	return Color.MAGENTA
