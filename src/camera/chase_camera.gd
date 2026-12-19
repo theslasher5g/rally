@@ -30,6 +30,13 @@ func _ready() -> void:
 	camera = Camera3D.new()
 	camera.name = "Camera3D"
 	camera.far = 600.0
+	# Leichte Tiefenunschärfe nur in der Ferne: Berge/Hintergrund wirken weicher und gedämpft.
+	var attr := CameraAttributesPractical.new()
+	attr.dof_blur_far_enabled = true
+	attr.dof_blur_far_distance = 70.0
+	attr.dof_blur_far_transition = 140.0
+	attr.dof_blur_amount = 0.06
+	camera.attributes = attr
 	camera.doppler_tracking = Camera3D.DOPPLER_TRACKING_PHYSICS_STEP
 	add_child(camera)
 	camera.make_current()

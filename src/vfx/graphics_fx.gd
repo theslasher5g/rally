@@ -55,6 +55,16 @@ static func apply(env: Environment, sun: DirectionalLight3D, tod: StringName, ke
 	env.ssil_enabled = true
 	env.ssil_radius = 4.0
 	env.ssil_intensity = 0.9
+	# Luftperspektive: ferne Kulissen (Berge) werden zum Horizont hin blasser und gedämpfter.
+	if not env.fog_enabled:
+		env.fog_enabled = true
+		env.fog_light_color = (look["shade"] as Color).lerp(Color(0.75, 0.8, 0.88), 0.5)
+		env.fog_mode = Environment.FOG_MODE_DEPTH
+		env.fog_sky_affect = 0.0
+		env.fog_aerial_perspective = 0.35
+		env.fog_depth_begin = 90.0
+		env.fog_depth_end = 520.0
+		env.fog_depth_curve = 1.6
 	# Sun shafts through haze.
 	var shafts := float(look["shafts"])
 	if shafts > 0.0:
