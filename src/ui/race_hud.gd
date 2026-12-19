@@ -20,10 +20,6 @@ var _center_label: Label
 var _item_panel: Panel
 var _item_icon: TextureRect
 var _item_name: Label
-var _nitro_bar: ColorRect
-var _nitro_back: ColorRect
-var _drift_pips: Array[ColorRect] = []
-var _drift_label: Label
 var _minimap: Minimap
 var _message_time := 0.0
 var _count_img: TextureRect      # countdown number / GO (Astra v2 art), falls back to the text label
@@ -86,26 +82,6 @@ func _ready() -> void:
 	if race != null and race.path != null:
 		_minimap.set_path(race.path)
 
-	# Nitro tank + drift pips (bottom centre).
-	_nitro_back = ColorRect.new()
-	_nitro_back.color = Color(0, 0, 0, 0.6)
-	_nitro_back.position = Vector2(canvas_size.x * 0.5 - 250, canvas_size.y - 100)
-	_nitro_back.size = Vector2(500, 34)
-	root.add_child(_nitro_back)
-	_nitro_bar = ColorRect.new()
-	_nitro_bar.color = Color(0.2, 0.6, 1.0)
-	_nitro_bar.position = Vector2(4, 4)
-	_nitro_bar.size = Vector2(0, 26)
-	_nitro_back.add_child(_nitro_bar)
-	for i in 3:
-		var pip := ColorRect.new()
-		pip.position = Vector2(canvas_size.x * 0.5 - 110 + i * 70, canvas_size.y - 150)
-		pip.size = Vector2(56, 30)
-		root.add_child(pip)
-		_drift_pips.append(pip)
-	_drift_label = _make_label(root, 26, Vector2(canvas_size.x * 0.5 + 260, canvas_size.y - 102))
-	_drift_label.text = tr("HUD_NITRO")
-
 	var bubble_path := AssetLoader.ui_path("speed_bubble")
 	if AssetLoader.has_asset(bubble_path):
 		var bubble := TextureRect.new()
@@ -161,7 +137,6 @@ func _process(delta: float) -> void:
 	_coins_label.text = "%s %d" % [tr("HUD_COINS"), kart.coins]
 	_speed_label.text = "%d km/h" % int(absf(kart.forward_speed) * 3.6)
 	_update_item(r)
-	_update_nitro()
 	if _message_time > 0.0:
 		_message_time -= delta
 		if _message_time <= 0.0:
@@ -186,15 +161,6 @@ func _update_item(r: RaceManager.Racer) -> void:
 		Vector2i(128, 128), ItemPool.color_for(id))
 	_item_name.text = "" if r.items.rolling else tr(shown.display_key)
 	_item_panel.modulate = Color.WHITE
-
-
-func _update_nitro() -> void:
-	var f := kart.nitro.fraction()
-	_nitro_bar.size.x = 492.0 * f
-	_nitro_bar.color = Accessibility.nitro_color(kart.nitro.burning)
-	for i in 3:
-		var lit := kart.drift.active and kart.drift.level > i
-		_drift_pips[i].color = DriftSystem.spark_color(i + 1) if lit else Color(0, 0, 0, 0.45)
 
 
 func _tex(file: String) -> Texture2D:
