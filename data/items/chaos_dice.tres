@@ -11,4 +11,4 @@ uses = 1
 category = &"chaos"
 rarity = 3
 team_only = false
-position_weights = PackedFloat32Array(0.0, 0.0, 0.0, 2, 4, 7, 10, 14)
+position_weights = PackedFloat32Array(0.0, 0.0, 0.0, 1.7699, 2.7273, 4.6729, 5.7692, 7)

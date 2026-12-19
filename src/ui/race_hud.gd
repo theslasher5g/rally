@@ -232,6 +232,7 @@ func _on_effect(id: int, effect: StringName) -> void:
 		&"chaos_storm": key = "HUD_CHAOS_STORM"
 		&"chaos_comets": key = "HUD_CHAOS_COMETS"
 		&"chaos_jackpot": key = "HUD_CHAOS_JACKPOT"
+		&"rally_rocket": key = "HUD_RALLY_ROCKET"
 	if key != "":
 		_show_message(tr(key), 1.4)
 

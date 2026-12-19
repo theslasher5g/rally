@@ -242,7 +242,7 @@ func _update_items(delta: float, kart: KartBody, inp: KartInput, ctx: Dictionary
 	var react := rng.randf() < float(p["react"]) * delta * 30.0
 	var use := false
 	match item:
-		&"nitro", &"workshop_boost":
+		&"nitro", &"workshop_boost", &"triple_nitro":
 			# Boost on straights; also to pass a kart right in front or to dig out of mud.
 			use = straight and not boosting and (held > 0.3 or front.dist < 35.0)
 			if not use and kart.surface != null and kart.surface.speed_multiplier < 0.85 and held > 1.0:
@@ -268,6 +268,10 @@ func _update_items(delta: float, kart: KartBody, inp: KartInput, ctx: Dictionary
 			elif back.dist < 22.0 * rng_m and held > 0.3:
 				use = true
 				inp.look_back = true    # throw backwards at a chaser
+		&"rally_rocket":
+			use = true
+		&"mud_wave":
+			use = front.dist < 26.0 * rng_m
 		&"tire_stack":
 			# Traps go behind us, only when someone is chasing.
 			use = back.dist < 28.0 * rng_m

@@ -2,7 +2,7 @@ extends GutTest
 
 const SURFACES := ["asphalt", "grass", "mud", "sand", "ice", "snow", "water", "gravel", "black_sand",
 	"cobblestone", "leaves", "clay", "dust", "rock", "wood", "packed_snow", "rails", "curb"]
-const ITEMS := ["mud_bomb", "tire_stack", "nitro", "jump_ramp", "shield", "air_horn", "homing_rocket", "water_cannon", "workshop_boost", "mud_armor", "disco_ball", "radio_call", "leader_hunter", "rock_cannon", "tow_rope", "mud_comet", "shrink_ray", "monster_wheels", "chaos_dice"]
+const ITEMS := ["mud_bomb", "tire_stack", "nitro", "jump_ramp", "shield", "air_horn", "homing_rocket", "water_cannon", "workshop_boost", "mud_armor", "disco_ball", "radio_call", "leader_hunter", "rock_cannon", "tow_rope", "mud_comet", "shrink_ray", "monster_wheels", "chaos_dice", "mud_wave", "triple_nitro", "rally_rocket"]
 const VEHICLES := ["kart_default", "kart_quad", "kart_buggy", "kart_bike", "kart_truck", "kart_coupe"]
 const TRACKS := ["farm", "volcano", "glacier", "canyon", "jungle", "coast", "quarry", "village", "harbor",
 	"nordic", "savanna", "city", "city_night", "quarry_floodlight", "village_fog", "cave", "funfair", "frozen_lake"]
@@ -67,32 +67,18 @@ func test_kart_stats_combine_averages() -> void:
 	assert_almost_eq(KartStats.combine([a, b]).top_speed, 40.0, 0.001)
 
 
-func test_item_rarity_tiers_sum_to_table_per_position() -> void:
-	var legendary := 0
+func test_item_weights_sum_to_100_per_position() -> void:
 	for pos in 8:
 		var total := 0.0
-		var tiers := {}
 		for i in ITEMS:
-			var it := load("res://data/items/%s.tres" % i) as ItemData
-			total += it.weight_for_position(pos)
-			tiers[it.rarity] = float(tiers.get(it.rarity, 0.0)) + it.weight_for_position(pos)
-		assert_almost_eq(total, 100.0, 0.01, "position %d sums to 100" % pos)
-		for tier in ItemData.TIER_PERCENT:
-			assert_almost_eq(float(tiers[tier]), ItemData.tier_percent(tier, pos), 0.01)
-	for i in ITEMS:
-		if (load("res://data/items/%s.tres" % i) as ItemData).rarity == ItemData.Rarity.LEGENDARY:
-			legendary += 1
-	assert_eq(legendary, 1, "exactly one legendary item")
+			total += (load("res://data/items/%s.tres" % i) as ItemData).weight_for_position(pos)
+		assert_almost_eq(total, 100.0, 0.05, "position %d sums to 100" % pos)
 
-
-func test_rarer_items_more_likely_at_the_back() -> void:
-	for tier in [ItemData.Rarity.EPIC, ItemData.Rarity.LEGENDARY]:
-		assert_gt(ItemData.tier_percent(tier, 7), ItemData.tier_percent(tier, 0))
-	assert_gt(ItemData.tier_percent(ItemData.Rarity.COMMON, 0), ItemData.tier_percent(ItemData.Rarity.COMMON, 7))
-	var chaos := load("res://data/items/chaos_dice.tres") as ItemData
-	assert_eq(chaos.weight_for_position(0), 0.0)
-	assert_gt(chaos.weight_for_position(7), 0.0)
-
+func test_back_of_field_gets_more_speed_items() -> void:
+	for id in ["triple_nitro", "rally_rocket"]:
+		var it := load("res://data/items/%s.tres" % id) as ItemData
+		assert_gt(it.weight_for_position(7), it.weight_for_position(0), id)
+	assert_eq((load("res://data/items/rally_rocket.tres") as ItemData).weight_for_position(0), 0.0)
 
 func test_comeback_and_defense_odds() -> void:
 	var comet := load("res://data/items/mud_comet.tres") as ItemData

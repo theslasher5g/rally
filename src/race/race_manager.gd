@@ -33,12 +33,18 @@ class Racer extends RefCounted:
 	var team := -1                  # team index in team modes, -1 = solo
 	var tow_target: Racer = null    # Tow Rope: kart being followed
 	var tow_time := 0.0
+	var rocket_time := 0.0          # Rally Rocket: seconds of AI-flown, invulnerable rocket flight left
+	var rocket_bot: BotDriver = null
+	var nitro_queue := 0            # Triple Nitro: boosts still to fire
+	var nitro_gap := 0.0
 	var press_left := INF           # seconds before GO when the throttle was first pressed
 	var prev_held := false          # throttle state of the last countdown frame (edge detection)
 	var lap_times: Array[float] = []
 	var eliminated := false         # battle mode: out of the match, frozen and skipped
 
 const TOW_SECONDS := 4.0
+const ROCKET_SECONDS := 4.5
+const TRIPLE_NITRO_GAP := 1.5
 const CHAOS_SECONDS := 10.0
 
 var state: State = State.WAITING
@@ -262,7 +268,9 @@ func _update_racer(r: Racer, delta: float, order: Array[Racer]) -> void:
 	_update_slipstream(r, delta)
 
 	# Bots (and humans who finished) are driven by AI.
-	if r.bot != null and state != State.WAITING:
+	_update_rocket_and_nitro(r, delta)
+	var drv: BotDriver = r.bot if r.bot != null else (r.rocket_bot if r.rocket_time > 0.0 else null)
+	if drv != null and state != State.WAITING:
 		var idx := order.find(r)
 		var ahead := INF
 		var behind := INF
@@ -277,14 +285,14 @@ func _update_racer(r: Racer, delta: float, order: Array[Racer]) -> void:
 			kart.input.clear()
 		else:
 			var goal: Variant = bot_goal.call(kart) if bot_goal.is_valid() else null
-			r.bot.update(delta, kart, path, r.seg, {"goal": goal, "ahead": ahead, "behind": behind, "item": item_id,
+			drv.update(delta, kart, path, r.seg, {"goal": goal, "ahead": ahead, "behind": behind, "item": item_id,
 				"karts": _karts, "hazards": get_tree().get_nodes_in_group(&"bot_hazards"),
 				"projectiles": get_tree().get_nodes_in_group(&"projectiles"), "position": idx + 1})
 
 	# Item use.
 	if kart.input.use_item and r.items.has_item() and not kart.input_locked and kart.stun_time <= 0.0:
 		_use_item(r, r.items.take())
-	if r.bot != null:
+	if r.bot != null or r.rocket_time > 0.0:
 		kart.input.use_item = false
 
 
@@ -529,13 +537,27 @@ func _use_item(r: Racer, item: ItemData) -> void:
 		&"tow_rope":
 			var order2 := _sorted()
 			var i2 := order2.find(r)
-			if i2 > 0 and order2[i2 - 1].kart.global_position.distance_to(kart.global_position) < 90.0:
+			if i2 > 0 and order2[i2 - 1].kart.global_position.distance_to(kart.global_position) < 160.0:
 				r.tow_target = order2[i2 - 1]
 				r.tow_time = TOW_SECONDS
 				kart.tow_target = r.tow_target.kart
 				EventBus.item_effect_started.emit(kart.kart_id, &"tow_rope")
 		&"radio_call":
 			_radio_call(r)
+		&"mud_wave":
+			_mud_wave(r, fwd)
+		&"triple_nitro":
+			kart.grant_boost(1.4)
+			EventBus.kart_boosted.emit(kart.kart_id, 3)
+			r.nitro_queue = 2
+			r.nitro_gap = TRIPLE_NITRO_GAP
+		&"rally_rocket":
+			r.rocket_time = ROCKET_SECONDS
+			r.rocket_bot = BotDriver.new(BotDriver.Difficulty.HARD, 500 + kart.kart_id)
+			kart.shield_time = 0.0
+			kart.grant_boost(ROCKET_SECONDS)
+			EventBus.kart_boosted.emit(kart.kart_id, 3)
+			EventBus.item_effect_started.emit(kart.kart_id, &"rally_rocket")
 		&"chaos_dice":
 			_chaos_dice(r)
 	EventBus.item_used.emit(kart.kart_id, item.id)
@@ -553,14 +575,51 @@ func _spawn(proj: ItemProjectile, r: Racer, pos: Vector3) -> void:
 
 
 ## Air Horn: the sound wave shoots down every projectile within 24 m (comet, rockets, rocks,
-## bombs, tyres) and gives a short grip-and-speed kick. Common defense for the leader.
+## bombs, tyres), rattles (slows) karts within 16 m and gives a short speed kick. Common defense for the leader.
 func _air_horn(r: Racer) -> void:
 	for n in get_tree().get_nodes_in_group(&"projectiles"):
 		var pr := n as ItemProjectile
 		if pr != null and pr.global_position.distance_to(r.kart.global_position) < 24.0:
 			pr.shoot_down()
+	for o in racers:
+		if o != r and o.kart.global_position.distance_to(r.kart.global_position) < 16.0:
+			o.kart.linear_velocity *= 0.78      # the blast rattles everybody close by
+			EventBus.comic_popup_requested.emit(&"pow", o.kart.global_position + Vector3.UP * 1.5)
 	r.kart.grant_boost(0.4)
 	EventBus.item_effect_started.emit(r.kart.kart_id, &"air_horn")
+
+
+## Mud Wave: a wall of mud rolls over every kart within 28 m in front (wide cone): slowed and dirty.
+func _mud_wave(r: Racer, fwd: Vector3) -> void:
+	for o in racers:
+		if o == r:
+			continue
+		var to := o.kart.global_position - r.kart.global_position
+		if to.length() < 28.0 and to.normalized().dot(fwd) > 0.5 and not o.kart.try_absorb_hit():
+			o.kart.dirt = minf(1.0, o.kart.dirt + 0.6)
+			o.kart.linear_velocity *= 0.7
+			EventBus.comic_popup_requested.emit(&"splash", o.kart.global_position + Vector3.UP * 1.5)
+			EventBus.kart_hit.emit(o.kart.kart_id, &"mud_wave")
+			EventBus.kart_hit_by.emit(o.kart.kart_id, r.kart.kart_id, &"mud_wave")
+	EventBus.item_effect_started.emit(r.kart.kart_id, &"mud_wave")
+
+
+## Rally Rocket (comeback item) and Triple Nitro follow-up boosts.
+func _update_rocket_and_nitro(r: Racer, delta: float) -> void:
+	if r.rocket_time > 0.0:
+		r.rocket_time -= delta
+		r.kart.shield_time = maxf(r.kart.shield_time, 0.4)    # untouchable while flying
+		r.kart.grant_boost(0.3)
+		if r.rocket_time <= 0.0:
+			r.rocket_bot = null
+			r.kart.shield_time = 0.0
+	if r.nitro_queue > 0:
+		r.nitro_gap -= delta
+		if r.nitro_gap <= 0.0:
+			r.nitro_queue -= 1
+			r.nitro_gap = TRIPLE_NITRO_GAP
+			r.kart.grant_boost(1.4)
+			EventBus.kart_boosted.emit(r.kart.kart_id, 3)
 
 
 ## Water Cannon: hoses the kart directly ahead (within 40 m): slows it, washes its dirt off and

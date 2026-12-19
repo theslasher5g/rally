@@ -11,4 +11,4 @@ uses = 1
 category = &"defense"
 rarity = 0
 team_only = false
-position_weights = PackedFloat32Array(18.9444, 15.7143, 11.6364, 8.4603, 5.6667, 3.7241, 2.3571, 1.4545)
+position_weights = PackedFloat32Array(13.2075, 11.1111, 8.0357, 5.3097, 3.6364, 1.8692, 0.9615, 1)

@@ -17,7 +17,7 @@ KART_DEFAULT,Mud Runner,Matsch-Flitzer
 DRIVER_DEFAULT,Rusty,Rusty
 ITEM_MUD_BOMB,Mud Bomb,Schlammbombe
 ITEM_NITRO,Turbo Nitro,Turbo-Nitro
-ITEM_OIL_SLICK,Oil Slick,Ölfleck
+ITEM_MUD_WAVE,Mud Wave,Schlammwelle
 ITEM_HOMING_ROCKET,Signal Rocket,Ziel-Rakete
 ITEM_LEADER_HUNTER,Leader Hunter Flare,Erster-Platz-Jäger
 ITEM_SHIELD,Shield,Schutzschild
@@ -430,3 +430,7 @@ TRACK_FROZEN_LAKE,Frozen Lake,Zugefrorener See
 TWIST_FROZEN_LAKE,"The ice cracks lap by lap: cracks open into gaps and finally holes. Water costs time.","Das Eis bricht Runde für Runde: Risse werden zu Spalten und schließlich zu Löchern. Wasser kostet Zeit."
 TRACK_SKI_RESORT,Ski Resort,Skigebiet
 TWIST_SKI_RESORT,"Lifts and avalanches: gondolas cross the track and avalanches block the chute until it is cleared.","Lifte und Lawinen: Gondeln queren die Strecke, Lawinen sperren die Schneise bis zur Räumung."
+ITEM_MUD_WAVE,Mud Wave,Schlammwelle
+ITEM_TRIPLE_NITRO,Triple Nitro,Dreifach-Nitro
+ITEM_RALLY_ROCKET,Rally Rocket,Rallye-Rakete
+HUD_RALLY_ROCKET,RALLY ROCKET!,RALLYE-RAKETE!
