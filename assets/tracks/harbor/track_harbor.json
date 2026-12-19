@@ -10,54 +10,130 @@
     "asphalt",
     "rails"
   ],
-  "road_width_m": 15,
-  "direction": "clockwise",
+  "road_width_m": 16,
+  "direction": "counterclockwise",
   "centerline_nodes": 240,
   "checkpoints": 10,
   "has_shortcut": true,
   "twist": {
     "id": "cranes_ferries",
     "markers": {
-      "Twist_cranes_ferries_000": "Kranseil in prop_harbor_container_crane.glb absenken, Hook und Trolley",
-      "Twist_cranes_ferries_001": "Anlegemanöver prop_harbor_ferry.glb am Westkai",
-      "Twist_cranes_ferries_002": "Verladung über Gleis, prop_harbor_container_single.glb einsetzen",
-      "Twist_cranes_ferries_003": "Verladung über Gleis, prop_harbor_container_single.glb einsetzen"
-    }
+      "Twist_cranes_ferries_000": "Gasse · Kran alle 4 s, Warnlicht",
+      "Twist_cranes_ferries_001": "Gleis · Hupe vor der Schranke",
+      "Twist_cranes_ferries_002": "Fähre · nur bei Grün springen",
+      "Twist_cranes_ferries_003": "Fähre · nur bei Grün springen · Shortcut_1_Start"
+    },
+    "timing": [
+      {
+        "node": "Twist_cranes_ferries_000",
+        "station_m": 540,
+        "warning_s": 1.5,
+        "period_s": 4,
+        "safe_lane_m": 5
+      },
+      {
+        "node": "Twist_cranes_ferries_001",
+        "station_m": 1390,
+        "warning_s": 1.5,
+        "period_s": 12,
+        "safe_lane_m": 5
+      },
+      {
+        "node": "Twist_cranes_ferries_002",
+        "station_m": 1897,
+        "warning_s": 1.5,
+        "period_s": 16,
+        "safe_lane_m": 5
+      }
+    ],
+    "gate": "Twist_cranes_ferries_003",
+    "gate_mesh": "Deco_switch_000"
   },
   "landmark": "Containerportal",
   "wow_moments": [
     "Containerportal",
-    "Fähranleger",
-    "Verladekran",
-    "Gleiswechsel"
+    "Schwenkkran",
+    "Gleisbrücke",
+    "Drehbrücke",
+    "Feuerwerksschiff"
   ],
   "music_bpm": 138,
   "sky_preset": "skybox_harbor.png",
-  "notes": "GLB track_harbor.glb, lokal -Z, CL-Ring schließen. Keine Sonne, nur Straßen-, Arbeits- und Kartlichter. Spawn-Sichtweite 220 m. Kurzweg bei 548–752 m. 31 Light_*-Marker in der Basis-GLB, aktivieren.",
+  "notes": "22 m Kai, versetzte Container, Haarnadel am Becken. Aus der Halle auf die Drehbrücke, am Leuchtturm vorbei ins Finale. Geschlossene Runde. Stationen in Metern. Route 0 ist die Hauptlinie, 1 und 2 die Kurzwege ab Abzweig. Zeitgewinne geschätzt. Vor jedem Rampenabsprung ein Boost. Twist-Sperre bei Bedarf über extras.raise_m anheben.",
   "layout_type": "loop",
   "shortcuts": [
     {
-      "name": "Frachtgleis",
-      "length_m": 75.3,
-      "from_m": 547.5,
-      "to_m": 752.5,
-      "estimated_gain_s": 3.4,
-      "twist_dependent": false
+      "name": "Fährenrampe",
+      "length_m": 111.9,
+      "from_m": 1805,
+      "to_m": 2005,
+      "estimated_gain_s": 3.2,
+      "twist_dependent": true
     },
     {
-      "name": "Kaikurve",
-      "length_m": 72.2,
-      "from_m": 1843.0,
-      "to_m": 2011.0,
-      "estimated_gain_s": 3.0,
+      "name": "Containergasse",
+      "length_m": 153.9,
+      "from_m": 430,
+      "to_m": 670,
+      "estimated_gain_s": 2.3,
       "twist_dependent": false
     }
   ],
   "hazards": {
-    "count": 1,
+    "count": 2,
     "types": [
       "water"
     ],
-    "max_fall_depth_m": 31
-  }
+    "max_fall_depth_m": 38
+  },
+  "boosts": [
+    {
+      "node": "Boost_000",
+      "route": 0,
+      "station_m": 58
+    },
+    {
+      "node": "Boost_001",
+      "route": 0,
+      "station_m": 66
+    },
+    {
+      "node": "Boost_002",
+      "route": 0,
+      "station_m": 74
+    },
+    {
+      "node": "Boost_003",
+      "route": 0,
+      "station_m": 704
+    },
+    {
+      "node": "Boost_004",
+      "route": 0,
+      "station_m": 920
+    },
+    {
+      "node": "Boost_005",
+      "route": 1,
+      "station_m": 15
+    }
+  ],
+  "jumps": [
+    {
+      "node": "Jump_000",
+      "route": 0,
+      "station_m": 744,
+      "landing_from_m": 756,
+      "landing_length_m": 32,
+      "gap_m": 0
+    },
+    {
+      "node": "Jump_001",
+      "route": 1,
+      "station_m": 45,
+      "landing_from_m": 58,
+      "landing_length_m": 30,
+      "gap_m": 10
+    }
+  ]
 }
