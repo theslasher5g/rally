@@ -2,57 +2,120 @@
   "id": "village",
   "name_en": "Autumn Village",
   "name_de": "Herbstdorf",
-  "lap_length_m": 2090,
+  "lap_length_m": 2170,
   "default_laps": 3,
   "time_of_day": "day",
   "weather": "clear",
   "surfaces_used": [
-    "cobblestone",
     "asphalt",
-    "leaves",
-    "grass"
+    "cobblestone",
+    "grass",
+    "leaves"
   ],
-  "road_width_m": 15,
-  "direction": "clockwise",
-  "centerline_nodes": 209,
+  "road_width_m": 16,
+  "direction": "counterclockwise",
+  "centerline_nodes": 217,
   "checkpoints": 10,
   "has_shortcut": true,
   "twist": {
     "id": "leaves_farm_traffic",
     "markers": {
-      "Twist_leaves_farm_traffic_000": "Laubschauer über der Waldstraße",
-      "Twist_leaves_farm_traffic_001": "Hofquerung prop_village_tractor.glb mit prop_village_hay_wagon.glb",
-      "Twist_leaves_farm_traffic_002": "Hofquerung prop_village_tractor.glb mit prop_village_hay_wagon.glb",
-      "Twist_leaves_farm_traffic_003": "Hofquerung prop_village_tractor.glb mit prop_village_hay_wagon.glb"
-    }
+      "Twist_leaves_farm_traffic_000": "Hof · Heuwagen kreuzt",
+      "Twist_leaves_farm_traffic_001": "Turmuhr · Glocke vor Toröffnung",
+      "Twist_leaves_farm_traffic_002": "Zaunsprung nur bei trockenem Laub · Shortcut_2_Start"
+    },
+    "timing": [
+      {
+        "node": "Twist_leaves_farm_traffic_000",
+        "station_m": 482,
+        "warning_s": 1.5,
+        "period_s": 8,
+        "safe_lane_m": 5
+      },
+      {
+        "node": "Twist_leaves_farm_traffic_001",
+        "station_m": 1690,
+        "warning_s": 1.5,
+        "period_s": 12,
+        "safe_lane_m": 5
+      }
+    ],
+    "gate": "Twist_leaves_farm_traffic_002",
+    "gate_mesh": "Deco_switch_000"
   },
   "landmark": "Uhrturm",
   "wow_moments": [
     "Uhrturm",
-    "Marktgasse",
+    "Fachwerkbogen",
     "Laubkehre",
-    "Heuwagenquerung"
+    "Mühlenbrücke",
+    "Heißluftballon"
   ],
   "music_bpm": 116,
   "sky_preset": "skybox_village.png",
-  "notes": "GLB track_village.glb, lokal -Z, CL-Ring schließen. Goldenes Seitenlicht und leichter Herbstdunst. Spawn-Sichtweite 220 m. Kurzweg bei 1746–1948 m. 31 Light_*-Marker in der Basis-GLB, tagsüber auslassen.",
+  "notes": "Vom Uhrturm über die Marktgasse zur Kirche. Das Nebelrennen übernimmt die Linie mit helleren Pfeilen, Boosts und Turmlicht. Geschlossene Runde. Stationen in Metern. Route 0 ist die Hauptlinie, 1 und 2 die Kurzwege ab Abzweig. Zeitgewinne geschätzt. Vor jedem Rampenabsprung ein Boost. Twist-Sperre bei Bedarf über extras.raise_m anheben.",
   "layout_type": "loop",
   "shortcuts": [
     {
-      "name": "Blättergasse",
-      "length_m": 72.2,
-      "from_m": 1745.5,
-      "to_m": 1947.5,
-      "estimated_gain_s": 3.4,
+      "name": "Scheunenhof",
+      "length_m": 96.2,
+      "from_m": 402,
+      "to_m": 582,
+      "estimated_gain_s": 2.4,
       "twist_dependent": false
     },
     {
-      "name": "Apfelhof",
-      "length_m": 72.3,
-      "from_m": 1230.0,
-      "to_m": 1398.0,
+      "name": "Wiesenweg",
+      "length_m": 95.5,
+      "from_m": 1592,
+      "to_m": 1772,
       "estimated_gain_s": 3.0,
-      "twist_dependent": false
+      "twist_dependent": true
+    }
+  ],
+  "boosts": [
+    {
+      "node": "Boost_000",
+      "route": 0,
+      "station_m": 96
+    },
+    {
+      "node": "Boost_001",
+      "route": 0,
+      "station_m": 564
+    },
+    {
+      "node": "Boost_002",
+      "route": 0,
+      "station_m": 1000
+    },
+    {
+      "node": "Boost_003",
+      "route": 0,
+      "station_m": 1870
+    },
+    {
+      "node": "Boost_004",
+      "route": 2,
+      "station_m": 13
+    }
+  ],
+  "jumps": [
+    {
+      "node": "Jump_000",
+      "route": 0,
+      "station_m": 1040,
+      "landing_from_m": 1052,
+      "landing_length_m": 32,
+      "gap_m": 0
+    },
+    {
+      "node": "Jump_001",
+      "route": 2,
+      "station_m": 38,
+      "landing_from_m": 41,
+      "landing_length_m": 30,
+      "gap_m": 0
     }
   ]
 }

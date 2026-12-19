@@ -2,56 +2,73 @@
   "id": "quarry",
   "name_en": "Open Pit",
   "name_de": "Steinbruch",
-  "lap_length_m": 2450,
+  "lap_length_m": 2460,
   "default_laps": 3,
   "time_of_day": "day",
   "weather": "clear",
   "surfaces_used": [
-    "gravel",
     "dust",
+    "gravel",
     "rock"
   ],
-  "road_width_m": 15,
-  "direction": "clockwise",
-  "centerline_nodes": 245,
+  "road_width_m": 16,
+  "direction": "counterclockwise",
+  "centerline_nodes": 246,
   "checkpoints": 10,
   "has_shortcut": true,
   "twist": {
     "id": "blasting_traffic",
     "markers": {
-      "Twist_blasting_traffic_000": "Schaufelschwenk prop_quarry_excavator.glb am vorhandenen Spawn",
-      "Twist_blasting_traffic_001": "Sprengstelle prop_quarry_rock_wall.glb gegen prop_quarry_rock_wall_blasted.glb tauschen",
-      "Twist_blasting_traffic_002": "Querung prop_quarry_dump_truck.glb",
-      "Twist_blasting_traffic_003": "Sprengstelle prop_quarry_rock_wall.glb gegen prop_quarry_rock_wall_blasted.glb tauschen",
-      "Twist_blasting_traffic_004": "Querung prop_quarry_dump_truck.glb"
-    }
+      "Twist_blasting_traffic_000": "Rampe · Kipper quert",
+      "Twist_blasting_traffic_001": "Sprengung · Sirene und Funken",
+      "Twist_blasting_traffic_002": "Tor öffnet nach der Sprengung · Shortcut_1_Start"
+    },
+    "timing": [
+      {
+        "node": "Twist_blasting_traffic_000",
+        "station_m": 461,
+        "warning_s": 1.5,
+        "period_s": 8,
+        "safe_lane_m": 5
+      },
+      {
+        "node": "Twist_blasting_traffic_001",
+        "station_m": 1950,
+        "warning_s": 1.5,
+        "period_s": 12,
+        "safe_lane_m": 5
+      }
+    ],
+    "gate": "Twist_blasting_traffic_002",
+    "gate_mesh": "Deco_switch_000"
   },
-  "landmark": "Förderbandbrücke",
+  "landmark": "Förderband",
   "wow_moments": [
-    "Förderbandbrücke",
+    "Förderband",
+    "Grubenrampe",
+    "Bagger",
     "Sprengwand",
-    "Baggerkurve",
-    "Muldenkipperquerung"
+    "Ausfahrt"
   ],
   "music_bpm": 136,
   "sky_preset": "skybox_quarry.png",
-  "notes": "GLB track_quarry.glb, lokal -Z, CL-Ring schließen. Harte Sonne, ockergelber Sprengstaub. Spawn-Sichtweite 220 m. Kurzweg bei 986–1191 m. 30 Light_*-Marker in der Basis-GLB, tagsüber auslassen.",
+  "notes": "Drei Ebenen winden sich um den Bagger. Der schmale Steg kreuzt die Abfahrt. Die Gegenrampe führt wieder ans Tageslicht. Geschlossene Runde. Stationen in Metern. Route 0 ist die Hauptlinie, 1 und 2 die Kurzwege ab Abzweig. Zeitgewinne geschätzt. Vor jedem Rampenabsprung ein Boost. Twist-Sperre bei Bedarf über extras.raise_m anheben.",
   "layout_type": "loop",
   "shortcuts": [
     {
-      "name": "Kiesrutsche",
-      "length_m": 75.5,
-      "from_m": 985.5,
-      "to_m": 1191.0,
-      "estimated_gain_s": 3.4,
-      "twist_dependent": false
+      "name": "Sprengtor",
+      "length_m": 83.4,
+      "from_m": 1910,
+      "to_m": 2080,
+      "estimated_gain_s": 2.6,
+      "twist_dependent": true
     },
     {
-      "name": "Lorenweg",
-      "length_m": 57.2,
-      "from_m": 1993.0,
-      "to_m": 2161.0,
-      "estimated_gain_s": 3.5,
+      "name": "Fördersteg",
+      "length_m": 184.0,
+      "from_m": 285,
+      "to_m": 555,
+      "estimated_gain_s": 3.3,
       "twist_dependent": false
     }
   ],
@@ -60,6 +77,51 @@
     "types": [
       "cliff"
     ],
-    "max_fall_depth_m": 35
-  }
+    "max_fall_depth_m": 38
+  },
+  "boosts": [
+    {
+      "node": "Boost_000",
+      "route": 0,
+      "station_m": 180
+    },
+    {
+      "node": "Boost_001",
+      "route": 0,
+      "station_m": 830
+    },
+    {
+      "node": "Boost_002",
+      "route": 0,
+      "station_m": 1540
+    },
+    {
+      "node": "Boost_003",
+      "route": 0,
+      "station_m": 2290
+    },
+    {
+      "node": "Boost_004",
+      "route": 2,
+      "station_m": 42
+    }
+  ],
+  "jumps": [
+    {
+      "node": "Jump_000",
+      "route": 0,
+      "station_m": 875,
+      "landing_from_m": 887,
+      "landing_length_m": 32,
+      "gap_m": 0
+    },
+    {
+      "node": "Jump_001",
+      "route": 2,
+      "station_m": 74,
+      "landing_from_m": 77,
+      "landing_length_m": 30,
+      "gap_m": 0
+    }
+  ]
 }
