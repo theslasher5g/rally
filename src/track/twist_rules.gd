@@ -15,7 +15,7 @@ const MONOTONIC := [&"day_night_freeze", &"aurora_moose_drifts", &"thin_ice"]
 const ALTERNATING := [&"flash_flood", &"tides", &"season_cycle_herds", &"cave_collapse"]
 const KNOWN := [&"ash_fog_rockfall", &"day_night_freeze", &"sandstorm_dunes", &"flash_flood", &"tides",
 		&"blasting_traffic", &"leaves_farm_traffic", &"cranes_ferries", &"aurora_moose_drifts",
-		&"season_cycle_herds", &"roadworks_tram", &"cave_collapse", &"rides_lightshow", &"thin_ice"]
+		&"season_cycle_herds", &"roadworks_tram", &"cave_collapse", &"rides_lightshow", &"thin_ice", &"avalanche_lifts"]
 
 ## Localization keys of the lap hints (strings.csv). Shortcut twists use <key>_OPEN / <key>_CLOSED.
 const SHORTCUT_HINTS := [&"flash_flood", &"tides"]
@@ -34,6 +34,7 @@ const HINTS := {
 	&"roadworks_tram": "TWISTHINT_ROADWORKS",
 	&"rides_lightshow": "TWISTHINT_FUNFAIR",
 	&"thin_ice": "TWISTHINT_THIN_ICE",
+	&"avalanche_lifts": "TWISTHINT_AVALANCHE",
 }
 
 
@@ -155,6 +156,8 @@ static func weather_fx(twist_id: StringName, level: float, clock: float, seed_va
 			fx["snow"] = 0.15 + 0.35 * level
 		&"aurora_moose_drifts":
 			fx["snow"] = 0.35 + 0.4 * level
+		&"avalanche_lifts":
+			fx["snow"] = 0.3 + 0.3 * level
 		&"sandstorm_dunes":
 			var wave := 0.5 + 0.5 * sin(clock * 0.35 + phase)      # same wave as the fog
 			fx["dust"] = clampf(0.25 + (0.15 + 0.6 * level) * wave, 0.0, 1.0)
@@ -185,6 +188,7 @@ const MODELS := {
 	&"ash_fog_rockfall": {"blocker": ["volcano/prop_volcano_boulder.glb", "volcano/prop_volcano_lava_rock.glb"]},
 	&"day_night_freeze": {"patch": ["surfaces/hazard_patch_ice_large.glb", "surfaces/hazard_patch_ice_small.glb"]},
 	&"sandstorm_dunes": {"patch": ["canyon/prop_canyon_dune.glb"]},
+	&"avalanche_lifts": {"blocker": ["nordic/prop_nordic_snow_drift.glb"]},
 	&"thin_ice": {"patch": ["surfaces/hazard_patch_ice_large.glb", "surfaces/hazard_patch_ice_small.glb"]},
 	&"blasting_traffic": {"blocker": ["quarry/prop_quarry_gravel_pile.glb", "quarry/prop_quarry_explosive_crate.glb"],
 		"crosser": ["quarry/prop_quarry_dump_truck.glb", "quarry/prop_quarry_excavator.glb"]},
@@ -351,6 +355,17 @@ static func placements(twist_id: StringName, seed_value: int, half_width: float,
 			for k in cr.size():
 				out.append(_place(_crosser(cr[k]["frac"], Vector3(5.0, 3.2, 9.0 if k % 2 == 0 else 7.0), Color(0.9, 0.7, 0.1), 14.0, rng.randf(), hw),
 						cr[k], _model(twist_id, "crosser", k)))
+		&"avalanche_lifts":
+			# Avalanches bury the road in three groups (two snow piles side by side), released lap by lap.
+			var spots := _spot_list(rng, slots, perm, 6)
+			for k in spots.size():
+				var sp: Dictionary = spots[k]
+				var g: int = sp["g"]
+				var l0 := (rng.randf() - 0.5) * hw * 0.8
+				var lo := float(g) * 0.5 - 0.01
+				var hi := float(g) * 0.5 + 0.26
+				out.append(_place(_blocker(sp["frac"], l0 - 2.4, Vector3(5.0, 2.2, 5.0), Color(0.93, 0.95, 1.0), lo, hi, -3.0), sp, _model(twist_id, "blocker", 0)))
+				out.append(_place(_blocker(sp["frac"], l0 + 2.6, Vector3(4.0, 1.8, 4.0), Color(0.93, 0.95, 1.0), lo, hi, -2.6), sp, _model(twist_id, "blocker", k)))
 		&"leaves_farm_traffic":
 			var spots := _spot_list(rng, slots, perm, 8)
 			for k in spots.size():
