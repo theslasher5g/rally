@@ -2,59 +2,119 @@
   "id": "nordic",
   "name_en": "Nordic Forest",
   "name_de": "Nordwald",
-  "lap_length_m": 2450,
+  "lap_length_m": 2400,
   "default_laps": 3,
   "time_of_day": "dusk",
   "weather": "clear",
   "surfaces_used": [
-    "packed_snow",
     "ice",
+    "packed_snow",
     "snow"
   ],
-  "road_width_m": 15,
-  "direction": "clockwise",
-  "centerline_nodes": 245,
+  "road_width_m": 18,
+  "direction": "counterclockwise",
+  "centerline_nodes": 240,
   "checkpoints": 10,
   "has_shortcut": true,
   "twist": {
     "id": "aurora_moose_drifts",
     "markers": {
-      "Twist_aurora_moose_drifts_000": "Nordlicht am See",
-      "Twist_aurora_moose_drifts_001": "Wildwechsel prop_nordic_moose.glb",
-      "Twist_aurora_moose_drifts_002": "Schneewehe prop_nordic_snow_drift.glb",
-      "Twist_aurora_moose_drifts_003": "Wildwechsel prop_nordic_moose.glb",
-      "Twist_aurora_moose_drifts_004": "Schneewehe prop_nordic_snow_drift.glb",
-      "Twist_aurora_moose_drifts_005": "Wildwechsel prop_nordic_moose.glb",
-      "Twist_aurora_moose_drifts_006": "Schneewehe prop_nordic_snow_drift.glb"
-    }
+      "Twist_aurora_moose_drifts_000": "Elchherde · Warnruf vor Querung",
+      "Twist_aurora_moose_drifts_001": "Pass · Wehe wächst je Runde",
+      "Twist_aurora_moose_drifts_002": "Wehe kann die Bachzufahrt sperren · Shortcut_1_Start"
+    },
+    "timing": [
+      {
+        "node": "Twist_aurora_moose_drifts_000",
+        "station_m": 904,
+        "warning_s": 1.5,
+        "period_s": 8,
+        "safe_lane_m": 5
+      },
+      {
+        "node": "Twist_aurora_moose_drifts_001",
+        "station_m": 1500,
+        "warning_s": 1.5,
+        "period_s": 12,
+        "safe_lane_m": 5
+      }
+    ],
+    "gate": "Twist_aurora_moose_drifts_002",
+    "gate_mesh": "Deco_switch_000"
   },
-  "landmark": "Polarlichtsee",
+  "landmark": "Waldtor",
   "wow_moments": [
-    "Polarlichtsee",
+    "Waldtor",
     "Saunaufer",
     "Elchwechsel",
-    "Schneewehenpass"
+    "Aussicht",
+    "Polarlichtsee"
   ],
   "music_bpm": 124,
   "sky_preset": "skybox_nordic.png",
-  "notes": "GLB track_nordic.glb, lokal -Z, CL-Ring schließen. Kühles Polarlicht, blauer Dunst über dem See. Spawn-Sichtweite 220 m. Kurzweg bei 2002–2190 m.",
+  "notes": "Von der dampfenden Sauna in den Wald, über den Schneepass und die Holzrampe. Am See führt die beleuchtete Brücke zurück zum Start. Geschlossene Runde. Stationen in Metern. Route 0 ist die Hauptlinie, 1 und 2 die Kurzwege ab Abzweig. Zeitgewinne geschätzt. Vor jedem Rampenabsprung ein Boost. Twist-Sperre bei Bedarf über extras.raise_m anheben.",
   "layout_type": "loop",
   "shortcuts": [
     {
-      "name": "Eisbogen",
-      "length_m": 69.0,
-      "from_m": 2002.0,
-      "to_m": 2190.0,
-      "estimated_gain_s": 3.1,
-      "twist_dependent": false
+      "name": "Eisbach",
+      "length_m": 93.8,
+      "from_m": 497,
+      "to_m": 677,
+      "estimated_gain_s": 2.5,
+      "twist_dependent": true
     },
     {
-      "name": "Schneise",
-      "length_m": 105.6,
-      "from_m": 1054.0,
-      "to_m": 1222.0,
-      "estimated_gain_s": 1.9,
+      "name": "Holzfällerpfad",
+      "length_m": 146.4,
+      "from_m": 1539,
+      "to_m": 1769,
+      "estimated_gain_s": 3.1,
       "twist_dependent": false
+    }
+  ],
+  "boosts": [
+    {
+      "node": "Boost_000",
+      "route": 0,
+      "station_m": 180
+    },
+    {
+      "node": "Boost_001",
+      "route": 0,
+      "station_m": 840
+    },
+    {
+      "node": "Boost_002",
+      "route": 0,
+      "station_m": 1080
+    },
+    {
+      "node": "Boost_003",
+      "route": 0,
+      "station_m": 2000
+    },
+    {
+      "node": "Boost_004",
+      "route": 2,
+      "station_m": 26
+    }
+  ],
+  "jumps": [
+    {
+      "node": "Jump_000",
+      "route": 0,
+      "station_m": 1120,
+      "landing_from_m": 1132,
+      "landing_length_m": 32,
+      "gap_m": 0
+    },
+    {
+      "node": "Jump_001",
+      "route": 2,
+      "station_m": 58,
+      "landing_from_m": 61,
+      "landing_length_m": 30,
+      "gap_m": 0
     }
   ]
 }

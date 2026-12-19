@@ -2,56 +2,120 @@
   "id": "savanna",
   "name_en": "Savanna Rally",
   "name_de": "Savannen-Rallye",
-  "lap_length_m": 2110,
+  "lap_length_m": 2200,
   "default_laps": 3,
   "time_of_day": "day",
   "weather": "clear",
   "surfaces_used": [
     "clay",
+    "grass",
     "sand",
-    "grass"
+    "water"
   ],
-  "road_width_m": 15,
-  "direction": "clockwise",
-  "centerline_nodes": 211,
+  "road_width_m": 16,
+  "direction": "counterclockwise",
+  "centerline_nodes": 220,
   "checkpoints": 10,
   "has_shortcut": true,
   "twist": {
     "id": "season_cycle_herds",
     "markers": {
-      "Twist_season_cycle_herds_000": "Wasserloch, Schlamm bei Regen",
-      "Twist_season_cycle_herds_001": "Herdenquerung prop_savanna_antelope_herd.glb",
-      "Twist_season_cycle_herds_002": "Herdenquerung prop_savanna_antelope_herd.glb",
-      "Twist_season_cycle_herds_003": "Herdenquerung prop_savanna_antelope_herd.glb"
-    }
+      "Twist_season_cycle_herds_000": "Herde · Staub kündigt sie an",
+      "Twist_season_cycle_herds_001": "Furt · Wasser steigt nach Regen",
+      "Twist_season_cycle_herds_002": "Durchfahrt nur bei flachem Wasser · Shortcut_1_Start"
+    },
+    "timing": [
+      {
+        "node": "Twist_season_cycle_herds_000",
+        "station_m": 510,
+        "warning_s": 1.5,
+        "period_s": 8,
+        "safe_lane_m": 5
+      },
+      {
+        "node": "Twist_season_cycle_herds_001",
+        "station_m": 1370,
+        "warning_s": 1.5,
+        "period_s": 12,
+        "safe_lane_m": 5
+      }
+    ],
+    "gate": "Twist_season_cycle_herds_002",
+    "gate_mesh": "Deco_switch_000"
   },
   "landmark": "Baobaballee",
   "wow_moments": [
     "Baobaballee",
-    "Wasserloch",
-    "Zebraquerung",
-    "Kopje-Pass"
+    "Wasserfurt",
+    "Kopje-Pass",
+    "Zebraherde",
+    "Gewitterfront"
   ],
   "music_bpm": 128,
   "sky_preset": "skybox_savanna.png",
-  "notes": "GLB track_savanna.glb, lokal -Z, CL-Ring schließen. Tiefes warmes Licht und trockener Horizont. Spawn-Sichtweite 220 m. Kurzweg bei 872–1078 m.",
+  "notes": "Auf der offenen Piste überholen, am Wasserloch entscheiden. Auf dem Pass sieht man die Gewitterfront über dem Termitenhügel-Slalom. Geschlossene Runde. Stationen in Metern. Route 0 ist die Hauptlinie, 1 und 2 die Kurzwege ab Abzweig. Zeitgewinne geschätzt. Vor jedem Rampenabsprung ein Boost. Twist-Sperre bei Bedarf über extras.raise_m anheben.",
   "layout_type": "loop",
   "shortcuts": [
     {
-      "name": "Sandrinne",
-      "length_m": 75.5,
-      "from_m": 872.5,
-      "to_m": 1078.0,
-      "estimated_gain_s": 3.4,
-      "twist_dependent": false
+      "name": "Wasserloch",
+      "length_m": 123.3,
+      "from_m": 420,
+      "to_m": 630,
+      "estimated_gain_s": 2.4,
+      "twist_dependent": true
     },
     {
-      "name": "Baobab",
-      "length_m": 72.3,
-      "from_m": 1536.5,
-      "to_m": 1704.5,
-      "estimated_gain_s": 3.0,
+      "name": "Termitenpfad",
+      "length_m": 115.1,
+      "from_m": 1446,
+      "to_m": 1646,
+      "estimated_gain_s": 3.1,
       "twist_dependent": false
+    }
+  ],
+  "boosts": [
+    {
+      "node": "Boost_000",
+      "route": 0,
+      "station_m": 98
+    },
+    {
+      "node": "Boost_001",
+      "route": 0,
+      "station_m": 358
+    },
+    {
+      "node": "Boost_002",
+      "route": 0,
+      "station_m": 1110
+    },
+    {
+      "node": "Boost_003",
+      "route": 0,
+      "station_m": 1800
+    },
+    {
+      "node": "Boost_004",
+      "route": 2,
+      "station_m": 15
+    }
+  ],
+  "jumps": [
+    {
+      "node": "Jump_000",
+      "route": 0,
+      "station_m": 397,
+      "landing_from_m": 409,
+      "landing_length_m": 32,
+      "gap_m": 0
+    },
+    {
+      "node": "Jump_001",
+      "route": 2,
+      "station_m": 46,
+      "landing_from_m": 49,
+      "landing_length_m": 30,
+      "gap_m": 0
     }
   ]
 }

@@ -2,67 +2,143 @@
   "id": "cave",
   "name_en": "Crystal Cave",
   "name_de": "Kristallhöhle",
-  "lap_length_m": 2270,
+  "lap_length_m": 2351,
   "default_laps": 3,
   "time_of_day": "night",
   "weather": "clear",
   "surfaces_used": [
-    "rock",
+    "clay",
     "dust",
-    "water",
-    "clay"
+    "rock",
+    "water"
   ],
-  "road_width_m": 15,
-  "direction": "clockwise",
-  "centerline_nodes": 227,
+  "road_width_m": 16,
+  "direction": "counterclockwise",
+  "centerline_nodes": 235,
   "checkpoints": 10,
   "has_shortcut": true,
   "twist": {
     "id": "cave_collapse",
     "markers": {
-      "Twist_cave_collapse_000": "Decke bricht ein, Randgeröll lässt mindestens 10 m frei.",
-      "Twist_cave_collapse_001": "Decke bricht ein, Randgeröll lässt mindestens 10 m frei.",
-      "Twist_cave_collapse_002": "Lehmstollen öffnen, Wand wird zu Randgeröll.",
-      "Twist_cave_collapse_003": "Lorenweg vor der Einfahrt mit Deckenschutt schließen.",
-      "Twist_cave_collapse_004": "Brücke 1 nur bei freier Hauptspur entfernen, Einfahrt sperren. Schacht darunter aktiv.",
-      "Twist_cave_collapse_005": "Brücke 2 nur bei freier Hauptspur entfernen, Einfahrt sperren. Schacht darunter aktiv."
-    }
+      "Twist_cave_collapse_006": "Brücke · Fledermausschwarm",
+      "Twist_cave_collapse_001": "Tor · Steine vor dem Einsturz",
+      "Twist_cave_collapse_002": "Einsturz öffnet die Geröllschleuse. Schranke absenken.",
+      "Twist_cave_collapse_000": "Randgeröll. Mitte bleibt frei.",
+      "Twist_cave_collapse_003": "Schutt sperrt die Kristallröhre.",
+      "Twist_cave_collapse_004": "Brückendeck nur bei gesperrtem Zugang ausblenden. Hauptweg bleibt frei.",
+      "Twist_cave_collapse_005": "Brückendeck nur bei gesperrtem Zugang ausblenden. Hauptweg bleibt frei."
+    },
+    "timing": [
+      {
+        "node": "Twist_cave_collapse_006",
+        "station_m": 835,
+        "warning_s": 1.5,
+        "period_s": 8,
+        "safe_lane_m": 5
+      },
+      {
+        "node": "Twist_cave_collapse_001",
+        "station_m": 1590,
+        "warning_s": 1.5,
+        "period_s": 12,
+        "safe_lane_m": 5
+      }
+    ],
+    "gate": "Twist_cave_collapse_002",
+    "gate_mesh": "Deco_switch_000",
+    "bridges": [
+      {
+        "deck": "Road_clay_002",
+        "state_id": 4,
+        "hazard": "Hazard_002"
+      },
+      {
+        "deck": "Road_rock_005",
+        "state_id": 5,
+        "hazard": "Hazard_003"
+      }
+    ]
   },
   "landmark": "Kristalldom",
   "wow_moments": [
     "Kristalldom",
-    "Schachtbrücken mit Boost",
-    "Spiegelfurt",
-    "Geröllschleuse",
+    "Röhre",
+    "Schachtbrücke",
+    "Felsschleuse",
     "Lichtschacht"
   ],
   "music_bpm": 105,
   "sky_preset": "skybox_cave.png",
-  "notes": "GLB track_cave.glb, lokal -Z, CL-Ring schließen. Türkiser Dom 8 kW, violetter Stollen 4 kW, Seefurt Cyan 6 kW, Lichtschacht kaltweiß 12 kW. Nur CaveLight, Kristalle und Schächte. Zustand a initial aktiv, b samt Kollision aus. Ereignisse 004 und 005 nur bei freier Hauptstrecke. Boost_003 mit Brücke 004 ausblenden. Brücke 004 erst nach Öffnung 002 freigeben, Brücke 005 nur nach Sperre 003 entfernen. Spawn-Sichtweite 220 m. Kurzweg bei 886–1094 m. 40 CaveLight_*-Marker in der Basis-GLB, aktivieren.",
+  "notes": "Vom leuchtenden Dom auf die obere Schachtbrücke. Nach der Spiegelfurt geht es unter der eigenen Strecke zum See und durch das Tageslicht. Geschlossene Runde. Stationen in Metern. Route 0 ist die Hauptlinie, 1 und 2 die Kurzwege ab Abzweig. Zeitgewinne geschätzt. Vor jedem Rampenabsprung ein Boost. Twist-Sperre bei Bedarf über extras.raise_m anheben.",
   "layout_type": "loop",
   "shortcuts": [
     {
-      "name": "Lehmstollen",
-      "length_m": 98.1,
-      "from_m": 885.5,
-      "to_m": 1094.5,
-      "estimated_gain_s": 2.9,
+      "name": "Geröllschleuse",
+      "length_m": 134.0,
+      "from_m": 1485,
+      "to_m": 1705,
+      "estimated_gain_s": 2.4,
       "twist_dependent": true
     },
     {
-      "name": "Lorenbrücke",
-      "length_m": 79.7,
-      "from_m": 1649.0,
-      "to_m": 1817.0,
-      "estimated_gain_s": 2.8,
-      "twist_dependent": true
+      "name": "Kristallröhre",
+      "length_m": 143.8,
+      "from_m": 395,
+      "to_m": 625,
+      "estimated_gain_s": 3.2,
+      "twist_dependent": false
     }
   ],
   "hazards": {
-    "count": 2,
+    "count": 4,
     "types": [
       "chasm"
     ],
-    "max_fall_depth_m": 42
-  }
+    "max_fall_depth_m": 38
+  },
+  "boosts": [
+    {
+      "node": "Boost_000",
+      "route": 0,
+      "station_m": 82
+    },
+    {
+      "node": "Boost_001",
+      "route": 0,
+      "station_m": 301
+    },
+    {
+      "node": "Boost_002",
+      "route": 0,
+      "station_m": 974
+    },
+    {
+      "node": "Boost_003",
+      "route": 0,
+      "station_m": 1910
+    },
+    {
+      "node": "Boost_004",
+      "route": 2,
+      "station_m": 26
+    }
+  ],
+  "jumps": [
+    {
+      "node": "Jump_000",
+      "route": 0,
+      "station_m": 1014,
+      "landing_from_m": 1026,
+      "landing_length_m": 32,
+      "gap_m": 0
+    },
+    {
+      "node": "Jump_001",
+      "route": 2,
+      "station_m": 58,
+      "landing_from_m": 61,
+      "landing_length_m": 30,
+      "gap_m": 0
+    }
+  ]
 }

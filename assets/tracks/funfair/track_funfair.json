@@ -2,61 +2,125 @@
   "id": "funfair",
   "name_en": "Funfair by Night",
   "name_de": "Nacht-Jahrmarkt",
-  "lap_length_m": 2370,
+  "lap_length_m": 2320,
   "default_laps": 3,
   "time_of_day": "night",
   "weather": "clear",
   "surfaces_used": [
     "asphalt",
-    "wood",
-    "cobblestone"
+    "cobblestone",
+    "grass",
+    "wood"
   ],
-  "road_width_m": 15,
-  "direction": "clockwise",
-  "centerline_nodes": 237,
+  "road_width_m": 16,
+  "direction": "counterclockwise",
+  "centerline_nodes": 232,
   "checkpoints": 10,
   "has_shortcut": true,
   "twist": {
     "id": "rides_lightshow",
     "markers": {
+      "Twist_rides_lightshow_005": "Sanfte kurze Aufhellung, kein Dauerstrobo",
       "Twist_rides_lightshow_000": "Karussell um +Y drehen, Radius 8 m. Offener Sektor 135°, Innenbahn seitlich frei halten.",
+      "Twist_rides_lightshow_006": "Phase 3 öffnet Spiegelkabinett. Tor 8 m heben und Lichtband grün färben.",
       "Twist_rides_lightshow_001": "Achterbahnwagen entlang lokal -Z von -20 bis +20 m, Höhe 9 m.",
       "Twist_rides_lightshow_002": "Achterbahnwagen entlang lokal -Z von -20 bis +20 m, Höhe 9 m.",
       "Twist_rides_lightshow_003": "Riesenrad um lokales Z drehen. Gondeln im Gegensinn stabilisieren, nur optisch, tiefster Punkt über 10 m.",
-      "Twist_rides_lightshow_004": "Normale Budenbeleuchtung",
-      "Twist_rides_lightshow_005": "Sanfte kurze Aufhellung, kein Dauerstrobo",
-      "Twist_rides_lightshow_006": "Phase 3 öffnet Spiegelkabinett. Tor 8 m heben und Lichtband grün färben."
+      "Twist_rides_lightshow_004": "Normale Budenbeleuchtung"
     },
-    "carousel_radius_m": 8
+    "carousel_radius_m": 8,
+    "timing": [
+      {
+        "node": "Twist_rides_lightshow_005",
+        "station_m": 682,
+        "warning_s": 1.5,
+        "period_s": 8,
+        "safe_lane_m": 5
+      },
+      {
+        "node": "Twist_rides_lightshow_000",
+        "station_m": 2026,
+        "warning_s": 1.5,
+        "period_s": 12,
+        "safe_lane_m": 5
+      }
+    ],
+    "gate": "Twist_rides_lightshow_006",
+    "gate_mesh": "Mover_mirror_gate_000"
   },
-  "landmark": "Riesenrad",
+  "landmark": "Lichttor",
   "wow_moments": [
+    "Lichttor",
     "Riesenrad",
     "Spiegelkabinett",
-    "Karussell",
-    "Bohlenbrücke",
-    "Achterbahn-Unterführung"
+    "Achterbahn",
+    "Karussell"
   ],
   "music_bpm": 140,
   "sky_preset": "skybox_funfair.png",
-  "notes": "GLB track_funfair.glb, lokal -Z, CL-Ring schließen. Rosa und Cyan 6 kW am Tor, warme Buden 3 kW, blaues Teichlicht 4 kW. Keine Sonne. Nur sanfte Phasenwechsel, keine Blitzfolge. Spawn-Sichtweite 220 m. Kurzweg bei 578–770 m. 40 Light_*-Marker in der Basis-GLB, aktivieren.",
+  "notes": "Nach dem Riesenradplatz teilt sich der Weg im Spiegelkabinett. Über die Bohlenbrücke zur Halfpipe und unter der Achterbahn ins Karussell. Geschlossene Runde. Stationen in Metern. Route 0 ist die Hauptlinie, 1 und 2 die Kurzwege ab Abzweig. Zeitgewinne geschätzt. Vor jedem Rampenabsprung ein Boost. Twist-Sperre bei Bedarf über extras.raise_m anheben.",
   "layout_type": "loop",
   "shortcuts": [
     {
-      "name": "Spiegelkabinett",
-      "length_m": 68.7,
-      "from_m": 578.0,
-      "to_m": 770.5,
-      "estimated_gain_s": 3.3,
+      "name": "Spiegelweg",
+      "length_m": 84.9,
+      "from_m": 611,
+      "to_m": 781,
+      "estimated_gain_s": 2.5,
       "twist_dependent": true
     },
     {
-      "name": "Losgasse",
-      "length_m": 68.7,
-      "from_m": 1620.5,
-      "to_m": 1770.5,
-      "estimated_gain_s": 2.5,
+      "name": "Achterbahnschiene",
+      "length_m": 114.0,
+      "from_m": 1719,
+      "to_m": 1919,
+      "estimated_gain_s": 3.1,
       "twist_dependent": false
+    }
+  ],
+  "boosts": [
+    {
+      "node": "Boost_000",
+      "route": 0,
+      "station_m": 102
+    },
+    {
+      "node": "Boost_001",
+      "route": 0,
+      "station_m": 338
+    },
+    {
+      "node": "Boost_002",
+      "route": 0,
+      "station_m": 904
+    },
+    {
+      "node": "Boost_003",
+      "route": 0,
+      "station_m": 1700
+    },
+    {
+      "node": "Boost_004",
+      "route": 2,
+      "station_m": 16
+    }
+  ],
+  "jumps": [
+    {
+      "node": "Jump_000",
+      "route": 0,
+      "station_m": 947,
+      "landing_from_m": 959,
+      "landing_length_m": 32,
+      "gap_m": 0
+    },
+    {
+      "node": "Jump_001",
+      "route": 2,
+      "station_m": 46,
+      "landing_from_m": 49,
+      "landing_length_m": 30,
+      "gap_m": 0
     }
   ]
 }
