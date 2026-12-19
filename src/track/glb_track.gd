@@ -501,9 +501,10 @@ func _setup_wall(w: Node3D) -> void:
 		shapes.append_array(w.get_parent().find_children("*", "CollisionShape3D", true, false))
 	var has_col := false
 	for s in shapes:
-		var shape := (s as CollisionShape3D).shape as ConcavePolygonShape3D
+		var cshape := s as CollisionShape3D
+		var shape := cshape.shape as ConcavePolygonShape3D
 		if shape != null:
-			shape.backface_collision = true
+			cshape.shape = _pushed_wall_shape(shape, cshape.global_transform)
 			has_col = true
 	for m in meshes:
 		m.visible = false
@@ -521,6 +522,44 @@ func _setup_wall(w: Node3D) -> void:
 			bodies.append(b as StaticBody3D)
 	for b in bodies:
 		b.physics_material_override = _slide_material()
+
+
+## Like Mario Kart: the barrier does not stand at the road edge, there is a strip of offroad (grass, sand,
+## gravel) in front of it that can be driven (slowly, faster with a boost). The invisible wall shapes are
+## moved outwards by WALL_PUSH metres, away from the nearest centreline point.
+const WALL_PUSH := 5.0
+
+
+func _pushed_wall_shape(shape: ConcavePolygonShape3D, xf: Transform3D) -> ConcavePolygonShape3D:
+	var faces := shape.get_faces()
+	var inv := xf.affine_inverse()
+	var cl_xz := PackedVector2Array()
+	for c in centerline:
+		cl_xz.append(Vector2(c.x, c.z))
+	var cache: Dictionary = {}
+	for i in faces.size():
+		var w := xf * faces[i]
+		var key := Vector2i(roundi(w.x * 4.0), roundi(w.z * 4.0))
+		var best := 0
+		if cache.has(key):
+			best = cache[key]
+		else:
+			var q := Vector2(w.x, w.z)
+			var best_d := INF
+			for k in cl_xz.size():
+				var d := q.distance_squared_to(cl_xz[k])
+				if d < best_d:
+					best_d = d
+					best = k
+			cache[key] = best
+		var away := Vector3(w.x - centerline[best].x, 0.0, w.z - centerline[best].z)
+		if away.length() > 0.01:
+			w += away.normalized() * WALL_PUSH
+		faces[i] = inv * w
+	var out := ConcavePolygonShape3D.new()
+	out.set_faces(faces)
+	out.backface_collision = true
+	return out
 
 
 ## Frictionless, slightly bouncy material of walls and rails: karts glide along them.
