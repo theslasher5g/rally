@@ -57,6 +57,9 @@ var last_attacker_id := -1    # set by whatever is about to call apply_hit (proj
 var tow_target: KartBody = null   # Tow Rope: kart being followed (visual rope)
 var shield_time := 0.0   # >0: the next hit is absorbed
 var stun_time := 0.0     # >0: spinning out after a hit, no control
+var invuln_time := 0.0   # >0: no new hits (during the spin-out and after a respawn)
+const HIT_INVULN_EXTRA := 1.0   # protection after the spin ends
+const RESPAWN_INVULN := 2.0
 var slip_time := 0.0     # >0: oil slick, almost no grip
 var stall_time := 0.0    # >0: wheelspin after a bad start, no acceleration
 var coins := 0
@@ -124,6 +127,7 @@ func teleport_to(xform: Transform3D) -> void:
 	global_transform = xform
 	reset_physics_interpolation()
 	stun_time = 0.0
+	invuln_time = RESPAWN_INVULN
 	slip_time = 0.0
 	stall_time = 0.0
 	boost_time = 0.0
@@ -142,6 +146,8 @@ func grant_boost(seconds: float) -> void:
 
 ## Shield, Spare Tire and Mud Armor absorb a hit (in that order). True if the hit was absorbed.
 func try_absorb_hit() -> bool:
+	if invuln_time > 0.0:
+		return true   # invulnerable: hit passes without using up a shield
 	var pos := global_position + Vector3.UP * 1.5
 	if shield_time > 0.0:
 		shield_time = 0.0
@@ -168,6 +174,7 @@ func apply_hit(source_item_id: StringName, stun_seconds := 1.3) -> bool:
 	if try_absorb_hit():
 		return false
 	stun_time = stun_seconds
+	invuln_time = stun_seconds + HIT_INVULN_EXTRA
 	_stun_spin = 9.0 if randf() < 0.5 else -9.0
 	var h := linear_velocity - global_transform.basis.y * linear_velocity.dot(global_transform.basis.y)
 	if h.length() < 3.0 or h.dot(-global_transform.basis.z) < 0.0:
@@ -231,6 +238,7 @@ func _physics_process(delta: float) -> void:
 		EventBus.kart_boosted.emit(kart_id, 3)
 	shield_time = maxf(0.0, shield_time - delta)
 	stun_time = maxf(0.0, stun_time - delta)
+	invuln_time = maxf(0.0, invuln_time - delta)
 	slip_time = maxf(0.0, slip_time - delta)
 	stall_time = maxf(0.0, stall_time - delta)
 	if input_locked or stun_time > 0.0:
@@ -409,6 +417,19 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	else:
 		# Airborne: mild damping, no steering authority.
 		state.angular_velocity = state.angular_velocity * (1.0 - clampf(1.5 * dt, 0.0, 1.0))
+	# Never roll over: pull the kart back upright (to the ground normal, or world up in the air).
+	var u := state.transform.basis.y
+	var target_up := ground_normal if grounded_wheels >= 2 else Vector3.UP
+	if u.y < 0.15:
+		var yaw_f := -state.transform.basis.z
+		yaw_f.y = 0.0
+		yaw_f = yaw_f.normalized() if yaw_f.length() > 0.01 else Vector3.FORWARD
+		var t := state.transform
+		t.basis = Basis.looking_at(yaw_f, Vector3.UP)
+		state.transform = t
+		state.angular_velocity = Vector3.ZERO
+	elif grounded_wheels < 2 or u.y < 0.5:
+		state.angular_velocity += u.cross(target_up) * (6.0 if grounded_wheels < 2 else 14.0) * dt * 8.0
 	_last_forward_speed = forward_speed
 
 

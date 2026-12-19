@@ -71,7 +71,7 @@ static func lateral_grip_rate(stats: KartStats, surface: SurfaceType, drifting: 
 ## Target yaw rate in rad/s. Steering needs speed, is inverted in reverse and weaker on slippery ground.
 static func yaw_rate(steer: float, forward_speed: float, stats: KartStats, surface: SurfaceType) -> float:
 	var speed_ratio := clampf(absf(forward_speed) / maxf(1.0, stats.top_speed), 0.0, 1.0)
-	var max_rate := stats.handling * lerpf(2.3, 1.15, speed_ratio)
+	var max_rate := stats.handling * lerpf(1.9, 0.8, speed_ratio)
 	var authority := clampf(absf(forward_speed) / 3.0, 0.0, 1.0)
 	var surface_authority := lerpf(0.45, 1.0, clampf(surface.grip, 0.0, 1.0))
 	var direction := 1.0 if forward_speed >= -0.5 else -1.0

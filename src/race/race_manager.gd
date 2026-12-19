@@ -9,6 +9,7 @@ enum State { WAITING, COUNTDOWN, RACING, FINISHED }
 const COUNTDOWN_SECONDS := 3.0
 const GATE_COUNT := 8
 const OFF_TRACK_DISTANCE := 45.0
+const FALL_DEPTH := 6.0   # respawn once the kart is this far below the track surface
 const STUCK_SECONDS := 4.0
 const FLIPPED_SECONDS := 2.0
 const WRONG_WAY_WARN := 1.0
@@ -366,7 +367,7 @@ func _update_respawn(r: Racer, delta: float) -> void:
 	else:
 		r.stuck_time = 0.0
 	var off_track := path.distance_to_line(kart.global_position, r.seg) > OFF_TRACK_DISTANCE
-	if off_track or kart.global_position.y < kill_y or r.flipped_time > FLIPPED_SECONDS or r.stuck_time > STUCK_SECONDS:
+	if off_track or kart.global_position.y < kill_y or kart.global_position.y < path.point(r.seg).y - FALL_DEPTH or r.flipped_time > FLIPPED_SECONDS or r.stuck_time > STUCK_SECONDS:
 		if OS.get_cmdline_user_args().has("--debug-respawn"):
 			print("[respawn] k%d t=%.1f seg=%d off=%s flip=%s stuck=%s speed=%.1f pos=%s thr=%.1f surf=%s gw=%d stun=%.1f slip=%.1f contacts=%s" % [kart.kart_id, race_time, r.seg, off_track, r.flipped_time > FLIPPED_SECONDS, r.stuck_time > STUCK_SECONDS, kart.forward_speed, kart.global_position.snapped(Vector3.ONE), kart.input.throttle, kart.surface.id, kart.grounded_wheels, kart.stun_time, kart.slip_time, kart.get_colliding_bodies().map(func(b): return str(b.name)) ])
 		respawn(r)
