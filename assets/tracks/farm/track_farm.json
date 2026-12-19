@@ -2,36 +2,36 @@
   "layout_type": "loop",
   "shortcuts": [
     {
-      "name": "Heuballentor",
-      "length_m": 78.4,
-      "from_m": 522.0,
-      "to_m": 744.0,
-      "estimated_gain_s": 3.8,
-      "twist_dependent": false
+      "name": "Wiesenweg",
+      "length_m": 94.3,
+      "from_m": 504,
+      "to_m": 684,
+      "estimated_gain_s": 2.5,
+      "twist_dependent": true
     },
     {
-      "name": "Hofweide",
-      "length_m": 76.7,
-      "from_m": 1227.5,
-      "to_m": 1365.5,
-      "estimated_gain_s": 1.9,
+      "name": "Scheunenhof",
+      "length_m": 62.5,
+      "from_m": 1239,
+      "to_m": 1389,
+      "estimated_gain_s": 3.0,
       "twist_dependent": false
     }
   ],
   "id": "farm",
   "name_en": "Muddy Farm",
   "name_de": "Matschige Farm",
-  "lap_length_m": 1900,
+  "lap_length_m": 1901,
   "default_laps": 3,
   "time_of_day": "day",
   "weather": "clear",
   "surfaces_used": [
-    "mud",
     "grass",
     "gravel",
+    "mud",
     "water"
   ],
-  "road_width_m": 15,
+  "road_width_m": 16,
   "direction": "clockwise",
   "centerline_nodes": 190,
   "checkpoints": 10,
@@ -39,22 +39,88 @@
   "twist": {
     "id": "weather_cycle",
     "markers": {
+      "Twist_weather_cycle_005": "Hof · Traktor quert nach Signal",
+      "Twist_weather_cycle_007": "Wiese · Regen weicht die Spur auf",
+      "Twist_weather_cycle_006": "Nasse Wiese sperrt die kurze Linie · Shortcut_1_Start",
+      "Twist_weather_cycle_004": "Nasser Lehm vor der Hofkehre",
       "Twist_weather_cycle_000": "Furt – Wasserstand und Spritzwasser",
       "Twist_weather_cycle_001": "Regenmulde am Bachausgang",
       "Twist_weather_cycle_002": "Schlamm vor der Mühlenkehre",
-      "Twist_weather_cycle_003": "Spurrillen vor dem Maisfeld",
-      "Twist_weather_cycle_004": "Nasser Lehm vor der Hofkehre"
-    }
+      "Twist_weather_cycle_003": "Spurrillen vor dem Maisfeld"
+    },
+    "timing": [
+      {
+        "node": "Twist_weather_cycle_005",
+        "station_m": 580,
+        "warning_s": 1.5,
+        "period_s": 8,
+        "safe_lane_m": 5
+      },
+      {
+        "node": "Twist_weather_cycle_007",
+        "station_m": 1330,
+        "warning_s": 1.5,
+        "period_s": 12,
+        "safe_lane_m": 5
+      }
+    ],
+    "gate": "Twist_weather_cycle_006",
+    "gate_mesh": "Deco_switch_000"
   },
-  "landmark": "Die rot-weiße Windmühle in der Schneckenkehre",
+  "landmark": "Bachfurt",
   "wow_moments": [
-    "Bachfurt nach dem Start",
-    "Heuballentor zur Wiesenabkürzung",
-    "Maisfeld-Esses",
-    "Enge Hofkehre",
-    "Durchfahrt durch die rote Scheune"
+    "Bachfurt",
+    "Heuballentor",
+    "Maisfeld",
+    "Scheune",
+    "Windmühle"
   ],
   "music_bpm": 120,
   "sky_preset": "skybox_farm.png",
-  "notes": "Fahrtrichtung lokal -Z. CL_189 mit CL_000 verbinden. Die Graslinie liegt zwischen CP_03 und CP_04. Wall_*-col ausschließlich als Kollisionsfläche laden, Kollision beidseitig aktivieren. Spawn-Instanzen räumlich gruppieren und bei 220 m ausblenden. Tageslicht aus Südwesten bei 38° Sonnenhöhe, leicht warme Sonne, kühles Himmelslicht und dezenter Dunst ab 140 m."
+  "notes": "Die bestehende Grundlinie bleibt. Der Mühlenhügel wächst um rund zehn Meter, die Hofgabelung führt über die Heuwagenrampe durch die Scheune. Geschlossene Runde. Stationen in Metern. Route 0 ist die Hauptlinie, 1 und 2 die Kurzwege ab Abzweig. Zeitgewinne geschätzt. Vor jedem Rampenabsprung ein Boost. Twist-Sperre bei Bedarf über extras.raise_m anheben.",
+  "boosts": [
+    {
+      "node": "Boost_000",
+      "route": 0,
+      "station_m": 60
+    },
+    {
+      "node": "Boost_001",
+      "route": 0,
+      "station_m": 192
+    },
+    {
+      "node": "Boost_002",
+      "route": 0,
+      "station_m": 968
+    },
+    {
+      "node": "Boost_003",
+      "route": 0,
+      "station_m": 1540
+    },
+    {
+      "node": "Boost_004",
+      "route": 2,
+      "station_m": 6
+    }
+  ],
+  "jumps": [
+    {
+      "node": "Jump_000",
+      "route": 0,
+      "station_m": 228,
+      "landing_from_m": 240,
+      "landing_length_m": 32,
+      "gap_m": 0
+    },
+    {
+      "node": "Jump_001",
+      "route": 2,
+      "station_m": 18,
+      "landing_from_m": 19,
+      "landing_length_m": 20,
+      "gap_m": 0
+    }
+  ]
 }

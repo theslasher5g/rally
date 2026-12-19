@@ -2,42 +2,61 @@
   "id": "frozen_lake",
   "name_en": "Frozen Lake",
   "name_de": "Zugefrorener See",
-  "lap_length_m": 2240,
+  "lap_length_m": 2320,
   "default_laps": 3,
   "time_of_day": "day",
   "weather": "clear",
   "surfaces_used": [
     "ice",
-    "snow",
     "packed_snow",
+    "snow",
     "water"
   ],
-  "road_width_m": 18,
+  "road_width_m": 17,
   "direction": "counterclockwise",
-  "centerline_nodes": 224,
+  "centerline_nodes": 232,
   "checkpoints": 10,
   "has_shortcut": true,
   "twist": {
     "id": "thin_ice",
     "markers": {
-      "Twist_thin_ice_000": "Rissfeld 1 bei 88 m. Runde 2 Spaltwasser, Runde 3 Wasserloch.",
-      "Twist_thin_ice_001": "Rissfeld 2 bei 386 m. Runde 2 Spaltwasser, Runde 3 Wasserloch.",
-      "Twist_thin_ice_002": "Rissfeld 3 bei 853 m. Runde 2 Spaltwasser, Runde 3 Wasserloch.",
-      "Twist_thin_ice_003": "Rissfeld 4 bei 1080 m. Runde 2 Spaltwasser, Runde 3 Wasserloch.",
+      "Twist_thin_ice_008": "Eis · Risse vor dem Einbruch",
+      "Twist_thin_ice_005": "Eisbrecher in Runde 3 entlang TwistCross_02 von −43 bis +43 m bewegen.",
+      "Twist_thin_ice_009": "Dünneislinie schließt bei Bruch · Shortcut_1_Start",
+      "Twist_thin_ice_000": "Rissfeld 1 bei 340 m. Runde 2 Spaltwasser, Runde 3 Wasserloch.",
+      "Twist_thin_ice_001": "Rissfeld 2 bei 607 m. Runde 2 Spaltwasser, Runde 3 Wasserloch.",
+      "Twist_thin_ice_002": "Rissfeld 3 bei 792 m. Runde 2 Spaltwasser, Runde 3 Wasserloch.",
+      "Twist_thin_ice_003": "Rissfeld 4 bei 1652 m. Runde 2 Spaltwasser, Runde 3 Wasserloch.",
       "Twist_thin_ice_004": "Rissfeld 5 bei 1916 m. Runde 2 Spaltwasser, Runde 3 Wasserloch.",
-      "Twist_thin_ice_005": "Eisbrecher quert entlang TwistCross_02 in Runde 3. Water_000 bremst.",
       "Twist_thin_ice_006": "Offenes Ufer mit Bojen. Wasser, 3 s bis zum Respawn.",
-      "Twist_thin_ice_007": "Offenes Ufer mit Bojen. Wasser, 3 s bis zum Respawn.",
-      "Twist_thin_ice_008": "Abzweig Schollenweg. Water_001 zwischen den Schollen."
-    }
+      "Twist_thin_ice_007": "Offenes Ufer mit Bojen. Wasser, 3 s bis zum Respawn."
+    },
+    "timing": [
+      {
+        "node": "Twist_thin_ice_008",
+        "station_m": 601,
+        "warning_s": 1.5,
+        "period_s": 8,
+        "safe_lane_m": 5
+      },
+      {
+        "node": "Twist_thin_ice_005",
+        "station_m": 2080,
+        "warning_s": 1.5,
+        "period_s": 12,
+        "safe_lane_m": 5
+      }
+    ],
+    "gate": "Twist_thin_ice_009",
+    "gate_mesh": "Deco_switch_000"
   },
-  "landmark": "Rot-weißer Leuchtturm auf der Insel",
+  "landmark": "Uferportal",
   "wow_moments": [
-    "Schneeverwehungsrampe",
+    "Uferportal",
+    "Insel-Leuchtturm",
     "Eisfischerdorf",
-    "Durchfahrt unter der vereisten Brücke",
-    "Polarlicht am Nordufer",
-    "Eisbrecher quert"
+    "Eisbrücke",
+    "Eisbrecher"
   ],
   "music_bpm": 132,
   "sky_preset": "skybox_frozen_lake.png",
@@ -51,21 +70,66 @@
   },
   "shortcuts": [
     {
-      "name": "Schollenweg",
-      "length_m": 82.2,
-      "from_m": 485,
-      "to_m": 677,
-      "estimated_gain_s": 3.0,
-      "twist_dependent": false
+      "name": "Dünneislinie",
+      "length_m": 83.6,
+      "from_m": 520,
+      "to_m": 690,
+      "estimated_gain_s": 3.1,
+      "twist_dependent": true
     },
     {
-      "name": "Uferweg",
-      "length_m": 214.8,
-      "from_m": 1290,
-      "to_m": 1615,
-      "estimated_gain_s": 2.2,
+      "name": "Eisbrecherrinne",
+      "length_m": 112.4,
+      "from_m": 1670,
+      "to_m": 1870,
+      "estimated_gain_s": 2.5,
       "twist_dependent": false
     }
   ],
-  "notes": "CL-Ring schließen. Breite 14–20 m. Tiefe Wintersonne, Eisnebel. Sichtweite der Spawn-Instanzen 220 m. Die Vegetationsdichte pro Seite und 100 m je Streckenzehntel beträgt 5,4 große, 8,5 mittlere und 14,3 kleine Instanzen. R1 Deco_crack, R2 schmale Wasserfelder, R3 volle Breite. Hazard_000 bis 004 als nicht tödliche Wasserflächen auf Y 0,038 einblenden und water zuweisen. Nach 3 s im Wasser zum letzten sicheren Respawn. In R3 die geparkte Eisbrecher-Instanz von −43 m bis +43 m entlang der lokalen −Z-Achse von TwistCross_02 bewegen. Keine zweite Instanz erzeugen. Schollenweg mit Rampe, Uferweg mit Schnee. Zeitgewinne geschätzt."
+  "notes": "Die Eisfläche bleibt eben. Der Uferstart liegt 13 m darüber. Über Insel und höheres Dorf geht es zur schmalen Brücke und gegen das Polarlicht. Geschlossene Runde. Stationen in Metern. Route 0 ist die Hauptlinie, 1 und 2 die Kurzwege ab Abzweig. Zeitgewinne geschätzt. Vor jedem Rampenabsprung ein Boost. Twist-Sperre bei Bedarf über extras.raise_m anheben. Die fünf Hazard-Flächen sind nicht tödlich. An den Rissfeldern zunächst schmale, später breite Wasserflächen einblenden. Nach 3 s im Wasser zum Respawn.",
+  "boosts": [
+    {
+      "node": "Boost_000",
+      "route": 0,
+      "station_m": 92
+    },
+    {
+      "node": "Boost_001",
+      "route": 0,
+      "station_m": 245
+    },
+    {
+      "node": "Boost_002",
+      "route": 0,
+      "station_m": 1010
+    },
+    {
+      "node": "Boost_003",
+      "route": 0,
+      "station_m": 2020
+    },
+    {
+      "node": "Boost_004",
+      "route": 1,
+      "station_m": 11
+    }
+  ],
+  "jumps": [
+    {
+      "node": "Jump_000",
+      "route": 0,
+      "station_m": 281,
+      "landing_from_m": 293,
+      "landing_length_m": 32,
+      "gap_m": 0
+    },
+    {
+      "node": "Jump_001",
+      "route": 1,
+      "station_m": 33,
+      "landing_from_m": 36,
+      "landing_length_m": 30,
+      "gap_m": 0
+    }
+  ]
 }

@@ -3,84 +3,159 @@
   "name_de": "Canyon-Rallye",
   "name_en": "Canyon Rally",
   "layout_type": "point_to_point",
-  "lap_length_m": 0,
-  "route_length_m": 6210,
-  "elevation_start_m": 730,
-  "elevation_finish_m": 626.4,
+  "lap_length_m": 6211,
+  "route_length_m": 6211,
+  "elevation_start_m": 730.0,
+  "elevation_finish_m": 626.0,
   "default_laps": 1,
   "segments": [
     {
-      "name": "Sandsteinportal",
+      "name": "Schluchtentor",
       "from_cp": 0,
       "to_cp": 6
     },
     {
-      "name": "Oase",
+      "name": "Dünenkamm",
       "from_cp": 6,
       "to_cp": 12
     },
     {
-      "name": "Schluchtentor",
+      "name": "Oasenmarkt",
       "from_cp": 12,
-      "to_cp": 17
+      "to_cp": 18
     }
   ],
-  "checkpoints": 18,
+  "checkpoints": 19,
   "time_of_day": "day",
   "weather": "clear",
   "surfaces_used": [
-    "sand",
+    "dust",
     "rock",
-    "dust"
+    "sand"
   ],
-  "road_width_m": 15,
+  "road_width_m": 17,
   "direction": "forward",
   "centerline_nodes": 622,
   "has_shortcut": true,
   "shortcuts": [
     {
-      "name": "Oase",
-      "length_m": 86.8,
-      "from_m": 1168.0,
-      "to_m": 1315.0,
-      "estimated_gain_s": 2.2,
-      "twist_dependent": false
+      "name": "Dünensprung",
+      "length_m": 153.5,
+      "from_m": 3020,
+      "to_m": 3210,
+      "estimated_gain_s": 2.4,
+      "twist_dependent": true
     },
     {
-      "name": "Wadi",
-      "length_m": 86.8,
-      "from_m": 4367.0,
-      "to_m": 4514.0,
-      "estimated_gain_s": 1.9,
+      "name": "Marktgassen",
+      "length_m": 146.2,
+      "from_m": 4702,
+      "to_m": 4892,
+      "estimated_gain_s": 2.6,
       "twist_dependent": false
     }
   ],
   "hazards": {
-    "count": 1,
+    "count": 2,
     "types": [
+      "chasm",
       "cliff"
     ],
-    "max_fall_depth_m": 46
+    "max_fall_depth_m": 38
   },
   "twist": {
     "id": "sandstorm_dunes",
     "markers": {
-      "Twist_sandstorm_dunes_000": "Sandsturmfront und Querwind",
-      "Twist_sandstorm_dunes_001": "Wanderdüne prop_canyon_dune.glb bis 4 m vorschieben",
-      "Twist_sandstorm_dunes_002": "Sandsturmfront und Querwind",
-      "Twist_sandstorm_dunes_003": "Wanderdüne prop_canyon_dune.glb bis 4 m vorschieben",
-      "Twist_sandstorm_dunes_004": "Sandsturmfront und Querwind",
-      "Twist_sandstorm_dunes_005": "Wanderdüne prop_canyon_dune.glb bis 4 m vorschieben"
-    }
+      "Twist_sandstorm_dunes_000": "Dünen · Böen mit Staubfahne",
+      "Twist_sandstorm_dunes_001": "Markt · Kamelkarawane",
+      "Twist_sandstorm_dunes_002": "Sandsturm sperrt den Spalt · Shortcut_1_Start"
+    },
+    "timing": [
+      {
+        "node": "Twist_sandstorm_dunes_000",
+        "station_m": 2990,
+        "warning_s": 1.5,
+        "period_s": 8,
+        "safe_lane_m": 5
+      },
+      {
+        "node": "Twist_sandstorm_dunes_001",
+        "station_m": 4812,
+        "warning_s": 1.5,
+        "period_s": 12,
+        "safe_lane_m": 5
+      }
+    ],
+    "gate": "Twist_sandstorm_dunes_002",
+    "gate_mesh": "Deco_switch_000"
   },
-  "landmark": "Sandsteinbogen",
+  "landmark": "Schluchtentor",
   "wow_moments": [
-    "Sandsteinbogen",
-    "Klippenpass",
-    "Oasenmarkt",
-    "Schluchtentor"
+    "Schluchtentor",
+    "Felsbogen",
+    "Dünenkamm",
+    "Sturmwand",
+    "Oasenmarkt"
   ],
   "music_bpm": 132,
   "sky_preset": "skybox_canyon.png",
-  "notes": "Offene Linie, nur einmal von CL_000 bis Finish_Line. Höhen relativ zum Start. Finish_Area zentriert 20 m hinter dem letzten CP. Helle Sandsteinwände, kühle Oasenschatten, am Ausgang warmes Gegenlicht."
+  "notes": "Vom Schluchtboden 30 m hoch auf die Platte. Hinter dem Felsbogen folgen zwei weiche Kuppen, der Oasenmarkt und die Klippenkurven. Offene Strecke. CL endet auf Finish_Line. 40 m Auslauf. Stationen in Metern. Route 0 ist die Hauptlinie, 1 und 2 die Kurzwege ab Abzweig. Zeitgewinne geschätzt. Vor jedem Rampenabsprung ein Boost. Twist-Sperre bei Bedarf über extras.raise_m anheben.",
+  "boosts": [
+    {
+      "node": "Boost_000",
+      "route": 0,
+      "station_m": 404
+    },
+    {
+      "node": "Boost_001",
+      "route": 0,
+      "station_m": 1710
+    },
+    {
+      "node": "Boost_002",
+      "route": 0,
+      "station_m": 2380
+    },
+    {
+      "node": "Boost_003",
+      "route": 0,
+      "station_m": 2740
+    },
+    {
+      "node": "Boost_004",
+      "route": 0,
+      "station_m": 5190
+    },
+    {
+      "node": "Boost_005",
+      "route": 1,
+      "station_m": 29
+    }
+  ],
+  "jumps": [
+    {
+      "node": "Jump_000",
+      "route": 0,
+      "station_m": 2420,
+      "landing_from_m": 2432,
+      "landing_length_m": 32,
+      "gap_m": 0
+    },
+    {
+      "node": "Jump_001",
+      "route": 0,
+      "station_m": 2780,
+      "landing_from_m": 2792,
+      "landing_length_m": 32,
+      "gap_m": 0
+    },
+    {
+      "node": "Jump_002",
+      "route": 1,
+      "station_m": 61,
+      "landing_from_m": 71,
+      "landing_length_m": 30,
+      "gap_m": 7
+    }
+  ]
 }

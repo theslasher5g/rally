@@ -2,7 +2,7 @@
   "id": "volcano",
   "name_en": "Volcano Rally",
   "name_de": "Vulkan-Rallye",
-  "lap_length_m": 2130,
+  "lap_length_m": 2270,
   "default_laps": 3,
   "time_of_day": "day",
   "weather": "clear",
@@ -11,54 +11,118 @@
     "black_sand",
     "rock"
   ],
-  "road_width_m": 15,
-  "direction": "clockwise",
-  "centerline_nodes": 213,
+  "road_width_m": 18,
+  "direction": "counterclockwise",
+  "centerline_nodes": 227,
   "checkpoints": 10,
   "has_shortcut": true,
   "twist": {
     "id": "ash_fog_rockfall",
     "markers": {
-      "Twist_ash_fog_rockfall_000": "Aschebank hinter dem Basalttor",
-      "Twist_ash_fog_rockfall_001": "Steinschlag prop_volcano_boulder.glb ab 12 m Höhe zur Straßenmitte",
-      "Twist_ash_fog_rockfall_002": "Steinschlag prop_volcano_boulder.glb ab 12 m Höhe zur Straßenmitte",
-      "Twist_ash_fog_rockfall_003": "Steinschlag prop_volcano_boulder.glb ab 12 m Höhe zur Straßenmitte"
-    }
+      "Twist_ash_fog_rockfall_000": "Krater · Geysir vor der Furt",
+      "Twist_ash_fog_rockfall_001": "Pass · Schatten 1 s vor Einschlag",
+      "Twist_ash_fog_rockfall_002": "Furt nur bei ruhiger Lava · Shortcut_1_Start"
+    },
+    "timing": [
+      {
+        "node": "Twist_ash_fog_rockfall_000",
+        "station_m": 754,
+        "warning_s": 1.5,
+        "period_s": 8,
+        "safe_lane_m": 5
+      },
+      {
+        "node": "Twist_ash_fog_rockfall_001",
+        "station_m": 1554,
+        "warning_s": 1.5,
+        "period_s": 12,
+        "safe_lane_m": 5
+      }
+    ],
+    "gate": "Twist_ash_fog_rockfall_002",
+    "gate_mesh": "Deco_switch_000"
   },
-  "landmark": "Kraterbrücke über Lava",
+  "landmark": "Eruption",
   "wow_moments": [
-    "Kraterbrücke über Lava",
-    "Dampfpass",
-    "Basalttor",
+    "Eruption",
+    "Kraterbrücke",
+    "Lavafall",
+    "Dampftor",
     "Aschekehre"
   ],
   "music_bpm": 147,
   "sky_preset": "skybox_volcano.png",
-  "notes": "GLB track_volcano.glb, lokal -Z, CL-Ring schließen. Glutorange Sonne aus Westen, Aschenebel ab 130 m. Spawn-Sichtweite 220 m. Kurzweg bei 529–727 m.",
+  "notes": "Vom Aschefeld über den Kraterrand. Steine bilden die kurze Linie neben der Brücke. Unter dem Basalttor beginnt die Abfahrt. Geschlossene Runde. Stationen in Metern. Route 0 ist die Hauptlinie, 1 und 2 die Kurzwege ab Abzweig. Zeitgewinne geschätzt. Vor jedem Rampenabsprung ein Boost. Twist-Sperre bei Bedarf über extras.raise_m anheben.",
   "layout_type": "loop",
   "shortcuts": [
     {
-      "name": "Aschepass",
-      "length_m": 72.7,
-      "from_m": 529.0,
-      "to_m": 727.0,
-      "estimated_gain_s": 3.3,
-      "twist_dependent": false
+      "name": "Lavaplatten",
+      "length_m": 104.9,
+      "from_m": 658,
+      "to_m": 848,
+      "estimated_gain_s": 3.1,
+      "twist_dependent": true
     },
     {
-      "name": "Schlackentor",
-      "length_m": 72.6,
-      "from_m": 1629.0,
-      "to_m": 1797.0,
-      "estimated_gain_s": 3.0,
+      "name": "Dampftunnel",
+      "length_m": 96.1,
+      "from_m": 1481,
+      "to_m": 1661,
+      "estimated_gain_s": 2.4,
       "twist_dependent": false
     }
   ],
   "hazards": {
-    "count": 2,
+    "count": 3,
     "types": [
+      "chasm",
       "lava"
     ],
-    "max_fall_depth_m": 36
-  }
+    "max_fall_depth_m": 38
+  },
+  "boosts": [
+    {
+      "node": "Boost_000",
+      "route": 0,
+      "station_m": 117
+    },
+    {
+      "node": "Boost_001",
+      "route": 0,
+      "station_m": 496
+    },
+    {
+      "node": "Boost_002",
+      "route": 0,
+      "station_m": 1130
+    },
+    {
+      "node": "Boost_003",
+      "route": 0,
+      "station_m": 1730
+    },
+    {
+      "node": "Boost_004",
+      "route": 1,
+      "station_m": 14
+    }
+  ],
+  "jumps": [
+    {
+      "node": "Jump_000",
+      "route": 0,
+      "station_m": 1170,
+      "landing_from_m": 1182,
+      "landing_length_m": 32,
+      "gap_m": 0
+    },
+    {
+      "node": "Jump_001",
+      "route": 1,
+      "station_m": 42,
+      "landing_from_m": 51,
+      "landing_length_m": 30,
+      "gap_m": 6
+    }
+  ]
 }

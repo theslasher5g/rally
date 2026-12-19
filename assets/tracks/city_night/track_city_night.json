@@ -9,49 +9,113 @@
   "surfaces_used": [
     "asphalt",
     "cobblestone",
-    "curb"
+    "curb",
+    "grass"
   ],
-  "road_width_m": 15,
-  "direction": "clockwise",
+  "road_width_m": 16,
+  "direction": "counterclockwise",
   "centerline_nodes": 245,
   "checkpoints": 10,
   "has_shortcut": true,
   "twist": {
     "id": "roadworks_tram",
     "markers": {
-      "Twist_roadworks_tram_000": "Straßenbahn quer prop_city_tram.glb",
-      "Twist_roadworks_tram_001": "Straßenbahn quer prop_city_tram.glb",
-      "Twist_roadworks_tram_002": "Baustelle: prop_city_construction_barrier.glb seitenweise versetzen",
-      "Twist_roadworks_tram_003": "Baustelle: prop_city_construction_barrier.glb seitenweise versetzen"
-    }
+      "Twist_roadworks_tram_000": "Tram · Klingel am Tunnel",
+      "Twist_roadworks_tram_001": "Ampeln · freie Randspur",
+      "Twist_roadworks_tram_002": "Tunnel nur in der Grünphase · Shortcut_1_Start"
+    },
+    "timing": [
+      {
+        "node": "Twist_roadworks_tram_000",
+        "station_m": 558,
+        "warning_s": 1.5,
+        "period_s": 8,
+        "safe_lane_m": 5
+      },
+      {
+        "node": "Twist_roadworks_tram_001",
+        "station_m": 1544,
+        "warning_s": 1.5,
+        "period_s": 12,
+        "safe_lane_m": 5
+      }
+    ],
+    "gate": "Twist_roadworks_tram_002",
+    "gate_mesh": "Deco_switch_000"
   },
   "landmark": "Kinoboulevard",
   "wow_moments": [
     "Kinoboulevard",
     "Tramkreuzung",
-    "Baustellenpassage",
-    "Rathauskehre"
+    "Rathaus",
+    "Parkhausdach",
+    "Hafenallee"
   ],
   "music_bpm": 148,
   "sky_preset": "skybox_city_night.png",
-  "notes": "GLB track_city.glb, lokal -Z, CL-Ring schließen. Neonreflexe und Straßenlaternen, Sonne aus. Spawn-Sichtweite 220 m. Kurzweg bei 738–917 m. 32 Light_*-Marker in der Basis-GLB, aktivieren.",
+  "notes": "Layout und Marker aus track_city.glb. Neonreklame und Boost-Markierungen hervorheben.",
   "layout_type": "loop",
   "shortcuts": [
     {
-      "name": "Pflastergasse",
-      "length_m": 64.3,
-      "from_m": 737.5,
-      "to_m": 917.0,
-      "estimated_gain_s": 3.0,
-      "twist_dependent": false
+      "name": "Tram-Tunnel",
+      "length_m": 83.5,
+      "from_m": 465,
+      "to_m": 635,
+      "estimated_gain_s": 2.6,
+      "twist_dependent": true
     },
     {
-      "name": "Ringpassage",
-      "length_m": 64.3,
-      "from_m": 1946.0,
-      "to_m": 2114.0,
-      "estimated_gain_s": 3.2,
+      "name": "Parkdurchstich",
+      "length_m": 93.9,
+      "from_m": 2009,
+      "to_m": 2189,
+      "estimated_gain_s": 3.1,
       "twist_dependent": false
+    }
+  ],
+  "jumps": [
+    {
+      "node": "Jump_000",
+      "route": 0,
+      "station_m": 1500,
+      "landing_from_m": 1512,
+      "landing_length_m": 32,
+      "gap_m": 0
+    },
+    {
+      "node": "Jump_001",
+      "route": 2,
+      "station_m": 37,
+      "landing_from_m": 40,
+      "landing_length_m": 30,
+      "gap_m": 0
+    }
+  ],
+  "boosts": [
+    {
+      "node": "Boost_000",
+      "route": 0,
+      "station_m": 106
+    },
+    {
+      "node": "Boost_001",
+      "route": 0,
+      "station_m": 851
+    },
+    {
+      "node": "Boost_002",
+      "route": 0,
+      "station_m": 1460
+    },
+    {
+      "node": "Boost_003",
+      "route": 0,
+      "station_m": 1790
+    },
+    {
+      "node": "Boost_004",
+      "route": 2,
+      "station_m": 12
     }
   ]
 }

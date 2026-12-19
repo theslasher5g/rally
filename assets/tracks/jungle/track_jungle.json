@@ -3,24 +3,24 @@
   "name_de": "Dschungelpfad",
   "name_en": "Jungle Trail",
   "layout_type": "point_to_point",
-  "lap_length_m": 0,
-  "route_length_m": 5970,
-  "elevation_start_m": 340,
+  "lap_length_m": 5971,
+  "route_length_m": 5971,
+  "elevation_start_m": 340.0,
   "elevation_finish_m": 232.5,
   "default_laps": 1,
   "segments": [
     {
-      "name": "Flussdelta",
+      "name": "Tempelportal",
       "from_cp": 0,
-      "to_cp": 6
+      "to_cp": 5
     },
     {
-      "name": "Bambuswald",
-      "from_cp": 6,
+      "name": "Blättertunnel",
+      "from_cp": 5,
       "to_cp": 11
     },
     {
-      "name": "Tempel",
+      "name": "Wasserfall",
       "from_cp": 11,
       "to_cp": 17
     }
@@ -30,9 +30,9 @@
   "weather": "clear",
   "surfaces_used": [
     "clay",
-    "wood",
+    "grass",
     "water",
-    "grass"
+    "wood"
   ],
   "road_width_m": 15,
   "direction": "forward",
@@ -40,24 +40,24 @@
   "has_shortcut": true,
   "shortcuts": [
     {
-      "name": "Regenpfad",
-      "length_m": 78.9,
-      "from_m": 1764.0,
-      "to_m": 1898.0,
-      "estimated_gain_s": 2.0,
+      "name": "Flussbett",
+      "length_m": 158.4,
+      "from_m": 1882,
+      "to_m": 2072,
+      "estimated_gain_s": 2.2,
       "twist_dependent": true
     },
     {
-      "name": "Bambus",
-      "length_m": 78.9,
-      "from_m": 5083.0,
-      "to_m": 5217.0,
-      "estimated_gain_s": 1.8,
+      "name": "Tempelhof",
+      "length_m": 154.7,
+      "from_m": 3676,
+      "to_m": 3866,
+      "estimated_gain_s": 2.3,
       "twist_dependent": false
     }
   ],
   "hazards": {
-    "count": 2,
+    "count": 3,
     "types": [
       "chasm"
     ],
@@ -66,23 +66,96 @@
   "twist": {
     "id": "flash_flood",
     "markers": {
-      "Twist_flash_flood_000": "Hauptfurt Water_000, 0 bis 0,35 m Anstieg",
-      "Twist_flash_flood_001": "Zufahrt bei Flut sperren",
-      "Twist_flash_flood_002": "Water_001 bei Flut um 1,2 m anheben",
-      "Twist_flash_flood_003": "Rückstau am Auslass",
-      "Twist_flash_flood_004": "Flutgrenze der zweiten Furt",
-      "Twist_flash_flood_005": "Flutgrenze der zweiten Furt"
-    }
+      "Twist_flash_flood_000": "Fluss · Wasserstoß nach Regen",
+      "Twist_flash_flood_001": "Hof · rollende Steinkugel",
+      "Twist_flash_flood_002": "Flussbett nur bei Niedrigwasser · Shortcut_1_Start"
+    },
+    "timing": [
+      {
+        "node": "Twist_flash_flood_000",
+        "station_m": 1982,
+        "warning_s": 1.5,
+        "period_s": 8,
+        "safe_lane_m": 5
+      },
+      {
+        "node": "Twist_flash_flood_001",
+        "station_m": 3776,
+        "warning_s": 1.5,
+        "period_s": 12,
+        "safe_lane_m": 5
+      }
+    ],
+    "gate": "Twist_flash_flood_002",
+    "gate_mesh": "Deco_switch_000"
   },
   "landmark": "Tempelportal",
   "wow_moments": [
     "Tempelportal",
-    "Hängebrücke",
-    "Bambuswald",
-    "Flutfurt",
-    "Ruinen am Ziel"
+    "Holzbrücken",
+    "Blättertunnel",
+    "Steinkugel",
+    "Wasserfall"
   ],
   "music_bpm": 142,
   "sky_preset": "skybox_jungle.png",
-  "notes": "Offene Linie, nur einmal von CL_000 bis Finish_Line. Höhen relativ zum Start. Finish_Area zentriert 20 m hinter dem letzten CP. Feuchte Morgenluft, grüner Waldnebel, warme Lichtung am Tempel."
+  "notes": "Holzstege wechseln die Uferseite. Durch die Flutfurt, über Wurzeln in den Bambus, dann über die Hängebrücke zur Wasserfallkante. Offene Strecke. CL endet auf Finish_Line. 40 m Auslauf. Stationen in Metern. Route 0 ist die Hauptlinie, 1 und 2 die Kurzwege ab Abzweig. Zeitgewinne geschätzt. Vor jedem Rampenabsprung ein Boost. Twist-Sperre bei Bedarf über extras.raise_m anheben.",
+  "boosts": [
+    {
+      "node": "Boost_000",
+      "route": 0,
+      "station_m": 560
+    },
+    {
+      "node": "Boost_001",
+      "route": 0,
+      "station_m": 2280
+    },
+    {
+      "node": "Boost_002",
+      "route": 0,
+      "station_m": 2740
+    },
+    {
+      "node": "Boost_003",
+      "route": 0,
+      "station_m": 3470
+    },
+    {
+      "node": "Boost_004",
+      "route": 0,
+      "station_m": 4790
+    },
+    {
+      "node": "Boost_005",
+      "route": 1,
+      "station_m": 31
+    }
+  ],
+  "jumps": [
+    {
+      "node": "Jump_000",
+      "route": 0,
+      "station_m": 2780,
+      "landing_from_m": 2792,
+      "landing_length_m": 32,
+      "gap_m": 0
+    },
+    {
+      "node": "Jump_001",
+      "route": 0,
+      "station_m": 4830,
+      "landing_from_m": 4842,
+      "landing_length_m": 32,
+      "gap_m": 0
+    },
+    {
+      "node": "Jump_002",
+      "route": 1,
+      "station_m": 63,
+      "landing_from_m": 73,
+      "landing_length_m": 30,
+      "gap_m": 7
+    }
+  ]
 }

@@ -1,0 +1,178 @@
+{
+  "id": "ski_resort",
+  "name_en": "Ski Resort",
+  "name_de": "Skigebiet",
+  "time_of_day": "day",
+  "weather": "snow",
+  "music_bpm": 139,
+  "sky_preset": "skybox_ski_resort.png",
+  "twist": {
+    "id": "avalanche_lifts",
+    "markers": {
+      "Twist_avalanche_lifts_000": "Gondeln queren oberhalb der Eisrinne. Gondola_Body entlang des Seils bewegen.",
+      "Twist_avalanche_lifts_001": "Lawine mit Warnlicht. Einfahrt zur Lawinenschneise sperren.",
+      "Twist_avalanche_lifts_002": "Dorf · Pistenraupe mit Rundlicht",
+      "Twist_avalanche_lifts_003": "Lawinenschneise erst nach der Räumung öffnen.",
+      "Twist_avalanche_lifts_004": "Sessellift über der Piste, Gondola_Body am Seil.",
+      "Twist_avalanche_lifts_005": "Schneewelle am Hang. Zustand a frei, b verschüttet.",
+      "Twist_avalanche_lifts_006": "Schneewelle am Hang. Zustand a frei, b verschüttet."
+    },
+    "timing": [
+      {
+        "node": "Twist_avalanche_lifts_000",
+        "station_m": 1230,
+        "warning_s": 1.5,
+        "period_s": 8,
+        "safe_lane_m": 5
+      },
+      {
+        "node": "Twist_avalanche_lifts_001",
+        "station_m": 2250,
+        "warning_s": 1.5,
+        "period_s": 12,
+        "safe_lane_m": 5
+      },
+      {
+        "node": "Twist_avalanche_lifts_002",
+        "station_m": 5480,
+        "warning_s": 1.5,
+        "period_s": 16,
+        "safe_lane_m": 5
+      }
+    ],
+    "gate": "Twist_avalanche_lifts_003",
+    "gate_mesh": "Deco_switch_000"
+  },
+  "weather_zones": [
+    {
+      "from_m": 0,
+      "to_m": 2130,
+      "weather": "snow"
+    },
+    {
+      "from_m": 2130,
+      "to_m": 6400,
+      "weather": "clear"
+    }
+  ],
+  "layout_type": "point_to_point",
+  "default_laps": 1,
+  "lap_length_m": 6401,
+  "road_width_m": 16,
+  "centerline_nodes": 641,
+  "checkpoints": 18,
+  "has_shortcut": true,
+  "surfaces_used": [
+    "asphalt",
+    "ice",
+    "packed_snow",
+    "snow",
+    "wood"
+  ],
+  "wow_moments": [
+    "Gipfelkreuz",
+    "Gondelbahn",
+    "Waldpiste",
+    "Skisprungschanze",
+    "Dorfplatz"
+  ],
+  "landmark": "Gipfelkreuz",
+  "boosts": [
+    {
+      "node": "Boost_000",
+      "route": 0,
+      "station_m": 440
+    },
+    {
+      "node": "Boost_001",
+      "route": 0,
+      "station_m": 1410
+    },
+    {
+      "node": "Boost_002",
+      "route": 0,
+      "station_m": 3020
+    },
+    {
+      "node": "Boost_003",
+      "route": 0,
+      "station_m": 3600
+    },
+    {
+      "node": "Boost_004",
+      "route": 0,
+      "station_m": 5920
+    },
+    {
+      "node": "Boost_005",
+      "route": 2,
+      "station_m": 30
+    }
+  ],
+  "jumps": [
+    {
+      "node": "Jump_000",
+      "route": 0,
+      "station_m": 3640,
+      "landing_from_m": 3652,
+      "landing_length_m": 56,
+      "gap_m": 0
+    },
+    {
+      "node": "Jump_001",
+      "route": 2,
+      "station_m": 62,
+      "landing_from_m": 65,
+      "landing_length_m": 30,
+      "gap_m": 0
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Lawinenschneise",
+      "length_m": 156.8,
+      "from_m": 2196,
+      "to_m": 2386,
+      "estimated_gain_s": 2.2,
+      "twist_dependent": true
+    },
+    {
+      "name": "Holzsteg",
+      "length_m": 155.7,
+      "from_m": 4532,
+      "to_m": 4722,
+      "estimated_gain_s": 2.3,
+      "twist_dependent": false
+    }
+  ],
+  "notes": "Felskante bei 0,94 km. Eine freie Waldschneise führt zur Schanze. Hinter der Holzbrücke ohne Geländer folgen Hotels und das Ziel auf Asphalt. Offene Strecke. CL endet auf Finish_Line. 40 m Auslauf. Stationen in Metern. Route 0 ist die Hauptlinie, 1 und 2 die Kurzwege ab Abzweig. Zeitgewinne geschätzt. Vor jedem Rampenabsprung ein Boost. Twist-Sperre bei Bedarf über extras.raise_m anheben. Solid_avalanche_a ist die freie Spur. Bei Lawinenwarnung Schneise sperren und auf Solid_avalanche_b wechseln. Liftfahrzeuge am Pivot Gondola_Body führen.",
+  "direction": "forward",
+  "route_length_m": 6401,
+  "elevation_start_m": 2210.0,
+  "elevation_finish_m": 1650.0,
+  "segments": [
+    {
+      "name": "Gipfelkreuz",
+      "from_cp": 0,
+      "to_cp": 5
+    },
+    {
+      "name": "Waldpiste",
+      "from_cp": 5,
+      "to_cp": 11
+    },
+    {
+      "name": "Dorfplatz",
+      "from_cp": 11,
+      "to_cp": 17
+    }
+  ],
+  "hazards": {
+    "count": 3,
+    "types": [
+      "chasm",
+      "cliff"
+    ],
+    "max_fall_depth_m": 38
+  }
+}
