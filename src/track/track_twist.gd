@@ -11,6 +11,10 @@ const EASE_SPEED := 2.5          # activation per second of blockers and patches
 const LEVEL_FADE := 0.2          # visual fade speed of fog, sun and sky between laps
 const WET_RATE := 0.05
 const HINT_SECONDS := 4.0
+const BLOCKER_ENTRY_KEEP := 0.7      # speed kept when a kart crashes into a blocker
+const BLOCKER_DRAG := 1.6            # per second, while a kart pushes through
+const BLOCKER_MIN_SPEED := 9.0       # blockers slow karts down but never stop them (m/s)
+const KART_LAYER := 2
 const MODEL_DIR := "res://assets/tracks/"
 
 var twist_id: StringName = &""
@@ -158,8 +162,30 @@ func _build_objects() -> void:
 			shape.size = size
 			cs.shape = shape
 			shapes.append(cs)
-		for cs in shapes:
-			body.add_child(cs)
+		var is_blocker: bool = spec["type"] == &"blocker"
+		var sensor: Area3D = null
+		if is_blocker:
+			# Breakable: karts drive through the blocker (slowed) instead of bouncing off.
+			body.collision_layer = 0
+			sensor = Area3D.new()
+			sensor.name = "Sensor"
+			sensor.collision_layer = 0
+			sensor.collision_mask = KART_LAYER
+			sensor.monitoring = true
+			body.add_child(sensor)
+			for cs in shapes:
+				var sc := CollisionShape3D.new()
+				sc.shape = cs.shape
+				sc.transform = cs.transform
+				sensor.add_child(sc)
+			shapes = []
+			var sensor_shapes: Array[CollisionShape3D] = []
+			for c in sensor.get_children():
+				sensor_shapes.append(c as CollisionShape3D)
+			shapes = sensor_shapes
+		else:
+			for cs in shapes:
+				body.add_child(cs)
 		var sm := PhysicsMaterial.new()
 		sm.friction = 0.0
 		sm.bounce = 0.1
@@ -179,7 +205,7 @@ func _build_objects() -> void:
 		body.transform = Transform3D(Basis.looking_at(look, Vector3.UP), base)
 		_track.add_child(body)
 		_objects.append({"spec": spec, "body": body, "shapes": shapes, "base": base, "right": right,
-				"look": look, "visual": visual, "prev_lat": 0.0,
+				"look": look, "visual": visual, "prev_lat": 0.0, "sensor": sensor, "inside": {},
 				"active": 0.0 if spec["type"] != &"crosser" else 1.0})
 		if spec["type"] != &"crosser":
 			for cs in shapes:
@@ -337,12 +363,39 @@ func _update_object(o: Dictionary, clock: float, delta: float) -> void:
 			for cs: CollisionShape3D in o["shapes"]:
 				cs.set_deferred("disabled", a < 0.99)
 			body.visible = a > 0.01
+			if o.get("sensor") != null and a >= 0.99:
+				_push_through(o, body)
 			var lat := TwistRules.patch_lateral(spec, _level_visual) if spec["type"] == &"patch" \
 					else float(spec["lateral"])
 			var rest := size.y * 0.5 + (RallyTrack.ROAD_Y + 0.01 if spec["type"] == &"patch" else 0.0)
 			var y := rest + float(spec["from_y"]) * (1.0 - a)
 			body.global_transform = Transform3D(Basis.looking_at(look, Vector3.UP),
 					base + right * lat + Vector3.UP * y)
+
+
+## Karts inside a blocker plough through it: one-off speed loss on entry, then drag down to a floor.
+func _push_through(o: Dictionary, body: Node3D) -> void:
+	var inside: Dictionary = o["inside"]
+	var now := {}
+	for b in (o["sensor"] as Area3D).get_overlapping_bodies():
+		var kart := b as KartBody
+		if kart == null:
+			continue
+		var id := kart.get_instance_id()
+		now[id] = true
+		var v := kart.linear_velocity
+		var speed := v.length()
+		if not inside.has(id):
+			EventBus.sfx_requested.emit(&"prop_break", body.global_position)
+			var tw := (o["visual"] as Node3D).create_tween()
+			tw.tween_property(o["visual"], "scale", Vector3(1.12, 0.85, 1.12), 0.07)
+			tw.tween_property(o["visual"], "scale", Vector3.ONE, 0.25)
+			if speed > BLOCKER_MIN_SPEED:
+				kart.linear_velocity = v * maxf(BLOCKER_ENTRY_KEEP, BLOCKER_MIN_SPEED / speed)
+		elif speed > BLOCKER_MIN_SPEED:
+			var f := maxf(1.0 - BLOCKER_DRAG * get_physics_process_delta_time(), BLOCKER_MIN_SPEED / speed)
+			kart.linear_velocity = v * f
+	o["inside"] = now
 
 
 # --- Weather effects ------------------------------------------------------------------------
