@@ -1046,14 +1046,41 @@ func _floodlights() -> void:
 		var bm := BoxMesh.new()
 		bm.size = Vector3(1.0, 16.0, 1.0)
 		tower.mesh = bm
+		tower.material_override = _std(Color(0.25, 0.26, 0.3))
 		tower.position = pos + Vector3.UP * 8.0
 		add_child(tower)
+		var head := pos + Vector3.UP * 16.0
+		var warm := Color(1.0, 0.97, 0.85)
 		var lamp := OmniLight3D.new()
-		lamp.position = pos + Vector3.UP * 16.0
-		lamp.light_color = Color(1.0, 0.97, 0.85)
-		lamp.light_energy = 8.0
-		lamp.omni_range = 80.0
+		lamp.position = head
+		lamp.light_color = warm
+		lamp.light_energy = 2.0
+		lamp.omni_range = 40.0
 		add_child(lamp)
+		# Spot aimed at the road centre instead of an omni glow hanging beside the track.
+		var target := _t.centerline[i]
+		target.y = _t.ground_y(target.x, target.z)
+		var sp := SpotLight3D.new()
+		sp.position = head
+		add_child(sp)
+		sp.look_at(target, Vector3.UP)
+		sp.light_color = warm
+		sp.light_energy = 14.0
+		sp.spot_range = 70.0
+		sp.spot_angle = 42.0
+		sp.spot_attenuation = 0.7
+		var bulb := MeshInstance3D.new()
+		var bs := BoxMesh.new()
+		bs.size = Vector3(2.4, 0.5, 1.2)
+		bulb.mesh = bs
+		var bmat := StandardMaterial3D.new()
+		bmat.albedo_color = warm
+		bmat.emission_enabled = true
+		bmat.emission = warm
+		bmat.emission_energy_multiplier = 3.0
+		bulb.material_override = bmat
+		bulb.position = head
+		add_child(bulb)
 
 
 # --- Light shafts (sun rays through the canopy / fog) ------------------------------------------

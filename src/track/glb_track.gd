@@ -288,6 +288,25 @@ func _build_lights(lights: Array[Node3D]) -> void:
 		l.shadow_enabled = false
 		l.position = _xf(lights[i]).origin
 		add_child(l)
+		_add_flood_spot(l)
+
+
+## High lamps (floodlights) also get a downward spot cone so the light actually reaches the road
+## instead of a weak 16 m omni glow hanging in the air.
+func _add_flood_spot(lamp: OmniLight3D) -> void:
+	var h := lamp.position.y
+	if h < 6.0:
+		return
+	var sp := SpotLight3D.new()
+	sp.position = lamp.position
+	sp.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
+	sp.light_color = lamp.light_color
+	sp.light_energy = lamp.light_energy * 3.0
+	sp.spot_range = h * 3.0
+	sp.spot_angle = 55.0
+	sp.spot_attenuation = 0.8
+	sp.shadow_enabled = false
+	add_child(sp)
 
 
 ## Astra's lamp list (data/astra_lights.txt: map,marker,x,y,z,r,g,b,power_w,radius_m).
@@ -309,6 +328,7 @@ func _build_astra_lights() -> bool:
 		l.shadow_enabled = false
 		l.position = Vector3(float(c[2]), float(c[3]), float(c[4]))
 		add_child(l)
+		_add_flood_spot(l)
 		count += 1
 	return count > 0
 
