@@ -1,0 +1,192 @@
+{
+  "id": "highlands",
+  "name_en": "Highlands",
+  "name_de": "Hochland",
+  "time_of_day": "day",
+  "weather": "fog",
+  "music_bpm": 142,
+  "sky_preset": "skybox_highlands.png",
+  "twist": {
+    "id": "peat_bog_storm",
+    "markers": {
+      "Twist_peat_bog_storm_000": "Moorlöcher",
+      "Twist_peat_bog_storm_001": "Wind von rechts",
+      "Twist_peat_bog_storm_002": "Schafherde",
+      "Twist_peat_bog_storm_003": "Torfstich · versinkt in Runde 3 · Shortcut_1_Start"
+    },
+    "timing": [
+      {
+        "node": "Twist_peat_bog_storm_000",
+        "station_m": 766,
+        "warning_s": 1.5,
+        "period_s": 8,
+        "safe_lane_m": 5,
+        "type": "bog",
+        "side": "left",
+        "surface": "mud"
+      },
+      {
+        "node": "Twist_peat_bog_storm_001",
+        "station_m": 1290,
+        "warning_s": 1.5,
+        "period_s": 12,
+        "safe_lane_m": 5,
+        "type": "crosswind",
+        "direction": [
+          0.06236778352279476,
+          0.0,
+          0.9980532348419366
+        ],
+        "length_m": 72
+      },
+      {
+        "node": "Twist_peat_bog_storm_002",
+        "station_m": 1990,
+        "warning_s": 1.5,
+        "period_s": 16,
+        "safe_lane_m": 5,
+        "type": "sheep",
+        "props": [
+          "prop_highlands_sheep_a",
+          "prop_highlands_sheep_b"
+        ],
+        "cue": "bell",
+        "min_lap": 3
+      }
+    ],
+    "gate": "Twist_peat_bog_storm_003",
+    "gate_mesh": "Deco_switch_000",
+    "laps": [
+      {
+        "lap": 1,
+        "fog_density": 0.003,
+        "bog_scale": 0.6,
+        "wind_scale": 0.45,
+        "gate": "open",
+        "herd_active": false
+      },
+      {
+        "lap": 2,
+        "fog_density": 0.006,
+        "bog_scale": 1,
+        "wind_scale": 0.7,
+        "gate": "open",
+        "herd_active": false
+      },
+      {
+        "lap": 3,
+        "fog_density": 0.01,
+        "bog_scale": 1.55,
+        "wind_scale": 1,
+        "gate": "closed",
+        "herd_active": true
+      }
+    ],
+    "gate_close_lap": 3,
+    "wind_direction": [
+      0.06236778352279476,
+      0.0,
+      0.9980532348419366
+    ]
+  },
+  "layout_type": "loop",
+  "default_laps": 3,
+  "lap_length_m": 2181,
+  "road_width_m": 14,
+  "centerline_nodes": 218,
+  "checkpoints": 10,
+  "has_shortcut": true,
+  "surfaces_used": [
+    "grass",
+    "gravel",
+    "mud",
+    "rock",
+    "wood"
+  ],
+  "wow_moments": [
+    "Burgtor",
+    "Steinbrücke",
+    "Bohlenweg",
+    "Steinkreis",
+    "Destillerie"
+  ],
+  "landmark": "Burgtor",
+  "boosts": [
+    {
+      "node": "Boost_000",
+      "route": 0,
+      "station_m": 61
+    },
+    {
+      "node": "Boost_001",
+      "route": 0,
+      "station_m": 213
+    },
+    {
+      "node": "Boost_002",
+      "route": 0,
+      "station_m": 990
+    },
+    {
+      "node": "Boost_003",
+      "route": 0,
+      "station_m": 1440
+    },
+    {
+      "node": "Boost_004",
+      "route": 0,
+      "station_m": 2105
+    },
+    {
+      "node": "Boost_005",
+      "route": 2,
+      "station_m": 14
+    }
+  ],
+  "jumps": [
+    {
+      "node": "Jump_000",
+      "route": 0,
+      "station_m": 265,
+      "landing_from_m": 277,
+      "landing_length_m": 32,
+      "gap_m": 0
+    },
+    {
+      "node": "Jump_001",
+      "route": 2,
+      "station_m": 42,
+      "landing_from_m": 53,
+      "landing_length_m": 30,
+      "gap_m": 8
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Torfstich",
+      "length_m": 124.6,
+      "from_m": 704,
+      "to_m": 914,
+      "estimated_gain_s": 2.4,
+      "twist_dependent": true
+    },
+    {
+      "name": "Fassrampe",
+      "length_m": 104.3,
+      "from_m": 1560,
+      "to_m": 1750,
+      "estimated_gain_s": 3.1,
+      "twist_dependent": false
+    }
+  ],
+  "notes": "Ab dem Burgtor geht es durch die lange Driftkehre hinunter zum Bach. Hinter dem Steinkreis folgt die Fassrampe über den Graben. Im Brennereihof fliegen die Fässer. Geschlossene Runde. Stationen in Metern. Route 0 ist die Hauptlinie, 1 und 2 die Kurzwege ab Abzweig. Zeitgewinne geschätzt. Vor jedem Rampenabsprung ein Boost. Twist-Sperre bei Bedarf über extras.raise_m anheben.",
+  "direction": "counterclockwise",
+  "hazards": {
+    "count": 2,
+    "types": [
+      "chasm",
+      "water"
+    ],
+    "max_fall_depth_m": 38
+  }
+}
