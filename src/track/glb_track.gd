@@ -977,6 +977,7 @@ const DRESS_STRUCTURE_WORDS: Array[String] = ["house", "hut", "barn", "silo", "w
 		"gallery", "station", "deck", "kiosk", "church", "cabin", "sauna", "warehouse", "temple", "lighthouse",
 		"pylon", "fountain", "carousel", "ferris", "tent", "stall", "building", "mill", "greenhouse", "coffee",
 		"stilt", "clock", "bus_stop", "lottery", "popcorn", "ticket", "shoot", "lollipop", "candy", "clown",
+		"chalet", "lodge", "apres_ski", "ski_hire", "ski_school", "tavern", "croft", "cottage", "kiln",
 		"mirrors", "balloons", "lights_", "termite", "baobab", "stack", "pillar"]
 const DRESS_TREE_WORDS: Array[String] = ["tree", "pine", "fir", "palm", "oak", "birch", "spruce", "acacia",
 		"banyan", "cypress", "bamboo", "maple", "lime", "plane", "orchard", "willow", "stalagmite_large",
@@ -1111,6 +1112,11 @@ func _scatter_dressing() -> void:
 	var far_groups: Dictionary = {}
 	var small_props: Dictionary = {}
 	var min_clear := half_width + 2.0
+	var footprints := {}
+	var box := BoxShape3D.new()
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = box
+	query.collision_mask = 1
 	var up := 4.0 if asset_id == &"cave" else 9.0       # caves have a ceiling the ray must not start above
 	for row: Array in DRESS_ROWS:
 		var cls: String = row[0]
@@ -1151,9 +1157,21 @@ func _scatter_dressing() -> void:
 				if cls == "landmark":
 					var toward := centerline[i] - pos
 					yaw = atan2(-toward.x, -toward.z) + PI
-				var sink := maxf(_sink_fraction(prop, cls == "landmark"), 0.08) * _prop_height(prop) * sy
+				if not footprints.has(prop):
+					footprints[prop] = _dress_bounds(prop)
+				var bounds: AABB = footprints[prop]
+				if not bounds.has_surface():
+					continue
+				var sink := maxf(_sink_fraction(prop, cls == "landmark"), 0.08) * bounds.end.y * sy
 				pos.y -= sink
 				var xf := Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(sc, sy, sc)), pos)
+				# A ground hit at the pivot alone lets eaves and walls cover turns and shortcuts.
+				var world_bounds := xf * bounds
+				var clearance := 0.35 if cls == "small" else 1.0
+				if cls == "landmark" or world_bounds.size.y > 3.0:
+					clearance = 8.0 if walls_preoffset else 5.0
+				if _overlaps_road(space, query, box, world_bounds, clearance):
+					continue
 				var key := "%s|%d|%d" % [prop, floori(pos.x / CELL), floori(pos.z / CELL)]
 				var groups := far_groups if is_far else near_groups
 				if not groups.has(key):
@@ -1166,6 +1184,28 @@ func _scatter_dressing() -> void:
 	add_child(root)
 	_emit_groups(near_groups, root, VIEW_END, small_props)
 	_emit_groups(far_groups, root, DRESS_FAR_VIEW, small_props)
+
+
+## Merge in prop-local space, retaining offset pivots and nested part transforms.
+func _dress_bounds(prop: String) -> AABB:
+	var result := AABB()
+	for part: Dictionary in _prop_parts(prop):
+		var bb: AABB = (part["xf"] as Transform3D) * (part["mesh"] as Mesh).get_aabb()
+		result = result.merge(bb) if result.has_surface() else bb
+	return result
+
+
+## Query actual track collision, including shortcut meshes with no centreline markers.
+## Use the projected footprint down to the ground, even when the pivot sits on a bank.
+static func _overlaps_road(space: PhysicsDirectSpaceState3D, query: PhysicsShapeQueryParameters3D,
+		box: BoxShape3D, bounds: AABB, clearance: float) -> bool:
+	box.size = bounds.size + Vector3(2.0 * clearance, 8.0, 2.0 * clearance)
+	query.transform = Transform3D(Basis.IDENTITY, bounds.get_center() + Vector3.DOWN * 2.0)
+	for hit in space.intersect_shape(query):
+		var body := hit["collider"] as StaticBody3D
+		if body != null and (body.name.begins_with("Col_Road_") or body.name.begins_with("Col_Water_")):
+			return true
+	return false
 
 
 ## True when `p` is close to a part of the centre line other than the one it was placed next to.
