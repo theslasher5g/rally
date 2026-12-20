@@ -45,7 +45,7 @@ func _ready() -> void:
 	we.environment = env
 	_viewport.add_child(we)
 
-	# Mud puddle disc under the model.
+	# Turntable disc under the model.
 	var disc := MeshInstance3D.new()
 	var cyl := CylinderMesh.new()
 	cyl.top_radius = 1.8
@@ -53,7 +53,7 @@ func _ready() -> void:
 	cyl.height = 0.08
 	disc.mesh = cyl
 	var disc_mat := StandardMaterial3D.new()
-	disc_mat.albedo_color = ComicTheme.MUD
+	disc_mat.albedo_color = ComicTheme.MUD_LIGHT
 	disc_mat.roughness = 1.0
 	disc.material_override = disc_mat
 	disc.position.y = -0.04
@@ -132,12 +132,15 @@ func _show(path: String, placeholder: Vector3, target_size: float) -> void:
 		_current.visible = false
 	if not _cache.has(path):
 		var model := AssetLoader.instantiate_model(path, placeholder)
-		_pivot.add_child(model)
+		# Animate a parent so the pop-in never overwrites the fitted model scale.
+		var holder := Node3D.new()
+		_pivot.add_child(holder)
+		holder.add_child(model)
 		_fit(model, target_size)
-		_cache[path] = model
+		_cache[path] = holder
 	_current = _cache[path]
 	_current.visible = true
-	_pivot.rotation = Vector3.ZERO
+	_pivot.rotation = Vector3(0, 2.18, 0) if placeholder == KART_PLACEHOLDER else Vector3.ZERO
 	# Pop-in
 	_current.scale = Vector3.ONE * 0.85
 	var tw := create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

@@ -1,93 +1,83 @@
 class_name ComicBackdrop
 extends Control
-## Menu background. Uses Astra's per-menu illustration (assets/ui/ui_bg_<name>.png, full HD, cover-fit,
-## slow breathing zoom) plus passing speed lines. Without the texture it falls back to the procedural
-## sunburst + halftone dots.
-
-## Name of the background ("main", "mode", ...). Empty = universal ui_menu_bg.png, missing file = procedural fallback.
+## Illustrated map behind the menu. All coordinates are in the frame's design space.
 var bg_name := ""
-var _tex: Texture2D
-
-@export var ray_color_a := Color(0.95, 0.55, 0.12)
-@export var ray_color_b := Color(0.85, 0.38, 0.1)
-@export var dot_color := Color(0.0, 0.0, 0.0, 0.14)
-@export var ray_count := 18
-@export var rotate_speed := 0.03
-
-var _t := 0.0
-## Mud splats that drift upwards: x, phase, speed, size (all 0..1 style seeds, fixed so the menu is calm).
-const SPLATS := 16
-var _splat_seed: Array[Vector4] = []
 
 
 func _ready() -> void:
-	var path := AssetLoader.ui_path("bg_" + bg_name if bg_name != "" else "menu_bg")
-	if AssetLoader.has_asset(path):
-		_tex = load(path)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	show_behind_parent = true
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 4242
-	for i in SPLATS:
-		_splat_seed.append(Vector4(rng.randf(), rng.randf(), rng.randf_range(0.02, 0.06), rng.randf_range(10.0, 34.0)))
-
-
-func _process(delta: float) -> void:
-	_t += delta
-	queue_redraw()
 
 
 func _draw() -> void:
-	var rect := get_rect()
-	if _tex != null:
-		_draw_texture_cover(rect.size)
-		_draw_speed_lines(rect.size)
-		return
-	var center := rect.size * Vector2(0.62, 0.5)
-	var radius := rect.size.length()
-	var step := TAU / float(ray_count)
-	for i in ray_count:
-		var a0 := _t * rotate_speed * TAU + i * step
-		var pts := PackedVector2Array([center, center + Vector2.from_angle(a0) * radius,
-			center + Vector2.from_angle(a0 + step) * radius])
-		draw_colored_polygon(pts, ray_color_a if i % 2 == 0 else ray_color_b)
-	# Halftone dots fading toward the top-left corner.
-	var spacing := 34.0
-	var cols := int(rect.size.x / spacing) + 1
-	var rows := int(rect.size.y / spacing) + 1
-	for y in rows:
-		for x in cols:
-			var p := Vector2(x + (y % 2) * 0.5, y) * spacing
-			var k := clampf(1.0 - p.distance_to(rect.size) / (rect.size.length() * 0.8), 0.0, 1.0)
-			if k > 0.05:
-				draw_circle(p, 2.0 + 9.0 * k, dot_color)
-	_draw_splats(rect.size)
-	_draw_speed_lines(rect.size)
+	draw_set_transform(Vector2.ZERO, 0, size / Vector2(1920, 1080))
+	draw_rect(Rect2(0, 0, 1920, 1080), ComicTheme.INK)
+	for x in range(0, 2080, 90):
+		draw_colored_polygon(PackedVector2Array([Vector2(x, 0), Vector2(x + 46, 0),
+			Vector2(x - 54, 195), Vector2(x - 100, 195)]), Color("102c39"))
+	draw_rect(Rect2(0, 195, 1920, 760), ComicTheme.MAP)
+	for row in range(1, 25):
+		var points := PackedVector2Array()
+		for x in range(0, 1930, 12):
+			var tilt := sin(x * 0.011 + row * 0.4) + cos(x * 0.016 - row * 0.13)
+			points.append(Vector2(x, 195 + row * 30 + 12 * tilt))
+		draw_polyline(points, Color("21504f"), 1.3, true)
+	if bg_name == "main":
+		_draw_course()
 
 
-func _draw_splats(sz: Vector2) -> void:
-	var mud := Color(ComicTheme.MUD.r, ComicTheme.MUD.g, ComicTheme.MUD.b, 0.55)
-	for sd in _splat_seed:
-		var y := fposmod(sd.y - _t * sd.z, 1.0)
-		var x := sd.x + sin(_t * 0.6 + sd.y * TAU) * 0.02
-		var p := Vector2(x * sz.x, y * sz.y)
-		var r := sd.w
-		draw_circle(p, r + 3.0, ComicTheme.INK)
-		draw_circle(p, r, mud)
-		draw_circle(p + Vector2(r * 0.5, -r * 0.4), r * 0.35, mud)
+func _draw_course() -> void:
+	# A closed ribbon with the centre left clear for the player's 3D kart.
+	var curve := Curve2D.new()
+	var route := PackedVector2Array([Vector2(1000, 752), Vector2(846, 636), Vector2(957, 514),
+		Vector2(920, 353), Vector2(1111, 297), Vector2(1373, 367), Vector2(1660, 298),
+		Vector2(1810, 414), Vector2(1721, 550), Vector2(1816, 738), Vector2(1610, 842),
+		Vector2(1403, 794), Vector2(1160, 854)])
+	for i in route.size() + 1:
+		var tangent := (route[(i + 1) % route.size()] - route[i - 1]) * 0.19
+		curve.add_point(route[i % route.size()], -tangent, tangent)
+	for p: Vector2 in [Vector2(823, 298), Vector2(982, 785), Vector2(1630, 413), Vector2(1830, 675)]:
+		for i in 3:
+			var dash := p + Vector2(14, 11) * i
+			draw_line(dash, dash + Vector2(80 - 21 * i, 0), Color("427277"), 4.0, true)
+	for p: Vector2 in [Vector2(993, 417), Vector2(1079, 243), Vector2(1571, 882),
+			Vector2(1620, 697), Vector2(1860, 462), Vector2(793, 704)]:
+		for i in 12:
+			var petal := p + Vector2(i * 4, sin(i * 1.8) * 6)
+			draw_circle(petal, 6.0, Color("cf96db") if i % 3 == 0 else Color("9668ae"), true, -1, true)
+	var ribbon := curve.get_baked_points()
+	draw_polyline(ribbon, ComicTheme.INK, 34, true)
+	draw_polyline(ribbon, ComicTheme.TEAL, 23, true)
+	for i in [1, 4, 7, 10]:
+		var p := route[i]
+		var f := (route[i + 1] - route[i - 1]).normalized()
+		var n := f.orthogonal() * 8
+		draw_colored_polygon(PackedVector2Array([p + f * 12, p - f * 9 + n, p - f * 4, p - f * 9 - n]), ComicTheme.INK)
+	var start := route[3]
+	draw_rect(Rect2(start - Vector2(21, 21), Vector2(42, 42)), ComicTheme.INK)
+	for i in 9:
+		if i % 2 == 0:
+			draw_rect(Rect2(start + Vector2(i % 3 - 1, floori(i / 3.0) - 1) * 11 - Vector2(5.5, 5.5), Vector2(11, 11)), ComicTheme.PAPER)
+	for p: Vector2 in [route[6], route[12]]:
+		draw_rect(Rect2(p - Vector2(27, 21), Vector2(54, 42)), ComicTheme.INK)
+		draw_rect(Rect2(p - Vector2(23, 17), Vector2(46, 34)), Color("bdff5b"))
+		for x in [-8, 7]:
+			var tip := 4 if p == route[6] else -4
+			draw_polyline(PackedVector2Array([p + Vector2(x - tip, -9), p + Vector2(x + tip, 0),
+				p + Vector2(x - tip, 9)]), ComicTheme.INK, 5, true)
+	for p: Vector2 in [Vector2(865, 478), Vector2(944, 860), Vector2(1380, 300),
+			Vector2(1813, 563), Vector2(804, 813), Vector2(1742, 923)]:
+		_pine(p, 1.05)
+		_pine(p + Vector2(34, 12), 0.8)
+		_pine(p - Vector2(32, 4), 0.65)
 
 
-func _draw_speed_lines(sz: Vector2) -> void:
-	for i in 7:
-		var y := fposmod(float(i) * 0.173 + 0.05, 1.0) * sz.y
-		var x := fposmod(_t * (260.0 + i * 40.0) + i * 420.0, sz.x + 400.0) - 400.0
-		draw_line(Vector2(x, y), Vector2(x + 220.0 + i * 20.0, y), Color(1, 1, 1, 0.16), 4.0)
-
-
-## Cover-fit with a very slow breathing zoom (1.00 to 1.025) so the illustration is never static.
-func _draw_texture_cover(sz: Vector2) -> void:
-	var ts := _tex.get_size()
-	var k := maxf(sz.x / ts.x, sz.y / ts.y) * (1.0 + 0.0125 * (1.0 + sin(_t * 0.35)))
-	var draw_size := ts * k
-	draw_texture_rect(_tex, Rect2((sz - draw_size) / 2.0, draw_size), false)
+func _pine(p: Vector2, scale_factor: float) -> void:
+	draw_line(p, p - Vector2(0, 30 * scale_factor), ComicTheme.YELLOW, 5)
+	for i in 3:
+		var base := p - Vector2(0, (12 + 16 * i) * scale_factor)
+		for side in [-1, 1]:
+			var edge := Vector2(side * (24 - i * 4), -4) * scale_factor
+			draw_colored_polygon(PackedVector2Array([base, base + edge, base - Vector2(0, 39 * scale_factor)]),
+					Color("8abd69") if side < 0 else Color("3b926b"))

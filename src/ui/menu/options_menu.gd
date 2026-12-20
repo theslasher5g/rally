@@ -82,7 +82,7 @@ func _fill_tab() -> void:
 	for i in _tab_buttons.size():
 		var tb := _tab_buttons[i]
 		if i == _tab:
-			tb.add_theme_stylebox_override("normal", ComicTheme.box("tab_active", ComicTheme.YELLOW))
+			tb.add_theme_stylebox_override("normal", ComicTheme.make_box(ComicTheme.YELLOW, ComicTheme.YELLOW))
 			tb.add_theme_color_override("font_color", ComicTheme.INK)
 		else:
 			tb.remove_theme_stylebox_override("normal")

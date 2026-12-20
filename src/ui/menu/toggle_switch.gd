@@ -1,6 +1,6 @@
 class_name ToggleSwitch
 extends Button
-## On/off switch drawn with the kit textures (ui_toggle_on / ui_toggle_off). Same interface as
+## On/off switch with a sliding cream knob. Same interface as
 ## OptionSpinner for 2-state choices: `changed(index)` with 0 = off, 1 = on. Left/right sets, accept flips.
 
 signal changed(index: int)
@@ -9,19 +9,12 @@ var on := false:
 	set(v):
 		on = v
 		queue_redraw()
-var _tex_on: Texture2D
-var _tex_off: Texture2D
 
 
 func setup(current_on: bool) -> ToggleSwitch:
 	on = current_on
 	focus_mode = Control.FOCUS_ALL
 	custom_minimum_size = Vector2(150, 76)
-	var p_on := AssetLoader.ui_path("toggle_on")
-	var p_off := AssetLoader.ui_path("toggle_off")
-	if AssetLoader.has_asset(p_on) and AssetLoader.has_asset(p_off):
-		_tex_on = load(p_on)
-		_tex_off = load(p_off)
 	flat = true
 	# Focus = yellow ring around the switch (no fill), everything else transparent.
 	var ring := StyleBoxFlat.new()
@@ -56,10 +49,12 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _draw() -> void:
-	var r := Rect2(Vector2(6, 4), size - Vector2(12, 8))
-	if _tex_on != null:
-		draw_texture_rect(_tex_on if on else _tex_off, r, false)
-		return
-	draw_rect(r, ComicTheme.TEAL if on else ComicTheme.MUD, true)
-	var knob := Rect2(r.position.x + (r.size.x - r.size.y if on else 0.0), r.position.y, r.size.y, r.size.y)
-	draw_rect(knob, ComicTheme.PAPER, true)
+	var r := Rect2(Vector2(8, 8), size - Vector2(16, 16))
+	var radius := r.size.y * 0.5
+	var left := r.position + Vector2(radius, radius)
+	var right := r.end - Vector2(radius, radius)
+	var fill := ComicTheme.TEAL if on else ComicTheme.MUD_LIGHT
+	draw_line(left, right, fill, r.size.y)
+	draw_circle(left, radius, fill, true, -1.0, true)
+	draw_circle(right, radius, fill, true, -1.0, true)
+	draw_circle(right if on else left, radius - 4.0, ComicTheme.INK if on else ComicTheme.PAPER, true, -1.0, true)

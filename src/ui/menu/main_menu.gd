@@ -1,6 +1,5 @@
 extends MenuScreen
-## Comic main menu (mockup_main): logo, dark button panel with icons, 3D kart showcase. Fully controller navigable.
-
+## The main menu keeps the controller list beside the player's rotating kart.
 var _play_button: Button
 
 
@@ -9,45 +8,39 @@ func _ready() -> void:
 	super()
 
 
-## Absolute 1920x1080 layout from the mockup: logo top centre-left, button panel bottom left,
-## 3D kart on the right. Everything is parented to the stage because root is a MarginContainer.
 func _build(root: Control) -> void:
 	var stage := root.get_parent()
-	var logo := TextureRect.new()
-	logo.texture = AssetLoader.load_texture(AssetLoader.ui_path("logo"), Vector2i(1024, 512), ComicTheme.MUD)
-	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_place(logo, 330, 10, 1070, 400)
-	stage.add_child(logo)
-	_wobble(logo)
+	var title := Label.new()
+	title.text = "MUD RUSH"
+	title.theme_type_variation = &"TitleLabel"
+	title.add_theme_font_size_override("font_size", 135)
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_place(title, 106, 8, 890, 185)
+	stage.add_child(title)
+	var flag := CheckerStrip.new()
+	_place(flag, 653, 78, 829, 122)
+	stage.add_child(flag)
 
 	var panel := PanelContainer.new()
 	panel.theme_type_variation = &"PanelDark"
-	_place(panel, 315, 410, 1070, 975)
+	_place(panel, 94, 246, 733, 905)
 	stage.add_child(panel)
 	var buttons := VBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
-	buttons.add_theme_constant_override("separation", 6)
+	buttons.add_theme_constant_override("separation", 10)
 	panel.add_child(buttons)
 
 	_play_button = make_button("MENU_PLAY", func() -> void: go(SELECT_MENU), 460, "icon_play")
 	buttons.add_child(_play_button)
 	buttons.add_child(make_button("MENU_ONLINE", func() -> void: go(LOBBY_MENU), 460, "icon_online"))
-	# Challenges and leaderboards share one row (as in the mockup).
-	var pair := HBoxContainer.new()
-	pair.add_theme_constant_override("separation", 10)
 	var challenges := make_button("MENU_CHALLENGES", func() -> void: go(CHALLENGES_MENU), 200, "icon_challenges")
 	var waiting := Challenges.claimable_count()
 	if waiting > 0:
 		challenges.text = "%s (%d)" % [tr("MENU_CHALLENGES").to_upper(), waiting]
 	var boards := make_button("MENU_LEADERBOARDS", func() -> void: go(LEADERBOARD_MENU), 200, "icon_leaderboard")
-	for b in [challenges, boards]:
-		b.add_theme_font_size_override("font_size", 32)
-		b.clip_text = true
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		pair.add_child(b)
-	buttons.add_child(pair)
+	buttons.add_child(challenges)
+	buttons.add_child(boards)
 	buttons.add_child(make_button("MENU_ACHIEVEMENTS", func() -> void: go(ACHIEVEMENTS_MENU), 460, "icon_achievements"))
 	buttons.add_child(make_button("MENU_OPTIONS", func() -> void: go(OPTIONS_MENU), 460, "icon_options"))
 	buttons.add_child(make_button("MENU_QUIT", func() -> void: get_tree().quit(), 460, "icon_quit"))
@@ -60,7 +53,7 @@ func _build(root: Control) -> void:
 	version.text = "%s %s" % [tr("MENU_VERSION"), ver if ver != "" else "dev"]
 	version.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	version.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_place(version, 1500, 1040, 1890, 1075)
+	_place(version, 1440, 982, 1810, 1050)
 	stage.add_child(version)
 
 
@@ -83,13 +76,13 @@ var _cheat_button: Button
 func _add_cheat_button(stage: Control) -> void:
 	var b := make_button("MENU_CHEAT", _cheat_unlock_all, 300)
 	_cheat_button = b
-	b.custom_minimum_size = Vector2(300, 80)
-	b.add_theme_font_size_override("font_size", 28)
+	b.custom_minimum_size = Vector2(300, 54)
+	b.add_theme_font_size_override("font_size", 23)
 	b.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	b.offset_left = -320.0
-	b.offset_right = -20.0
-	b.offset_top = 20.0
-	b.offset_bottom = 100.0
+	b.offset_left = -424.0
+	b.offset_right = -96.0
+	b.offset_top = 67.0
+	b.offset_bottom = 125.0
 	stage.add_child(b)
 
 
@@ -107,7 +100,7 @@ func _cheat_unlock_all() -> void:
 		l.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 		l.offset_left = -420.0
 		l.offset_right = -20.0
-		l.offset_top = 108.0
+		l.offset_top = 134.0
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		_cheat_button.get_parent().add_child(l)
 		get_tree().create_timer(2.0).timeout.connect(l.queue_free)
@@ -122,9 +115,18 @@ func _add_kart_showcase(stage: Control) -> void:
 	var stats: KartStats = karts[maxi(SelectMenu._index_of_id(karts, kart_id), 0)]
 	var preview := PreviewStage.new()
 	preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_place(preview, 1090, 230, 1860, 900)
+	_place(preview, 932, 191, 1732, 879)
 	stage.add_child(preview)
 	preview.show_kart.call_deferred(stats.model_id)
+	var caption := Label.new()
+	caption.text = "%s    /    %s" % [tr("SELECT_KART").to_upper(), tr(stats.display_key).to_upper()]
+	caption.theme_type_variation = &"TitleLabel"
+	caption.add_theme_color_override("font_color", ComicTheme.TEAL)
+	caption.add_theme_font_size_override("font_size", 38)
+	caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_place(caption, 108, 979, 1170, 1055)
+	stage.add_child(caption)
 
 
 func _first_focus() -> Control:
@@ -134,10 +136,3 @@ func _first_focus() -> Control:
 func _on_back() -> void:
 	# Main menu has nowhere to go back to.
 	pass
-
-
-func _wobble(node: Control) -> void:
-	node.resized.connect(func() -> void: node.pivot_offset = node.size / 2.0)
-	var tw := create_tween().set_loops().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tw.tween_property(node, "rotation_degrees", 1.2, 1.6)
-	tw.tween_property(node, "rotation_degrees", -1.2, 1.6)

@@ -20,7 +20,7 @@ const RACE_SCENE := "res://scenes/race_test.tscn"
 var back_scene := ""
 ## Set by subclasses before `super()` in `_ready`:
 ## `title_key` != "" gives the framed layout (big title, dark panel with checker header, footer hints);
-## `bg_name` picks assets/ui/ui_bg_<name>.png ("" = universal ui_menu_bg.png).
+## `bg_name` selects the backdrop composition.
 var title_key := ""
 var bg_name := ""
 ## Centre text of the footer (e.g. "LB/RB: switch tab").
@@ -66,7 +66,7 @@ func _assemble() -> void:
 	_build(content)
 
 
-## Dark panel with checker header and divider, big yellow title overlapping its top edge and the
+## Dark panel with checker header and divider, cream title overlapping its top edge and the
 ## hint footer. Returns the content area for `_build`.
 func _build_frame() -> Control:
 	var content := MenuFrame.build(_stage, tr(title_key))
@@ -143,8 +143,8 @@ static func pop_on_focus(c: Control) -> void:
 	c.focus_entered.connect(func() -> void:
 		c.pivot_offset = c.size / 2.0
 		var tw := c.create_tween().set_parallel(true).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		tw.tween_property(c, "scale", Vector2(1.06, 1.06), 0.16)
-		tw.tween_property(c, "rotation_degrees", -1.2, 0.16))
+		tw.tween_property(c, "scale", Vector2(1.018, 1.018), 0.16)
+		tw.tween_property(c, "rotation_degrees", -0.35, 0.16))
 	c.focus_exited.connect(func() -> void:
 		var tw := c.create_tween().set_parallel(true)
 		tw.tween_property(c, "scale", Vector2.ONE, 0.12)

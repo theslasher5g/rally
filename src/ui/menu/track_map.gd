@@ -14,8 +14,6 @@ static var _cache: Dictionary = {}
 var track_id: StringName = &""
 var locked := false
 var _points := PackedVector2Array()      # normalised 0..1
-var _road := Color(0.85, 0.85, 0.9)
-var _ground := Color(0.30, 0.19, 0.11)
 var _t := 0.0
 
 
@@ -28,9 +26,6 @@ func set_track(id: StringName, is_locked := false) -> void:
 	track_id = id
 	locked = is_locked
 	_points = _normalised_points(id)
-	var def: Dictionary = TrackDefs.resolve(id) if TrackDefs.has(id) else {}
-	_road = TrackDefs.surface_color(def.get("road", &"gravel")).lightened(0.35)
-	_ground = TrackDefs.surface_color(def.get("base", &"mud")).darkened(0.45)
 	queue_redraw()
 
 
@@ -72,7 +67,7 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var r := Rect2(Vector2.ZERO, size)
-	draw_rect(r, _ground, true)
+	draw_rect(r, ComicTheme.MAP, true)
 	draw_rect(r, ComicTheme.INK, false, 5.0)
 	if _points.size() < 3:
 		return
@@ -87,7 +82,7 @@ func _draw() -> void:
 		closed.append(pts[0])      # point-to-point tracks stay open: start and finish are not connected
 	var w := maxf(4.0, side * 0.05)
 	draw_polyline(closed, ComicTheme.INK, w + 6.0, true)
-	draw_polyline(closed, _road if not locked else ComicTheme.DISABLED, w, true)
+	draw_polyline(closed, ComicTheme.TEAL if not locked else ComicTheme.DISABLED, w, true)
 	# Start/finish flag.
 	draw_circle(pts[0], w * 0.9, ComicTheme.INK)
 	draw_circle(pts[0], w * 0.6, Color.WHITE)
