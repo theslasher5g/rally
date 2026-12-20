@@ -62,16 +62,37 @@ func _ready() -> void:
 		origin.rotation_degrees = Vector3(-4.0, side * 2.0, 0.0)
 		origin.add_child(beam)
 		add_child(origin)
+		_tail_light(side)
 		if with_spot:
 			var sp := SpotLight3D.new()
 			sp.position = Vector3(LENS_X * side, LENS_Y, LENS_Z)
-			sp.rotation_degrees = Vector3(-7.0, side * 2.0, 0.0)
+			sp.rotation_degrees = Vector3(-5.0, side * 2.0, 0.0)
 			sp.light_color = warm
-			sp.light_energy = 6.0 * level
-			sp.spot_range = 38.0
-			sp.spot_angle = 34.0
-			sp.spot_attenuation = 0.8
+			sp.light_energy = 14.0 * maxf(level, 0.5)
+			sp.spot_range = 46.0
+			sp.spot_angle = 26.0
+			sp.spot_attenuation = 1.0
 			sp.shadow_enabled = false
 			add_child(sp)
 			_lights.append(sp)
 
+
+
+## Red rear lamp (lens + small glow) so the kart reads correctly from behind in the dark.
+func _tail_light(side: float) -> void:
+	var red := Color(1.0, 0.1, 0.08)
+	var lens := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 0.09
+	sm.height = 0.18
+	lens.mesh = sm
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = red
+	mat.emission_enabled = true
+	mat.emission = red
+	mat.emission_energy_multiplier = 2.0
+	lens.material_override = mat
+	lens.position = Vector3(LENS_X * side, LENS_Y, -LENS_Z)
+	lens.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(lens)
