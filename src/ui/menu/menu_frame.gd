@@ -1,6 +1,6 @@
 class_name MenuFrame
 extends RefCounted
-## Builds the mockup frame (dark 9-slice panel, checker header, brown divider, big yellow title
+## Builds the course card (dark panel, checker header, mint divider, cream title
 ## overlapping the top edge) on a full-rect `stage`. Shared by all menus and the post-race screens.
 
 ## Frame geometry in 1920x1080 design pixels (matches the mockups).
@@ -41,8 +41,8 @@ static func build(stage: Control, title_text: String) -> MarginContainer:
 	line_pad.add_theme_constant_override("margin_top", 12)
 	col.add_child(line_pad)
 	var line := ColorRect.new()
-	line.color = ComicTheme.MUD
-	line.custom_minimum_size.y = 5
+	line.color = ComicTheme.TEAL
+	line.custom_minimum_size.y = 3
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	line_pad.add_child(line)
 	var pad := MarginContainer.new()
@@ -56,8 +56,8 @@ static func build(stage: Control, title_text: String) -> MarginContainer:
 	var title := Label.new()
 	title.text = title_text.to_upper()
 	title.theme_type_variation = &"TitleLabel"
-	title.add_theme_font_size_override("font_size", 104)
-	title.add_theme_constant_override("outline_size", 22)
+	title.add_theme_font_size_override("font_size", 90)
+	title.add_theme_constant_override("outline_size", 5)
 	title.anchor_right = 1.0
 	title.offset_top = 82.0
 	title.offset_bottom = 238.0

@@ -97,11 +97,18 @@ func test_select_data_and_stat_ratios() -> void:
 			assert_between(v, 0.0, 1.0, String(k.id))
 
 
-func test_select_all_drivers_free_and_trophy_vehicle_locked() -> void:
+func test_select_driver_levels_and_trophy_vehicle_locked() -> void:
 	SaveManager.data = SaveManager.default_data()
 	var screen := await _spawn(SCENES[2])
 	for d: DriverData in screen._drivers:
-		assert_true(SaveManager.is_unlocked("drivers", String(d.id)), String(d.id))
+		assert_eq(SaveManager.is_unlocked("drivers", String(d.id)), d.unlock_level == 0, String(d.id))
+	var yuki := SelectMenuScript._index_of_id(screen._drivers, "yuki_frost")
+	assert_gte(yuki, 0)
+	screen._driver_index = yuki
+	screen._refresh()
+	assert_true(screen._go_button.disabled)
+	assert_eq(screen._status.text, tr("GARAGE_NEED_LEVEL") % 3)
+	screen._driver_index = SelectMenuScript._index_of_id(screen._drivers, "driver_default")
 	assert_true(SaveManager.is_unlocked("karts", "kart_buggy"))
 	assert_true(SaveManager.is_unlocked("karts", "kart_bike"))
 	assert_false(SaveManager.is_unlocked("karts", "kart_quad"))

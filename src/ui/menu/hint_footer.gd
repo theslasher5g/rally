@@ -15,10 +15,10 @@ var _back_badge: Badge
 var _ok_badge: Badge
 
 
-## Round (or pill) input badge drawn in code: coloured disc, dark ring, light letter.
+## Round (or pill) input badge drawn in code: coloured disc, dark ring, dark letter.
 class Badge extends Control:
 	var label := "A"
-	var color := Color("5fc94a")
+	var color := ComicTheme.TEAL
 
 	func _get_minimum_size() -> Vector2:
 		return Vector2(64.0 if label.length() <= 1 else 120.0, 64.0)
@@ -34,7 +34,7 @@ class Badge extends Control:
 		var fs := 34 if label.length() <= 1 else 26
 		var ts := font.get_string_size(label, HORIZONTAL_ALIGNMENT_CENTER, -1, fs)
 		draw_string(font, Vector2((size.x - ts.x) / 2.0, (size.y + ts.y * 0.55) / 2.0), label,
-				HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ComicTheme.PAPER)
+				HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ComicTheme.INK)
 
 
 func _ready() -> void:
@@ -60,7 +60,7 @@ func _ready() -> void:
 	mid.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	mid.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(mid)
-	_ok_badge = _hint(row, confirm_key, Color("5fc94a"), confirm_pressed)
+	_ok_badge = _hint(row, confirm_key, ComicTheme.TEAL, confirm_pressed)
 	_apply_device()
 	Input.joy_connection_changed.connect(func(_d: int, _c: bool) -> void: _apply_device())
 

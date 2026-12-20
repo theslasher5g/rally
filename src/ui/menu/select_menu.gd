@@ -1,7 +1,7 @@
 class_name SelectMenu
 extends MenuScreen
 ## Character + vehicle selection with a rotating 3D preview. Only vehicles have stats (bars);
-## drivers are cosmetic and all free. Vehicles beyond the free ones come from cup trophies.
+## selection hints reflect the level, coin and trophy requirements in the catalogue.
 ## The choice is stored in SaveManager (`selected.driver` / `selected.kart`).
 
 const DRIVER_DIR := "res://data/drivers"
@@ -184,7 +184,7 @@ func _fill_bars(box: VBoxContainer, ratios: Dictionary) -> void:
 	StatBars.fill(box, ratios, {}, 300)
 
 
-## True when the current vehicle is not unlocked yet (drivers are all free; vehicles come from cup trophies).
+## Whether the current driver or vehicle is still locked.
 func is_selection_locked() -> bool:
 	return not SaveManager.is_unlocked("drivers", String(_drivers[_driver_index].id)) \
 			or not SaveManager.is_unlocked("karts", String(_karts[_kart_index].id))
@@ -199,10 +199,19 @@ func _required_cup_name() -> String:
 func _update_action() -> void:
 	_go_button.disabled = is_selection_locked()
 	_go_button.text = tr("SELECT_START").to_upper()
-	if _go_button.disabled:
+	_status.text = ""
+	if not _go_button.disabled:
+		return
+	var driver := _drivers[_driver_index]
+	var kart := _karts[_kart_index]
+	if not SaveManager.is_unlocked("drivers", String(driver.id)):
+		_status.text = tr("GARAGE_NEED_LEVEL") % driver.unlock_level
+	elif kart.unlock_cup != &"":
 		_status.text = tr("SELECT_LOCKED_CUP") % _required_cup_name()
+	elif kart.unlock_level > int(SaveManager.data["level"]):
+		_status.text = tr("GARAGE_NEED_LEVEL") % kart.unlock_level
 	else:
-		_status.text = ""
+		_status.text = tr("SELECT_NEED_COINS") % kart.unlock_cost
 
 
 func _on_go() -> void:
