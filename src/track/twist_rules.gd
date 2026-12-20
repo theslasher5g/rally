@@ -11,11 +11,11 @@ extends RefCounted
 ##  blocker: solid box on the road, active while level is in [min_level, max_level].
 ##  patch:   thin surface slab (ice, leaves, snow drift, sand dune, flood water), same gating.
 
-const MONOTONIC := [&"day_night_freeze", &"aurora_moose_drifts", &"thin_ice"]
+const MONOTONIC := [&"day_night_freeze", &"aurora_moose_drifts", &"thin_ice", &"peat_bog_storm"]
 const ALTERNATING := [&"flash_flood", &"tides", &"season_cycle_herds", &"cave_collapse"]
 const KNOWN := [&"ash_fog_rockfall", &"day_night_freeze", &"sandstorm_dunes", &"flash_flood", &"tides",
 		&"blasting_traffic", &"leaves_farm_traffic", &"cranes_ferries", &"aurora_moose_drifts",
-		&"season_cycle_herds", &"roadworks_tram", &"cave_collapse", &"rides_lightshow", &"thin_ice", &"avalanche_lifts"]
+		&"season_cycle_herds", &"roadworks_tram", &"cave_collapse", &"rides_lightshow", &"thin_ice", &"avalanche_lifts", &"peat_bog_storm"]
 
 ## Localization keys of the lap hints (strings.csv). Shortcut twists use <key>_OPEN / <key>_CLOSED.
 const SHORTCUT_HINTS := [&"flash_flood", &"tides"]
@@ -35,6 +35,7 @@ const HINTS := {
 	&"rides_lightshow": "TWISTHINT_FUNFAIR",
 	&"thin_ice": "TWISTHINT_THIN_ICE",
 	&"avalanche_lifts": "TWISTHINT_AVALANCHE",
+	&"peat_bog_storm": "TWISTHINT_PEAT",
 }
 
 
@@ -108,6 +109,11 @@ static func environment(twist_id: StringName, level: float, clock: float, seed_v
 		&"blasting_traffic":
 			e["fog"] = 0.001 + 0.006 * level
 			e["fog_color"] = Color(0.6, 0.55, 0.5)
+		&"peat_bog_storm":
+			# Moorland fog thickens lap by lap (0.003 -> 0.01 like the track file).
+			e["fog"] = 0.003 + 0.007 * level
+			e["fog_color"] = Color(0.62, 0.68, 0.66)
+			e["sun_scale"] = lerpf(1.0, 0.7, level)
 		&"aurora_moose_drifts":
 			var pulse := 0.5 + 0.5 * sin(clock * 0.6 + phase)
 			e["sky_tint"] = Color(0.2, 0.9, 0.55).lerp(Color(0.6, 0.3, 0.9), pulse)
@@ -201,6 +207,8 @@ const MODELS := {
 		"savanna/prop_savanna_elephant.glb"]},
 	&"roadworks_tram": {"blocker": ["city/prop_city_barrier_roadwork.glb", "city/prop_city_construction_barrier.glb"],
 		"crosser": ["city/prop_city_tram.glb"]},
+	&"peat_bog_storm": {"blocker": ["highlands/prop_highlands_barrel.glb"],
+		"crosser": ["highlands/prop_highlands_sheep_a.glb", "highlands/prop_highlands_sheep_b.glb"]},
 	&"rides_lightshow": {"blocker": ["funfair/prop_funfair_barrier_a.glb", "funfair/prop_funfair_tires_a.glb",
 		"funfair/prop_funfair_barrier_b.glb"], "crosser": ["funfair/prop_funfair_coaster_car_a.glb",
 		"funfair/prop_funfair_coaster_car_b.glb"]},
@@ -390,6 +398,34 @@ static func placements(twist_id: StringName, seed_value: int, half_width: float,
 			for k in cr.size():
 				out.append(_place(_crosser(cr[k]["frac"], Vector3(8.0, 2.4, 18.0), Color(0.9, 0.9, 0.95), 22.0, rng.randf(), hw),
 						cr[k], _model(twist_id, "crosser", k)))
+		&"peat_bog_storm":
+			# Marker order of the track file: 0 bog, 1 crosswind (no object), 2 sheep herd, 3 peat-cut gate.
+			# The bog grows per lap (three slabs), the herd only walks in the last lap, the gate shuts then.
+			var spots := _spot_list(rng, slots, perm, 8)
+			var marks: Array[Dictionary] = []
+			var free: Array[Dictionary] = []
+			for sp in spots:
+				if sp.get("marker", false):
+					marks.append(sp)
+				else:
+					free.append(sp)
+			if marks.size() > 0:
+				var b: Dictionary = marks[0]
+				var bs: float = -1.0 if rng.randf() < 0.5 else 1.0
+				for j in 3:
+					var lvl := [0.0, 0.45, 0.9][j]
+					out.append(_place(_patch(b["frac"], bs * hw * (0.25 + 0.15 * j), Vector3(8.0 + 3.0 * j, 0.06, 6.0 + 1.5 * j), &"mud", lvl), b, ""))
+			for k in mini(free.size(), 4):
+				var fp: Dictionary = free[k]
+				out.append(_place(_patch(fp["frac"], (rng.randf() - 0.5) * hw * 0.9, Vector3(7.0, 0.06, 5.0), &"mud",
+						0.0 if k < 2 else 0.9), fp, ""))
+			if marks.size() > 2:
+				var sh := _crosser(marks[2]["frac"], Vector3(2.4, 1.4, 6.0), Color(0.92, 0.9, 0.85), 16.0, rng.randf(), hw)
+				sh["min_level"] = 0.9
+				out.append(_place(sh, marks[2], _model(twist_id, "crosser", 0)))
+			if marks.size() > 3:
+				var gt := _blocker(marks[3]["frac"], 0.0, Vector3(6.0, 2.2, 1.2), Color(0.45, 0.32, 0.2), 0.9, 1.0, 6.0)
+				out.append(_place(gt, marks[3], _model(twist_id, "blocker", 0)))
 		&"aurora_moose_drifts":
 			var spots := _spot_list(rng, slots, perm, 8)
 			for k in spots.size():

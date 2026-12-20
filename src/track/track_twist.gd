@@ -354,8 +354,11 @@ func _update_object(o: Dictionary, clock: float, delta: float) -> void:
 			if vis != null and absf(lat - float(o["prev_lat"])) > 0.0005:
 				vis.rotation.y = PI if lat > float(o["prev_lat"]) else 0.0     # model front is +Z: face the way it drives
 			o["prev_lat"] = lat
+			# Crossers with a min_level (peat herd: last lap only) are hidden and out of the way below it.
+			var on := TwistRules.active(spec, level)
+			body.visible = on
 			body.global_transform = Transform3D(Basis.looking_at(look, Vector3.UP),
-					base + right * lat + Vector3.UP * (size.y * 0.5))
+					base + right * lat + Vector3.UP * (size.y * 0.5 if on else -50.0))
 		_:
 			var want := 1.0 if TwistRules.active(spec, level) else 0.0
 			var a := move_toward(float(o["active"]), want, delta * EASE_SPEED)
