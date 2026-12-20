@@ -87,6 +87,8 @@ ITEMCAT_TACTIC,Tactics,Taktik
 ITEMCAT_CHAOS,Chaos,Chaos
 TRACK_GLACIER,Glacier Pass (Alps),Gletscher-Pass (Alpen)
 TWIST_GLACIER,Day-night cycle: at night the track freezes and ice patches grow.,Tag-Nacht-Wechsel: Nachts gefriert die Strecke und Eisflächen werden größer.
+TRACK_HIGHLANDS,Highlands (Moorland Circuit),Hochland (Moorrunde)
+TWIST_HIGHLANDS,"Peat bogs, crosswinds and sheep herds; the castle gate closes on lap 3.","Moorlöcher, Seitenwind und Schafherden; das Burgtor schließt in Runde 3."
 TRACK_CANYON,Desert Canyon (Morocco),Wüsten-Canyon (Marokko)
 TWIST_CANYON,Sandstorms come in waves; dunes shift the ideal line.,"Sandsturm in Wellen, Dünen verschieben die Ideallinie."
 TRACK_JUNGLE,Jungle Trail (Southeast Asia),Dschungel-Pfad (Südostasien)
