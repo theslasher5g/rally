@@ -25,7 +25,7 @@ const BUS_KEYS := {
 ## Remappable actions (defined in project.godot).
 const REMAPPABLE_ACTIONS: Array[StringName] = [
 	&"accelerate", &"brake", &"steer_left", &"steer_right", &"drift",
-	&"handbrake", &"use_item", &"trick", &"look_back",
+	&"handbrake", &"use_item", &"trick", &"look_back", &"nitro", &"reset_kart", &"pause",
 ]
 
 var data: Dictionary = {}
@@ -73,6 +73,9 @@ func load_settings() -> void:
 	data = defaults()
 	var cfg := ConfigFile.new()
 	if cfg.load(SETTINGS_PATH) != OK:
+		# First start: follow the system language.
+		if OS.get_locale_language() == "de":
+			data["gameplay"]["language"] = "de"
 		return
 	var file_version: int = cfg.get_value("meta", "version", 0)
 	for section: String in data.keys():
@@ -114,6 +117,8 @@ func apply_preset(preset: String) -> void:
 	for key: String in GRAPHICS_PRESETS[preset]:
 		data["graphics"][key] = GRAPHICS_PRESETS[preset][key]
 	apply_all()
+	for key: String in GRAPHICS_PRESETS[preset]:
+		EventBus.settings_changed.emit(&"graphics", StringName(key))
 
 
 func apply_all() -> void:
@@ -125,9 +130,54 @@ func apply_all() -> void:
 
 
 ## Rebind an action to a new event (replaces keyboard or joypad events of the same device class).
+## If another remappable action already uses that input, the two actions swap inputs.
 func rebind_action(action: StringName, event: InputEvent) -> void:
 	if not InputMap.has_action(action):
 		return
+	var packed := _serialize_events([event] as Array[InputEvent])
+	if packed.is_empty():
+		return
+	# Clean copy: no pressed state, no modifiers, valid for every device.
+	event = _deserialize_event(packed[0])
+	var other := action_using(event, action)
+	if other != &"":
+		var mine := _first_event(action, not event is InputEventKey)
+		if mine != null:
+			_replace_event(other, mine)
+		else:
+			_drop_event(other, event)
+	_replace_event(action, event)
+
+
+## Remappable action (other than `except`) that already reacts to `event`; "" = free.
+func action_using(event: InputEvent, except: StringName = &"") -> StringName:
+	var wanted := str(_serialize_events([event] as Array[InputEvent]))
+	for action in REMAPPABLE_ACTIONS:
+		if action == except or not InputMap.has_action(action):
+			continue
+		for ev in InputMap.action_get_events(action):
+			if str(_serialize_events([ev] as Array[InputEvent])) == wanted:
+				return action
+	return &""
+
+
+static func _first_event(action: StringName, joy: bool) -> InputEvent:
+	for ev in InputMap.action_get_events(action):
+		if (not ev is InputEventKey) == joy:
+			return ev
+	return null
+
+
+func _drop_event(action: StringName, event: InputEvent) -> void:
+	var gone := str(_serialize_events([event] as Array[InputEvent]))
+	for ev in InputMap.action_get_events(action):
+		if str(_serialize_events([ev] as Array[InputEvent])) == gone:
+			InputMap.action_erase_event(action, ev)
+	data["bindings"][String(action)] = _serialize_events(InputMap.action_get_events(action))
+	EventBus.settings_changed.emit(&"bindings", action)
+
+
+func _replace_event(action: StringName, event: InputEvent) -> void:
 	var is_joy := event is InputEventJoypadButton or event is InputEventJoypadMotion
 	for existing in InputMap.action_get_events(action):
 		var existing_is_joy := existing is InputEventJoypadButton or existing is InputEventJoypadMotion
@@ -162,9 +212,16 @@ func _apply_graphics(key: String, value: Variant) -> void:
 		"fullscreen":
 			DisplayServer.window_set_mode(
 				DisplayServer.WINDOW_MODE_FULLSCREEN if value else DisplayServer.WINDOW_MODE_WINDOWED)
+			if not value:
+				_apply_graphics("resolution", data["graphics"]["resolution"])
 		"resolution":
 			if not data["graphics"]["fullscreen"]:
-				DisplayServer.window_set_size(value)
+				var screen := DisplayServer.window_get_current_screen()
+				var area := DisplayServer.screen_get_usable_rect(screen)
+				# Never larger than the desktop, always centred (the title bar stays reachable).
+				var wanted: Vector2i = (value as Vector2i).min(area.size)
+				DisplayServer.window_set_size(wanted)
+				DisplayServer.window_set_position(area.position + (area.size - wanted) / 2)
 		"vsync":
 			DisplayServer.window_set_vsync_mode(
 				DisplayServer.VSYNC_ENABLED if value else DisplayServer.VSYNC_DISABLED)
@@ -179,7 +236,10 @@ func _apply_audio(key: String, value: Variant) -> void:
 		if BUS_KEYS[bus_name] == key:
 			var idx := AudioServer.get_bus_index(bus_name)
 			if idx >= 0:
-				AudioServer.set_bus_volume_db(idx, linear_to_db(clampf(value, 0.0, 1.0)))
+				var v := clampf(value, 0.0, 1.0)
+				AudioServer.set_bus_mute(idx, v <= 0.001)
+				# Squared curve: half on the slider also sounds about half as loud.
+				AudioServer.set_bus_volume_db(idx, linear_to_db(maxf(v * v, 0.0001)))
 
 
 func _apply_binding(action: String, serialized: Variant) -> void:
@@ -200,7 +260,7 @@ func _serialize_events(events: Array[InputEvent]) -> Array:
 		elif ev is InputEventJoypadButton:
 			out.append({"t": "joy_button", "index": ev.button_index})
 		elif ev is InputEventJoypadMotion:
-			out.append({"t": "joy_axis", "axis": ev.axis, "value": ev.axis_value})
+			out.append({"t": "joy_axis", "axis": ev.axis, "value": signf(ev.axis_value)})
 	return out
 
 
@@ -210,18 +270,27 @@ func _deserialize_event(d: Variant) -> InputEvent:
 	match d.get("t"):
 		"key":
 			var k := InputEventKey.new()
+			k.device = -1
 			k.physical_keycode = d["code"]
 			return k
 		"joy_button":
 			var b := InputEventJoypadButton.new()
+			b.device = -1
 			b.button_index = d["index"]
 			return b
 		"joy_axis":
 			var a := InputEventJoypadMotion.new()
+			a.device = -1
 			a.axis = d["axis"]
 			a.axis_value = d["value"]
 			return a
 	return null
+
+
+## Copies the 3D quality settings to another viewport (split screen views).
+func apply_to_viewport(vp: Viewport) -> void:
+	vp.msaa_3d = int(data["graphics"]["msaa"]) as Viewport.MSAA
+	vp.scaling_3d_scale = float(data["graphics"]["render_scale"])
 
 
 func _migrate(_from_version: int) -> void:

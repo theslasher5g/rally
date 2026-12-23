@@ -80,6 +80,16 @@ func _on_stat_added(stat: String, amount: int) -> void:
 	refresh()
 	for key in ChallengeRules.add_stat(SaveManager.data, cfg, stat, amount):
 		EventBus.challenge_completed.emit(key)
+		_toast_challenge(key)
+
+
+func _toast_challenge(key: String) -> void:
+	for kind in ["daily", "weekly"]:
+		for d in ChallengeRules.active(SaveManager.data, cfg, kind):
+			if ChallengeRules.key_of(d) == key:
+				ToastStack.push(get_tree(), tr("TOAST_CHALLENGE"), ChallengeRules.text(d, TranslationServer.get_locale()),
+						AssetLoader.ui_path("challenge_%s" % kind))
+				return
 
 
 func _on_race_result(info: Dictionary) -> void:
@@ -101,4 +111,6 @@ func _add_season_points(points: int) -> void:
 	for i in tiers.size():
 		if before < int(tiers[i]["points"]) and after >= int(tiers[i]["points"]):
 			EventBus.season_tier_reached.emit(i)
+			ToastStack.push(get_tree(), tr("TOAST_SEASON"), "%s %d" % [tr("CH_TIER"), i + 1],
+					AssetLoader.ui_path("season_tier_%d" % mini(i + 1, 3)))
 	Leaderboards.submit_season_points(season_number(), after)

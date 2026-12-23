@@ -13,6 +13,7 @@ const ACTION_KEYS := {
 	&"accelerate": "ACTION_ACCELERATE", &"brake": "ACTION_BRAKE", &"steer_left": "ACTION_STEER_LEFT",
 	&"steer_right": "ACTION_STEER_RIGHT", &"drift": "ACTION_DRIFT", &"handbrake": "ACTION_HANDBRAKE",
 	&"use_item": "ACTION_USE_ITEM", &"trick": "ACTION_TRICK", &"look_back": "ACTION_LOOK_BACK",
+	&"nitro": "ACTION_NITRO", &"reset_kart": "ACTION_RESET_KART", &"pause": "ACTION_PAUSE",
 }
 
 var _tab := 0
@@ -23,7 +24,9 @@ var _first: Control
 var _capture_action: StringName = &""
 var _capture_joy := false
 var _capture_button: Button
+var _bind_buttons: Dictionary = {}     # Button -> [action, is_joy]
 var _preset_spinner: OptionSpinner
+var _last_voice_ms := 0
 
 func _ready() -> void:
 	back_scene = MAIN_MENU
@@ -72,6 +75,14 @@ func _first_focus() -> Control:
 func _select_tab(i: int) -> void:
 	_tab = i
 	_fill_tab()
+	_scroll.scroll_vertical = 0
+
+
+## Shoulder buttons / page keys: switch and put the focus on the first row of the new page.
+func _step_tab(dir: int) -> void:
+	play_ui_sound("ui_select")
+	_select_tab(posmod(_tab + dir, TABS.size()))
+	_first_focus().grab_focus.call_deferred()
 
 
 func _fill_tab() -> void:
@@ -79,6 +90,7 @@ func _fill_tab() -> void:
 		_content.remove_child(c)
 		c.queue_free()
 	_first = null
+	_bind_buttons.clear()
 	for i in _tab_buttons.size():
 		var tb := _tab_buttons[i]
 		if i == _tab:
@@ -108,9 +120,30 @@ func _row(label_key: String, control: Control) -> void:
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	h.add_child(l)
 	h.add_child(control)
-	_content.add_child(h)
+	_add_row(h, l, [control])
 	if _first == null:
 		_first = control
+
+
+## Wraps a row in a card that lights up while one of its controls has the focus.
+func _add_row(row: Control, label: Label, controls: Array) -> void:
+	var idle := ComicTheme.make_box(Color(ComicTheme.MUD_LIGHT, 0.28), Color(ComicTheme.MUD_LIGHT, 0.0), 2, 14)
+	var lit := ComicTheme.make_box(Color(ComicTheme.MUD_LIGHT, 0.95), ComicTheme.TEAL, 2, 14)
+	for sb: StyleBoxFlat in [idle, lit]:
+		sb.content_margin_top = 4
+		sb.content_margin_bottom = 4
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", idle)
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.add_child(row)
+	_content.add_child(card)
+	for c: Control in controls:
+		c.focus_entered.connect(func() -> void:
+			card.add_theme_stylebox_override("panel", lit)
+			label.add_theme_color_override("font_color", ComicTheme.YELLOW))
+		c.focus_exited.connect(func() -> void:
+			card.add_theme_stylebox_override("panel", idle)
+			label.remove_theme_color_override("font_color"))
 
 
 func _spinner(label_key: String, labels: Array[String], current: int, on_change: Callable) -> OptionSpinner:
@@ -122,10 +155,11 @@ func _spinner(label_key: String, labels: Array[String], current: int, on_change:
 	return s
 
 
-func _toggle(label_key: String, section: String, key: String) -> void:
+func _toggle(label_key: String, section: String, key: String) -> ToggleSwitch:
 	var sw := ToggleSwitch.new().setup(bool(Settings.get_value(section, key)))
 	sw.changed.connect(func(i: int) -> void: Settings.set_value(section, key, i == 1))
 	_row(label_key, sw)
+	return sw
 
 
 func _slider(label_key: String, section: String, key: String, lo: float, hi: float, step: float) -> void:
@@ -138,15 +172,35 @@ func _slider(label_key: String, section: String, key: String, lo: float, hi: flo
 	h.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.focus_mode = Control.FOCUS_ALL
+	h.scrollable = false      # the wheel scrolls the page
+	h.mouse_entered.connect(h.grab_focus)
 	var value_label := Label.new()
 	value_label.custom_minimum_size.x = 100
 	value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	value_label.text = _fmt(h.value, hi)
 	h.value_changed.connect(func(v: float) -> void:
 		Settings.set_value(section, key, v)
-		value_label.text = _fmt(v, hi))
+		value_label.text = _fmt(v, hi)
+		if section == "audio":
+			_preview_volume(key))
 	_row(label_key, h)
 	h.get_parent().add_child(value_label)
+
+
+## Plays a sample on the bus whose volume just changed.
+func _preview_volume(key: String) -> void:
+	match key:
+		"volume_sfx", "volume_master":
+			AudioManager.play_sfx(&"item_pickup", "SFX")
+		"volume_engine":
+			AudioManager.play_sfx(&"boost", "Engine")
+		"volume_ui":
+			AudioManager.play_sfx(&"ui_select", "UI")
+		"volume_voice":
+			var now := Time.get_ticks_msec()
+			if now - _last_voice_ms > 700:
+				_last_voice_ms = now
+				AudioManager.play_oneshot(AudioManager.voice.get_clip(&"mia", &"boost"), "Voice")
 
 
 static func _fmt(v: float, hi: float) -> String:
@@ -162,17 +216,26 @@ func _fill_graphics() -> void:
 		preset_labels.append(tr("OPT_PRESET_" + p.to_upper()))
 	_preset_spinner = _spinner("OPT_PRESET", preset_labels, maxi(PRESET_ORDER.find(g["preset"]), 0),
 		func(i: int) -> void:
-			Settings.apply_preset(PRESET_ORDER[i]))
-	_toggle("OPT_FULLSCREEN", "graphics", "fullscreen")
+			Settings.apply_preset(PRESET_ORDER[i])
+			# The rows below show what the preset changed.
+			_fill_tab()
+			_preset_spinner.grab_focus())
+	var full := _toggle("OPT_FULLSCREEN", "graphics", "fullscreen")
 	var res_labels: Array[String] = []
 	var res_index := 0
 	for i in RESOLUTIONS.size():
 		res_labels.append("%d x %d" % [RESOLUTIONS[i].x, RESOLUTIONS[i].y])
 		if RESOLUTIONS[i] == g["resolution"]:
 			res_index = i
-	_spinner("OPT_RESOLUTION", res_labels, res_index,
+	var res := _spinner("OPT_RESOLUTION", res_labels, res_index,
 		func(i: int) -> void: Settings.set_value("graphics", "resolution", RESOLUTIONS[i]))
+	# The window size only matters in windowed mode.
+	var res_row := res.get_parent().get_parent() as Control
+	res_row.visible = not full.on
+	full.changed.connect(func(i: int) -> void: res_row.visible = i == 0)
 	_toggle("OPT_VSYNC", "graphics", "vsync")
+	_toggle("OPT_SHADOWS", "graphics", "shadows")
+	_slider("OPT_RENDER_SCALE", "graphics", "render_scale", 0.5, 1.0, 0.05)
 	_toggle("OPT_TOON", "graphics", "astra_toon")
 	_slider("OPT_FOV", "graphics", "fov", 60.0, 100.0, 1.0)
 
@@ -220,12 +283,13 @@ func _fill_controls() -> void:
 		var pad := _bind_button(action, true)
 		h.add_child(kb)
 		h.add_child(pad)
-		_content.add_child(h)
+		_add_row(h, l, [kb, pad])
 		if _first == null:
 			_first = kb
 	var reset := make_button("OPT_RESET_BINDINGS", func() -> void:
 		Settings.reset_bindings()
-		_fill_tab(), 420)
+		_fill_tab()
+		_first_focus().grab_focus(), 420)
 	_content.add_child(reset)
 
 
@@ -235,22 +299,13 @@ func _bind_button(action: StringName, joy: bool) -> Button:
 	b.add_theme_font_size_override("font_size", 28)
 	b.clip_text = true
 	b.focus_mode = Control.FOCUS_ALL
-	b.text = _binding_text(action, joy)
+	b.text = InputGlyphs.text(action, joy)
+	_bind_buttons[b] = [action, joy]
 	b.mouse_entered.connect(b.grab_focus)
 	b.pressed.connect(func() -> void:
 		play_ui_sound("ui_select")
 		_begin_capture(action, joy, b))
 	return b
-
-
-static func _binding_text(action: StringName, joy: bool) -> String:
-	for ev in InputMap.action_get_events(action):
-		var is_joy := ev is InputEventJoypadButton or ev is InputEventJoypadMotion
-		if is_joy == joy:
-			if ev is InputEventKey:
-				return ev.as_text_physical_keycode()
-			return ev.as_text().get_slice(" (", 0)
-	return "-"
 
 
 func _begin_capture(action: StringName, joy: bool, button: Button) -> void:
@@ -263,14 +318,15 @@ func _begin_capture(action: StringName, joy: bool, button: Button) -> void:
 func _input(event: InputEvent) -> void:
 	if _capture_action == &"":
 		return
-	if not event.is_pressed() or event.is_echo():
+	if event is InputEventMouseMotion or not event.is_pressed() or event.is_echo():
+		return
+	# Escape or a mouse click always cancels, also while waiting for a gamepad that is not there.
+	if event is InputEventMouseButton or (event is InputEventKey and event.physical_keycode == KEY_ESCAPE):
+		get_viewport().set_input_as_handled()
+		_end_capture(false)
 		return
 	var accepted := false
 	if event is InputEventKey and not _capture_joy:
-		if event.physical_keycode == KEY_ESCAPE:
-			_end_capture(false)
-			get_viewport().set_input_as_handled()
-			return
 		accepted = true
 	elif event is InputEventJoypadButton and _capture_joy:
 		accepted = true
@@ -282,30 +338,33 @@ func _input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
-func _end_capture(_changed: bool) -> void:
-	if _capture_button:
-		_capture_button.text = _binding_text(_capture_action, _capture_joy)
-		_capture_button.grab_focus()
+func _end_capture(changed: bool) -> void:
 	_capture_action = &""
+	# A swap can change a second row, so all bindings are shown again.
+	for b: Button in _bind_buttons:
+		b.text = InputGlyphs.text(_bind_buttons[b][0], _bind_buttons[b][1])
+	if _capture_button:
+		_capture_button.grab_focus()
 	_capture_button = null
+	play_ui_sound("ui_select" if changed else "ui_back")
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventJoypadButton and event.pressed:
 		if event.button_index == JOY_BUTTON_LEFT_SHOULDER:
-			_select_tab(posmod(_tab - 1, TABS.size()))
+			_step_tab(-1)
 			get_viewport().set_input_as_handled()
 			return
 		if event.button_index == JOY_BUTTON_RIGHT_SHOULDER:
-			_select_tab(posmod(_tab + 1, TABS.size()))
+			_step_tab(1)
 			get_viewport().set_input_as_handled()
 			return
 	elif event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_PAGEUP:
-			_select_tab(posmod(_tab - 1, TABS.size()))
+			_step_tab(-1)
 			return
 		if event.keycode == KEY_PAGEDOWN:
-			_select_tab(posmod(_tab + 1, TABS.size()))
+			_step_tab(1)
 			return
 	super(event)
 

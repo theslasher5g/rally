@@ -19,9 +19,10 @@ func _init() -> void:
 
 
 ## `order`: kart ids from 1st to last. `names`: kart_id -> display name.
+## `info`: kart_id -> {"char": character id (portrait), "time": finish time in s, < 0 = none}.
 ## `points`: kart_id -> total points (empty = not a Grand Prix). `previous`: kart ids in the
 ## ranking before this race (empty on the first race / outside a Grand Prix).
-func setup(order: Array[int], names: Dictionary, player_id: int, points := {}, previous: Array[int] = []) -> void:
+func setup(order: Array[int], names: Dictionary, player_id: int, points := {}, previous: Array[int] = [], info := {}) -> void:
 	_rows.clear()
 	for i in order.size():
 		var id := order[i]
@@ -32,6 +33,7 @@ func setup(order: Array[int], names: Dictionary, player_id: int, points := {}, p
 		_rows.append({
 			"id": id, "name": names.get(id, str(id)), "points": int(points.get(id, -1)),
 			"delta": delta, "is_player": id == player_id, "new": prev_idx < 0,
+			"char": String(info.get(id, {}).get("char", "")), "time": float(info.get(id, {}).get("time", -1.0)),
 		})
 
 
@@ -60,6 +62,8 @@ func _ready() -> void:
 	if _has_points():
 		head.add_child(_label(tr("RES_POINTS").to_upper(), 140, HORIZONTAL_ALIGNMENT_RIGHT, false, ComicTheme.YELLOW, 24))
 		head.add_child(_label("", 120, HORIZONTAL_ALIGNMENT_LEFT, false, ComicTheme.YELLOW, 24))
+	else:
+		head.add_child(_label(tr("TT_TIME").to_upper(), 220, HORIZONTAL_ALIGNMENT_RIGHT, false, ComicTheme.YELLOW, 24, 30))
 	col.add_child(head)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -74,6 +78,7 @@ func _ready() -> void:
 	for i in _rows.size():
 		var r := _make_row(i, _rows[i])
 		list.add_child(r)
+		_reveal(r, i)
 		if _rows[i]["is_player"]:
 			own = r
 
@@ -97,8 +102,25 @@ func _continue() -> void:
 	if _done:
 		return
 	_done = true
+	AudioManager.play_sfx(&"ui_select", "UI")
 	finished.emit()
 	queue_free()
+
+
+## Rows fade in from the winner down.
+func _reveal(row: Control, i: int) -> void:
+	row.modulate.a = 0.0
+	var tw := row.create_tween()
+	tw.tween_interval(0.12 + 0.07 * i)
+	tw.tween_callback(func() -> void: AudioManager.play_sfx(&"ui_move", "UI", null, 1.3 - 0.05 * i, -6.0))
+	tw.tween_property(row, "modulate:a", 1.0, 0.18)
+
+
+## Back (B / Esc) continues as well: there is nothing to go back to.
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"ui_cancel") and not event.is_echo():
+		get_viewport().set_input_as_handled()
+		_continue()
 
 
 ## Gold cup in the frame's top right corner (like mockup_results).
@@ -152,6 +174,16 @@ func _make_row(i: int, row: Dictionary) -> Button:
 		h.add_child(m)
 	else:
 		h.add_child(_label("%d." % (i + 1), 64, HORIZONTAL_ALIGNMENT_CENTER, me, ComicTheme.PAPER, 32))
+	var face := AssetLoader.character_icon_path(String(row["char"]))
+	if String(row["char"]) != "" and AssetLoader.has_asset(face):
+		var f := TextureRect.new()
+		f.texture = load(face)
+		f.custom_minimum_size = Vector2(64, 64)
+		f.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		f.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		f.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		f.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		h.add_child(f)
 	var name_l := _label(String(row["name"]), 0, HORIZONTAL_ALIGNMENT_LEFT, me, ComicTheme.PAPER, 32)
 	name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_l.clip_text = true
@@ -165,6 +197,8 @@ func _make_row(i: int, row: Dictionary) -> Button:
 			al.add_theme_color_override("font_color", ac)
 			al.set_meta("base_color", ac)
 		h.add_child(al)
+	elif float(row["time"]) >= 0.0:
+		h.add_child(_label(RaceHud._format_time(row["time"]), 220, HORIZONTAL_ALIGNMENT_RIGHT, me, ComicTheme.PAPER, 32))
 	# Dark text on the yellow focus/own row, light text with outline on dark rows.
 	var labels: Array = []
 	for c in h.get_children():

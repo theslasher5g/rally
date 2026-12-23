@@ -25,6 +25,7 @@ var _quick_elapsed := 0.0
 var _quick_deadline := NetSession.QUICK_WAIT_S
 var _quick_humans := 1
 var _first: Control
+var _was_online := false
 
 
 func _ready() -> void:
@@ -72,7 +73,7 @@ func _build(root: Control) -> void:
 	left.add_child(make_button("LOBBY_PRIVATE", func() -> void:
 		_steam(func() -> bool: return NetSession.lobby.create(SteamLobby.LobbyType.PRIVATE)), 460, "icon_online"))
 	left.add_child(make_button("LOBBY_HOST_LAN", func() -> void:
-		_set_status(tr("LOBBY_CONNECTING") if NetSession.host_enet() == OK else "port in use"), 460, "icon_online"))
+		_set_status(tr("LOBBY_CONNECTING") if NetSession.host_enet() == OK else tr("LOBBY_PORT_IN_USE")), 460, "icon_online"))
 	for c in left.get_children():
 		(c as Control).custom_minimum_size.y = 70
 	var right := _column(_connect_box, 0)
@@ -95,7 +96,7 @@ func _build(root: Control) -> void:
 	right.add_child(make_button("LOBBY_JOIN", func() -> void:
 		var addr := _address.text.strip_edges()
 		if NetSession.join_enet(addr if addr != "" else "127.0.0.1") != OK:
-			_set_status("invalid address")
+			_set_status(tr("LOBBY_BAD_ADDRESS"))
 		else:
 			_set_status(tr("LOBBY_CONNECTING")), 300))
 
@@ -155,6 +156,8 @@ func _start_race() -> void:
 	var td: TrackData = _tracks[_track_spinner.index] if not _tracks.is_empty() else null
 	var unlocked := td == null or SaveManager.is_unlocked("tracks", String(td.id))
 	if not unlocked:
+		play_ui_sound("ui_locked")
+		_set_status(tr("MODE_LOCKED_TRACK"))
 		return
 	var mirror := _mirror_spinner.index == 1 and GameSession.is_mirror_unlocked() and GameMode.supports_mirror(mode)
 	NetSession.start_race(td.laps if td != null else 3, String(td.id) if td != null else "farm", mirror, GameSession.driver_bonuses, mode)
@@ -201,7 +204,14 @@ func _selected_mode() -> GameMode.Kind:
 
 
 func _first_focus() -> Control:
+	if _lobby_box != null and _lobby_box.visible and _ready_button != null:
+		return _start_button if NetSession.is_host() else _ready_button
 	return _first
+
+
+func _focus_visible() -> void:
+	if is_inside_tree():
+		_grab_initial_focus()
 
 
 func _on_back() -> void:
@@ -234,12 +244,18 @@ func _refresh() -> void:
 	_connect_box.visible = not online
 	_lobby_box.visible = online
 	_local_button.text = ("%s: %d" % [tr("LOBBY_LOCAL_PLAYERS"), NetSession.local_players]).to_upper()
+	if online != _was_online:
+		# The other half of the screen is shown now: the old focus is gone, so set a new one.
+		_was_online = online
+		if online:
+			_set_status("")
+		_focus_visible.call_deferred()
 	if not online:
 		return
 	var lines: PackedStringArray = ["%s %d/%d" % [tr("LOBBY_PLAYERS"), NetSession.human_count(), NetSession.MAX_HUMANS]]
 	for id in NetSession.roster:
 		var e: Dictionary = NetSession.roster[id]
-		var tag := "[host]" if id == 1 else ("[ready]" if e["ready"] else "")
+		var tag := "[%s]" % tr("LOBBY_HOST") if id == 1 else ("[%s]" % tr("LOBBY_READY") if e["ready"] else "")
 		lines.append("%s x%d %s" % [e["name"], e["locals"], tag])
 	_roster.text = "\n".join(lines)
 	_ready_button.visible = not NetSession.is_host()

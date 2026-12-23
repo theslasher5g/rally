@@ -16,6 +16,11 @@ const LEADERBOARD_MENU := "res://scenes/menu/leaderboard_menu.tscn"
 ## Scene opened by "Start race". The M3 race flow replaces this single constant.
 const RACE_SCENE := "res://scenes/race_test.tscn"
 
+## Emitted instead of a scene change when the screen runs as an overlay (options in the pause menu).
+signal closed
+
+## True = opened on top of a race: keeps the race music and only closes on "back".
+var overlay := false
 ## Scene to open when "back" is pressed. Empty = back does nothing (main menu).
 var back_scene := ""
 ## Set by subclasses before `super()` in `_ready`:
@@ -23,7 +28,7 @@ var back_scene := ""
 ## `bg_name` selects the backdrop composition.
 var title_key := ""
 var bg_name := ""
-## Centre text of the footer (e.g. "LB/RB: switch tab").
+## Localization key of the footer's centre text; KEY_PAD is used while a gamepad is in hand.
 var footer_hint := ""
 var _last_focus: Control
 var _stage: Control
@@ -34,7 +39,7 @@ func _ready() -> void:
 	theme = ComicTheme.build()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_assemble()
-	if AudioManager.music != null:
+	if AudioManager.music != null and not overlay:
 		AudioManager.music.play_single(&"menu")
 	EventBus.locale_changed.connect(_on_locale_changed)
 	get_viewport().gui_focus_changed.connect(_on_focus_changed)
@@ -71,7 +76,7 @@ func _assemble() -> void:
 func _build_frame() -> Control:
 	var content := MenuFrame.build(_stage, tr(title_key))
 	var footer := HintFooter.new()
-	footer.center_text = tr(footer_hint) if footer_hint != "" else ""
+	footer.center_key = footer_hint
 	footer.back_pressed.connect(func() -> void:
 		play_ui_sound("ui_back")
 		_on_back())
@@ -88,13 +93,15 @@ func _first_focus() -> Control:
 
 
 func _on_back() -> void:
-	if back_scene != "":
+	if overlay:
+		closed.emit()
+	elif back_scene != "":
 		go(back_scene)
 
 
-func go(scene_path: String) -> void:
-	play_ui_sound("ui_select")
-	get_tree().change_scene_to_file(scene_path)
+## Opens another screen behind the wipe. `track` adds the loading card (race start).
+func go(scene_path: String, track: TrackData = null) -> void:
+	ScreenWipe.go(get_tree(), scene_path, track)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -105,7 +112,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventKey or event is InputEventJoypadButton or event is InputEventJoypadMotion:
 		# Controller or keyboard input while nothing is focused (e.g. after a mouse click): recover focus.
 		if get_viewport().gui_get_focus_owner() == null and event.is_pressed() \
-				and (event.is_action("ui_down") or event.is_action("ui_up") or event.is_action("ui_accept")):
+				and (event.is_action("ui_down") or event.is_action("ui_up") or event.is_action("ui_accept")
+				or event.is_action("ui_left") or event.is_action("ui_right")):
 			_grab_initial_focus()
 			get_viewport().set_input_as_handled()
 
@@ -181,6 +189,8 @@ func _on_locale_changed(_locale: String) -> void:
 		child.queue_free()
 	_last_focus = null
 	await get_tree().process_frame
+	if not is_inside_tree():
+		return
 	_assemble()
 	_grab_initial_focus.call_deferred()
 

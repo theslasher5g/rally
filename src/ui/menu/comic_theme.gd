@@ -29,7 +29,17 @@ static func make_box(fill: Color, border := INK, border_w := 2, radius := 14, sh
 	return sb
 
 
+static var _theme: Theme
+
+
+## The shared theme (built once; every screen, HUD and popup uses the same instance).
 static func build() -> Theme:
+	if _theme == null:
+		_theme = _build()
+	return _theme
+
+
+static func _build() -> Theme:
 	var t := Theme.new()
 	t.default_font_size = 30
 	var body_font := _font("body_bold")
@@ -152,3 +162,10 @@ static func _knob_icon(active: bool) -> Texture2D:
 			if d <= size / 2.0 - 1.0:
 				img.set_pixel(x, y, INK if d > size / 2.0 - 6.0 else fill)
 	return ImageTexture.create_from_image(img)
+
+
+## Translucent card used by the race HUD so the track stays visible behind it.
+static func hud_box(border := TEAL, border_w := 2, radius := 18) -> StyleBoxFlat:
+	var sb := make_box(Color(INK, 0.74), Color(border, 0.75), border_w, radius)
+	sb.anti_aliasing = true
+	return sb

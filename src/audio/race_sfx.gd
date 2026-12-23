@@ -11,17 +11,20 @@ const TWIST_SFX := {
 	&"sandstorm_dunes": &"twist_sandstorm", &"tides": &"twist_tide", &"flash_flood": &"twist_flash_flood",
 	&"aurora_moose_drifts": &"twist_aurora", &"ash_fog_rockfall": &"twist_rockfall",
 	&"cranes_ferries": &"twist_crane", &"roadworks_tram": &"twist_tram", &"blasting_traffic": &"twist_blast",
+	&"avalanche_lifts": &"twist_rockfall", &"peat_bog_storm": &"thunder", &"season_cycle_herds": &"thunder",
+	&"thin_ice": &"twist_cave_collapse",
 }
 const POSITION_MIN_GAP_MS := 900
 const COIN_VOLUME_DB := -19.0       # coins come in rows: keep the ping quiet
 const COIN_MIN_GAP_MS := 140
 
 var _last_coin_ms := 0
-var _last_place := 0
+var _last_place: Dictionary = {}        # kart_id -> place (several local karts in split screen)
 var _last_position_ms := 0
 
 
 func _ready() -> void:
+	EventBus.race_countdown_started.connect(func(_s: int) -> void: _last_place.clear())
 	EventBus.race_countdown_tick.connect(_on_tick)
 	EventBus.race_started.connect(func(): AudioManager.play_sfx(&"countdown_go", "SFX"))
 	EventBus.lap_completed.connect(_on_lap)
@@ -38,10 +41,13 @@ func _ready() -> void:
 	EventBus.item_received.connect(_on_item_received)
 	EventBus.item_used.connect(_on_item_used)
 	EventBus.coin_collected.connect(_on_coin)
-	EventBus.kart_respawned.connect(func(id): _play_for(id, &"splash"))
+	EventBus.kart_respawned.connect(func(id): _play_for(id, &"splash", true))
 	EventBus.position_changed.connect(_on_position)
-	EventBus.kart_wrong_way.connect(func(id, active): if active: _play_for(id, &"wrong_way", true))
+	EventBus.kart_wrong_way.connect(func(id: int, active: bool) -> void:
+		if active:
+			_play_for(id, &"wrong_way", true))
 	EventBus.achievement_unlocked.connect(func(_n): AudioManager.play_sfx(&"ui_unlock", "UI"))
+	EventBus.challenge_completed.connect(func(_k): AudioManager.play_sfx(&"ui_unlock", "UI", null, 1.1, -3.0))
 	EventBus.season_tier_reached.connect(func(_t): AudioManager.play_sfx(&"ui_levelup", "UI"))
 	EventBus.cup_completed.connect(func(_c, _r): AudioManager.play_sfx(&"ui_trophy", "UI"))
 
@@ -69,8 +75,8 @@ func on_twist_level(twist_id: StringName) -> void:
 func _on_position(kart_id: int, place: int) -> void:
 	if not AudioManager.is_local(kart_id):
 		return
-	var prev := _last_place
-	_last_place = place
+	var prev: int = _last_place.get(kart_id, 0)
+	_last_place[kart_id] = place
 	var now := Time.get_ticks_msec()
 	if prev == 0 or prev == place or now - _last_position_ms < POSITION_MIN_GAP_MS:
 		return
@@ -133,8 +139,9 @@ func _on_boosted(kart_id: int, level: int) -> void:
 
 
 func _on_drift_level(kart_id: int, level: int) -> void:
-	if level > 0:
-		_play_for(kart_id, &"mini_turbo", true)
+	# Each drift level pings higher, so the charge can be heard without looking at the sparks.
+	if level > 0 and AudioManager.is_local(kart_id):
+		AudioManager.play_sfx(&"mini_turbo", "SFX", null, 0.9 + 0.17 * level, -4.0)
 
 
 func _on_landed(kart_id: int, impact: float) -> void:
@@ -142,7 +149,7 @@ func _on_landed(kart_id: int, impact: float) -> void:
 	if kart == null:
 		return
 	var db := linear_to_db(clampf(impact / 12.0, 0.2, 1.0))
-	AudioManager.play_sfx(&"land", "SFX", kart.global_position, 1.0, db)
+	AudioManager.play_sfx(&"land", "SFX", kart.global_position, randf_range(0.93, 1.07), db)
 
 
 func _on_hit(kart_id: int, source: StringName) -> void:
