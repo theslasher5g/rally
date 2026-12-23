@@ -32,6 +32,9 @@ var data: Dictionary = {}
 
 
 func _ready() -> void:
+	# Physics interpolation is opt-in per node: KartBody switches it on for itself and its children, so
+	# karts move smoothly at any frame rate while everything animated in _process stays untouched.
+	get_tree().root.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	load_settings()
 	apply_all()
 

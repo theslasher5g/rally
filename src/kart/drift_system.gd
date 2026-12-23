@@ -15,8 +15,11 @@ var active := false
 var direction := 0.0     # -1 left, +1 right (sign of steering when drift started)
 var charge := 0.0
 var level := 0
-## True for exactly one tick after a drift started (kart_body uses it for the hop).
+## True for exactly one tick after a drift started (kart_body kicks the nose into the turn).
 var just_started := false
+## True for one tick after a fresh press of the drift button on the ground (little hop). Steering
+## while the button is still held then slides into the drift without a second hop.
+var hopped := false
 ## Seconds since the drift ended (grip is blended back in over this time for a stable exit).
 var exit_time := 99.0
 
@@ -27,13 +30,14 @@ var _was_pressed := false
 func update(delta: float, drift_pressed: bool, steer: float, forward_speed: float, grounded: bool) -> int:
 	var earned := 0
 	just_started = false
+	hopped = false
 	exit_time += delta
 	var just_pressed := drift_pressed and not _was_pressed
 	_was_pressed = drift_pressed
 
 	if not active:
-		if (just_pressed or drift_pressed) and grounded and forward_speed > MIN_SPEED and absf(steer) > MIN_STEER:
-			# Only start on a fresh press or when steering while already holding (hop-free drift).
+		hopped = just_pressed and grounded and forward_speed > MIN_SPEED
+		if drift_pressed and grounded and forward_speed > MIN_SPEED and absf(steer) > MIN_STEER:
 			active = true
 			direction = signf(steer)
 			charge = 0.0
@@ -55,6 +59,8 @@ func update(delta: float, drift_pressed: bool, steer: float, forward_speed: floa
 
 
 func cancel() -> void:
+	just_started = false
+	hopped = false
 	_reset()
 
 

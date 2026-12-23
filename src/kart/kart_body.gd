@@ -7,6 +7,8 @@ extends RigidBody3D
 signal boosted(level: int)
 signal hit(source_item_id: StringName)
 signal trick_started
+## Crash into a wall or another kart; strength = impact speed in m/s.
+signal bumped(strength: float)
 
 const WHEEL_COUNT := 4
 const WHEEL_RADIUS := 0.27
@@ -71,10 +73,27 @@ var _stiffness := 0.0
 var _damping := 0.0
 var _last_drift_level := 0
 var _last_surface_id: StringName = &""
-var _last_forward_speed := 0.0
 var _pending_landing_speed := 0.0
-var _stun_spin := 0.0
-var _stun_heading := Vector3.ZERO   # Fahrtrichtung beim Treffer; danach dreht sich der Kart wieder dorthin
+const STEER_RATE := 9.0          # 1/s: how fast the wheels follow the (often digital) steering input
+const BUMP_COOLDOWN := 0.35
+const BUMP_LOOSE_TIME := 0.25    # s of reduced grip after a bump, so the push is felt
+const WALL_CRASH_SPEED := 9.0    # m/s into a wall: ends a drift
+const BUMP_STOP := 0.3           # m of compression after which the springs get much stiffer
+const BOOST_KICK_COOLDOWN := 1.0
+var _steer := 0.0                # smoothed steering
+var _hop_time := 0.0
+var _bump_cooldown := 0.0
+var _loose_time := 0.0
+var _boost_kick_cooldown := 0.0
+var _was_boosting := false
+var _drift_button := false
+var _last_velocity := Vector3.ZERO   # velocity before the last physics step (impact speed)
+var _wall_yaw := 0.0             # yaw rate that turns the nose along a touched wall
+
+
+func _init() -> void:
+	# Only karts (and everything attached to them) are interpolated between physics ticks, see Settings.
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON
 
 
 func _ready() -> void:
@@ -97,7 +116,7 @@ func _ready() -> void:
 	physics_material_override = pm
 	can_sleep = false
 	contact_monitor = true
-	max_contacts_reported = 4
+	max_contacts_reported = 6
 	if get_child_count() == 0 or not _has_collision_shape():
 		_add_default_collision()
 	_stiffness = KartPhysics.stiffness_for_sag(mass, WHEEL_COUNT, SAG)
@@ -110,14 +129,10 @@ func reset_to_spawn() -> void:
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
 	global_transform = spawn_transform
-	boost_time = 0.0
+	reset_physics_interpolation()
 	dirt = 0.0
 	stun_time = 0.0
-	slip_time = 0.0
-	stall_time = 0.0
-	airtime = 0.0
-	drift.cancel()
-	trick.land(0.0)
+	_clear_motion_state()
 
 
 ## Places the kart somewhere else (respawn, grid) and clears all transient state.
@@ -128,12 +143,27 @@ func teleport_to(xform: Transform3D) -> void:
 	reset_physics_interpolation()
 	stun_time = 0.0
 	invuln_time = RESPAWN_INVULN
+	_clear_motion_state()
+
+
+## Forgets everything that belongs to the motion before a teleport (a respawn after a fall must not
+## count as a hard landing).
+func _clear_motion_state() -> void:
 	slip_time = 0.0
 	stall_time = 0.0
 	boost_time = 0.0
 	airtime = 0.0
+	forward_speed = 0.0
+	lateral_speed = 0.0
 	drift.cancel()
 	trick.land(0.0)
+	_pending_landing_speed = 0.0
+	_steer = 0.0
+	_hop_time = 0.0
+	_loose_time = 0.0
+	_wall_yaw = 0.0
+	_was_boosting = false
+	_last_velocity = Vector3.ZERO
 
 
 func is_boosting() -> bool:
@@ -175,11 +205,6 @@ func apply_hit(source_item_id: StringName, stun_seconds := 1.3) -> bool:
 		return false
 	stun_time = stun_seconds
 	invuln_time = stun_seconds + HIT_INVULN_EXTRA
-	_stun_spin = 9.0 if randf() < 0.5 else -9.0
-	var h := linear_velocity - global_transform.basis.y * linear_velocity.dot(global_transform.basis.y)
-	if h.length() < 3.0 or h.dot(-global_transform.basis.z) < 0.0:
-		h = -global_transform.basis.z
-	_stun_heading = h.normalized()
 	drift.cancel()
 	boost_time = 0.0
 	hit.emit(source_item_id)
@@ -224,6 +249,8 @@ func effective_steer() -> float:
 
 
 func _physics_process(delta: float) -> void:
+	if freeze:
+		return   # network puppets, replay and eliminated karts: their state is written from outside
 	if use_local_input:
 		if local_input != null:
 			local_input.poll(input)
@@ -248,7 +275,10 @@ func _physics_process(delta: float) -> void:
 	if nitro.update(delta, input.nitro and not input_locked and stun_time <= 0.0):
 		grant_boost(0.12)
 	# Jump tricks.
-	if trick.update(delta, airtime, input.trick):
+	# Like in Mario Kart the drift button works too: one press does the trick and lands into a drift.
+	var drift_pressed := input.drift and not _drift_button
+	_drift_button = input.drift
+	if trick.update(delta, airtime, input.trick or drift_pressed):
 		trick_started.emit()
 		EventBus.kart_trick_performed.emit(kart_id)
 	if grounded_wheels > 0:
@@ -256,7 +286,7 @@ func _physics_process(delta: float) -> void:
 	# Drift state machine runs on the physics tick using the speeds from the last integration.
 	var earned := 0
 	if not input_locked and stun_time <= 0.0:
-		earned = drift.update(delta, input.drift, effective_steer() if stun_time <= 0.0 else input.steer, forward_speed, grounded_wheels >= 2)
+		earned = drift.update(delta, input.drift, effective_steer(), forward_speed, grounded_wheels >= 2)
 	if drift.active and grounded_wheels >= 2:
 		nitro.add(NitroTank.trickle_gain(drift.level) * delta * stats.drift_boost)
 	if drift.level != _last_drift_level:
@@ -264,14 +294,22 @@ func _physics_process(delta: float) -> void:
 		EventBus.kart_drift_level_changed.emit(kart_id, drift.level)
 	if earned > 0:
 		# Mini-turbo: short instant boost per level, plus banking into the nitro tank.
-		grant_boost(DriftSystem.boost_time_for_level(earned) * 0.6)
+		grant_boost(DriftSystem.boost_time_for_level(earned) * 0.75 * lerpf(1.0, stats.drift_boost, 0.5))
 		nitro.add(NitroTank.release_gain(earned) * stats.drift_boost)
 		EventBus.nitro_charged.emit(kart_id, nitro.fraction(), earned)
 
 
 func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
-	_update_stuck(state.step)
 	var dt := state.step
+	if not freeze:
+		_update_stuck(dt)
+	_hop_time = maxf(0.0, _hop_time - dt)
+	_bump_cooldown = maxf(0.0, _bump_cooldown - dt)
+	_loose_time = maxf(0.0, _loose_time - dt)
+	_boost_kick_cooldown = maxf(0.0, _boost_kick_cooldown - dt)
+	_steer = move_toward(_steer, effective_steer(), STEER_RATE * dt)
+	# During the first half of the hop the springs let go, otherwise their damping swallows it.
+	var spring_scale := 0.0 if _hop_time > KartPhysics.DRIFT_HOP_TIME * 0.55 else 1.0
 	var xform := state.transform
 	var up := xform.basis.y
 	var space := state.get_space_state()
@@ -287,7 +325,7 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 		var params := PhysicsRayQueryParameters3D.create(mount_world, mount_world - up * ray_len, GROUND_MASK)
 		params.exclude = [get_rid()]
 		var hit := space.intersect_ray(params)
-		if hit.is_empty():
+		if hit.is_empty() or (hit["normal"] as Vector3).dot(up) < 0.3:   # nothing there, or a wall
 			wheel_contact[i] = false
 			wheel_spring_length[i] = lerpf(wheel_spring_length[i], REST_LENGTH, 10.0 * dt)
 			continue
@@ -299,8 +337,11 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 		var point_vel := state.get_velocity_at_local_position(mount_world - xform.origin)
 		var normal: Vector3 = hit["normal"]
 		var compression_speed := -point_vel.dot(normal)
-		var force_mag := KartPhysics.suspension_force(compression, compression_speed, _stiffness, _damping)
-		state.apply_force(normal * force_mag, mount_world - xform.origin)
+		# Stiffer at the end of the travel (no bottoming out), more damping on rebound (no pogo after landings).
+		var damping := _damping if compression_speed > 0.0 else _damping * 1.4
+		var force_mag := KartPhysics.suspension_force(compression + maxf(0.0, compression - BUMP_STOP) * 4.0,
+			compression_speed, _stiffness, damping)
+		state.apply_force(normal * force_mag * spring_scale, mount_world - xform.origin)
 		wheel_spring_length[i] = spring_len
 		normal_sum += normal
 		var s := SurfaceRegistry.from_hit(hit["collider"], hit["position"])
@@ -323,6 +364,12 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 		eff_surface.drag = surface_acc["drag"] / n
 		eff_surface.drift_factor = surface_acc["drift"] / n
 		eff_surface.sink_depth = surface_acc["sink"] / n
+		if eff_surface.speed_multiplier < 1.0:
+			# Off-road vehicles lose less on slow ground, road cars more.
+			var rough := KartPhysics.off_road_factor(stats)
+			eff_surface.speed_multiplier = 1.0 - (1.0 - eff_surface.speed_multiplier) * rough
+			eff_surface.acceleration_multiplier = 1.0 - (1.0 - eff_surface.acceleration_multiplier) * rough
+			eff_surface.drag *= rough
 		eff_surface.dirt_color = ground_surface.dirt_color
 		eff_surface.dirt_rate = ground_surface.dirt_rate
 		eff_surface.tire_track_decal = ground_surface.tire_track_decal
@@ -331,6 +378,9 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 			_last_surface_id = eff_surface.id
 			EventBus.kart_surface_changed.emit(kart_id, eff_surface.id)
 
+	if freeze:
+		return   # speeds and landings of puppets come from outside
+
 	# --- Velocity decomposition on the ground plane ---
 	var ground_normal := (normal_sum / maxf(1.0, float(grounded_wheels))).normalized() if grounded_wheels > 0 else up
 	var fwd := (-xform.basis.z - ground_normal * (-xform.basis.z).dot(ground_normal)).normalized()
@@ -338,6 +388,7 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	var vel := state.linear_velocity
 	forward_speed = vel.dot(fwd)
 	lateral_speed = vel.dot(right)
+	_handle_contacts(state, fwd)
 
 	# --- Landing detection ---
 	if grounded_wheels == 0:
@@ -346,6 +397,10 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	else:
 		if airtime > 0.25:
 			EventBus.kart_landed.emit(kart_id, _pending_landing_speed)
+			_pulse(clampf(_pending_landing_speed * 0.05, 0.1, 0.8), 0.15)
+			# Plant the kart: keep the yaw, drop most of the tumbling.
+			var yaw_part := ground_normal * state.angular_velocity.dot(ground_normal)
+			state.angular_velocity = yaw_part + (state.angular_velocity - yaw_part) * 0.35
 		var trick_boost := trick.land(airtime)
 		if airtime > 0.0 and trick_boost > 0.0:
 			grant_boost(trick_boost)
@@ -353,6 +408,12 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 			EventBus.kart_boosted.emit(kart_id, 2)
 		airtime = 0.0
 		_pending_landing_speed = 0.0
+
+	if _hop_time > 0.0:
+		state.apply_central_force(Vector3.DOWN * mass * KartPhysics.DRIFT_HOP_GRAVITY)
+	elif grounded_wheels >= 3:
+		var ratio := clampf(absf(forward_speed) / maxf(1.0, stats.top_speed), 0.0, 1.0)
+		state.apply_central_force(-ground_normal * mass * KartPhysics.DOWNFORCE * ratio * ratio)
 
 	var contact_factor := clampf(float(grounded_wheels) / 4.0, 0.0, 1.0)
 	if grounded_wheels >= 2:
@@ -369,57 +430,85 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 			eff_surface.grip = maxf(eff_surface.grip, 0.9)
 		if fx.grip_bonus > 0.0:
 			eff_surface.grip *= 1.25
-		var a := KartPhysics.longitudinal_accel(forward_speed, effective_throttle(), effective_brake(),
+		# While sliding sideways the engine sees the real speed, not just the part along the nose
+		# (otherwise a wide drift would keep accelerating far beyond top speed).
+		var planar := Vector2(lateral_speed, forward_speed)
+		var drive_speed := planar.length() if drift.active and forward_speed > 0.0 else forward_speed
+		var a := KartPhysics.longitudinal_accel(drive_speed, effective_throttle(), effective_brake(),
 			stats, eff_surface, is_boosting(), dirt)
 		if stun_time > 0.0:
 			a -= forward_speed * 2.2   # spinning out scrubs speed
 		state.apply_central_force(fwd * a * mass * contact_factor)
+		# Boost start: an instant shove on top of the higher acceleration.
+		if is_boosting() and not _was_boosting and _boost_kick_cooldown <= 0.0 and stun_time <= 0.0:
+			_boost_kick_cooldown = BOOST_KICK_COOLDOWN
+			var room := KartPhysics.top_speed(stats, eff_surface, true, dirt) - drive_speed
+			state.apply_central_impulse(fwd * mass * clampf(room, 0.0, KartPhysics.BOOST_KICK))
 
 		# --- Lateral grip (normal: removes sideways velocity; drift: holds a fixed slip angle) ---
-		var lat_target := 0.0
 		var rate: float
+		var slip := 0.0
+		var exiting := not drift.active and drift.exit_time < KartPhysics.DRIFT_EXIT_TIME
 		if drift.active:
-			lat_target = KartPhysics.drift_target_lateral(drift.direction, effective_steer(), forward_speed)
+			slip = KartPhysics.drift_slip_angle(drift.direction, _steer)
 			rate = KartPhysics.drift_hold_rate(stats, eff_surface)
 		else:
 			rate = KartPhysics.lateral_grip_rate(stats, eff_surface, false, input.handbrake)
 			# Stable exit: grip returns smoothly so the kart snaps straight without a wobble.
-			if drift.exit_time < KartPhysics.DRIFT_EXIT_TIME:
+			if exiting:
 				rate *= lerpf(0.25, 1.0, drift.exit_time / KartPhysics.DRIFT_EXIT_TIME)
-		var removal := 1.0 - exp(-rate * dt)
-		state.apply_central_impulse(-right * (lateral_speed - lat_target) * mass * removal * contact_factor)
-		# Drift start hop (Mario-Kart style little jump).
-		if drift.just_started:
+		if _loose_time > 0.0:
+			rate *= 0.3
+		var removal := (1.0 - exp(-rate * dt)) * contact_factor
+		if (drift.active or exiting) and forward_speed > 1.0:
+			var turned := KartPhysics.turn_velocity(planar, slip, removal) - planar
+			state.apply_central_impulse((right * turned.x + fwd * turned.y) * mass)
+		else:
+			state.apply_central_impulse(-right * lateral_speed * mass * removal)
+		# Drift button: Mario-Kart style little hop; the drift itself kicks the nose into the turn.
+		if drift.hopped:
+			_hop_time = KartPhysics.DRIFT_HOP_TIME
 			state.apply_central_impulse(ground_normal * mass * KartPhysics.DRIFT_HOP_SPEED)
-			state.angular_velocity += ground_normal * -drift.direction * 1.2
+		if drift.just_started:
+			state.angular_velocity += ground_normal * -drift.direction * KartPhysics.DRIFT_START_YAW
 
 		# --- Steering (yaw rate control around the ground normal) ---
-		var steer := effective_steer()
+		var steer := _steer
 		if drift.active:
 			steer = KartPhysics.drift_steer(drift.direction, steer)
 		var target_yaw := KartPhysics.yaw_rate(steer, forward_speed, stats, eff_surface) * (0.7 if fx.giant > 0.0 else 1.0)
-		if not drift.active and drift.exit_time < KartPhysics.DRIFT_EXIT_TIME and stun_time <= 0.0:
+		if exiting and stun_time <= 0.0:
 			target_yaw += KartPhysics.drift_exit_yaw(lateral_speed, forward_speed, drift.exit_time / KartPhysics.DRIFT_EXIT_TIME)
 		if stun_time > 0.0:
-			if stun_time > 0.4:
-				target_yaw = _stun_spin * clampf((stun_time - 0.4) / 0.4, 0.0, 1.0)
-			else:
-				# Hit-Animation vorbei: direkt zurück in die ursprüngliche Fahrtrichtung drehen.
-				var f := -xform.basis.z
-				f = (f - ground_normal * f.dot(ground_normal)).normalized()
-				var err := f.signed_angle_to(_stun_heading, ground_normal)
-				target_yaw = clampf(err * 14.0, -12.0, 12.0)
+			# Only the model spins (KartVisual). The body keeps its heading, so the camera stays calm,
+			# the kart drives on in its old direction and network clients predict the same path.
+			target_yaw = 0.0
+		target_yaw += _wall_yaw
 		var w := state.angular_velocity
 		var current_yaw := w.dot(ground_normal)
 		w += ground_normal * (target_yaw - current_yaw) * clampf(12.0 * dt, 0.0, 1.0)
 		state.angular_velocity = w
 		_apply_rumble(eff_surface)
 	else:
-		# Airborne: mild damping, no steering authority.
-		state.angular_velocity = state.angular_velocity * (1.0 - clampf(1.5 * dt, 0.0, 1.0))
+		# Airborne: damped tumbling and a bit of yaw control to line up the landing.
+		var air_yaw := state.angular_velocity.dot(up)
+		var tumble := state.angular_velocity - up * air_yaw
+		var air_steer := KartPhysics.drift_steer(drift.direction, _steer) if drift.active else _steer
+		var air_target := KartPhysics.yaw_rate(air_steer, forward_speed, stats, surface) * 0.6 if stun_time <= 0.0 else 0.0
+		air_yaw += (air_target - air_yaw) * clampf(6.0 * dt, 0.0, 1.0)
+		state.angular_velocity = up * air_yaw + tumble * (1.0 - clampf(4.0 * dt, 0.0, 1.0))
+	_was_boosting = is_boosting()
+	_wall_yaw = 0.0
 	# Never roll over: pull the kart back upright (to the ground normal, or world up in the air).
 	var u := state.transform.basis.y
-	var target_up := ground_normal if grounded_wheels >= 2 else Vector3.UP
+	var target_up := ground_normal
+	if grounded_wheels < 2:
+		# In the air the nose follows the flight path a little (up after take-off, down before landing).
+		target_up = Vector3.UP
+		var flat := Vector3(vel.x, 0.0, vel.z)
+		if forward_speed > 8.0 and flat.length() > 8.0:
+			var pitch := clampf(atan2(vel.y, flat.length()), -0.5, 0.5) * 0.6
+			target_up = Vector3.UP.rotated(flat.normalized().cross(Vector3.UP), pitch)
 	if u.y < 0.15:
 		var yaw_f := -state.transform.basis.z
 		yaw_f.y = 0.0
@@ -430,7 +519,59 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 		state.angular_velocity = Vector3.ZERO
 	elif grounded_wheels < 2 or u.y < 0.5:
 		state.angular_velocity += u.cross(target_up) * (6.0 if grounded_wheels < 2 else 14.0) * dt * 8.0
-	_last_forward_speed = forward_speed
+	_last_velocity = state.linear_velocity
+
+
+## Walls: glancing hits slide along and turn the nose parallel, head-on hits bounce back.
+## Karts: a clear shove away from each other, heavier karts push harder.
+func _handle_contacts(state: PhysicsDirectBodyState3D, fwd: Vector3) -> void:
+	for i in state.get_contact_count():
+		var n := state.get_contact_local_normal(i)
+		if n.dot(state.transform.origin - state.get_contact_local_position(i)) < 0.0:
+			n = -n                      # always pointing from the obstacle to this kart
+		if absf(n.y) > 0.6:
+			continue
+		n.y = 0.0
+		n = n.normalized()
+		var other := state.get_contact_collider_object(i) as KartBody
+		if other != null:
+			if _bump_cooldown > 0.0:
+				continue
+			var closing := maxf(0.0, -(_last_velocity - other.linear_velocity).dot(n))
+			var share := 2.0 * other.mass / (mass + other.mass)
+			state.linear_velocity += n * clampf(1.5 + closing * 0.4, 1.5, 5.0) * share
+			_loose_time = BUMP_LOOSE_TIME
+			_on_bump(closing)
+			continue
+		var into := -_last_velocity.dot(n)
+		var along := fwd - n * fwd.dot(n)
+		if fwd.dot(n) < -0.02 and forward_speed > 2.0 and along.length() > 0.5:
+			_wall_yaw = clampf(fwd.signed_angle_to(along.normalized() + n * 0.06, Vector3.UP) * 9.0, -3.5, 3.5)
+		if into > 4.0 and _bump_cooldown <= 0.0:
+			if along.length() < 0.6:
+				state.linear_velocity += n * minf(into * 0.2, 5.0)
+			if into > WALL_CRASH_SPEED:
+				drift.cancel()
+			_on_bump(into)
+
+
+func _on_bump(strength: float) -> void:
+	_bump_cooldown = BUMP_COOLDOWN
+	if strength < 2.0:
+		return
+	bumped.emit(strength)
+	EventBus.sfx_requested.emit(&"bump", global_position)
+	_pulse(clampf(strength * 0.06, 0.15, 1.0), 0.2)
+
+
+## Short gamepad kick for the local player.
+func _pulse(strength: float, seconds: float) -> void:
+	if not use_local_input or not Settings.get_value("gameplay", "vibration"):
+		return
+	var pad := 0 if local_input == null else local_input.device
+	if pad >= 0:
+		Input.start_joy_vibration(pad, strength * 0.5, strength, seconds)
+
 
 
 func _apply_rumble(s: SurfaceType) -> void:

@@ -242,9 +242,14 @@ func _update_wheels(delta: float) -> void:
 func _update_body(delta: float) -> void:
 	# Lean outwards in corners, nose dips under braking, squats when accelerating.
 	var target_roll := clampf(_local_accel.x * 0.012, -0.12, 0.12)
-	var target_pitch := clampf(-_local_accel.z * -0.006, -0.08, 0.08)
+	var target_pitch := clampf(-_local_accel.z * 0.006, -0.08, 0.08)
 	if kart.drift.active:
-		target_roll += -kart.drift.direction * 0.08
+		target_roll += -kart.drift.direction * 0.2   # lean into the drift
+	var lean := deg_to_rad(kart.stats.lean_max_deg) if kart.stats != null else 0.0
+	if lean > 0.0:
+		# Motorbikes lean into the corner instead of rolling outwards.
+		var into := kart.drift.direction if kart.drift.active else kart.input.steer
+		target_roll = -into * lean * clampf(kart.forward_speed / 15.0, 0.0, 1.0)
 	_roll = lerpf(_roll, target_roll, clampf(8.0 * delta, 0.0, 1.0))
 	_pitch = lerpf(_pitch, target_pitch, clampf(8.0 * delta, 0.0, 1.0))
 	_squash = lerpf(_squash, 0.0, clampf(9.0 * delta, 0.0, 1.0))
