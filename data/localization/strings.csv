@@ -88,7 +88,7 @@ ITEMCAT_CHAOS,Chaos,Chaos
 TRACK_GLACIER,Glacier Pass (Alps),Gletscher-Pass (Alpen)
 TWIST_GLACIER,Day-night cycle: at night the track freezes and ice patches grow.,Tag-Nacht-Wechsel: Nachts gefriert die Strecke und Eisflächen werden größer.
 TRACK_HIGHLANDS,Highlands (Moorland Circuit),Hochland (Moorrunde)
-TWIST_HIGHLANDS,"Peat bogs, crosswinds and sheep herds; the castle gate closes on lap 3.","Moorlöcher, Seitenwind und Schafherden; das Burgtor schließt in Runde 3."
+TWIST_HIGHLANDS,"Bogs and fog grow every lap; on the last lap a flock of sheep crosses and the peat-cut shortcut closes.","Moorlöcher und Nebel wachsen jede Runde; in der letzten quert eine Schafherde und die Abkürzung im Torfstich schließt."
 TRACK_CANYON,Desert Canyon (Morocco),Wüsten-Canyon (Marokko)
 TWIST_CANYON,Sandstorms come in waves; dunes shift the ideal line.,"Sandsturm in Wellen, Dünen verschieben die Ideallinie."
 TRACK_JUNGLE,Jungle Trail (Southeast Asia),Dschungel-Pfad (Südostasien)
@@ -324,6 +324,12 @@ TWISTHINT_LEAVES,More leaves on the road - watch the tractors!,Mehr Laub auf der
 TWISTHINT_CRANES,Cranes and ferries block other paths.,Kräne und Fähren sperren andere Wege.
 TWISTHINT_AURORA,Snow drifts are growing - moose ahead!,Schneeverwehungen wachsen - Elche voraus!
 TWISTHINT_PEAT,Peat bogs are spreading - the herd and a closed gate wait in the last lap!,Moorlöcher breiten sich aus - in der letzten Runde kommen Schafherde und geschlossenes Tor!
+TWIST_CITY_NIGHT,"Roadworks and tram by night: rain sets in and makes the cobbles slippery.","Baustellen und Straßenbahn bei Nacht: Regen setzt ein und macht das Pflaster rutschig."
+TWIST_QUARRY_FLOODLIGHT,"Blasting by night: the floodlights flicker and go out for a few seconds.","Sprengungen bei Nacht: Das Flutlicht flackert und fällt für Sekunden aus."
+TWIST_VILLAGE_FOG,"Farm traffic in the fog: thick fog banks roll over the road in waves.","Hofverkehr im Nebel: Dichte Nebelbänke ziehen in Wellen über die Straße."
+TWISTHINT_CAVE,The cave is shifting - watch for fallen rocks and broken bridges!,Die Höhle bewegt sich - Vorsicht vor Felsbrocken und gebrochenen Brücken!
+TWISTHINT_SHORTCUT_OPEN,Shortcut open,Abkürzung offen
+TWISTHINT_SHORTCUT_CLOSED,Shortcut closed,Abkürzung gesperrt
 TWISTHINT_SEASON,The season changes - herds on the track!,Die Jahreszeit wechselt - Herden auf der Strecke!
 TWISTHINT_THIN_ICE,The ice is breaking - water ahead!,Das Eis bricht - Wasser voraus!
 TWISTHINT_AVALANCHE,Avalanche! The chute is blocked.,Lawine! Die Schneise ist versperrt.

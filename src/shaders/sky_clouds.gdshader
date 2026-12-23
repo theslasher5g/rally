@@ -16,6 +16,10 @@ uniform float cloud_thickness = 700.0;
 uniform float cloud_speed = 6.0;
 uniform float cloud_density = 1.0;
 uniform float star_amount : hint_range(0.0, 1.0) = 0.0;
+// Mood set by the track twists (GraphicsFx.set_sky_mood), same names as in sky_pano.
+uniform vec3 mood_tint : source_color = vec3(1.0);
+uniform float mood_amount : hint_range(0.0, 1.0) = 0.0;
+uniform float mood_flash = 0.0;
 
 float hash13(vec3 p) {
 	p = fract(p * 0.1031);
@@ -134,5 +138,7 @@ void sky() {
 		float cover = (1.0 - trans) * vis;
 		col = mix(col, cloud_rgb / max(1.0 - trans, 0.001), cover);
 	}
-	COLOR = col;
+	float luma = dot(col, vec3(0.299, 0.587, 0.114));
+	col = mix(col, mood_tint * (0.15 + luma), mood_amount);
+	COLOR = col + vec3(0.6, 0.7, 1.0) * mood_flash;
 }

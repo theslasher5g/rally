@@ -19,6 +19,17 @@ uniform float wetness : hint_range(0.0, 1.0) = 0.0;   // weather: darker, glossi
 
 varying vec3 wpos;
 
+float hash(vec2 p) {
+	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+float vnoise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+
 void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
@@ -40,8 +51,12 @@ void fragment() {
 		NORMAL_MAP = mix(texture(gravel_normal, UV).rgb, texture(mud_normal, UV).rgb, m);
 		NORMAL_MAP_DEPTH = mix(1.0, 1.3, m);
 	}
-	float pn = fract(sin(dot(floor(wpos.xz * 0.35), vec2(127.1, 311.7))) * 43758.5453);
-	float puddle = smoothstep(0.5, 0.9, wetness) * smoothstep(0.55, 0.75, m + 0.35 * pn);
+	float pn = vnoise(wpos.xz * 0.35) * 0.7 + vnoise(wpos.xz * 1.1) * 0.3;
+	// Deep mud is never dry: glossy, slightly darker wet film in irregular blotches.
+	float slick = smoothstep(0.6, 0.95, m) * smoothstep(0.38, 0.6, pn) * (1.0 - step(0.5, mud_roughness));   // sand & co. use this shader too: stay matt
+	ALBEDO *= 1.0 - 0.22 * slick;
+	rough = mix(rough, 0.2, slick * 0.85);
+	float puddle = smoothstep(0.5, 0.9, wetness) * smoothstep(0.55, 0.75, 0.6 * m + 0.75 * pn);
 	ALBEDO *= 1.0 - 0.35 * wetness - 0.25 * puddle;
 	rough = mix(rough, rough * 0.5, wetness);
 	ROUGHNESS = clamp(mix(rough, 0.05, puddle), 0.05, 1.0);

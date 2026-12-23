@@ -49,6 +49,8 @@ class Racer extends RefCounted:
 	var lap_times: Array[float] = []
 	var last_item: StringName = &""
 	var since_hit := INF            # seconds since the last spin-out (bots show some mercy)
+	var lane: ShortcutLane = null   # shortcut lane the kart is on (null: main road)
+	var lane_y := 0.0               # height of that lane below the kart
 	var eliminated := false         # battle mode: out of the match, frozen and skipped
 
 const TOW_SECONDS := 4.0
@@ -84,6 +86,7 @@ var rng := RandomNumberGenerator.new()
 ## (the lane runs across the bend, not along the path) and the lane itself is slow and rough.
 var shortcut_from := -1
 var shortcut_to := -1
+var shortcut_lanes: Array[ShortcutLane] = []   # set by the track loader; replaces the two values above
 const SHORTCUT_SPEED_CAP := 0.5        # share of top speed on the lane (only a boost lifts the cap)
 const SHORTCUT_SCRUB := 1.6            # extra deceleration (m/s^2 per m/s over the cap, smoothed) on the lane
 
@@ -345,6 +348,10 @@ func _update_racer(r: Racer, delta: float, order: Array[Racer], view: Dictionary
 	r.since_hit = 0.0 if kart.stun_time > 0.0 else r.since_hit + delta
 	r.seg = path.nearest_index(kart.global_position, r.seg, 12)
 	var seg_pos := path.segment_position(kart.global_position, r.seg)
+	var lane_pos := _update_lane(r)
+	if lane_pos >= 0.0:
+		seg_pos = lane_pos
+		r.seg = int(lane_pos)
 	var lap := r.progress.update(seg_pos, race_time)
 	if lap > 0:
 		var t := race_time - _sum(r.lap_times)
@@ -421,7 +428,30 @@ func finish_in_order(order: Array[int]) -> void:
 	state = State.FINISHED
 
 
+## Finds the shortcut lane the kart is on. Returns its race position there, -1 on the main road.
+func _update_lane(r: Racer) -> float:
+	var pos := r.kart.global_position
+	var before := r.lane
+	r.lane = null
+	if shortcut_lanes.is_empty() or path.distance_to_line(pos, r.seg) < path.half_width * 0.9:
+		return -1.0
+	for l in shortcut_lanes:
+		if l != before and not l.covers(r.seg, 3):
+			continue
+		var at := l.locate(pos)
+		if at.z < ShortcutLane.REACH and pos.y > at.y - ShortcutLane.DROP:
+			r.lane = l
+			r.lane_y = at.y
+			return l.segment_at(at.x)
+	return -1.0
+
+
 func _in_shortcut_zone(seg: int, margin := 0) -> bool:
+	if not shortcut_lanes.is_empty():
+		for l in shortcut_lanes:
+			if l.covers(seg, margin):
+				return true
+		return false
 	if shortcut_from < 0 or shortcut_to < 0:
 		return false
 	var n := path.count
@@ -432,12 +462,12 @@ func _in_shortcut_zone(seg: int, margin := 0) -> bool:
 ## The lane cuts the bend but is narrow, rough and slow: off the main road inside the zone the kart
 ## is held to a share of its top speed, so the risk (no walls, loose surface) is paid for in time.
 func _update_shortcut_penalty(r: Racer, delta: float) -> void:
-	if not _in_shortcut_zone(r.seg):
+	if r.lane == null and (not shortcut_lanes.is_empty() or not _in_shortcut_zone(r.seg)):
 		return
 	var kart := r.kart
 	if kart.is_boosting():
 		return          # shortcuts are only worth it with a boost
-	if kart.grounded_wheels == 0 or path.distance_to_line(kart.global_position, r.seg) < path.half_width * 0.9:
+	if kart.grounded_wheels == 0 or r.lane == null and path.distance_to_line(kart.global_position, r.seg) < path.half_width * 0.9:
 		return
 	var cap := kart.stats.top_speed * SHORTCUT_SPEED_CAP
 	var v := kart.linear_velocity
@@ -476,8 +506,9 @@ func _update_respawn(r: Racer, delta: float) -> void:
 		r.stuck_time += delta
 	else:
 		r.stuck_time = 0.0
-	var off_track := path.distance_to_line(kart.global_position, r.seg) > OFF_TRACK_DISTANCE
-	if off_track or kart.global_position.y < kill_y or kart.global_position.y < path.point(r.seg).y - FALL_DEPTH or r.flipped_time > FLIPPED_SECONDS or r.stuck_time > STUCK_SECONDS:
+	var road_y := r.lane_y if r.lane != null else path.point(r.seg).y
+	var off_track := r.lane == null and path.distance_to_line(kart.global_position, r.seg) > OFF_TRACK_DISTANCE
+	if off_track or kart.global_position.y < kill_y or kart.global_position.y < road_y - FALL_DEPTH or r.flipped_time > FLIPPED_SECONDS or r.stuck_time > STUCK_SECONDS:
 		if OS.get_cmdline_user_args().has("--debug-respawn"):
 			print("[respawn] k%d t=%.1f seg=%d off=%s flip=%s stuck=%s speed=%.1f pos=%s thr=%.1f surf=%s gw=%d stun=%.1f slip=%.1f contacts=%s" % [kart.kart_id, race_time, r.seg, off_track, r.flipped_time > FLIPPED_SECONDS, r.stuck_time > STUCK_SECONDS, kart.forward_speed, kart.global_position.snapped(Vector3.ONE), kart.input.throttle, kart.surface.id, kart.grounded_wheels, kart.stun_time, kart.slip_time, kart.get_colliding_bodies().map(func(b): return str(b.name)) ])
 		respawn(r)
@@ -490,7 +521,8 @@ func respawn(r: Racer) -> void:
 	if not respawn_points.is_empty():
 		# Marker placed before the danger: the last one at least ~25 m behind where the kart went wrong
 		# (but never before the last checkpoint, which keeps shortcuts from being used as free lifts).
-		var from := maxi(path.wrap_index(r.seg - 3), s)
+		# Off a shortcut: back to its entrance, so a failed shortcut never gains ground.
+		var from := maxi(r.lane.from_seg if r.lane != null else maxi(r.seg - 3, 0), s)
 		var best := -1
 		for i in respawn_points.size():
 			if int(respawn_points[i]["seg"]) <= from:
@@ -501,6 +533,7 @@ func respawn(r: Racer) -> void:
 	var xf := Transform3D(Basis.looking_at(path.tangent(s), Vector3.UP), pos + Vector3.UP * 1.0)
 	r.kart.teleport_to(xf)
 	r.seg = path.wrap_index(s)
+	r.lane = null
 	r.wrong_way_time = 0.0
 	r.stuck_time = 0.0
 	r.flipped_time = 0.0

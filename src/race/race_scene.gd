@@ -26,6 +26,7 @@ var _screenshots := false
 var _quit_on_finish := false
 var _difficulty := BotDriver.Difficulty.NORMAL
 var _laps := 3
+var _seed_offline := 0
 var _players := 1
 var _net_active := false
 var _net_slots: Dictionary = {}      # grid slot -> human entry of the online race config
@@ -51,7 +52,6 @@ var _reward_panel: RewardPanel
 var _trophy_lines: PackedStringArray = []     # trophy and unlock lines of a finished cup
 var _post_started := false
 var _result_reported := false
-var _race_seed := 12345
 var _slowmo_token := 0
 var _stats := {"respawns": 0, "items_used": 0, "hits": 0, "nitro_charges": 0, "start_boosts": 0}
 
@@ -88,10 +88,6 @@ func _ready() -> void:
 	_apply_session()
 	_parse_args()
 	_setup_net()
-	if _net_active:
-		_race_seed = int(NetSession.race_config.get("seed", 12345))
-	elif GameSession.active:
-		_race_seed = randi()      # menu races differ every time; command line runs stay reproducible
 	_build_environment()
 	var half_width := GrayboxTrack.ROAD_HALF_WIDTH
 	if _track_id == GameMode.ARENA_TRACK_ID:
@@ -126,8 +122,8 @@ func _ready() -> void:
 	race = RaceManager.new()
 	race.name = "RaceManager"
 	add_child(race)
-	race.setup(path, _laps, _race_seed)
-	race.field_seed = GameSession.field_seed if _is_grand_prix() else _race_seed
+	race.setup(path, _laps, _race_seed())
+	race.field_seed = GameSession.field_seed if _is_grand_prix() else _race_seed()
 	race.catch_up = _net_active or bool(Settings.get_value("gameplay", "rubberbanding"))
 	if _track_id != GameMode.ARENA_TRACK_ID:
 		HazardPatches.build(track, StringName(_track_id), path)
@@ -136,6 +132,7 @@ func _ready() -> void:
 		var glb := track as GlbTrack
 		race.kill_y = glb.kill_y
 		race.respawn_points = glb.respawn_points
+		race.shortcut_lanes = glb.shortcut_lanes
 		if glb.shortcut_to != glb.shortcut_from:
 			race.shortcut_from = glb.shortcut_from
 			race.shortcut_to = glb.shortcut_to
@@ -219,6 +216,7 @@ func _ready() -> void:
 		if kart.driver != null:
 			visual.driver_char_id = kart.driver.char_id
 		visual.model_id = kart.stats.model_id
+		visual.is_local = is_local_human or (not _net_active and HUMAN_SLOTS.find(slot) in range(_players))
 		if is_local_human and human_index_is_first(slot):
 			visual.cosmetics = KartCosmetics.from_save()
 		kart.add_child(visual)
@@ -328,7 +326,7 @@ func _add_weather_twist() -> void:
 	weather = WeatherTwist.new()
 	weather.name = "WeatherTwist"
 	add_child(weather)
-	weather.setup(race, _laps, _env, _sun, player)
+	weather.setup(race, _laps, _env, _sun, player, _race_seed())
 	var farm: Variant = track
 	for m in farm.materials:
 		weather.register_wet_material(m)
@@ -337,6 +335,20 @@ func _add_weather_twist() -> void:
 	if "wet_shaders" in farm:
 		for sm in farm.wet_shaders:
 			weather.register_wet_shader(sm)
+	if track is GlbTrack:
+		# Rain turns the meadow shortcut into a bog: the barrier goes up.
+		weather.weather_changed.connect(func(kind: int, _lap: int) -> void:
+			(track as GlbTrack).set_shortcut_open(kind != Weather.Kind.RAIN and kind != Weather.Kind.STORM))
+
+
+## Seed of this race: online the host's, offline a new one per race so the twist never runs the same way
+## twice. Time trials and automated runs stay comparable with a fixed seed.
+func _race_seed() -> int:
+	if _net_active:
+		return int(NetSession.race_config.get("seed", 12345))
+	if _seed_offline == 0:
+		_seed_offline = 12345 if _autorace or _mode == GameMode.Kind.TIME_TRIAL else randi_range(1, 0x7FFFFFF)
+	return _seed_offline
 
 
 ## Twist of an M5 track (see TwistRules); deterministic from the race seed.
@@ -349,10 +361,7 @@ func _add_track_twist() -> void:
 	twist.name = "TrackTwist"
 	add_child(twist)
 	twist.follow = player
-	twist.setup(race, _laps, _env, _sun, rt, twist_name,
-			_race_seed)
-	if track is GlbTrack:
-		twist.level_changed.connect(func(level, _lap): (track as GlbTrack).set_twist_level(level))
+	twist.setup(race, _laps, _env, _sun, rt, twist_name, _race_seed())
 	twist.level_changed.connect(func(_level, lap) -> void:
 		if lap > 1 and AudioManager.race_sfx != null:
 			AudioManager.race_sfx.on_twist_level(twist_name))
@@ -628,6 +637,12 @@ func _build_environment() -> void:
 	we.environment = env
 	_env = env
 	add_child(we)
+	EventBus.settings_changed.connect(_on_graphics_changed)
+
+
+func _on_graphics_changed(section: StringName, key: StringName) -> void:
+	if section == &"graphics" and key == &"preset" and _env != null:
+		GraphicsFx.apply_quality(_env, _sun)
 
 
 # --- game modes (M5) -------------------------------------------------------------------------

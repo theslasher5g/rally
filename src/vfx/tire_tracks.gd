@@ -1,14 +1,19 @@
 class_name TireTracks
 extends Node3D
-## Leaves fading tire-track decals on soft surfaces (mud, sand, snow).
+## Leaves fading tire-track decals on soft surfaces (mud, sand, snow) and skid marks on hard ones.
 ## Decals live in a fixed ring buffer, so the cost is bounded no matter how long the race runs.
 
 const MAX_DECALS := 120
 const LIFETIME := 14.0
 const FADE_TIME := 4.0
-const SPACING := 0.9          # meters between decals (texture length is 1 m)
+const SPACING := 1.4          # meters between decals
 const TRACK_WIDTH := 0.38
-const TRACK_LENGTH := 1.0
+const TRACK_LENGTH := 1.5
+const DRAW_DISTANCE := 55.0
+
+## Size of the ring buffer; set before adding to the tree. Bots get fewer because the renderer only
+## handles about 500 visible decals and lights at once.
+var capacity := MAX_DECALS
 
 var _decals: Array[Decal] = []
 var _ages: Array[float] = []
@@ -20,11 +25,14 @@ var _last_pos: Dictionary = {}     # wheel index -> Vector3
 func _ready() -> void:
 	top_level = true
 	global_transform = Transform3D.IDENTITY
-	for i in MAX_DECALS:
+	for i in capacity:
 		var d := Decal.new()
 		d.visible = false
 		d.size = Vector3(TRACK_WIDTH, 0.8, TRACK_LENGTH)
-		d.cull_mask = 1
+		d.cull_mask = 1          # ground only, the karts are on layer 2 (KartVisual)
+		d.distance_fade_enabled = true
+		d.distance_fade_begin = DRAW_DISTANCE
+		d.distance_fade_length = 15.0
 		add_child(d)
 		_decals.append(d)
 		_ages.append(LIFETIME)
@@ -77,7 +85,7 @@ func _place(pos: Vector3, normal: Vector3, heading: Vector3, decal_id: StringNam
 	d.modulate = Color(1, 1, 1, 1)
 	d.visible = true
 	_ages[_next] = 0.0
-	_next = (_next + 1) % MAX_DECALS
+	_next = (_next + 1) % capacity
 
 
 func _process(delta: float) -> void:
