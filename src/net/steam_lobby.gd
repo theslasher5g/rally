@@ -25,6 +25,22 @@ var _peer: MultiplayerPeer
 var _hosting_quick := false
 
 
+func _ready() -> void:
+	if SteamService.is_available():
+		_start_listening.call_deferred()
+
+
+## Invites must work from the first menu on, and when Steam starts the game to join a friend.
+func _start_listening() -> void:
+	if not is_supported():
+		return
+	_connect_signals()
+	var args := OS.get_cmdline_args()
+	var i := args.find("+connect_lobby")
+	if i >= 0 and i + 1 < args.size() and int(args[i + 1]) != 0:
+		_accept_invite(int(args[i + 1]))
+
+
 func is_supported() -> bool:
 	return SteamService.is_available() and ClassDB.class_exists("SteamMultiplayerPeer")
 
@@ -54,17 +70,40 @@ func _request_list() -> void:
 	quick_state.emit("search", _quick_tries)
 	steam.addRequestLobbyListStringFilter(GAME_KEY, GAME_VALUE, 0)
 	steam.addRequestLobbyListStringFilter("open", "1", 0)       # not already racing
+	steam.addRequestLobbyListStringFilter("protocol", str(NetSession.PROTOCOL), 0)
 	steam.addRequestLobbyListFilterSlotsAvailable(1)
 	steam.addRequestLobbyListDistanceFilter(3)                  # worldwide: fastest fill beats low ping
 	steam.requestLobbyList()
 
 
-## Host: the race starts, so nobody can join this lobby any more.
+## Host: the race starts. Quick match skips this lobby now; friends can still come in and wait for the
+## next race, and a player who lost the connection can return.
 func close_for_race() -> void:
+	_set_open(false)
+
+
+## Host: back in the lobby, quick match may find it again.
+func reopen() -> void:
+	_set_open(true)
+
+
+func _set_open(open: bool) -> void:
 	if lobby_id != 0 and SteamService.is_available():
-		var steam := SteamService.api()
-		steam.setLobbyData(lobby_id, "open", "0")
-		steam.setLobbyJoinable(lobby_id, false)
+		SteamService.api().setLobbyData(lobby_id, "open", "1" if open else "0")
+
+
+## Client: a fresh connection to the owner of the lobby we are still in (reconnect). Null if impossible.
+func make_client_peer() -> MultiplayerPeer:
+	if lobby_id == 0 or not is_supported():
+		return null
+	var host_id := int(SteamService.api().getLobbyOwner(lobby_id))
+	if host_id == 0 or host_id == SteamService.get_steam_id():
+		return null                      # the host left, Steam passed the lobby on to us
+	var peer: MultiplayerPeer = ClassDB.instantiate("SteamMultiplayerPeer")
+	if int(peer.call("create_client", host_id, 0)) != OK:
+		return null
+	_peer = peer
+	return peer
 
 
 func join(id: int) -> bool:
@@ -73,6 +112,16 @@ func join(id: int) -> bool:
 	_connect_signals()
 	SteamService.api().joinLobby(id)
 	return true
+
+
+## Joins from any screen: leaves the current session or race and shows the lobby.
+func _accept_invite(id: int) -> void:
+	if id == lobby_id:
+		return
+	session.close()
+	session._go_to_lobby()
+	if not join(id):
+		session.connection_failed.emit("NET_FAILED")
 
 
 func leave() -> void:
@@ -94,32 +143,42 @@ func _connect_signals() -> void:
 
 func _on_created(result: int, id: int) -> void:
 	if result != 1:       # k_EResultOK
-		session.connection_failed.emit("lobby creation failed (%d)" % result)
+		push_warning("[Steam] lobby creation failed (%d)" % result)
+		_hosting_quick = false
+		session.connection_failed.emit("NET_FAILED")
 		return
 	lobby_id = id
 	var steam := SteamService.api()
 	steam.setLobbyData(id, GAME_KEY, GAME_VALUE)
 	steam.setLobbyData(id, "host_name", SteamService.get_persona_name())
-	steam.setLobbyData(id, "open", "1")
+	steam.setLobbyData(id, "protocol", str(NetSession.PROTOCOL))
+	_peer = ClassDB.instantiate("SteamMultiplayerPeer")
+	if int(_peer.call("create_host", 0)) != OK:
+		leave()
+		session.connection_failed.emit("NET_FAILED")
+		return
 	if _hosting_quick:
 		session.quick_host = true
+		session.quick_session = true
 		quick_state.emit("host", 0)
-	_peer = ClassDB.instantiate("SteamMultiplayerPeer")
-	_peer.call("create_host", 0)
 	session.attach_peer(_peer, true)
+	steam.setLobbyData(id, "open", "1")       # only now somebody can really connect
 
 
 func _on_joined(id: int, _permissions: int, _locked: bool, response: int) -> void:
 	if _peer != null and session.is_host():
 		return                           # our own lobby, handled in _on_created
 	if response != 1:        # k_EChatRoomEnterResponseSuccess
-		session.connection_failed.emit("could not join lobby (%d)" % response)
+		push_warning("[Steam] could not join lobby (%d)" % response)
+		session.connection_failed.emit("NET_FAILED")
 		return
 	lobby_id = id
-	var host_id := int(SteamService.api().getLobbyOwner(id))
-	_peer = ClassDB.instantiate("SteamMultiplayerPeer")
-	_peer.call("create_client", host_id, 0)
-	session.attach_peer(_peer, false)
+	var peer := make_client_peer()
+	if peer == null:
+		leave()
+		session.connection_failed.emit("NET_FAILED")
+		return
+	session.attach_peer(peer, false)
 
 
 func _on_match_list(lobbies: Array) -> void:
@@ -150,4 +209,4 @@ func _on_match_list(lobbies: Array) -> void:
 
 ## Friend invite / "Join game" from the Steam overlay.
 func _on_join_requested(id: int, _friend_id: int) -> void:
-	join(id)
+	_accept_invite(id)

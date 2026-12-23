@@ -163,7 +163,12 @@ func _init_steam() -> void:
 		print("[Steam] GodotSteam not installed - running offline.")
 		return
 	_steam = Engine.get_singleton("Steam")
-	var result: Variant = _steam.steamInitEx(false, APP_ID)
+	# The first argument was `retrieve_stats: bool` in older GodotSteam builds, now it is the app id.
+	var old_style := false
+	for m: Dictionary in _steam.get_method_list():
+		if m["name"] == "steamInitEx" and not (m["args"] as Array).is_empty():
+			old_style = int(m["args"][0]["type"]) == TYPE_BOOL
+	var result: Variant = _steam.steamInitEx(false, APP_ID) if old_style else _steam.steamInitEx(APP_ID, false)
 	var status: int = result.get("status", 1) if result is Dictionary else 1
 	_available = status == 0
 	if _available:

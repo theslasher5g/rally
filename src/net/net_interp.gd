@@ -7,6 +7,13 @@ extends RefCounted
 const DEFAULT_DELAY := 0.1
 const MAX_EXTRAPOLATION := 0.2
 const MAX_BUFFER := 32
+## Dead reckoning (`predict`): how far a kart is carried beyond its newest snapshot.
+const TICK := 1.0 / 60.0
+const MAX_PREDICT := 0.35
+const TREND_SNAPSHOTS := 3          # acceleration and spin are measured over this many snapshots
+const MAX_ACCEL := 22.0             # m/s^2, larger changes are hits and bumps, not driving
+const MAX_SPIN := 3.5               # rad/s
+const TELEPORT_DISTANCE := 12.0     # between two snapshots: a respawn, never blend across it
 
 var delay := DEFAULT_DELAY
 var _times: Array[float] = []
@@ -61,13 +68,59 @@ func sample(now: float) -> Dictionary:
 	return out
 
 
+## kart_id -> KartState carried forward to the host tick `host_tick`. The local kart is driven ahead of
+## the newest snapshot, so rivals are shown (and bumped into) where the host will have them at the same
+## moment instead of several metres behind.
+func predict(host_tick: float) -> Dictionary:
+	var out := {}
+	if _snaps.is_empty():
+		return out
+	var last: NetCodec.Snapshot = _snaps[-1]
+	var seconds := clampf((host_tick - float(last.host_tick)) * TICK, 0.0, MAX_PREDICT)
+	var older := {}
+	var span := 0.0
+	if _snaps.size() >= 2:
+		var o: NetCodec.Snapshot = _snaps[maxi(0, _snaps.size() - TREND_SNAPSHOTS)]
+		span = float(last.host_tick - o.host_tick) * TICK
+		if span <= 0.25:
+			for k in o.karts:
+				older[k.kart_id] = k
+	for k in last.karts:
+		out[k.kart_id] = project(k, older.get(k.kart_id), span, seconds)
+	return out
+
+
+## `k` moved `seconds` ahead with its velocity, plus the acceleration and turn rate since `older`.
+static func project(k: NetCodec.KartState, older: NetCodec.KartState, span: float, seconds: float) -> NetCodec.KartState:
+	if seconds <= 0.0:
+		return k
+	var s := blend(k, k, 0.0)
+	var accel := Vector3.ZERO
+	if older != null and span > 0.001 and k.stun <= 0.0 and k.position.distance_to(older.position) < TELEPORT_DISTANCE:
+		accel = (k.velocity - older.velocity) / span
+		accel.y = 0.0
+		accel = accel.limit_length(MAX_ACCEL)
+		var turn := (k.rotation * older.rotation.inverse()).normalized()
+		if turn.w < 0.0:
+			turn = -turn
+		var angle := turn.get_angle()
+		if angle > 0.001:
+			var rate := minf(angle / span, MAX_SPIN)
+			s.rotation = (Quaternion(turn.get_axis().normalized(), rate * seconds) * k.rotation).normalized()
+	if k.grounded == 0:
+		accel.y = -9.8
+	s.position = k.position + k.velocity * seconds + accel * 0.5 * seconds * seconds
+	s.velocity = k.velocity + accel * seconds
+	return s
+
+
 static func blend(a: NetCodec.KartState, b: NetCodec.KartState, f: float) -> NetCodec.KartState:
 	var s := NetCodec.KartState.new()
 	# Discrete fields come from the newer state once we are past the middle.
 	var src := b if f >= 0.5 else a
 	s.kart_id = a.kart_id
 	s.ack_tick = src.ack_tick
-	s.position = a.position.lerp(b.position, f)
+	s.position = a.position.lerp(b.position, f) if a.position.distance_to(b.position) < TELEPORT_DISTANCE else src.position
 	s.rotation = a.rotation.slerp(b.rotation, f)
 	s.velocity = a.velocity.lerp(b.velocity, f)
 	s.boost = src.boost
@@ -88,6 +141,9 @@ static func blend(a: NetCodec.KartState, b: NetCodec.KartState, f: float) -> Net
 	s.item_idx = src.item_idx
 	s.coins = src.coins
 	s.fx = src.fx
+	s.spin_right = src.spin_right
+	s.rocket = src.rocket
+	s.tow_id = src.tow_id
 	return s
 
 

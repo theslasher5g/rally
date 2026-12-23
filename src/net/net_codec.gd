@@ -10,6 +10,11 @@ const FLAG_USE_ITEM := 8
 const FLAG_NITRO := 16
 const FLAG_TRICK := 32
 const NO_ITEM := 255
+const NO_KART := 255
+const INPUT_BYTES := 8          # size of one input command
+const SNAPSHOT_HEAD := 14
+const KART_BYTES := 45          # size of one kart in a snapshot
+const PROJECTILE_BYTES := 19
 ## Status timers are sent in steps of 50 ms (one byte covers 12.75 s).
 const TIMER_STEP := 0.05
 
@@ -23,12 +28,14 @@ class InputCmd:
 	var steer := 0.0
 	var flags := 0
 
-	static func from_input(t: int, input: KartInput) -> InputCmd:
+	static func from_input(t: int, input: KartInput, mirrored := false) -> InputCmd:
 		var c := InputCmd.new()
 		c.tick = t
 		c.throttle = input.throttle
 		c.brake = input.brake
 		c.steer = input.steer
+		if mirrored:
+			c.steer = -c.steer       # the host does not know this player's mirrored view
 		c.flags = NetCodec.pack_flags(input)
 		return c
 
@@ -59,6 +66,9 @@ class KartState:
 	var item_idx := NetCodec.NO_ITEM
 	var fx := 0                     # ItemStatus flags
 	var coins := 0
+	var spin_right := false         # direction of the current spin-out
+	var rocket := false             # Rally Rocket: the host flies this kart
+	var tow_id := NetCodec.NO_KART  # Tow Rope: kart being followed
 
 
 class Snapshot:
@@ -115,7 +125,7 @@ static func decode_inputs(bytes: PackedByteArray) -> Dictionary:
 	var b := StreamPeerBuffer.new()
 	b.data_array = bytes
 	var kart_id := b.get_u8()
-	var n := b.get_u8()
+	var n := mini(b.get_u8(), maxi(0, bytes.size() - 2) / INPUT_BYTES)
 	var cmds: Array[InputCmd] = []
 	for i in n:
 		var c := InputCmd.new()
@@ -141,11 +151,10 @@ static func encode_snapshot(s: Snapshot) -> PackedByteArray:
 		b.put_u8(k.kart_id)
 		b.put_u32(k.ack_tick)
 		_put_v3(b, k.position)
-		b.put_float(k.rotation.x)
-		b.put_float(k.rotation.y)
-		b.put_float(k.rotation.z)
-		b.put_float(k.rotation.w)
-		_put_v3(b, k.velocity)
+		for q: float in [k.rotation.x, k.rotation.y, k.rotation.z, k.rotation.w]:
+			b.put_16(roundi(clampf(q, -1.0, 1.0) * 32767.0))
+		for v: float in [k.velocity.x, k.velocity.y, k.velocity.z]:
+			b.put_16(roundi(clampf(v, -300.0, 300.0) * 100.0))     # cm/s
 		b.put_u8(_timer_byte(k.boost))
 		b.put_u8(_timer_byte(k.shield))
 		b.put_u8(_timer_byte(k.stun))
@@ -160,12 +169,13 @@ static func encode_snapshot(s: Snapshot) -> PackedByteArray:
 		if k.autopilot: f |= 64
 		if k.wrong_way: f |= 128
 		b.put_u8(f)
-		b.put_u8(clampi(k.grounded, 0, 4))
+		b.put_u8(clampi(k.grounded, 0, 4) | (8 if k.spin_right else 0) | (16 if k.rocket else 0))
 		b.put_u8(clampi(k.place, 0, 255))
 		b.put_u8(clampi(k.lap, 0, 255))
 		b.put_u8(k.item_idx)
 		b.put_u8(clampi(k.coins, 0, 255))
 		b.put_u16(k.fx)
+		b.put_u8(k.tow_id)
 	return b.data_array
 
 
@@ -173,22 +183,28 @@ static func decode_snapshot(bytes: PackedByteArray) -> Snapshot:
 	var b := StreamPeerBuffer.new()
 	b.data_array = bytes
 	var s := Snapshot.new()
+	if bytes.size() < SNAPSHOT_HEAD:
+		return s
 	s.host_tick = b.get_u32()
 	s.race_time = b.get_float()
 	s.state = b.get_u8()
 	s.countdown = b.get_float()
-	var n := b.get_u8()
+	var n := mini(b.get_u8(), (bytes.size() - SNAPSHOT_HEAD) / KART_BYTES)
 	for i in n:
 		var k := KartState.new()
 		k.kart_id = b.get_u8()
 		k.ack_tick = b.get_u32()
 		k.position = _get_v3(b)
-		var qx := b.get_float()
-		var qy := b.get_float()
-		var qz := b.get_float()
-		var qw := b.get_float()
-		k.rotation = Quaternion(qx, qy, qz, qw)
-		k.velocity = _get_v3(b)
+		var qx := b.get_16() / 32767.0
+		var qy := b.get_16() / 32767.0
+		var qz := b.get_16() / 32767.0
+		var qw := b.get_16() / 32767.0
+		var q := Quaternion(qx, qy, qz, qw)
+		k.rotation = q.normalized() if q.length_squared() > 0.01 else Quaternion.IDENTITY
+		var vx := b.get_16() / 100.0
+		var vy := b.get_16() / 100.0
+		var vz := b.get_16() / 100.0
+		k.velocity = Vector3(vx, vy, vz)
 		k.boost = b.get_u8() * TIMER_STEP
 		k.shield = b.get_u8() * TIMER_STEP
 		k.stun = b.get_u8() * TIMER_STEP
@@ -202,12 +218,16 @@ static func decode_snapshot(bytes: PackedByteArray) -> Snapshot:
 		k.finished = f & 32 != 0
 		k.autopilot = f & 64 != 0
 		k.wrong_way = f & 128 != 0
-		k.grounded = b.get_u8()
+		var g := b.get_u8()
+		k.grounded = g & 7
+		k.spin_right = g & 8 != 0
+		k.rocket = g & 16 != 0
 		k.place = b.get_u8()
 		k.lap = b.get_u8()
 		k.item_idx = b.get_u8()
 		k.coins = b.get_u8()
 		k.fx = b.get_u16()
+		k.tow_id = b.get_u8()
 		s.karts.append(k)
 	return s
 
@@ -255,7 +275,7 @@ static func decode_projectiles(bytes: PackedByteArray) -> Array[ProjectileState]
 	var b := StreamPeerBuffer.new()
 	b.data_array = bytes
 	var out: Array[ProjectileState] = []
-	var n := b.get_u8()
+	var n := mini(b.get_u8(), maxi(0, bytes.size() - 1) / PROJECTILE_BYTES)
 	for i in n:
 		var p := ProjectileState.new()
 		p.id = b.get_u16()

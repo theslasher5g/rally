@@ -15,6 +15,7 @@ var visual_only := false        # online clients: only shows the host's projecti
 var net_id := 0                 # id in the host's projectile packets
 var net_target := Vector3.ZERO  # client: last position received from the host
 var net_yaw := 0.0
+var net_velocity := Vector3.ZERO    # client: speed between the last two packets
 
 var _age := 0.0
 var _dead := false
@@ -29,6 +30,9 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if visual_only and net_target != Vector3.ZERO:
+		# Keep flying between packets, the lerp only removes the remaining error.
+		net_target += net_velocity * delta
+		global_position += net_velocity * delta
 		global_position = global_position.lerp(net_target, clampf(delta * 18.0, 0.0, 1.0))
 		global_rotation.y = lerp_angle(global_rotation.y, net_yaw, clampf(delta * 18.0, 0.0, 1.0))
 
@@ -106,6 +110,15 @@ func _explode() -> void:
 	_dead = true
 	spawn_burst(get_parent(), global_position, color)
 	queue_free()
+
+
+## Client: the host's projectile is gone. Placed objects just disappear, thrown ones burst.
+func net_vanish() -> void:
+	if item_id in [&"jump_ramp", &"tire_stack", &"oil_slick"]:
+		queue_free()
+	else:
+		ItemProjectile.spawn_burst(get_parent(), global_position, color)
+		queue_free()
 
 
 ## Snaps the object to the ground below it. Returns false if there is no ground.
