@@ -47,10 +47,7 @@ func _ready() -> void:
 		lens.mesh = sm
 		var mat := StandardMaterial3D.new()
 		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		mat.albedo_color = warm
-		mat.emission_enabled = true
-		mat.emission = warm
-		mat.emission_energy_multiplier = 2.5
+		mat.albedo_color = Color(warm.r * 2.5, warm.g * 2.5, warm.b * 2.5)   # HDR so the lens blooms (unshaded ignores emission)
 		lens.material_override = mat
 		lens.position = Vector3(LENS_X * side, LENS_Y, LENS_Z)
 		lens.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -88,10 +85,7 @@ func _tail_light(side: float) -> void:
 	lens.mesh = sm
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = red
-	mat.emission_enabled = true
-	mat.emission = red
-	mat.emission_energy_multiplier = 2.0
+	mat.albedo_color = Color(red.r * 2.0, red.g * 2.0, red.b * 2.0)   # HDR so the lens blooms (unshaded ignores emission)
 	lens.material_override = mat
 	lens.position = Vector3(LENS_X * side, LENS_Y, -LENS_Z)
 	lens.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

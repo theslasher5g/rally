@@ -5,6 +5,7 @@ extends Node3D
 ## The final GLB must contain nodes Wheel_FL/FR/RL/RR (pivot = wheel center) and Antenna
 ## (pivot = base) as specified in docs/ASSET_REQUESTS.md; missing nodes are generated.
 
+const KART_LAYER := 2
 const WHEEL_NAMES: Array[String] = ["Wheel_FL", "Wheel_FR", "Wheel_RL", "Wheel_RR"]
 const RIDE_HEIGHT := KartBody.REST_LENGTH - KartBody.SAG
 ## Model origin sits on the ground (asset contract); the body origin is this high above it.
@@ -16,6 +17,8 @@ const GROUND_OFFSET := KartBody.MOUNT_Y - RIDE_HEIGHT - KartBody.WHEEL_RADIUS
 var cosmetics: Dictionary = {}
 ## Asset id of the driver sitting in the kart (assets/characters/<id>); "" = empty seat.
 var driver_char_id := ""
+## True for karts steered on this machine: real headlight beams, longer tracks, full particle count.
+var is_local := false
 
 var _model: Node3D
 var _wheels: Array[Node3D] = []
@@ -75,9 +78,13 @@ func _build_model() -> void:
 	if not cosmetics.is_empty():
 		KartCosmetics.apply(_model, cosmetics, _body_material if has_real else null)
 	_add_driver(holder)
+	# Own render layer: tyre track decals (layer 1) must not be projected onto the karts.
+	for mi in holder.find_children("*", "MeshInstance3D", true, false):
+		(mi as MeshInstance3D).layers = KART_LAYER
 	var fx := KartFx.new()
 	fx.name = "KartFx"
 	fx.kart = kart
+	fx.is_local = is_local
 	fx.materials = _materials
 	add_child(fx)
 	var ifx := ItemEffectsFx.new()

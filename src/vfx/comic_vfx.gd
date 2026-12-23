@@ -7,6 +7,7 @@ extends CanvasLayer
 const MAX_POPUPS := 6
 const POPUP_TIME := 0.9
 const SPEEDLINES_SHADER := preload("res://src/shaders/speedlines.gdshader")
+const IMPACT_SHADER := preload("res://src/shaders/comic_impact.gdshader")
 const RADIAL_BLUR_SHADER := preload("res://src/shaders/radial_blur.gdshader")
 ## word -> [text, fill colour, outline colour]
 const WORD_STYLE := {
@@ -49,6 +50,8 @@ var _speedlines: ColorRect
 var _blur: ColorRect
 var _blur_mat: ShaderMaterial
 var _flash: ColorRect
+var _flash_mat: ShaderMaterial
+var _flash_tween: Tween
 var _splat: Control
 var _splat_alpha := 0.0
 var _popups: Array[Control] = []
@@ -106,6 +109,10 @@ func _ready() -> void:
 	_flash.color = Color(1, 1, 1, 0)
 	_flash.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_flash_mat = ShaderMaterial.new()
+	_flash_mat.shader = IMPACT_SHADER
+	_flash.material = _flash_mat
+	_flash.visible = false
 	add_child(_flash)
 
 	EventBus.comic_popup_requested.connect(_on_popup_requested)
@@ -141,11 +148,18 @@ func _process(delta: float) -> void:
 		_cooldown[k] -= delta
 
 
-## Flashes the whole screen white for a moment (hits, hard landings).
+## Comic impact frame for a moment (hits, hard landings): wedges and halftone dots from the screen edge.
 func flash(strength := 0.5) -> void:
+	var size := get_viewport().get_visible_rect().size
+	_flash_mat.set_shader_parameter("aspect", size.x / maxf(size.y, 1.0))
+	_flash_mat.set_shader_parameter("seed", float(_rng.randi_range(0, 50)))
+	_flash.visible = true
 	_flash.color.a = strength
-	var tw := create_tween()
-	tw.tween_property(_flash, "color:a", 0.0, 0.18)
+	if _flash_tween != null:
+		_flash_tween.kill()      # an older, weaker flash must not end the new one early
+	_flash_tween = create_tween()
+	_flash_tween.tween_property(_flash, "color:a", 0.0, 0.28)
+	_flash_tween.tween_callback(_flash.hide)
 
 
 func splat_mud(strength := 1.0) -> void:

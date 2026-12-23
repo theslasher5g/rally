@@ -23,9 +23,11 @@ static func step(dirt: float, dirt_rate: float, speed: float, delta: float) -> f
 ## Which dirt mask texture (surface key in /assets/dirt/) belongs to a surface id.
 static func mask_key_for_surface(surface_id: StringName) -> String:
 	match surface_id:
-		&"sand":
+		&"sand", &"black_sand":
 			return "sand"
-		&"snow", &"ice":
+		&"snow", &"ice", &"packed_snow":
 			return "snow"
+		&"dust":
+			return "dust"
 		_:
 			return "mud"
