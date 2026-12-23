@@ -126,7 +126,7 @@ func _build(root: Control) -> void:
 	_go_button = make_button("SELECT_START", _on_go, 300)
 	_go_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	actions.add_child(_go_button)
-	var garage := make_button("SELECT_GARAGE", func() -> void: go(GARAGE_MENU), 250, "icon_garage")
+	var garage := make_button("SELECT_GARAGE", _open_garage, 250, "icon_garage")
 	garage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	actions.add_child(garage)
 
@@ -196,11 +196,36 @@ func _required_cup_name() -> String:
 	return tr("CUP_" + cup.trim_prefix("cup_").to_upper()) if cup != "" else ""
 
 
+## Coin vehicles can be bought right here once level and coins are enough.
+func _can_buy() -> bool:
+	var kart := _karts[_kart_index]
+	return SaveManager.is_unlocked("drivers", String(_drivers[_driver_index].id)) \
+			and not SaveManager.is_unlocked("karts", String(kart.id)) and kart.unlock_cost > 0 \
+			and Progression.purchase_block(SaveManager.data, _kart_entry(kart)) == ""
+
+
+static func _kart_entry(kart: KartStats) -> Dictionary:
+	return UnlockCatalog.make_entry("karts", String(kart.id), kart.display_key, kart.unlock_cost,
+			kart.unlock_level, String(kart.unlock_cup))
+
+
+func _buy_kart() -> void:
+	var kart := _karts[_kart_index]
+	SaveManager.add_coins(-kart.unlock_cost)
+	SaveManager.unlock("karts", String(kart.id))
+	SaveManager.save_game()
+	play_ui_sound("ui_unlock")
+	_refresh()
+
+
 func _update_action() -> void:
-	_go_button.disabled = is_selection_locked()
-	_go_button.text = tr("SELECT_START").to_upper()
+	_go_button.disabled = is_selection_locked() and not _can_buy()
+	_go_button.text = tr("SELECT_NEXT").to_upper()
 	_status.text = ""
-	if not _go_button.disabled:
+	if not is_selection_locked():
+		return
+	if _can_buy():
+		_go_button.text = ("%s (%d)" % [tr("SELECT_BUY"), _karts[_kart_index].unlock_cost]).to_upper()
 		return
 	var driver := _drivers[_driver_index]
 	var kart := _karts[_kart_index]
@@ -214,10 +239,24 @@ func _update_action() -> void:
 		_status.text = tr("SELECT_NEED_COINS") % kart.unlock_cost
 
 
+## The garage works on the saved vehicle, so an owned choice is stored first.
+func _open_garage() -> void:
+	if not is_selection_locked():
+		_store_selection()
+	go(GARAGE_MENU)
+
+
 func _on_go() -> void:
+	if _can_buy():
+		_buy_kart()
+		return
 	if is_selection_locked():
 		return
+	_store_selection()
+	go(MODE_MENU)
+
+
+func _store_selection() -> void:
 	SaveManager.data["selected"]["driver"] = String(_drivers[_driver_index].id)
 	SaveManager.data["selected"]["kart"] = String(_karts[_kart_index].id)
 	SaveManager.save_game()
-	go(MODE_MENU)

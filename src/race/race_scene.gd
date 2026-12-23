@@ -250,6 +250,8 @@ func _ready() -> void:
 		var racer := race.add_racer(kart, level)
 		if racer.bot != null and _net_active:
 			racer.bot.rubber_scale = NetSession.ONLINE_RUBBER
+		elif racer.bot != null and not bool(Settings.get_value("gameplay", "rubberbanding")):
+			racer.bot.rubber_scale = 0.0      # "catch-up help" switched off in the options
 		if human and _mirror and _players <= 1:
 			kart.mirror_steer = true
 		kart_by_id[kart.kart_id] = kart
@@ -301,12 +303,14 @@ func _ready() -> void:
 		hud.race = race
 		hud.kart = player
 		add_child(hud)
-		var subtitles := Subtitles.new()
-		subtitles.name = "Subtitles"
-		add_child(subtitles)
+	var subtitles := Subtitles.new()
+	subtitles.name = "Subtitles"
+	add_child(subtitles)
 
+	_register_local_karts()
 	var audio := RaceAudio.new()
 	audio.name = "RaceAudio"
+	audio.race = race
 	audio.laps = _laps
 	audio.track_id = StringName(_music_track_id())
 	add_child(audio)
@@ -329,6 +333,16 @@ func _ready() -> void:
 			_net.props = (track.get("props") as Array).duplicate()
 		_net.setup(race, kart_by_id, net_local_ids, net_remote_owner, NetSession.is_host())
 	_start_sequence()
+
+
+## Tells the sound which karts belong to this machine (2D feedback, voices, lap music).
+func _register_local_karts() -> void:
+	var ids: Array[int] = []
+	for k in humans:
+		ids.append(k.kart_id)
+	if player != null and not ids.has(player.kart_id):
+		ids.append(player.kart_id)
+	AudioManager.set_local_karts(ids)
 
 
 ## Weather twist of the farm: changes every lap, rain makes the ground muddier.
@@ -442,29 +456,33 @@ func _unhandled_input(event: InputEvent) -> void:
 		_respawn_kart(player)
 
 
-## ESC / B works at every moment of the race (also during flyover and countdown).
+## ESC / Start works at every moment of the race (also during flyover and countdown). B is not
+## used here: on a gamepad it fires the item.
 func _input(event: InputEvent) -> void:
-	if not event.is_action_pressed(&"ui_cancel") or event.is_echo():
+	if not event.is_action_pressed(&"pause") or event.is_echo():
 		return
-	if _pause_menu != null or _post_menu != null:
+	if _pause_menu != null or _post_menu != null or _options_layer != null or _post_started \
+			or _replay_director != null or is_instance_valid(_reward_panel):
 		return
 	get_viewport().set_input_as_handled()
-	if NetSession.is_online():
-		_leave_race()
-		return
 	_open_pause_menu()
 
 
+## Offline the game stops. Online the race goes on behind the menu.
 func _open_pause_menu() -> void:
+	var online := _net_active      # also while the connection is being restored
 	var actions: Array = [["POST_RESUME", &"resume"]]
-	if cam != null and split == null:
+	if not online and _mode != GameMode.Kind.GRAND_PRIX:
+		actions.append(["POST_RESTART", &"restart"])
+	actions.append(["MENU_OPTIONS", &"options"])
+	if cam != null and split == null and not online:
 		actions.append(["POST_PHOTO", &"photo"])
 	actions.append(["POST_MENU", &"menu"])
 	_pause_menu = PostRaceMenu.new(PackedStringArray([tr("PAUSE_TITLE")]), actions)
 	_pause_menu.cancel_action = &"resume"
 	_pause_menu.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(_pause_menu)
-	get_tree().paused = true
+	get_tree().paused = not online
 	_pause_menu.chosen.connect(func(action: StringName) -> void:
 		var m := _pause_menu
 		_pause_menu = null
@@ -472,9 +490,31 @@ func _open_pause_menu() -> void:
 		if action == &"photo":
 			_start_photo_mode()
 			return
+		if action == &"options":
+			_open_options()
+			return
 		get_tree().paused = false
-		if action == &"menu":
+		if action == &"restart":
+			Engine.time_scale = 1.0
+			process_mode = Node.PROCESS_MODE_DISABLED
+			ScreenWipe.reload(get_tree(), GameSession.track)
+		elif action == &"menu":
 			_leave_race())
+
+
+## The options screen as an overlay; the pause menu comes back when it closes.
+func _open_options() -> void:
+	var screen := (load(MenuScreen.OPTIONS_MENU) as PackedScene).instantiate() as MenuScreen
+	screen.overlay = true
+	_options_layer = CanvasLayer.new()
+	_options_layer.layer = 26
+	_options_layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_options_layer)
+	_options_layer.add_child(screen)
+	screen.closed.connect(func() -> void:
+		_options_layer.queue_free()
+		_options_layer = null
+		_open_pause_menu())
 
 
 ## Photo mode keeps the game paused; the pause menu comes back when it closes.
@@ -486,6 +526,7 @@ func _start_photo_mode() -> void:
 	pm.closed.connect(_open_pause_menu)
 
 
+var _options_layer: CanvasLayer
 var _pause_menu: PostRaceMenu
 var _post_menu: PostRaceMenu
 
@@ -493,10 +534,11 @@ var _post_menu: PostRaceMenu
 func _leave_race() -> void:
 	Engine.time_scale = 1.0
 	get_tree().paused = false
-	if NetSession.is_online():
+	if _net_active or NetSession.is_online():
 		NetSession.close()
+	process_mode = Node.PROCESS_MODE_DISABLED      # frozen picture behind the wipe, no more net traffic
+	ScreenWipe.go(get_tree(), GameSession.MAIN_MENU)
 	GameSession.reset()
-	get_tree().change_scene_to_file(GameSession.MAIN_MENU)
 
 
 func _process(delta: float) -> void:
@@ -555,7 +597,7 @@ func _award_player(place: int) -> void:
 	var summary := Progression.apply_reward(SaveManager.data, reward, place, UnlockCatalog.entries())
 	summary["total_xp"] = int(SaveManager.data["xp"])
 	SaveManager.save_game()
-	get_tree().create_timer(2.5).timeout.connect(func() -> void:
+	get_tree().create_timer(2.5, false).timeout.connect(func() -> void:
 		while split != null and race.state != RaceManager.State.FINISHED:
 			await get_tree().create_timer(0.3).timeout      # do not cover the screen of the others
 		_reward_panel = RewardPanel.new(summary)
@@ -611,7 +653,10 @@ func _save_screenshot(n: int) -> void:
 func _build_environment() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-50, -30, 0)
-	sun.shadow_enabled = true
+	sun.shadow_enabled = bool(Settings.get_value("graphics", "shadows"))
+	EventBus.settings_changed.connect(func(section: StringName, key: StringName) -> void:
+		if section == &"graphics" and key == &"shadows" and _sun != null:
+			_sun.shadow_enabled = bool(Settings.get_value("graphics", "shadows")))
 	sun.directional_shadow_max_distance = 120.0
 	add_child(sun)
 	_sun = sun
@@ -748,6 +793,9 @@ func _start_sequence() -> void:
 		# Short intro: about 5 s regardless of track length, skippable.
 		fly.play_flyover(track.centerline, 5.0)
 		AudioManager.music.play_intro(StringName(_music_track_id()))
+		var card := TrackIntroCard.new(GameSession.track)
+		card.name = "TrackIntroCard"
+		add_child(card)
 		var skip_watch := func(event: InputEvent) -> void:
 			if event.is_action_pressed("ui_accept") or event.is_action_pressed("ui_cancel") \
 					or (event is InputEventMouseButton and event.pressed) \
@@ -756,6 +804,8 @@ func _start_sequence() -> void:
 		set_meta(&"intro_skip", skip_watch)
 		await fly.finished
 		remove_meta(&"intro_skip")
+		AudioManager.music.stop_intro()
+		card.leave()
 		fly.queue_free()
 		cam.camera.make_current()
 	if not _net_active:
@@ -851,10 +901,20 @@ func _end_of_race() -> void:
 	if _reward_panel != null and is_instance_valid(_reward_panel):
 		await _reward_panel.closed
 	Engine.time_scale = 1.0
+	for hud_name in ["RaceHud", "Subtitles"]:
+		var hud_layer := get_node_or_null(hud_name) as CanvasLayer
+		if hud_layer != null:
+			hud_layer.visible = false      # results, menus and the replay get a clean picture
 	if _mode != GameMode.Kind.TIME_TRIAL and order.size() >= 2:
 		var names := {}
+		var info := {}
 		for id in order:
-			names[id] = _racer_name(id)
+			var drv: DriverData = _drivers.get(id)
+			var racer_name := _racer_name(id)
+			names[id] = "%s (%s)" % [racer_name, tr("GP_PLAYER")] if player != null and id == player.kart_id \
+					and racer_name != tr("GP_PLAYER") else racer_name
+			info[id] = {"char": drv.char_id if drv != null else "",
+				"time": -1.0 if GameMode.is_battle(_mode) else race.racer_for(id).finish_time}
 		var lb_order := order
 		var pts := {}
 		if _is_grand_prix():
@@ -862,7 +922,7 @@ func _end_of_race() -> void:
 			pts = GameSession.standings.points
 		var board := Leaderboard.new()
 		board.name = "Leaderboard"
-		board.setup(lb_order, names, player.kart_id if player != null else -1, pts, previous)
+		board.setup(lb_order, names, player.kart_id if player != null else -1, pts, previous, info)
 		add_child(board)
 		await board.finished
 	_show_post_menu()
@@ -931,14 +991,21 @@ func _show_post_menu() -> void:
 	var lines := PackedStringArray()
 	if _mode == GameMode.Kind.TIME_TRIAL:
 		var r := race.racer_for(player.kart_id)
-		lines.append("%s %.2f s" % [tr("TT_TIME"), r.finish_time])
-		lines.append("%s %.2f s" % [tr("TT_BEST"), GhostStore.best_time(_track_id)])
+		lines.append("%s %s" % [tr("TT_TIME"), RaceHud._format_time(r.finish_time)])
+		lines.append("%s %s" % [tr("TT_BEST"), RaceHud._format_time(GhostStore.best_time(_track_id))])
 		if _recorder != null and _recorder.new_record:
 			lines.append(tr("TT_NEW_RECORD"))
 	elif _is_grand_prix():
 		lines.append("%s %d/%d" % [tr("GP_RACE"), GameSession.track_index + 1, GameSession.cup.tracks.size()])
 		if not GameSession.has_next_race():
 			lines.append_array(_trophy_lines)
+	elif player != null:
+		var mine := race.racer_for(player.kart_id)
+		lines.append("%s %d" % [tr("POST_PLACE"), mine.place])
+		if not GameMode.is_battle(_mode) and mine.finish_time >= 0.0:
+			lines.append("%s %s" % [tr("TT_TIME"), RaceHud._format_time(mine.finish_time)])
+			if mine.progress.best_lap < INF and race.laps > 1:
+				lines.append("%s %s" % [tr("POST_BEST_LAP"), RaceHud._format_time(mine.progress.best_lap)])
 	var actions: Array = []
 	if _net_active and NetSession.is_online():
 		actions.append(["POST_LOBBY", &"lobby"])
@@ -970,12 +1037,12 @@ func _on_post_choice(action: StringName) -> void:
 	match action:
 		&"next":
 			GameSession.advance()
-			get_tree().reload_current_scene()
+			ScreenWipe.reload(get_tree(), GameSession.track)
 		&"lobby":
 			NetSession.end_race()
-			get_tree().change_scene_to_file(LOBBY_SCENE)
+			ScreenWipe.go(get_tree(), LOBBY_SCENE)
 		&"restart":
-			get_tree().reload_current_scene()
+			ScreenWipe.reload(get_tree(), GameSession.track)
 		&"replay":
 			_replay_director = ReplayDirector.new()
 			_replay_director.name = "ReplayDirector"

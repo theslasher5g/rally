@@ -86,10 +86,21 @@ func _draw() -> void:
 	# Start/finish flag.
 	draw_circle(pts[0], w * 0.9, ComicTheme.INK)
 	draw_circle(pts[0], w * 0.6, Color.WHITE)
+	var is_open := TrackMapData.OPEN.has(TrackDefs.base_id(track_id))
+	if is_open:
+		# Point-to-point: checkered square at the finish.
+		var c := w * 0.55
+		for i in 4:
+			draw_rect(Rect2(pts[-1] + Vector2((i % 2) - 1, (i / 2) - 1) * c, Vector2(c, c)),
+					ComicTheme.PAPER if i in [0, 3] else ComicTheme.INK)
 	if locked:
+		var lock_path := AssetLoader.ui_path("lock")
+		if AssetLoader.has_asset(lock_path):
+			var px := minf(size.x, size.y) * 0.42
+			draw_texture_rect(load(lock_path), Rect2((size - Vector2(px, px)) * 0.5, Vector2(px, px)), false)
 		return
 	# Lap dot.
-	var f := fposmod(_t * 0.18, 1.0) * float(pts.size())
+	var f := fposmod(_t * 0.18, 1.0) * float(pts.size() - 1 if is_open else pts.size())
 	var i := int(f) % pts.size()
 	var dot := pts[i].lerp(pts[(i + 1) % pts.size()], f - floorf(f))
 	draw_circle(dot, w * 0.9, ComicTheme.INK)

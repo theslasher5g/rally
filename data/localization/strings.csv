@@ -120,7 +120,7 @@ CUP_NIGHT,Night Cup,Nacht-Cup
 CUP_REMIX,Remix Cup,Remix-Cup
 MENU_BACK,Back,Zurück
 MENU_VERSION,Version,Version
-OPT_HINT,LB/RB: switch tab  ·  B: back,LB/RB: Tab wechseln  ·  B: Zurück
+OPT_HINT,Page Up / Page Down: switch tab,Bild auf / Bild ab: Tab wechseln
 OPT_TAB_GRAPHICS,Graphics,Grafik
 OPT_TAB_AUDIO,Audio,Audio
 OPT_TAB_GAMEPLAY,Gameplay,Spielen
@@ -445,6 +445,32 @@ ITEM_MUD_WAVE,Mud Wave,Schlammwelle
 ITEM_TRIPLE_NITRO,Triple Nitro,Dreifach-Nitro
 ITEM_RALLY_ROCKET,Rally Rocket,Rallye-Rakete
 HUD_RALLY_ROCKET,RALLY ROCKET!,RALLYE-RAKETE!
+OPT_SHADOWS,Shadows,Schatten
+OPT_RENDER_SCALE,3D resolution,3D-Auflösung
+OPT_HINT_PAD,LB / RB: switch tab,LB / RB: Tab wechseln
+ACTION_NITRO,Nitro,Nitro
+ACTION_RESET_KART,Reset kart,Kart zurücksetzen
+ACTION_PAUSE,Pause,Pause
+SELECT_NEXT,Continue,Weiter
+HUD_FINAL_LAP,FINAL LAP!,LETZTE RUNDE!
+HUD_BEST_LAP,BEST LAP,BESTE RUNDE
+HUD_ROUTE,ROUTE,STRECKE
+POST_PLACE,Place,Platz
+POST_BEST_LAP,Best lap,Beste Runde
+INTRO_SKIP,Skip,Überspringen
+TOAST_ACHIEVEMENT,Achievement unlocked,Erfolg freigeschaltet
+TOAST_CHALLENGE,Challenge complete,Aufgabe geschafft
+TOAST_SEASON,Season reward reached,Saison-Belohnung erreicht
+LOBBY_HOST,Host,Host
+LOAD_TIP,TIP:,TIPP:
+LOAD_TIP_1,Hit the throttle right when the 2 appears for a rocket start.,"Gib Gas, sobald die 2 erscheint, dann gelingt der Raketenstart."
+LOAD_TIP_2,Hold a drift longer to charge a stronger boost.,"Halte einen Drift länger, um einen stärkeren Boost aufzuladen."
+LOAD_TIP_3,Mud and sand slow you down. Stay on the racing line.,Matsch und Sand bremsen. Bleib auf der Ideallinie.
+LOAD_TIP_4,Many shortcuts are only worth it with a boost.,Viele Abkürzungen lohnen sich nur mit Boost.
+LOAD_TIP_5,Do a trick in the air for a push when you land.,Mach in der Luft einen Trick für Schub bei der Landung.
+LOAD_TIP_6,Drive close behind another kart to use its slipstream.,"Fahr dicht hinter einem anderen Kart, um den Windschatten zu nutzen."
+LOAD_TIP_7,Look back before the last corner. Someone may hold a rocket.,Schau vor der letzten Kurve nach hinten. Vielleicht hat jemand eine Rakete.
+LOAD_TIP_8,Tires and spoilers from the garage change how your kart drives.,"Reifen und Spoiler aus der Garage verändern, wie dein Kart fährt."
 NET_WAIT_PLAYERS,Waiting for players...,Warte auf Mitspieler...
 NET_WAITING_TAG,next race,nächstes Rennen
 NET_RACE_RUNNING,A race is running. You join the next one.,Gerade läuft ein Rennen. Du bist beim nächsten dabei.

@@ -31,6 +31,7 @@ var _last_variant := 1              # variant picked by the last get_clip call
 
 func _ready() -> void:
 	_rng.randomize()
+	EventBus.race_countdown_started.connect(func(_s: int) -> void: _places.clear())
 	EventBus.kart_hit.connect(func(id, _s): say(id, &"hit"))
 	EventBus.position_changed.connect(_on_position_changed)
 	EventBus.race_finished.connect(_on_finished)

@@ -59,6 +59,11 @@ func set_strengths(rain: float, snow: float, dust: float, heat: float) -> void:
 		_heat_mat.set_shader_parameter(&"strength", heat)
 
 
+## Current rain amount 0..1 (rain sound).
+func rain_strength() -> float:
+	return _rain.amount_ratio if _rain != null and _rain.emitting else 0.0
+
+
 func _set_fx(p: GPUParticles3D, strength: float, min_ratio: float) -> void:
 	if p == null:
 		return

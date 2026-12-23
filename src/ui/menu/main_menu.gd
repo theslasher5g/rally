@@ -1,6 +1,10 @@
 extends MenuScreen
 ## The main menu keeps the controller list beside the player's rotating kart.
+## Entry used last, so "back" returns to where the player came from.
+static var _last_entry := ""
+
 var _play_button: Button
+var _entries: Dictionary = {}      # text key -> Button
 
 
 func _ready() -> void:
@@ -55,6 +59,25 @@ func _build(root: Control) -> void:
 	version.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_place(version, 1440, 982, 1810, 1050)
 	stage.add_child(version)
+	_slide_in(buttons)
+
+
+func make_button(text_key: String, on_press: Callable, min_width := 460, icon_name := "") -> Button:
+	var b := super(text_key, on_press, min_width, icon_name)
+	_entries[text_key] = b
+	b.pressed.connect(func() -> void: _last_entry = text_key)
+	return b
+
+
+## The entries roll in one after the other.
+func _slide_in(list: Control) -> void:
+	var i := 0
+	for b: Control in list.get_children():
+		b.modulate.a = 0.0
+		var tw := b.create_tween()
+		tw.tween_interval(0.06 + 0.035 * i)
+		tw.tween_property(b, "modulate:a", 1.0, 0.16)
+		i += 1
 
 
 ## Positions a control by 1920x1080 design pixels with proportional anchors.
@@ -130,7 +153,7 @@ func _add_kart_showcase(stage: Control) -> void:
 
 
 func _first_focus() -> Control:
-	return _play_button
+	return _entries.get(_last_entry, _play_button)
 
 
 func _on_back() -> void:

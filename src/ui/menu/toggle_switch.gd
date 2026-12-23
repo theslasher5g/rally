@@ -8,6 +8,12 @@ signal changed(index: int)
 var on := false:
 	set(v):
 		on = v
+		if not is_inside_tree():
+			_knob = 1.0 if v else 0.0
+		queue_redraw()
+var _knob := 0.0:          # 0 = left, 1 = right (animated)
+	set(v):
+		_knob = v
 		queue_redraw()
 
 
@@ -36,6 +42,8 @@ func _apply(v: bool) -> void:
 	if v == on:
 		return
 	on = v
+	create_tween().tween_property(self, "_knob", 1.0 if on else 0.0, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	AudioManager.play_sfx(&"ui_move", "UI", null, 1.25 if on else 0.95)
 	changed.emit(1 if on else 0)
 
 
@@ -53,8 +61,8 @@ func _draw() -> void:
 	var radius := r.size.y * 0.5
 	var left := r.position + Vector2(radius, radius)
 	var right := r.end - Vector2(radius, radius)
-	var fill := ComicTheme.TEAL if on else ComicTheme.MUD_LIGHT
+	var fill := ComicTheme.MUD_LIGHT.lerp(ComicTheme.TEAL, _knob)
 	draw_line(left, right, fill, r.size.y)
 	draw_circle(left, radius, fill, true, -1.0, true)
 	draw_circle(right, radius, fill, true, -1.0, true)
-	draw_circle(right if on else left, radius - 4.0, ComicTheme.INK if on else ComicTheme.PAPER, true, -1.0, true)
+	draw_circle(left.lerp(right, _knob), radius - 4.0, ComicTheme.INK if on else ComicTheme.PAPER, true, -1.0, true)

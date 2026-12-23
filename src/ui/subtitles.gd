@@ -23,6 +23,7 @@ func _ready() -> void:
 	_box.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_box.alignment = BoxContainer.ALIGNMENT_END
 	_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_box.theme = ComicTheme.build()
 	add_child(_box)
 	EventBus.subtitle_requested.connect(show_line)
 
@@ -50,12 +51,16 @@ func show_line(speaker_key: String, text_key: String) -> void:
 	label.add_theme_constant_override("outline_size", 8)
 	var panel := PanelContainer.new()
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0, 0, 0, 0.72)
-	sb.set_corner_radius_all(10)
+	sb.bg_color = Color(ComicTheme.INK, 0.8)
+	sb.set_corner_radius_all(14)
 	sb.set_content_margin_all(8)
 	panel.add_theme_stylebox_override(&"panel", sb)
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(label)
+	panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER      # the card hugs its text
+	label.autowrap_mode = TextServer.AUTOWRAP_OFF if label.text.length() < 40 else TextServer.AUTOWRAP_WORD_SMART
+	if label.text.length() >= 40:
+		panel.custom_minimum_size.x = 900.0
 	_box.add_child(panel)
 	while _box.get_child_count() > MAX_LINES:
 		var old := _box.get_child(0)

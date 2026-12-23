@@ -261,6 +261,7 @@ func _on_action() -> void:
 			return
 		SaveManager.add_coins(-p.unlock_cost)
 		SaveManager.unlock(PartData.category_for_slot(p.slot), String(p.id))
+		play_ui_sound("ui_unlock")
 	SaveManager.equip(_focus_slot, "" if p == null else String(p.id))
 	SaveManager.save_game()
 	_refresh()

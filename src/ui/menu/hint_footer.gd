@@ -7,12 +7,14 @@ extends Control
 signal back_pressed
 signal confirm_pressed
 
-var center_text := ""
+## Localization key of the centred hint. "<KEY>_PAD" replaces it while a gamepad is used.
+var center_key := ""
 ## Localization key of the confirm hint; `show_back` = false hides the back hint (results screen).
 var confirm_key := "MENU_HINT_CONFIRM"
 var show_back := true
 var _back_badge: Badge
 var _ok_badge: Badge
+var _center: Label
 
 
 ## Round (or pill) input badge drawn in code: coloured disc, dark ring, dark letter.
@@ -53,7 +55,7 @@ func _ready() -> void:
 	_back_badge = _hint(row, "MENU_HINT_BACK", Color(ComicTheme.RED), back_pressed)
 	_back_badge.get_parent().visible = show_back
 	var mid := Label.new()
-	mid.text = center_text
+	_center = mid
 	mid.theme_type_variation = &"HintLabel"
 	mid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	mid.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -63,6 +65,12 @@ func _ready() -> void:
 	_ok_badge = _hint(row, confirm_key, ComicTheme.TEAL, confirm_pressed)
 	_apply_device()
 	Input.joy_connection_changed.connect(func(_d: int, _c: bool) -> void: _apply_device())
+
+
+## Badges follow the device the player touched last.
+func _input(event: InputEvent) -> void:
+	if InputGlyphs.track(event):
+		_apply_device()
 
 
 func _hint(row: HBoxContainer, key: String, color: Color, click: Signal) -> Badge:
@@ -93,7 +101,9 @@ func _hint(row: HBoxContainer, key: String, color: Color, click: Signal) -> Badg
 
 
 func _apply_device() -> void:
-	var pad := not Input.get_connected_joypads().is_empty()
+	var pad := InputGlyphs.using_pad()
+	var pad_key := center_key + "_PAD"
+	_center.text = "" if center_key == "" else tr(pad_key if pad and tr(pad_key) != pad_key else center_key)
 	_back_badge.label = "B" if pad else "Esc"
 	_ok_badge.label = "A" if pad else "Enter"
 	for b in [_back_badge, _ok_badge]:

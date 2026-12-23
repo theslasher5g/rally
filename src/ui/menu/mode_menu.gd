@@ -20,6 +20,9 @@ const MODE_ICONS := {
 	GameMode.Kind.BATTLE_CTF: "mode_battle_ctf",
 }
 
+## Last choice of this session, so a second race does not start at the first entry again.
+static var _memory := {"mode": 0, "cup": "", "track": "", "laps": 0, "mirror": 0}
+
 var _cups: Array[CupData] = []
 var _tracks: Array[TrackData] = []
 var _mode_spinner: OptionSpinner
@@ -43,9 +46,16 @@ static func load_tracks() -> Array[TrackData]:
 static func track_labels(tracks: Array[TrackData]) -> Array[String]:
 	var out: Array[String] = []
 	for t in tracks:
-		var lock := "" if SaveManager.is_unlocked("tracks", String(t.id)) else "  [x]"
+		var lock := "" if SaveManager.is_unlocked("tracks", String(t.id)) \
+				else "  [%s]" % TranslationServer.translate("SELECT_LOCKED")
 		out.append(TranslationServer.translate(t.display_key) + lock)
 	return out
+
+
+## Menu map of a track (variants such as "night" share the map of their base track).
+static func map_id(t: TrackData) -> StringName:
+	var asset := StringName(t.track_asset_id)
+	return asset if TrackMapData.LINES.has(asset) or TrackDefs.has(asset) else t.id
 
 
 func _ready() -> void:
@@ -75,22 +85,22 @@ func _build(root: Control) -> void:
 	var mode_labels: Array[String] = []
 	for m in MODES:
 		mode_labels.append(tr(GameMode.name_key(m)))
-	_mode_spinner = OptionSpinner.new().setup(mode_labels, 0)
+	_mode_spinner = OptionSpinner.new().setup(mode_labels, int(_memory["mode"]))
 	_mode_spinner.changed.connect(func(_i: int) -> void: _refresh())
 	col.add_child(_mode_spinner)
 
-	_cup_spinner = OptionSpinner.new().setup(_cup_labels(), 0)
+	_cup_spinner = OptionSpinner.new().setup(_cup_labels(), maxi(SelectMenu._index_of_id(_cups, _memory["cup"]), 0))
 	_cup_spinner.changed.connect(func(_i: int) -> void: _refresh())
 	col.add_child(_cup_spinner)
 
-	_track_spinner = OptionSpinner.new().setup(track_labels(_tracks), 0)
+	_track_spinner = OptionSpinner.new().setup(track_labels(_tracks), maxi(SelectMenu._index_of_id(_tracks, _memory["track"]), 0))
 	_track_spinner.changed.connect(func(_i: int) -> void: _refresh())
 	col.add_child(_track_spinner)
 
 	var lap_labels: Array[String] = []
 	for n in LAP_CHOICES:
 		lap_labels.append(tr("MODE_LAPS_DEFAULT") if n == 0 else tr("MODE_LAPS_N") % n)
-	_laps_spinner = OptionSpinner.new().setup(lap_labels, 0)
+	_laps_spinner = OptionSpinner.new().setup(lap_labels, int(_memory["laps"]))
 	col.add_child(_laps_spinner)
 
 	_bots_spinner = OptionSpinner.new().setup(
@@ -100,7 +110,7 @@ func _build(root: Control) -> void:
 		Settings.save_settings())
 	col.add_child(_bots_spinner)
 
-	_mirror_spinner = OptionSpinner.new().setup([tr("MODE_MIRROR_OFF"), tr("MODE_MIRROR_ON")] as Array[String], 0)
+	_mirror_spinner = OptionSpinner.new().setup([tr("MODE_MIRROR_OFF"), tr("MODE_MIRROR_ON")] as Array[String], int(_memory["mirror"]))
 	_mirror_spinner.changed.connect(func(_i: int) -> void: _refresh())
 	col.add_child(_mirror_spinner)
 
@@ -134,7 +144,9 @@ func _refresh() -> void:
 	var mode := _mode()
 	_cup_spinner.visible = mode == GameMode.Kind.GRAND_PRIX and not _cups.is_empty()
 	_track_spinner.visible = mode == GameMode.Kind.SINGLE_RACE or mode == GameMode.Kind.TIME_TRIAL
-	_laps_spinner.visible = mode == GameMode.Kind.SINGLE_RACE
+	# Point-to-point tracks have exactly one run.
+	_laps_spinner.visible = mode == GameMode.Kind.SINGLE_RACE and not _tracks.is_empty() \
+			and not TrackMapData.OPEN.has(map_id(_tracks[_track_spinner.index]))
 	_mirror_spinner.visible = GameMode.supports_mirror(mode)
 	_bots_spinner.visible = GameMode.has_bots(mode)
 	var reason := ""
@@ -180,6 +192,14 @@ func _refresh_preview(mode: GameMode.Kind) -> void:
 		twist.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		twist.add_theme_font_size_override("font_size", 24)
 		_preview.add_child(twist)
+		var best := GhostStore.best_time(String(t.id))
+		if best >= 0.0:
+			var best_l := Label.new()
+			best_l.text = "%s  %s" % [tr("TT_BEST"), RaceHud._format_time(best)]
+			best_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			best_l.add_theme_font_size_override("font_size", 30)
+			best_l.add_theme_color_override("font_color", ComicTheme.YELLOW)
+			_preview.add_child(best_l)
 	else:
 		_preview.add_child(_mode_icon(mode, 220))
 		var l := make_label(GameMode.name_key(mode), "TitleLabel")
@@ -219,6 +239,17 @@ func _cup_header(cup: CupData) -> Control:
 		tw.tween_property(tr_, "rotation_degrees", -6.0, 0.9)
 	var name_l := make_label(cup.display_key, "TitleLabel")
 	h.add_child(name_l)
+	# Best trophy won in this cup so far.
+	var tier := int(SaveManager.data.get("trophies", {}).get(String(cup.id), 0))
+	var tier_name: String = {1: "gold", 2: "silver", 3: "bronze"}.get(tier, "")
+	var trophy_path := AssetLoader.ui_path("trophy_" + tier_name)
+	if tier_name != "" and AssetLoader.has_asset(trophy_path):
+		var cup_icon := TextureRect.new()
+		cup_icon.texture = load(trophy_path)
+		cup_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		cup_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		cup_icon.custom_minimum_size = Vector2(84, 84)
+		h.add_child(cup_icon)
 	return h
 
 
@@ -227,7 +258,7 @@ func _track_card(t: TrackData, w: int, h: int) -> Control:
 	var box := VBoxContainer.new()
 	var map := TrackMap.new()
 	map.custom_minimum_size = Vector2(w, h)
-	map.set_track(StringName(t.track_asset_id) if TrackDefs.has(StringName(t.track_asset_id)) else t.id, locked)
+	map.set_track(map_id(t), locked)
 	box.add_child(map)
 	var icon_path := AssetLoader.ui_path("track_%s" % t.id)
 	if AssetLoader.has_asset(icon_path):
@@ -243,7 +274,9 @@ func _track_card(t: TrackData, w: int, h: int) -> Control:
 		badge.modulate = Color(1, 1, 1, 0.55) if locked else Color.WHITE
 		map.add_child(badge)
 	var n := Label.new()
-	n.text = tr(t.display_key) + ("  [x]" if locked else "")
+	n.text = tr(t.display_key)
+	if locked:
+		n.add_theme_color_override("font_color", ComicTheme.DISABLED)
 	n.add_theme_font_size_override("font_size", 24)
 	n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	n.clip_text = true
@@ -255,7 +288,7 @@ func _track_card(t: TrackData, w: int, h: int) -> Control:
 func _cup_labels() -> Array[String]:
 	var out: Array[String] = []
 	for c in _cups:
-		var lock := "" if SaveManager.is_unlocked("cups", String(c.id)) else "  [x]"
+		var lock := "" if SaveManager.is_unlocked("cups", String(c.id)) else "  [%s]" % tr("SELECT_LOCKED")
 		out.append(tr(c.display_key) + lock)
 	return out
 
@@ -263,6 +296,9 @@ func _cup_labels() -> Array[String]:
 func _on_start() -> void:
 	var mode := _mode()
 	var mirror := _mirror_spinner.visible and _mirror_spinner.index == 1
+	_memory = {"mode": _mode_spinner.index, "laps": _laps_spinner.index, "mirror": _mirror_spinner.index,
+		"cup": String(_cups[_cup_spinner.index].id) if not _cups.is_empty() else "",
+		"track": String(_tracks[_track_spinner.index].id) if not _tracks.is_empty() else ""}
 	match mode:
 		GameMode.Kind.GRAND_PRIX:
 			var cup := _cups[_cup_spinner.index]
@@ -271,8 +307,8 @@ func _on_start() -> void:
 			GameSession.start_grand_prix(cup, mirror)
 		GameMode.Kind.SINGLE_RACE, GameMode.Kind.TIME_TRIAL:
 			GameSession.start_single(mode, _tracks[_track_spinner.index], mirror)
-			if mode == GameMode.Kind.SINGLE_RACE and LAP_CHOICES[_laps_spinner.index] > 0:
+			if _laps_spinner.visible and LAP_CHOICES[_laps_spinner.index] > 0:
 				GameSession.laps = LAP_CHOICES[_laps_spinner.index]
 		_:
 			GameSession.start_battle(mode)
-	go(RACE_SCENE)
+	go(RACE_SCENE, GameSession.track)

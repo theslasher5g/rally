@@ -5,6 +5,8 @@ extends MenuScreen
 const ROW_HEIGHT := 112
 
 var _first: Button
+var _rows: Array[Button] = []
+var _scroll: ScrollContainer
 
 
 func _ready() -> void:
@@ -25,6 +27,7 @@ func _build(root: Control) -> void:
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.follow_focus = true
 	col.add_child(scroll)
+	_scroll = scroll
 	var list := VBoxContainer.new()
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	list.add_theme_constant_override("separation", 10)
@@ -47,6 +50,24 @@ func _build(root: Control) -> void:
 	for d in ChallengeRules.active(SaveManager.data, Challenges.cfg, "weekly"):
 		weekly.add_child(_challenge_row(d, locale))
 	_season_section(list, locale, now)
+
+
+## Redraws the page after a claim and keeps scroll position and focus where they were.
+func _rebuild() -> void:
+	var index := _rows.find(get_viewport().gui_get_focus_owner() as Button)
+	var scroll_pos := _scroll.scroll_vertical
+	for child in get_children():
+		remove_child(child)
+		child.queue_free()
+	_rows.clear()
+	_first = null
+	_last_focus = null
+	_assemble()
+	await get_tree().process_frame
+	if not is_inside_tree() or _rows.is_empty():
+		return
+	_rows[clampi(index, 0, _rows.size() - 1)].grab_focus()
+	_scroll.scroll_vertical = scroll_pos
 
 
 ## Two-column tile grid like the mockup.
@@ -102,8 +123,8 @@ func _challenge_row(d: Dictionary, locale: String) -> Button:
 	if done and not claimed:
 		row.pressed.connect(func() -> void:
 			Challenges.claim(d)
-			play_ui_sound("ui_select")
-			get_tree().reload_current_scene())
+			play_ui_sound("ui_trophy")
+			_rebuild())
 	return row
 
 
@@ -146,8 +167,8 @@ func _season_section(list: Control, locale: String, now: int) -> void:
 			var idx := i
 			row.pressed.connect(func() -> void:
 				Challenges.claim_tier(idx)
-				play_ui_sound("ui_select")
-				get_tree().reload_current_scene())
+				play_ui_sound("ui_levelup")
+				_rebuild())
 		list.add_child(row)
 
 
@@ -242,4 +263,5 @@ func _make_row(title: String, detail: String, right: String, ready: bool, claime
 	row.focus_exited.connect(func() -> void: set_colors.call(false))
 	if _first == null:
 		_first = row
+	_rows.append(row)
 	return row

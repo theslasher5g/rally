@@ -22,6 +22,16 @@ var _screech_cooldown := 0.0
 var _surface_target: StringName = &""
 var _surface_vol := 0.0
 var _drift_vol := 0.0
+var _local := false
+var _was_touching := false
+var _scrape: AudioStreamPlayer3D
+var _scrape_vol := 0.0
+var _speed_before := 0.0
+## Other karts sit behind the player's own engine in the mix.
+const OTHER_ENGINE_DB := -7.0
+const OTHER_TIRES_DB := -5.0
+const BUMP_COOLDOWN := 0.35
+var _bump_cooldown := 0.0
 
 
 func _ready() -> void:
@@ -32,6 +42,9 @@ func _ready() -> void:
 	_boost = _make_player(&"engine_boost_loop", "Engine")
 	_surface = _make_player(&"asphalt_loop", "SFX")
 	_drift = _make_player(&"drift_loop", "SFX")
+	_local = kart != null and AudioManager.is_local(kart.kart_id)
+	if _local:
+		_scrape = _make_player(&"wall_scrape", "SFX")
 	_surface_target = &"asphalt_loop"
 	EventBus.kart_surface_changed.connect(_on_surface_changed)
 	if kart != null and kart.surface != null:
@@ -51,6 +64,27 @@ func _make_player(sfx_name: StringName, bus: String) -> AudioStreamPlayer3D:
 	return p
 
 
+## Thump on impact and a scraping loop while the own kart rubs along a wall or another kart.
+func _update_contacts(delta: float) -> void:
+	_bump_cooldown = maxf(0.0, _bump_cooldown - delta)
+	var speed := kart.linear_velocity.length()
+	var walls := 0
+	for body in kart.get_colliding_bodies():
+		if body is KartBody or body is StaticBody3D or body is AnimatableBody3D:
+			walls += 1
+	var touching := walls > 0 and kart.stun_time <= 0.0
+	var lost := _speed_before - speed
+	if touching and not _was_touching and _bump_cooldown <= 0.0 and lost > 1.5:
+		_bump_cooldown = BUMP_COOLDOWN
+		AudioManager.play_sfx(&"bump", "SFX", null, randf_range(0.92, 1.08),
+				linear_to_db(clampf(lost / 12.0, 0.25, 1.0)))
+	_was_touching = touching
+	_speed_before = speed
+	var wanted := clampf((speed - 5.0) / 20.0, 0.0, 0.7) if touching and kart.grounded_wheels >= 2 else 0.0
+	_scrape_vol = lerpf(_scrape_vol, wanted, AudioMath.smooth_factor(9.0, delta))
+	_scrape.volume_db = AudioMath.to_db(_scrape_vol) if _scrape_vol > 0.01 else -80.0
+
+
 func _process(delta: float) -> void:
 	if kart == null or not is_instance_valid(kart):
 		return
@@ -67,11 +101,14 @@ func _process(delta: float) -> void:
 	var pitch := AudioMath.engine_pitch(rpm, kart.is_boosting())
 	_idle.pitch_scale = pitch
 	_rev.pitch_scale = pitch
-	_idle.volume_db = AudioMath.to_db(mix.x)
-	_rev.volume_db = AudioMath.to_db(mix.y)
+	var engine_db := 0.0 if _local else OTHER_ENGINE_DB
+	_idle.volume_db = AudioMath.to_db(mix.x) + engine_db
+	_rev.volume_db = AudioMath.to_db(mix.y) + engine_db
+	if _scrape != null:
+		_update_contacts(delta)
 
 	_boost_vol = lerpf(_boost_vol, 1.0 if kart.is_boosting() else 0.0, AudioMath.smooth_factor(10.0, delta))
-	_boost.volume_db = AudioMath.to_db(_boost_vol) if _boost_vol > 0.01 else -80.0
+	_boost.volume_db = AudioMath.to_db(_boost_vol) + engine_db if _boost_vol > 0.01 else -80.0
 	_boost.pitch_scale = pitch
 	_screech_cooldown = maxf(0.0, _screech_cooldown - delta)
 	if _screech_cooldown <= 0.0 and grounded >= 2 and kart.input.brake > 0.6 and kart.forward_speed > 16.0:
@@ -80,7 +117,7 @@ func _process(delta: float) -> void:
 	_update_surface(kart.forward_speed, top, grounded, delta)
 	var drift_target := AudioMath.drift_volume(kart.drift.active, kart.lateral_speed, grounded)
 	_drift_vol = lerpf(_drift_vol, drift_target, AudioMath.smooth_factor(12.0, delta))
-	_drift.volume_db = AudioMath.to_db(_drift_vol)
+	_drift.volume_db = AudioMath.to_db(_drift_vol) + (-2.0 if _local else OTHER_TIRES_DB)
 	_drift.pitch_scale = 0.9 + 0.3 * clampf(absf(kart.forward_speed) / top, 0.0, 1.0)
 
 
@@ -96,7 +133,7 @@ func _update_surface(speed: float, top: float, grounded: int, delta: float) -> v
 			_surface.play()
 	else:
 		_surface_vol = lerpf(_surface_vol, wanted, AudioMath.smooth_factor(SURFACE_FADE_RATE, delta))
-	_surface.volume_db = AudioMath.to_db(_surface_vol)
+	_surface.volume_db = AudioMath.to_db(_surface_vol) + (0.0 if _local else OTHER_TIRES_DB)
 	_surface.pitch_scale = 0.8 + 0.5 * clampf(absf(speed) / top, 0.0, 1.0)
 
 

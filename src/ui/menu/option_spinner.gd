@@ -5,8 +5,15 @@ extends Button
 
 signal changed(index: int)
 
+## Holding left/right repeats after a short pause (long track and part lists).
+const REPEAT_DELAY := 0.42
+const REPEAT_RATE := 0.09
+
 var choices: Array[String] = []
 var _arrows_missing := false
+var _arrows: Dictionary = {}      # -1 / 1 -> TextureRect
+var _repeat_dir := 0
+var _repeat_time := 0.0
 var index := 0:
 	set(v):
 		index = clampi(v, 0, maxi(choices.size() - 1, 0))
@@ -47,14 +54,26 @@ func _add_arrow(element: String, left: bool) -> void:
 	a.offset_right = 62.0 if left else -14.0
 	a.offset_top = -24.0
 	a.offset_bottom = 24.0
+	a.pivot_offset = Vector2(24, 24)
 	add_child(a)
+	_arrows[-1 if left else 1] = a
 
 
 func step(delta: int) -> void:
 	if choices.is_empty():
 		return
 	index = posmod(index + delta, choices.size())
+	_kick_arrow(signi(delta))
+	AudioManager.play_sfx(&"ui_move", "UI", null, 1.18)
 	changed.emit(index)
+
+
+func _kick_arrow(dir: int) -> void:
+	var a: TextureRect = _arrows.get(dir)
+	if a == null or not is_inside_tree():
+		return
+	a.scale = Vector2(1.4, 1.4)
+	create_tween().tween_property(a, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 ## Mouse: click on the left quarter = previous, anywhere else = next. Keyboard/pad accept = next.
@@ -67,20 +86,36 @@ func _on_pressed() -> void:
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
-		if event.button_index == MOUSE_BUTTON_RIGHT or event.button_index == MOUSE_BUTTON_WHEEL_UP:
+		# The wheel is left alone: it scrolls the page and must not change values on the way.
+		if event.button_index == MOUSE_BUTTON_RIGHT:
 			step(-1)
 			accept_event()
 			return
-		if event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			step(1)
+	for dir: int in [-1, 1]:
+		if event.is_action_pressed(_action_of(dir), true):
 			accept_event()
+			# An analog stick sends many events per push and keys send echoes: step once, then `_process` repeats.
+			if _repeat_dir != dir:
+				_repeat_dir = dir
+				_repeat_time = REPEAT_DELAY
+				step(dir)
 			return
-	if event.is_action_pressed("ui_left"):
-		step(-1)
-		accept_event()
-	elif event.is_action_pressed("ui_right"):
-		step(1)
-		accept_event()
+
+
+static func _action_of(dir: int) -> StringName:
+	return &"ui_left" if dir < 0 else &"ui_right"
+
+
+func _process(delta: float) -> void:
+	if _repeat_dir == 0:
+		return
+	if not has_focus() or not Input.is_action_pressed(_action_of(_repeat_dir)):
+		_repeat_dir = 0
+		return
+	_repeat_time -= delta
+	if _repeat_time <= 0.0:
+		_repeat_time = REPEAT_RATE
+		step(_repeat_dir)
 
 
 func _refresh() -> void:

@@ -99,10 +99,9 @@ func _build_view(i: int, kart: KartBody, rect: Rect2) -> PlayerView:
 	var canvas := hud_canvas_for(rect.size)
 	v.viewport.size_2d_override = Vector2i(canvas)
 	v.viewport.size_2d_override_stretch = true
-	# Sub-viewports do not inherit the graphics settings of the window.
-	v.viewport.msaa_3d = get_viewport().msaa_3d
-	v.viewport.scaling_3d_mode = get_viewport().scaling_3d_mode
-	v.viewport.scaling_3d_scale = get_viewport().scaling_3d_scale
+	# Without a listener per view the whole 3D sound (engines, tyres, items) stays silent.
+	v.viewport.audio_listener_enable_3d = true
+	Settings.apply_to_viewport(v.viewport)
 	v.container.add_child(v.viewport)
 
 	v.camera = ChaseCamera.new()
@@ -127,6 +126,7 @@ func _build_view(i: int, kart: KartBody, rect: Rect2) -> PlayerView:
 
 func _build_board(rect: Rect2) -> void:
 	_board = Label.new()
+	_board.theme = ComicTheme.build()
 	_board.position = rect.position + Vector2(24, 16)
 	_board.size = rect.size - Vector2(48, 32)
 	_board.add_theme_font_size_override(&"font_size", 34)

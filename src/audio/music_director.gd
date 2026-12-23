@@ -15,10 +15,16 @@ var final_lap := false
 var finished := false
 
 const SINGLE_LEVEL := 0.8
-const JINGLE_DUCK := 0.25
+const JINGLE_DUCK := 0.2
+const INTRO_DUCK := 0.0
+const FADE_OUT := 0.6
+const FADE_IN_RATE := 3.0
+## Tracks whose own music is not delivered yet borrow a matching theme instead of test tones.
+const STAND_IN := {&"highlands": &"village", &"frozen_lake": &"glacier", &"ski_resort": &"glacier"}
 
 var _single := false
 var _duck := 1.0
+var _overlay: AudioStreamPlayer   # running jingle or intro fanfare
 var _players: Dictionary = {}     # layer -> AudioStreamPlayer
 var _levels: Dictionary = {}      # layer -> current linear volume
 
@@ -31,7 +37,7 @@ func _ready() -> void:
 
 ## Loads and starts all stems of the track in sync (menu/countdown state: base only).
 func start_track(track: StringName, lap_count: int) -> void:
-	stop()
+	stop(FADE_OUT)
 	track_id = track
 	laps = lap_count
 	racing = false
@@ -58,17 +64,17 @@ func play_single(loop_name: StringName) -> void:
 	var path := AssetLoader.music_path(String(loop_name), "base")
 	if not ResourceLoader.exists(path):
 		return
-	stop()
+	stop(FADE_OUT)
 	track_id = loop_name
 	_single = true
 	var p := AudioStreamPlayer.new()
 	p.stream = load(path)
 	_set_loop(p.stream)
 	p.bus = "Music"
-	p.volume_db = AudioMath.to_db(SINGLE_LEVEL)
+	p.volume_db = SILENT_DB
 	add_child(p)
 	_players[&"base"] = p
-	_levels[&"base"] = SINGLE_LEVEL
+	_levels[&"base"] = 0.0
 	p.play()
 
 
@@ -78,15 +84,7 @@ func play_jingle(jingle: StringName) -> void:
 	var path := AssetLoader.music_path("jingle", String(jingle))
 	if not ResourceLoader.exists(path):
 		return
-	var p := AudioStreamPlayer.new()
-	p.stream = load(path)
-	p.bus = "Music"
-	add_child(p)
-	p.finished.connect(func() -> void:
-		_duck = 1.0
-		p.queue_free())
-	_duck = JINGLE_DUCK
-	p.play()
+	_play_overlay(path, JINGLE_DUCK)
 
 
 ## Optional 2 bar fanfare `music_<track>_intro.ogg` for the track flyover; false when missing.
@@ -94,19 +92,51 @@ func play_intro(track: StringName) -> bool:
 	var path := AssetLoader.music_path(String(track), "intro")
 	if not ResourceLoader.exists(path):
 		return false
+	_play_overlay(path, INTRO_DUCK)
+	return true
+
+
+## Fades the fanfare out early (flyover skipped); the track music comes up instead.
+func stop_intro() -> void:
+	_end_overlay(0.35)
+
+
+## Plays a complete piece over the running music, which is ducked to `duck` until it ends.
+func _play_overlay(path: String, duck: float) -> void:
+	_end_overlay(0.2)
 	var p := AudioStreamPlayer.new()
 	p.stream = load(path)
 	p.bus = "Music"
 	add_child(p)
-	p.finished.connect(p.queue_free)
+	_overlay = p
+	_duck = duck
+	p.finished.connect(func() -> void:
+		if _overlay == p:
+			_end_overlay(0.0))
 	p.play()
-	return true
 
 
-func stop() -> void:
-	_single = false
-	for p in _players.values():
+func _end_overlay(fade: float) -> void:
+	_duck = 1.0
+	if _overlay != null and is_instance_valid(_overlay):
+		_fade_and_free(_overlay, fade)
+	_overlay = null
+
+
+func _fade_and_free(p: AudioStreamPlayer, seconds: float) -> void:
+	if seconds <= 0.0 or not is_inside_tree():
 		p.queue_free()
+		return
+	var tw := p.create_tween()
+	tw.tween_property(p, "volume_db", SILENT_DB, seconds).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	tw.tween_callback(p.queue_free)
+
+
+## Stops the current music; `fade` > 0 lets it ring out while the next piece already starts.
+func stop(fade := 0.0) -> void:
+	_single = false
+	for p: AudioStreamPlayer in _players.values():
+		_fade_and_free(p, fade)
 	_players.clear()
 	_levels.clear()
 	track_id = &""
@@ -123,6 +153,8 @@ static func _set_loop(stream: AudioStream) -> void:
 
 
 static func _load_stem(track: StringName, layer: StringName) -> AudioStream:
+	if not ResourceLoader.exists(AssetLoader.music_path(String(track), "base")):
+		track = STAND_IN.get(track, track)
 	var path := AssetLoader.music_path(String(track), String(layer))
 	if ResourceLoader.exists(path):
 		var real: AudioStream = load(path)
@@ -137,7 +169,7 @@ func _process(delta: float) -> void:
 		return
 	if _single:
 		var ps: AudioStreamPlayer = _players[&"base"]
-		_levels[&"base"] = lerpf(_levels[&"base"], SINGLE_LEVEL * _duck, AudioMath.smooth_factor(8.0, delta))
+		_levels[&"base"] = lerpf(_levels[&"base"], SINGLE_LEVEL * _duck, AudioMath.smooth_factor(FADE_IN_RATE, delta))
 		ps.volume_db = AudioMath.to_db(_levels[&"base"])
 		return
 	var targets := AudioMath.music_targets(racing, final_lap, finished)
