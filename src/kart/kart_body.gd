@@ -31,6 +31,9 @@ const BASE_MASS := 150.0
 ## Split screen: when set, this kart reads only that device instead of every device.
 var local_input: LocalInput = null
 
+## Online client: this kart is placed by NetRace from host snapshots, it runs no driving logic itself.
+var net_puppet := false
+
 var input := KartInput.new()
 var drift := DriftSystem.new()
 var nitro := NitroTank.new()
@@ -204,15 +207,20 @@ func try_absorb_hit() -> bool:
 func apply_hit(source_item_id: StringName, stun_seconds := 1.3) -> bool:
 	if try_absorb_hit():
 		return false
-	stun_time = stun_seconds
-	invuln_time = stun_seconds + HIT_INVULN_EXTRA
-	drift.cancel()
-	boost_time = 0.0
+	start_spin(stun_seconds)
 	hit.emit(source_item_id)
 	EventBus.kart_hit.emit(kart_id, source_item_id)
 	EventBus.kart_hit_by.emit(kart_id, last_attacker_id, source_item_id)
 	last_attacker_id = -1
 	return true
+
+
+## Spin-out without the hit rules. Online clients replay the host's hit on their own kart with it.
+func start_spin(seconds: float) -> void:
+	stun_time = seconds
+	invuln_time = seconds + HIT_INVULN_EXTRA
+	drift.cancel()
+	boost_time = 0.0
 
 
 ## Throttle after race rules (locked, stunned, wheelspin) are applied.
@@ -250,7 +258,7 @@ func effective_steer() -> float:
 
 
 func _physics_process(delta: float) -> void:
-	if freeze:
+	if freeze or net_puppet:
 		return   # network puppets, replay and eliminated karts: their state is written from outside
 	if use_local_input:
 		if local_input != null:

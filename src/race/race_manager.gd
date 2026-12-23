@@ -68,6 +68,8 @@ const PACE_FULL_GAP := 110.0
 var state: State = State.WAITING
 var path: TrackPath
 var laps := 3
+## Online client: the race is not simulated here, places and laps are mirrored from the host (NetRace).
+var net_client := false
 var race_time := 0.0
 var countdown_left := 0.0
 var racers: Array[Racer] = []
@@ -254,34 +256,55 @@ func _step_countdown(delta: float) -> void:
 		_last_tick = tick
 		EventBus.race_countdown_tick.emit(tick)
 	for r in racers:
-		if r.bot != null:
-			continue
-		# Time left on the countdown when the gas was pressed; released before GO = no start boost.
-		var held := r.kart.input.throttle > 0.1
-		if held and not r.prev_held:
-			r.press_left = countdown_left
-		elif r.prev_held and not held:
-			r.press_left = INF
-		r.prev_held = held
+		if r.bot == null:
+			track_start_press(r)
 	if countdown_left <= 0.0:
 		_go()
+
+
+## Time left on the countdown when the gas was pressed; released before GO = no start boost.
+func track_start_press(r: Racer) -> void:
+	var held := r.kart.input.throttle > 0.1
+	if held and not r.prev_held:
+		r.press_left = countdown_left
+	elif r.prev_held and not held:
+		r.press_left = INF
+	r.prev_held = held
 
 
 func _go() -> void:
 	state = State.RACING
 	for r in racers:
-		r.kart.input_locked = false
-		var result := StartBoost.evaluate(r.press_left)
-		match result["kind"]:
-			&"perfect":
-				r.kart.grant_boost(result["seconds"])
-				# Launch kick so the rocket start is felt right away, not only after the engine catches up.
-				r.kart.apply_central_impulse(-r.kart.global_transform.basis.z * r.kart.mass * 4.0)
-				EventBus.kart_boosted.emit(r.kart.kart_id, 3)
-			&"stall":
-				r.kart.stall_time = result["seconds"]
-		EventBus.start_boost_result.emit(r.kart.kart_id, result["kind"])
+		launch(r)
 	EventBus.race_started.emit()
+
+
+## Unlocks a kart at GO and applies its start boost or stall (also predicted by online clients).
+func launch(r: Racer) -> void:
+	r.kart.input_locked = false
+	var result := StartBoost.evaluate(r.press_left)
+	match result["kind"]:
+		&"perfect":
+			r.kart.grant_boost(result["seconds"])
+			# Launch kick so the rocket start is felt right away, not only after the engine catches up.
+			r.kart.apply_central_impulse(-r.kart.global_transform.basis.z * r.kart.mass * 4.0)
+			EventBus.kart_boosted.emit(r.kart.kart_id, 3)
+		&"stall":
+			r.kart.stall_time = result["seconds"]
+	EventBus.start_boost_result.emit(r.kart.kart_id, result["kind"])
+
+
+## Online client: the race rules that move a kart, for an own kart whose driving is predicted.
+## Everything else (laps, items, respawns) is decided by the host.
+func step_predicted(r: Racer, delta: float) -> void:
+	r.seg = path.nearest_index(r.kart.global_position, r.seg, 12)
+	var lane_pos := _update_lane(r)
+	if lane_pos >= 0.0:
+		r.seg = int(lane_pos)
+	_update_shortcut_penalty(r, delta)
+	_update_slipstream(r, delta)
+	if r.kart.tow_target != null:
+		_pull_tow(r.kart)
 
 
 func _step_race(delta: float) -> void:
@@ -926,6 +949,12 @@ func _update_tow(r: Racer, delta: float) -> void:
 		r.tow_target = null
 		kart.tow_target = null
 		return
+	_pull_tow(kart)
+
+
+func _pull_tow(kart: KartBody) -> void:
+	var to := kart.tow_target.global_position - kart.global_position
+	to.y = 0.0
 	kart.apply_central_force(to.normalized() * kart.mass * 28.0)
 	kart.grant_boost(0.1)
 
@@ -998,6 +1027,9 @@ func _chaos_dice(r: Racer) -> void:
 ## Ranking: finished karts by finish time, everybody else by progress.
 func _sorted() -> Array[Racer]:
 	var out: Array[Racer] = racers.duplicate()
+	if net_client:
+		out.sort_custom(func(a: Racer, b: Racer) -> bool: return a.place < b.place)
+		return out
 	out.sort_custom(func(a: Racer, b: Racer) -> bool:
 		var af := a.finish_time >= 0.0
 		var bf := b.finish_time >= 0.0

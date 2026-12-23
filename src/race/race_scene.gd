@@ -157,9 +157,12 @@ func _ready() -> void:
 	# every online peer picks the same ones.
 	var bot_rng := RandomNumberGenerator.new()
 	bot_rng.seed = int(NetSession.race_config.get("seed", 0)) if _net_active else race.field_seed
-	var used_drivers: Array[String] = [str(SaveManager.data.get("selected", {}).get("driver", ""))]
-	var used_karts: Array[String] = [str(SaveManager.data.get("selected", {}).get("kart", ""))]
-	if _net_active:
+	var used_drivers: Array[String] = []
+	var used_karts: Array[String] = []
+	if not _net_active:
+		used_drivers.append(str(SaveManager.data.get("selected", {}).get("driver", "")))
+		used_karts.append(str(SaveManager.data.get("selected", {}).get("kart", "")))
+	else:
 		for hs in _net_slots.values():
 			used_drivers.append(str(hs.get("driver", "")))
 			used_karts.append(str(hs.get("kart", "")))
@@ -194,7 +197,12 @@ func _ready() -> void:
 				bot_karts = _list_ids("res://data/karts", [])
 			driver_id = bot_drivers.pop_at(bot_rng.randi() % bot_drivers.size()) if not bot_drivers.is_empty() else ""
 			kart_pick = bot_karts.pop_at(bot_rng.randi() % bot_karts.size()) if not bot_karts.is_empty() else ""
-		if is_local_human:
+		if _net_active and is_human_slot:
+			# Built from the shared config on every machine: host and owner must drive the same vehicle.
+			var hs: Dictionary = _net_slots[slot]
+			kart.stats = KartBuild.build(KartBuild.load_kart(kart_pick),
+					KartBuild.load_part(str(hs.get("tires", ""))), KartBuild.load_part(str(hs.get("spoiler", ""))))
+		elif is_local_human:
 			kart.stats = stats
 		else:
 			kart.stats = KartBuild.load_kart(kart_pick)
@@ -317,6 +325,8 @@ func _ready() -> void:
 		_net.name = "NetRace"
 		add_child(_net)
 		_net.battle = _battle
+		if "props" in track:
+			_net.props = (track.get("props") as Array).duplicate()
 		_net.setup(race, kart_by_id, net_local_ids, net_remote_owner, NetSession.is_host())
 	_start_sequence()
 
@@ -748,7 +758,8 @@ func _start_sequence() -> void:
 		remove_meta(&"intro_skip")
 		fly.queue_free()
 		cam.camera.make_current()
-	race.start_countdown()
+	if not _net_active:
+		race.start_countdown()      # online the host starts it once everybody has loaded (NetRace)
 
 
 ## Slow motion and an orbit shot when the player crosses the line.

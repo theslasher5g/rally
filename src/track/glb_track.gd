@@ -1413,7 +1413,7 @@ func _in_water(p: Vector3) -> bool:
 # --- Boost pads ----------------------------------------------------------------------------------
 
 func _physics_process(delta: float) -> void:
-	if boost_pads.is_empty() or (NetSession.is_online() and not NetSession.is_host()):
+	if boost_pads.is_empty():
 		return
 	for id in _boost_cooldown.keys():
 		_boost_cooldown[id] = float(_boost_cooldown[id]) - delta
@@ -1421,7 +1421,7 @@ func _physics_process(delta: float) -> void:
 			_boost_cooldown.erase(id)
 	for n in get_tree().get_nodes_in_group(&"karts"):
 		var kart := n as KartBody
-		if kart == null or _boost_cooldown.has(kart.kart_id):
+		if kart == null or kart.net_puppet or _boost_cooldown.has(kart.kart_id):
 			continue
 		for pad in boost_pads:
 			var l := pad.affine_inverse() * kart.global_position

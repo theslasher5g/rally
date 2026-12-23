@@ -445,3 +445,14 @@ ITEM_MUD_WAVE,Mud Wave,Schlammwelle
 ITEM_TRIPLE_NITRO,Triple Nitro,Dreifach-Nitro
 ITEM_RALLY_ROCKET,Rally Rocket,Rallye-Rakete
 HUD_RALLY_ROCKET,RALLY ROCKET!,RALLYE-RAKETE!
+NET_WAIT_PLAYERS,Waiting for players...,Warte auf Mitspieler...
+NET_WAITING_TAG,next race,nächstes Rennen
+NET_RACE_RUNNING,A race is running. You join the next one.,Gerade läuft ein Rennen. Du bist beim nächsten dabei.
+NET_RECONNECTING,Connection lost. Reconnecting...,Verbindung verloren. Verbinde neu...
+NET_LOST,The connection could not be restored.,Die Verbindung konnte nicht wiederhergestellt werden.
+NET_HOST_LEFT,The host has closed the session.,Der Host hat die Sitzung beendet.
+NET_FAILED,Connection failed.,Verbindung fehlgeschlagen.
+NET_VERSION,The host uses a different game version.,Der Host nutzt eine andere Spielversion.
+NET_FULL,The lobby is full.,Die Lobby ist voll.
+NET_PORT_IN_USE,The port is already in use.,Der Port wird bereits verwendet.
+NET_BAD_ADDRESS,Invalid address.,Ungültige Adresse.

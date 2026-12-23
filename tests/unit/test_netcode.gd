@@ -162,3 +162,50 @@ func test_pickup_bits_roundtrip() -> void:
 	assert_false(copy[9].active)
 	for p in list + copy:
 		p.free()
+
+
+func _cmd(tick: int) -> NetCodec.InputCmd:
+	var c := NetCodec.InputCmd.new()
+	c.tick = tick
+	return c
+
+
+func test_input_buffer_consumes_one_tick_per_step() -> void:
+	var buf := NetInputBuffer.new()
+	for t in range(1, 6):
+		buf.push(_cmd(t))
+	assert_eq(buf.step()[0].tick, 3, "starts TARGET ticks behind the newest command")
+	assert_eq(buf.step()[0].tick, 4)
+	assert_eq(buf.play, 4)
+	assert_eq(buf.step()[0].tick, 5)
+	assert_true(buf.step().is_empty(), "dry buffer holds the clock")
+	assert_eq(buf.play, 5)
+
+
+func test_input_buffer_skips_lost_and_drops_old_ticks() -> void:
+	var buf := NetInputBuffer.new()
+	buf.push(_cmd(1))
+	buf.push(_cmd(3))
+	buf.step()
+	buf.step()
+	assert_eq(buf.play, 2, "the lost tick still counts")
+	buf.push(_cmd(1))
+	assert_eq(buf.step()[0].tick, 3)
+
+
+func test_input_buffer_jumps_when_far_behind() -> void:
+	var buf := NetInputBuffer.new()
+	buf.push(_cmd(1))
+	buf.step()
+	for t in range(2, 40):
+		buf.push(_cmd(t))
+	buf.step()
+	assert_eq(buf.depth(), NetInputBuffer.TARGET)
+
+
+func test_predict_moves_with_velocity() -> void:
+	var buf := NetInterp.new()
+	var s := _snap(60, 0.0)
+	buf.push(s, 1.0)
+	var out := buf.predict(66.0)        # 0.1 s ahead at 10 m/s
+	assert_almost_eq(out[1].position.z, -1.0, 0.01)
