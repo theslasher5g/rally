@@ -5,6 +5,7 @@ extends Node3D
 ## The final GLB must contain nodes Wheel_FL/FR/RL/RR (pivot = wheel center) and Antenna
 ## (pivot = base) as specified in docs/ASSET_REQUESTS.md; missing nodes are generated.
 
+const KART_LAYER := 2
 const WHEEL_NAMES: Array[String] = ["Wheel_FL", "Wheel_FR", "Wheel_RL", "Wheel_RR"]
 const RIDE_HEIGHT := KartBody.REST_LENGTH - KartBody.SAG
 ## Model origin sits on the ground (asset contract); the body origin is this high above it.
@@ -16,6 +17,8 @@ const GROUND_OFFSET := KartBody.MOUNT_Y - RIDE_HEIGHT - KartBody.WHEEL_RADIUS
 var cosmetics: Dictionary = {}
 ## Asset id of the driver sitting in the kart (assets/characters/<id>); "" = empty seat.
 var driver_char_id := ""
+## True for karts steered on this machine: real headlight beams, longer tracks, full particle count.
+var is_local := false
 
 var _model: Node3D
 var _wheels: Array[Node3D] = []
@@ -75,9 +78,13 @@ func _build_model() -> void:
 	if not cosmetics.is_empty():
 		KartCosmetics.apply(_model, cosmetics, _body_material if has_real else null)
 	_add_driver(holder)
+	# Own render layer: tyre track decals (layer 1) must not be projected onto the karts.
+	for mi in holder.find_children("*", "MeshInstance3D", true, false):
+		(mi as MeshInstance3D).layers = KART_LAYER
 	var fx := KartFx.new()
 	fx.name = "KartFx"
 	fx.kart = kart
+	fx.is_local = is_local
 	fx.materials = _materials
 	add_child(fx)
 	var ifx := ItemEffectsFx.new()
@@ -235,9 +242,14 @@ func _update_wheels(delta: float) -> void:
 func _update_body(delta: float) -> void:
 	# Lean outwards in corners, nose dips under braking, squats when accelerating.
 	var target_roll := clampf(_local_accel.x * 0.012, -0.12, 0.12)
-	var target_pitch := clampf(-_local_accel.z * -0.006, -0.08, 0.08)
+	var target_pitch := clampf(-_local_accel.z * 0.006, -0.08, 0.08)
 	if kart.drift.active:
-		target_roll += -kart.drift.direction * 0.08
+		target_roll += -kart.drift.direction * 0.2   # lean into the drift
+	var lean := deg_to_rad(kart.stats.lean_max_deg) if kart.stats != null else 0.0
+	if lean > 0.0:
+		# Motorbikes lean into the corner instead of rolling outwards.
+		var into := kart.drift.direction if kart.drift.active else kart.input.steer
+		target_roll = -into * lean * clampf(kart.forward_speed / 15.0, 0.0, 1.0)
 	_roll = lerpf(_roll, target_roll, clampf(8.0 * delta, 0.0, 1.0))
 	_pitch = lerpf(_pitch, target_pitch, clampf(8.0 * delta, 0.0, 1.0))
 	_squash = lerpf(_squash, 0.0, clampf(9.0 * delta, 0.0, 1.0))

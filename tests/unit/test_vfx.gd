@@ -73,3 +73,22 @@ func test_water_ripples_use_fixed_ring_buffer() -> void:
 	r.update_wheel(1, Vector3.ZERO, Vector3.UP, false, true, 10.0)
 	r.clear()
 	assert_eq(r.active_count(), 0)
+
+
+func test_spray_profile_and_tint_per_surface() -> void:
+	assert_eq(WheelFx.profile_for(&"mud"), &"mud")
+	assert_eq(WheelFx.profile_for(&"packed_snow"), &"snow")
+	assert_eq(WheelFx.profile_for(&"gravel"), &"dust")
+	# The mud sheet is already brown: its own colour must not darken it again.
+	assert_almost_eq(WheelFx.tint_for(&"mud", Color(0.35, 0.22, 0.12)).r, 1.0, 0.01)
+	assert_lt(WheelFx.tint_for(&"snow", Color.WHITE, 1.0).r, 0.5)
+
+
+func test_tire_track_capacity_is_configurable() -> void:
+	var t := TireTracks.new()
+	t.capacity = 10
+	add_child_autofree(t)
+	for i in 40:
+		t.update_wheel(0, Vector3(0, 0, -float(i) * TireTracks.SPACING), Vector3.UP, Vector3(0, 0, -1),
+			&"tire_track_mud", true, Color.BROWN)
+	assert_eq(t.active_count(), 10)

@@ -92,3 +92,18 @@ func test_suspension_supports_weight_with_expected_sag() -> void:
 
 func test_suspension_never_pulls() -> void:
 	assert_eq(KartPhysics.suspension_force(0.0, -5.0, 1000.0, 100.0), 0.0)
+
+
+func test_drift_turn_keeps_speed() -> void:
+	var v := Vector2(0.0, 30.0)
+	for i in 60:
+		v = KartPhysics.turn_velocity(v, KartPhysics.drift_slip_angle(1.0, -1.0), 0.1)
+	assert_almost_eq(v.length(), 30.0, 0.01, "a wide drift must not add speed")
+	assert_lt(v.x, 0.0, "drifting right: velocity points left of the nose")
+
+
+func test_off_road_factor_is_neutral_at_half() -> void:
+	stats.off_road_resistance = 0.5
+	assert_almost_eq(KartPhysics.off_road_factor(stats), 1.0, 0.001)
+	stats.off_road_resistance = 0.9
+	assert_lt(KartPhysics.off_road_factor(stats), 1.0)

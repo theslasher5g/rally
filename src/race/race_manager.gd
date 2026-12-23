@@ -15,6 +15,10 @@ const FLIPPED_SECONDS := 2.0
 const WRONG_WAY_WARN := 1.0
 const WRONG_WAY_RESPAWN := 7.0
 const FINISH_GRACE := 45.0      # seconds after the first finisher until the race is closed
+const HUMANS_DONE_GRACE := 12.0 # ... and at most this long once every human is through
+const GRID_FIRST_ROW := 4.0     # metres behind the start line
+const GRID_ROW_GAP := 6.0
+const GRID_STAGGER := 2.5       # the right column stands this much further back
 
 ## Per-kart race state.
 class Racer extends RefCounted:
@@ -30,26 +34,42 @@ class Racer extends RefCounted:
 	var stuck_time := 0.0
 	var flipped_time := 0.0
 	var finish_time := -1.0
+	var finish_rank := 0            # 1-based order of crossing the line (finish times can be equal)
 	var team := -1                  # team index in team modes, -1 = solo
 	var tow_target: Racer = null    # Tow Rope: kart being followed
 	var tow_time := 0.0
 	var rocket_time := 0.0          # Rally Rocket: seconds of AI-flown, invulnerable rocket flight left
 	var rocket_bot: BotDriver = null
+	var rocket_local := false       # use_local_input / mirror_steer of the human before the flight
+	var rocket_mirror := false
 	var nitro_queue := 0            # Triple Nitro: boosts still to fire
 	var nitro_gap := 0.0
 	var press_left := INF           # seconds before GO when the throttle was first pressed
 	var prev_held := false          # throttle state of the last countdown frame (edge detection)
 	var lap_times: Array[float] = []
+	var last_item: StringName = &""
+	var since_hit := INF            # seconds since the last spin-out (bots show some mercy)
+	var lane: ShortcutLane = null   # shortcut lane the kart is on (null: main road)
+	var lane_y := 0.0               # height of that lane below the kart
 	var eliminated := false         # battle mode: out of the match, frozen and skipped
 
 const TOW_SECONDS := 4.0
 const ROCKET_SECONDS := 4.5
 const TRIPLE_NITRO_GAP := 1.5
 const CHAOS_SECONDS := 10.0
+const ROCKET_RAM_RADIUS := 2.8
+## Race-changing items come out of the boxes only so often (seconds between two of the same kind).
+const STRONG_ITEM_GAP := {&"mud_comet": 25.0, &"chaos_dice": 30.0, &"rally_rocket": 12.0, &"leader_hunter": 8.0}
+## Catch-up: how fast a bot's pace may change (per second) and how much gap counts as "right on it".
+const PACE_CHANGE := 0.08
+const PACE_DEAD_ZONE := 12.0
+const PACE_FULL_GAP := 110.0
 
 var state: State = State.WAITING
 var path: TrackPath
 var laps := 3
+## Online client: the race is not simulated here, places and laps are mirrored from the host (NetRace).
+var net_client := false
 var race_time := 0.0
 var countdown_left := 0.0
 var racers: Array[Racer] = []
@@ -68,11 +88,18 @@ var rng := RandomNumberGenerator.new()
 ## (the lane runs across the bend, not along the path) and the lane itself is slow and rough.
 var shortcut_from := -1
 var shortcut_to := -1
+var shortcut_lanes: Array[ShortcutLane] = []   # set by the track loader; replaces the two values above
 const SHORTCUT_SPEED_CAP := 0.5        # share of top speed on the lane (only a boost lifts the cap)
 const SHORTCUT_SCRUB := 1.6            # extra deceleration (m/s^2 per m/s over the cap, smoothed) on the lane
 
 ## Battle modes: Callable(kart: KartBody) -> Variant (Vector3 goal or null). Bots drive straight to the goal.
 var bot_goal: Callable = Callable()
+## Bots adapt their pace to the humans (option "rubberbanding"). Off = fixed pace per difficulty.
+var catch_up := true
+## Decides which bot is the rival and which one trails; the same value in every race of a Grand Prix.
+var field_seed := 0
+var _item_ready: Dictionary = {}  # strong item id -> race time from which it may be rolled again
+var _last_human_finish := -1.0
 var _karts: Array = []            # Array[KartBody] shared with projectiles
 var _last_tick := -1
 var _first_finish_time := -1.0
@@ -158,11 +185,30 @@ func grid_transform(slot: int) -> Transform3D:
 	if slot < grid_points.size():
 		var g := grid_points[slot]
 		return Transform3D(g.basis, g.origin + Vector3.UP * 1.0)
-	var row := slot / 2
-	var idx := -1 - row
+	# Measured in metres, so the field stands close together whatever the point spacing is.
+	var dist := GRID_FIRST_ROW + float(slot / 2) * GRID_ROW_GAP + (GRID_STAGGER if slot % 2 == 1 else 0.0)
+	var seg := -dist / path.seg_length
+	var idx := int(floor(seg))
 	var lane := -2.6 if slot % 2 == 0 else 2.6
-	var pos := path.point(idx) + path.right(idx) * lane + Vector3.UP * 1.0
+	var pos := path.point(idx).lerp(path.point(idx + 1), seg - float(idx)) + path.right(idx) * lane + Vector3.UP * 1.0
 	return Transform3D(Basis.looking_at(path.tangent(idx), Vector3.UP), pos)
+
+
+## Spreads the bots from the rival (skill 1) to the backmarker (-1).
+func _deal_skills() -> void:
+	var bots: Array[Racer] = []
+	for r in racers:
+		if r.bot != null and not r.autopilot:
+			bots.append(r)
+	var deal := RandomNumberGenerator.new()
+	deal.seed = field_seed
+	for i in range(bots.size() - 1, 0, -1):
+		var j := deal.randi_range(0, i)
+		var tmp := bots[i]
+		bots[i] = bots[j]
+		bots[j] = tmp
+	for i in bots.size():
+		bots[i].bot.skill = 1.0 - 2.0 * float(i) / float(maxi(1, bots.size() - 1))
 
 
 func start_countdown(seconds := COUNTDOWN_SECONDS) -> void:
@@ -170,7 +216,9 @@ func start_countdown(seconds := COUNTDOWN_SECONDS) -> void:
 	race_time = 0.0
 	_last_tick = -1
 	state = State.COUNTDOWN
+	_deal_skills()
 	for r in racers:
+		r.prev_held = false
 		r.kart.input_locked = true
 		r.press_left = r.bot.start_reaction() if r.bot != null else INF
 	EventBus.race_countdown_started.emit(int(ceil(seconds)))
@@ -208,51 +256,125 @@ func _step_countdown(delta: float) -> void:
 		_last_tick = tick
 		EventBus.race_countdown_tick.emit(tick)
 	for r in racers:
-		if r.bot != null:
-			continue
-		# Time left on the countdown when the gas was pressed; released before GO = no start boost.
-		var held := r.kart.input.throttle > 0.1
-		if held and not r.prev_held:
-			r.press_left = countdown_left
-		elif r.prev_held and not held:
-			r.press_left = INF
-		r.prev_held = held
+		if r.bot == null:
+			track_start_press(r)
 	if countdown_left <= 0.0:
 		_go()
+
+
+## Time left on the countdown when the gas was pressed; released before GO = no start boost.
+func track_start_press(r: Racer) -> void:
+	var held := r.kart.input.throttle > 0.1
+	if held and not r.prev_held:
+		r.press_left = countdown_left
+	elif r.prev_held and not held:
+		r.press_left = INF
+	r.prev_held = held
 
 
 func _go() -> void:
 	state = State.RACING
 	for r in racers:
-		r.kart.input_locked = false
-		var result := StartBoost.evaluate(r.press_left)
-		match result["kind"]:
-			&"perfect":
-				r.kart.grant_boost(result["seconds"])
-				# Launch kick so the rocket start is felt right away, not only after the engine catches up.
-				r.kart.apply_central_impulse(-r.kart.global_transform.basis.z * r.kart.mass * 4.0)
-				EventBus.kart_boosted.emit(r.kart.kart_id, 3)
-			&"stall":
-				r.kart.stall_time = result["seconds"]
-		EventBus.start_boost_result.emit(r.kart.kart_id, result["kind"])
+		launch(r)
 	EventBus.race_started.emit()
+
+
+## Unlocks a kart at GO and applies its start boost or stall (also predicted by online clients).
+func launch(r: Racer) -> void:
+	r.kart.input_locked = false
+	var result := StartBoost.evaluate(r.press_left)
+	match result["kind"]:
+		&"perfect":
+			r.kart.grant_boost(result["seconds"])
+			# Launch kick so the rocket start is felt right away, not only after the engine catches up.
+			r.kart.apply_central_impulse(-r.kart.global_transform.basis.z * r.kart.mass * 4.0)
+			EventBus.kart_boosted.emit(r.kart.kart_id, 3)
+		&"stall":
+			r.kart.stall_time = result["seconds"]
+	EventBus.start_boost_result.emit(r.kart.kart_id, result["kind"])
+
+
+## Online client: the race rules that move a kart, for an own kart whose driving is predicted.
+## Everything else (laps, items, respawns) is decided by the host.
+func step_predicted(r: Racer, delta: float) -> void:
+	r.seg = path.nearest_index(r.kart.global_position, r.seg, 12)
+	var lane_pos := _update_lane(r)
+	if lane_pos >= 0.0:
+		r.seg = int(lane_pos)
+	_update_shortcut_penalty(r, delta)
+	_update_slipstream(r, delta)
+	if r.kart.tow_target != null:
+		_pull_tow(r.kart)
 
 
 func _step_race(delta: float) -> void:
 	var order := _sorted()
-	for r in racers:
+	var view := _bot_view()
+	_update_pace(delta)
+	# Leader first: if two karts cross the line in the same tick, the one in front wins.
+	for r in order:
 		if not r.eliminated:
-			_update_racer(r, delta, order)
+			_update_racer(r, delta, order, view)
 			_update_tow(r, delta)
 	_update_pickups()
 	_update_places()
 	_check_race_end()
 
 
-func _update_racer(r: Racer, delta: float, order: Array[Racer]) -> void:
+## What every bot sees this tick (built once for all of them).
+func _bot_view() -> Dictionary:
+	var karts: Array[KartBody] = []
+	for r in racers:
+		if not r.eliminated:
+			karts.append(r.kart)
+	var boxes: Array[Vector3] = []
+	for p in pickups:
+		if p.active and p.kind == Pickup.Kind.ITEM_BOX:
+			boxes.append(p.global_position)
+	return {"karts": karts, "boxes": boxes, "hazards": get_tree().get_nodes_in_group(&"bot_hazards"),
+		"projectiles": get_tree().get_nodes_in_group(&"projectiles")}
+
+
+## Pace of the bots: base pace of the difficulty, spread by skill, plus a soft catch-up that pulls each
+## bot towards its own wanted gap to the nearest human. So there is always somebody to chase and
+## somebody in the mirror. In the last tenth of the race bots behind get only half the help.
+func _update_pace(delta: float) -> void:
+	var humans: Array[float] = []
+	for r in racers:
+		if r.bot == null and r.finish_time < 0.0:
+			humans.append(r.progress.progress())
+	var total := float(path.span() * laps)
+	for r in racers:
+		if r.bot == null or r.autopilot:
+			r.kart.pace_scale = 1.0
+			continue
+		var p := r.bot.profile()
+		var pace := float(p["speed_scale"]) * (1.0 + 0.02 * r.bot.skill)
+		if catch_up and not humans.is_empty() and not bot_goal.is_valid() and r.finish_time < 0.0:
+			var mine := r.progress.progress()
+			var gap := INF
+			for h in humans:
+				if absf(mine - h) < absf(gap):
+					gap = mine - h
+			var wanted: Vector2 = p["gap"]
+			var err := gap * path.seg_length - lerpf(wanted.x, wanted.y, (r.bot.skill + 1.0) * 0.5)
+			var amount := clampf((absf(err) - PACE_DEAD_ZONE) / PACE_FULL_GAP, 0.0, 1.0) * r.bot.rubber_scale
+			if err > 0.0:
+				pace *= 1.0 - float(p["ease"]) * amount
+			else:
+				pace *= 1.0 + float(p["catch"]) * amount * (0.5 if mine > total * 0.9 else 1.0)
+		r.kart.pace_scale = move_toward(r.kart.pace_scale, pace, PACE_CHANGE * delta)
+
+
+func _update_racer(r: Racer, delta: float, order: Array[Racer], view: Dictionary) -> void:
 	var kart := r.kart
+	r.since_hit = 0.0 if kart.stun_time > 0.0 else r.since_hit + delta
 	r.seg = path.nearest_index(kart.global_position, r.seg, 12)
 	var seg_pos := path.segment_position(kart.global_position, r.seg)
+	var lane_pos := _update_lane(r)
+	if lane_pos >= 0.0:
+		seg_pos = lane_pos
+		r.seg = int(lane_pos)
 	var lap := r.progress.update(seg_pos, race_time)
 	if lap > 0:
 		var t := race_time - _sum(r.lap_times)
@@ -271,26 +393,26 @@ func _update_racer(r: Racer, delta: float, order: Array[Racer]) -> void:
 	_update_rocket_and_nitro(r, delta)
 	var drv: BotDriver = r.bot if r.bot != null else (r.rocket_bot if r.rocket_time > 0.0 else null)
 	if drv != null and state != State.WAITING:
-		var idx := order.find(r)
-		var ahead := INF
-		var behind := INF
-		if idx > 0:
-			ahead = kart.global_position.distance_to(order[idx - 1].kart.global_position)
-			if order[idx - 1].progress.progress() < r.progress.progress():
-				ahead = INF
-		if idx >= 0 and idx < order.size() - 1:
-			behind = kart.global_position.distance_to(order[idx + 1].kart.global_position)
-		var item_id: StringName = r.items.held.id if r.items.held != null else &""
 		if state == State.COUNTDOWN or kart.input_locked:
 			kart.input.clear()
 		else:
-			var goal: Variant = bot_goal.call(kart) if bot_goal.is_valid() else null
-			drv.update(delta, kart, path, r.seg, {"goal": goal, "ahead": ahead, "behind": behind, "item": item_id,
-				"karts": _karts, "hazards": get_tree().get_nodes_in_group(&"bot_hazards"),
-				"projectiles": get_tree().get_nodes_in_group(&"projectiles"), "position": idx + 1})
+			var ctx := view.duplicate()
+			ctx["goal"] = bot_goal.call(kart) if bot_goal.is_valid() else null
+			ctx["position"] = order.find(r) + 1
+			# In rocket flight a human's item stays in the slot, and nobody shoots after the finish.
+			var may_use := r.bot != null and r.finish_time < 0.0
+			ctx["item"] = r.items.held.id if may_use and r.items.held != null else &""
+			if not (may_use and r.items.can_receive()):
+				ctx["boxes"] = []
+			var spared := {}
+			for o in racers:
+				if not _can_target(r, o) or (o.bot == null and o.since_hit < float(drv.profile()["mercy"])):
+					spared[o.kart] = true
+			ctx["spared"] = spared
+			drv.update(delta, kart, path, r.seg, ctx)
 
 	# Item use.
-	if kart.input.use_item and r.items.has_item() and not kart.input_locked and kart.stun_time <= 0.0:
+	if kart.input.use_item and r.items.has_item() and r.finish_time < 0.0 and not kart.input_locked and kart.stun_time <= 0.0:
 		_use_item(r, r.items.take())
 	if r.bot != null or r.rocket_time > 0.0:
 		kart.input.use_item = false
@@ -299,7 +421,12 @@ func _update_racer(r: Racer, delta: float, order: Array[Racer]) -> void:
 func _finish(r: Racer) -> void:
 	_finished_count += 1
 	r.finish_time = race_time
+	r.finish_rank = _finished_count
 	r.place = _finished_count
+	r.items.clear()
+	r.nitro_queue = 0
+	if r.rocket_time > 0.0:
+		_stop_rocket(r)
 	if _first_finish_time < 0.0:
 		_first_finish_time = race_time
 	EventBus.race_finished.emit(r.kart.kart_id, r.place)
@@ -308,6 +435,8 @@ func _finish(r: Racer) -> void:
 		r.bot = BotDriver.new(BotDriver.Difficulty.NORMAL, 77)
 		r.autopilot = true
 		r.kart.use_local_input = false
+		r.kart.mirror_steer = false      # the bot steers for the real, unmirrored track
+		_last_human_finish = race_time
 
 
 ## Ends a match (battle modes): everybody still running finishes in `order` (kart ids, best first).
@@ -322,7 +451,30 @@ func finish_in_order(order: Array[int]) -> void:
 	state = State.FINISHED
 
 
+## Finds the shortcut lane the kart is on. Returns its race position there, -1 on the main road.
+func _update_lane(r: Racer) -> float:
+	var pos := r.kart.global_position
+	var before := r.lane
+	r.lane = null
+	if shortcut_lanes.is_empty() or path.distance_to_line(pos, r.seg) < path.half_width * 0.9:
+		return -1.0
+	for l in shortcut_lanes:
+		if l != before and not l.covers(r.seg, 3):
+			continue
+		var at := l.locate(pos)
+		if at.z < ShortcutLane.REACH and pos.y > at.y - ShortcutLane.DROP:
+			r.lane = l
+			r.lane_y = at.y
+			return l.segment_at(at.x)
+	return -1.0
+
+
 func _in_shortcut_zone(seg: int, margin := 0) -> bool:
+	if not shortcut_lanes.is_empty():
+		for l in shortcut_lanes:
+			if l.covers(seg, margin):
+				return true
+		return false
 	if shortcut_from < 0 or shortcut_to < 0:
 		return false
 	var n := path.count
@@ -333,12 +485,12 @@ func _in_shortcut_zone(seg: int, margin := 0) -> bool:
 ## The lane cuts the bend but is narrow, rough and slow: off the main road inside the zone the kart
 ## is held to a share of its top speed, so the risk (no walls, loose surface) is paid for in time.
 func _update_shortcut_penalty(r: Racer, delta: float) -> void:
-	if not _in_shortcut_zone(r.seg):
+	if r.lane == null and (not shortcut_lanes.is_empty() or not _in_shortcut_zone(r.seg)):
 		return
 	var kart := r.kart
 	if kart.is_boosting():
 		return          # shortcuts are only worth it with a boost
-	if kart.grounded_wheels == 0 or path.distance_to_line(kart.global_position, r.seg) < path.half_width * 0.9:
+	if kart.grounded_wheels == 0 or r.lane == null and path.distance_to_line(kart.global_position, r.seg) < path.half_width * 0.9:
 		return
 	var cap := kart.stats.top_speed * SHORTCUT_SPEED_CAP
 	var v := kart.linear_velocity
@@ -372,12 +524,14 @@ func _update_respawn(r: Racer, delta: float) -> void:
 	var kart := r.kart
 	var up := kart.global_transform.basis.y
 	r.flipped_time = r.flipped_time + delta if up.y < 0.15 else 0.0
-	if absf(kart.forward_speed) < 1.0 and race_time > 4.0 and kart.stall_time <= 0.0 and not kart.input_locked:
+	if absf(kart.forward_speed) < 1.0 and race_time > 4.0 and kart.stall_time <= 0.0 and not kart.input_locked \
+			and (r.bot != null or kart.input.throttle > 0.1 or kart.input.brake > 0.1):   # parking is allowed
 		r.stuck_time += delta
 	else:
 		r.stuck_time = 0.0
-	var off_track := path.distance_to_line(kart.global_position, r.seg) > OFF_TRACK_DISTANCE
-	if off_track or kart.global_position.y < kill_y or kart.global_position.y < path.point(r.seg).y - FALL_DEPTH or r.flipped_time > FLIPPED_SECONDS or r.stuck_time > STUCK_SECONDS:
+	var road_y := r.lane_y if r.lane != null else path.point(r.seg).y
+	var off_track := r.lane == null and path.distance_to_line(kart.global_position, r.seg) > OFF_TRACK_DISTANCE
+	if off_track or kart.global_position.y < kill_y or kart.global_position.y < road_y - FALL_DEPTH or r.flipped_time > FLIPPED_SECONDS or r.stuck_time > STUCK_SECONDS:
 		if OS.get_cmdline_user_args().has("--debug-respawn"):
 			print("[respawn] k%d t=%.1f seg=%d off=%s flip=%s stuck=%s speed=%.1f pos=%s thr=%.1f surf=%s gw=%d stun=%.1f slip=%.1f contacts=%s" % [kart.kart_id, race_time, r.seg, off_track, r.flipped_time > FLIPPED_SECONDS, r.stuck_time > STUCK_SECONDS, kart.forward_speed, kart.global_position.snapped(Vector3.ONE), kart.input.throttle, kart.surface.id, kart.grounded_wheels, kart.stun_time, kart.slip_time, kart.get_colliding_bodies().map(func(b): return str(b.name)) ])
 		respawn(r)
@@ -390,7 +544,8 @@ func respawn(r: Racer) -> void:
 	if not respawn_points.is_empty():
 		# Marker placed before the danger: the last one at least ~25 m behind where the kart went wrong
 		# (but never before the last checkpoint, which keeps shortcuts from being used as free lifts).
-		var from := maxi(path.wrap_index(r.seg - 3), s)
+		# Off a shortcut: back to its entrance, so a failed shortcut never gains ground.
+		var from := maxi(r.lane.from_seg if r.lane != null else maxi(r.seg - 3, 0), s)
 		var best := -1
 		for i in respawn_points.size():
 			if int(respawn_points[i]["seg"]) <= from:
@@ -401,6 +556,7 @@ func respawn(r: Racer) -> void:
 	var xf := Transform3D(Basis.looking_at(path.tangent(s), Vector3.UP), pos + Vector3.UP * 1.0)
 	r.kart.teleport_to(xf)
 	r.seg = path.wrap_index(s)
+	r.lane = null
 	r.wrong_way_time = 0.0
 	r.stuck_time = 0.0
 	r.flipped_time = 0.0
@@ -412,7 +568,7 @@ func _update_slipstream(r: Racer, delta: float) -> void:
 	var fwd := -kart.global_transform.basis.z
 	var drafting := false
 	for o in racers:
-		if o == r:
+		if o == r or o.eliminated:
 			continue
 		var of := -o.kart.global_transform.basis.z
 		if Slipstream.in_draft(kart.global_position, fwd, o.kart.global_position, of, o.kart.forward_speed,
@@ -433,7 +589,7 @@ func _update_pickups() -> void:
 		for r in racers:
 			var d := r.kart.global_position - p.global_position
 			d.y = 0.0
-			var reach := 25.0 if (r.kart.fx.magnet > 0.0 and not r.progress.finished) else p.radius
+			var reach := 25.0 if (r.kart.fx.magnet > 0.0 and r.finish_time < 0.0) else p.radius
 			if d.length() > reach or absf(r.kart.global_position.y - p.global_position.y) > 3.0:
 				continue
 			if p.kind == Pickup.Kind.COIN:
@@ -441,12 +597,102 @@ func _update_pickups() -> void:
 				EventBus.coin_collected.emit(r.kart.kart_id, r.kart.coins)
 				p.collect()
 				break
-			elif r.items.can_receive() and r.progress.finished == false:
-				var item := ItemPool.roll(r.place - 1, rng, team_mode)
+			elif r.items.can_receive() and r.finish_time < 0.0:
+				var item := _roll_item(r)
 				if item != null and r.items.receive(item):
 					EventBus.item_received.emit(r.kart.kart_id, item.id)
 					p.collect()
 					break
+
+
+## Item from a box. The table is chosen by place, corrected by the real gap to the leader: far behind
+## means stronger items, right on the leader's bumper means ordinary ones. No item twice in a row.
+func _roll_item(r: Racer) -> ItemData:
+	var blocked: Array[StringName] = []
+	for id: StringName in STRONG_ITEM_GAP:
+		if race_time < float(_item_ready.get(id, 0.0)):
+			blocked.append(id)
+	if r.last_item != &"":
+		blocked.append(r.last_item)
+	var item := ItemPool.roll(_roll_index(r), rng, team_mode, blocked)
+	if item != null:
+		r.last_item = item.id
+		if STRONG_ITEM_GAP.has(item.id):
+			_item_ready[item.id] = race_time + float(STRONG_ITEM_GAP[item.id])
+	return item
+
+
+func _roll_index(r: Racer) -> int:
+	if bot_goal.is_valid():
+		return 3            # arena: driving in circles is no lead, everybody rolls from the middle
+	var idx := r.place - 1
+	if idx >= 2:
+		for o in _sorted():
+			if o.finish_time >= 0.0:
+				continue
+			var gap := (o.progress.progress() - r.progress.progress()) * path.seg_length
+			if gap > 260.0:
+				idx += 2
+			elif gap > 140.0:
+				idx += 1
+			elif gap < 35.0:
+				idx -= 1
+			break
+	return clampi(idx, 0, 7)
+
+
+## Position of the closest active item box, or null (arena bots fetch items with it).
+func nearest_item_box(pos: Vector3) -> Variant:
+	var best: Variant = null
+	var best_d := INF
+	for p in pickups:
+		if p.active and p.kind == Pickup.Kind.ITEM_BOX and p.global_position.distance_squared_to(pos) < best_d:
+			best_d = p.global_position.distance_squared_to(pos)
+			best = p.global_position
+	return best
+
+
+## Rivals that items may aim at: still in the race and not on the same team.
+func _can_target(r: Racer, o: Racer) -> bool:
+	return o != r and not o.eliminated and o.finish_time < 0.0 and (r.team < 0 or o.team != r.team)
+
+
+## The next rival ahead (arena: the closest one, preferably in front). Null for the leader.
+func _target_ahead(r: Racer) -> Racer:
+	if bot_goal.is_valid():
+		return _nearest_rival(r)
+	var order := _sorted()
+	for i in range(order.find(r) - 1, -1, -1):
+		if _can_target(r, order[i]):
+			return order[i]
+	return null
+
+
+## The race leader among the karts still running, null if that is `r` itself.
+func _target_leader(r: Racer) -> Racer:
+	if bot_goal.is_valid():
+		return _nearest_rival(r)
+	for o in _sorted():
+		if o == r:
+			return null
+		if _can_target(r, o):
+			return o
+	return null
+
+
+func _nearest_rival(r: Racer) -> Racer:
+	var fwd := -r.kart.global_transform.basis.z
+	var best: Racer = null
+	var best_d := INF
+	for o in racers:
+		if not _can_target(r, o):
+			continue
+		var to := o.kart.global_position - r.kart.global_position
+		var d := to.length() * (1.0 if to.dot(fwd) > 0.0 else 2.0)
+		if d < best_d:
+			best_d = d
+			best = o
+	return best
 
 
 func _use_item(r: Racer, item: ItemData) -> void:
@@ -471,10 +717,9 @@ func _use_item(r: Racer, item: ItemData) -> void:
 		&"homing_rocket":
 			var rocket := HomingRocket.new()
 			rocket.direction = fwd
-			var order := _sorted()
-			var idx := order.find(r)
-			if idx > 0:
-				rocket.target = order[idx - 1].kart
+			var ahead := _target_ahead(r)
+			if ahead != null:
+				rocket.target = ahead.kart
 			_spawn(rocket, r, kart.global_position + fwd * 2.6 + Vector3.UP * 0.8)
 		&"tire_stack":
 			var stack := TireStack.new()
@@ -483,26 +728,26 @@ func _use_item(r: Racer, item: ItemData) -> void:
 		&"mud_comet":
 			var comet := MudComet.new()
 			comet.direction = fwd
-			var lead2 := _sorted()[0]
-			if lead2 != r:
+			var lead2 := _target_leader(r)
+			if lead2 != null:
 				comet.target = lead2.kart
 			_spawn(comet, r, kart.global_position + fwd * 2.6 + Vector3.UP * 2.0)
 		&"air_horn":
 			_air_horn(r)
 		&"shrink_ray":
-			var order3 := _sorted()
-			var i3 := order3.find(r)
-			var victim: Racer = null
-			if i3 > 0:
-				victim = order3[i3 - 1]
-			elif order3.size() > 1:
-				victim = order3[1]
-			if victim != null:
+			var victim := _target_ahead(r)
+			if victim == null:
+				for o in _sorted():         # leader: the closest pursuer
+					if _can_target(r, o):
+						victim = o
+						break
+			if victim != null and not victim.kart.try_absorb_hit():
 				victim.kart.fx.mini = 7.0
 				EventBus.item_effect_started.emit(victim.kart.kart_id, &"shrunk")
 		&"disco_ball":
 			for o in racers:
-				if o != r and o.kart.global_position.distance_to(kart.global_position) < 45.0:
+				if _can_target(r, o) and o.kart.global_position.distance_to(kart.global_position) < 45.0 \
+						and not o.kart.try_absorb_hit():
 					o.kart.fx.invert = 4.0
 					EventBus.item_effect_started.emit(o.kart.kart_id, &"inverted")
 			kart.grant_boost(0.6)
@@ -513,8 +758,8 @@ func _use_item(r: Racer, item: ItemData) -> void:
 		&"leader_hunter":
 			var flare := FlareShell.new()
 			flare.direction = fwd
-			var lead := _sorted()[0]
-			if lead != r:
+			var lead := _target_leader(r)
+			if lead != null:
 				flare.target = lead.kart
 			_spawn(flare, r, kart.global_position + fwd * 2.6 + Vector3.UP * 0.8)
 		&"rock_cannon":
@@ -535,13 +780,15 @@ func _use_item(r: Racer, item: ItemData) -> void:
 			kart.grant_boost(0.8 + 2.4 * cleaned)       # boost scales with the dirt removed
 			EventBus.kart_boosted.emit(kart.kart_id, 3)
 		&"tow_rope":
-			var order2 := _sorted()
-			var i2 := order2.find(r)
-			if i2 > 0 and order2[i2 - 1].kart.global_position.distance_to(kart.global_position) < 160.0:
-				r.tow_target = order2[i2 - 1]
+			var hook := _target_ahead(r)
+			if hook != null and hook.kart.global_position.distance_to(kart.global_position) < 160.0:
+				r.tow_target = hook
 				r.tow_time = TOW_SECONDS
 				kart.tow_target = r.tow_target.kart
 				EventBus.item_effect_started.emit(kart.kart_id, &"tow_rope")
+			else:
+				kart.grant_boost(1.0)       # nobody in reach: the rope still snaps you forward
+				EventBus.kart_boosted.emit(kart.kart_id, 1)
 		&"radio_call":
 			_radio_call(r)
 		&"mud_wave":
@@ -552,12 +799,7 @@ func _use_item(r: Racer, item: ItemData) -> void:
 			r.nitro_queue = 2
 			r.nitro_gap = TRIPLE_NITRO_GAP
 		&"rally_rocket":
-			r.rocket_time = ROCKET_SECONDS
-			r.rocket_bot = BotDriver.new(BotDriver.Difficulty.HARD, 500 + kart.kart_id)
-			kart.shield_time = 0.0
-			kart.grant_boost(ROCKET_SECONDS)
-			EventBus.kart_boosted.emit(kart.kart_id, 3)
-			EventBus.item_effect_started.emit(kart.kart_id, &"rally_rocket")
+			_start_rocket(r)
 		&"chaos_dice":
 			_chaos_dice(r)
 	EventBus.item_used.emit(kart.kart_id, item.id)
@@ -566,6 +808,12 @@ func _use_item(r: Racer, item: ItemData) -> void:
 func _spawn(proj: ItemProjectile, r: Racer, pos: Vector3) -> void:
 	proj.owner_id = r.kart.kart_id
 	proj.karts = _karts
+	if r.team >= 0:
+		# Team modes: shots pass through team mates.
+		proj.karts = _karts.filter(func(k: KartBody) -> bool:
+			return k == r.kart or racer_for(k.kart_id).team != r.team)
+	if not bot_goal.is_valid():
+		proj.path = path
 	proj.net_id = _next_proj_id
 	_next_proj_id += 1
 	projectiles.append(proj)
@@ -582,7 +830,7 @@ func _air_horn(r: Racer) -> void:
 		if pr != null and pr.global_position.distance_to(r.kart.global_position) < 24.0:
 			pr.shoot_down()
 	for o in racers:
-		if o != r and o.kart.global_position.distance_to(r.kart.global_position) < 16.0:
+		if _can_target(r, o) and o.kart.global_position.distance_to(r.kart.global_position) < 16.0:
 			o.kart.linear_velocity *= 0.78      # the blast rattles everybody close by
 			EventBus.comic_popup_requested.emit(&"pow", o.kart.global_position + Vector3.UP * 1.5)
 	r.kart.grant_boost(0.4)
@@ -592,7 +840,7 @@ func _air_horn(r: Racer) -> void:
 ## Mud Wave: a wall of mud rolls over every kart within 28 m in front (wide cone): slowed and dirty.
 func _mud_wave(r: Racer, fwd: Vector3) -> void:
 	for o in racers:
-		if o == r:
+		if not _can_target(r, o):
 			continue
 		var to := o.kart.global_position - r.kart.global_position
 		if to.length() < 28.0 and to.normalized().dot(fwd) > 0.5 and not o.kart.try_absorb_hit():
@@ -604,16 +852,58 @@ func _mud_wave(r: Racer, fwd: Vector3) -> void:
 	EventBus.item_effect_started.emit(r.kart.kart_id, &"mud_wave")
 
 
+## Rally Rocket: a bot flies the kart. The controls are taken from a human for the flight (local
+## input would overwrite the bot's steering every tick) and handed back afterwards.
+func _start_rocket(r: Racer) -> void:
+	var kart := r.kart
+	if r.rocket_bot == null and r.bot == null:
+		r.rocket_bot = BotDriver.new(BotDriver.Difficulty.HARD, 500 + kart.kart_id)
+		r.rocket_local = kart.use_local_input
+		r.rocket_mirror = kart.mirror_steer
+		kart.use_local_input = false
+		kart.mirror_steer = false
+	r.rocket_time = ROCKET_SECONDS
+	kart.fx.invert = 0.0
+	kart.fx.mini = 0.0
+	kart.stun_time = 0.0
+	kart.shield_time = 0.4
+	kart.grant_boost(ROCKET_SECONDS)
+	EventBus.kart_boosted.emit(kart.kart_id, 3)
+	EventBus.item_effect_started.emit(kart.kart_id, &"rally_rocket")
+
+
+func _stop_rocket(r: Racer) -> void:
+	r.rocket_time = 0.0
+	r.kart.shield_time = 0.0
+	r.kart.invuln_time = maxf(r.kart.invuln_time, 0.8)
+	if r.rocket_bot == null:
+		return
+	r.rocket_bot = null
+	r.kart.use_local_input = r.rocket_local
+	r.kart.mirror_steer = r.rocket_mirror
+	r.kart.input.clear()
+
+
+## The rocket knocks aside everybody it touches.
+func _rocket_ram(r: Racer) -> void:
+	for o in racers:
+		if _can_target(r, o) and o.rocket_time <= 0.0 \
+				and o.kart.global_position.distance_to(r.kart.global_position) < ROCKET_RAM_RADIUS:
+			o.kart.last_attacker_id = r.kart.kart_id
+			o.kart.apply_hit(&"rally_rocket", 1.2)
+
+
 ## Rally Rocket (comeback item) and Triple Nitro follow-up boosts.
 func _update_rocket_and_nitro(r: Racer, delta: float) -> void:
 	if r.rocket_time > 0.0:
 		r.rocket_time -= delta
 		r.kart.shield_time = maxf(r.kart.shield_time, 0.4)    # untouchable while flying
+		r.kart.fx.invert = 0.0
 		r.kart.grant_boost(0.3)
+		_rocket_ram(r)
 		if r.rocket_time <= 0.0:
-			r.rocket_bot = null
-			r.kart.shield_time = 0.0
-	if r.nitro_queue > 0:
+			_stop_rocket(r)
+	if r.nitro_queue > 0 and r.kart.stun_time <= 0.0:     # a spin-out delays the next bottle, it is not lost
 		r.nitro_gap -= delta
 		if r.nitro_gap <= 0.0:
 			r.nitro_queue -= 1
@@ -628,7 +918,7 @@ func _water_cannon(r: Racer, fwd: Vector3) -> void:
 	var best: KartBody = null
 	var best_d := 40.0
 	for o in racers:
-		if o == r:
+		if not _can_target(r, o):
 			continue
 		var to := o.kart.global_position - r.kart.global_position
 		var d := to.length()
@@ -636,6 +926,8 @@ func _water_cannon(r: Racer, fwd: Vector3) -> void:
 			best = o.kart
 			best_d = d
 	if best == null:
+		return
+	if (best.shield_time > 0.0 or best.invuln_time > 0.0) and best.try_absorb_hit():
 		return
 	best.dirt = maxf(0.0, best.dirt - 0.7)
 	best.linear_velocity *= 0.8
@@ -657,6 +949,12 @@ func _update_tow(r: Racer, delta: float) -> void:
 		r.tow_target = null
 		kart.tow_target = null
 		return
+	_pull_tow(kart)
+
+
+func _pull_tow(kart: KartBody) -> void:
+	var to := kart.tow_target.global_position - kart.global_position
+	to.y = 0.0
 	kart.apply_central_force(to.normalized() * kart.mass * 28.0)
 	kart.grant_boost(0.1)
 
@@ -677,7 +975,7 @@ func _chaos_dice(r: Racer) -> void:
 	var ahead: Array[Racer] = []
 	var others: Array[Racer] = []
 	for o in racers:
-		if o == r:
+		if not _can_target(r, o):
 			continue
 		others.append(o)
 		if o.place < r.place:
@@ -708,7 +1006,7 @@ func _chaos_dice(r: Racer) -> void:
 			var order := _sorted()
 			var n_comets := 0
 			for o in order:
-				if o == r or n_comets >= 2:
+				if not _can_target(r, o) or n_comets >= 2:
 					continue
 				var comet := MudComet.new()
 				comet.target = o.kart
@@ -729,12 +1027,18 @@ func _chaos_dice(r: Racer) -> void:
 ## Ranking: finished karts by finish time, everybody else by progress.
 func _sorted() -> Array[Racer]:
 	var out: Array[Racer] = racers.duplicate()
+	if net_client:
+		out.sort_custom(func(a: Racer, b: Racer) -> bool: return a.place < b.place)
+		return out
 	out.sort_custom(func(a: Racer, b: Racer) -> bool:
 		var af := a.finish_time >= 0.0
 		var bf := b.finish_time >= 0.0
 		if af != bf:
 			return af
 		if af:
+			# Karts that are closed out together (time limit, end of a battle) share one finish time.
+			if a.finish_rank > 0 and b.finish_rank > 0:
+				return a.finish_rank < b.finish_rank
 			return a.finish_time < b.finish_time
 		return a.progress.progress() > b.progress.progress())
 	return out
@@ -754,6 +1058,10 @@ func _check_race_end() -> void:
 		return
 	var all_done := _finished_count >= racers.size()
 	var timeout := _first_finish_time >= 0.0 and race_time - _first_finish_time > FINISH_GRACE
+	# Nobody has to watch the backmarkers for long once every human is through.
+	if _last_human_finish >= 0.0 and race_time - _last_human_finish > HUMANS_DONE_GRACE \
+			and not racers.any(func(r: Racer) -> bool: return r.bot == null and r.finish_time < 0.0):
+		timeout = true
 	if timeout:
 		for r in _sorted():
 			if r.finish_time < 0.0:

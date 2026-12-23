@@ -9,7 +9,11 @@ extends Node3D
 ##   Road_* / Ground_* / Water_* / Solid_*   visible meshes, get trimesh collision (both sides)
 ##   Wall_*-col        invisible collision walls, collide from both sides
 ##   Spawn_<prop>_nnn  empties: prop instances, drawn as spatially grouped MultiMeshes
-##   Twist_weather_cycle_n, CP_nn, Grid_nn, Shortcut_Gate/Exit, Boost_nnn   gameplay markers
+##   Twist_weather_cycle_n, CP_nn, Grid_nn, Boost_nnn   gameplay markers
+##   Shortcut_<k>_Start/End + edge lines Deco_lane_<2k>/<2k+1>   shortcut lanes (k = 1, 2)
+##   Deco_switch_000   barrier of the twist-dependent shortcut (extras.states, extras.raise_m)
+##   Solid_<x>_a_n / _b_n, Road_* with extras.collapse_id   state A (calm) / state B (twist level >= 0.5)
+##   Mover_*           moving rides (visual only)
 ## Exposes the same interface as FarmTrack (`centerline`, `materials`, `puddles`).
 
 const HALF_WIDTH := 7.5
@@ -45,8 +49,14 @@ var twist_id: StringName = &""      # from the Twist_<id>_nnn markers (&"weather
 var kill_y := -10.0
 var respawn_points: Array[Dictionary] = []   # {seg, pos}
 var item_boxes: Array[Vector3] = []
-var shortcut_gate: StaticBody3D = null       # API parity with RallyTrack (twists); GLB tracks have none
-var _collapse: Array[Node3D] = []
+var shortcut_gate: TwistGate = null          # barrier of the twist-dependent shortcut (null: always open)
+var shortcut_lanes: Array[ShortcutLane] = []
+var _collapse: Array[Node3D] = []            # nodes that belong to twist state A or B
+var _jump_segs: Array[int] = []              # ramps on the main road: no twist object near them
+var _movers: Array[Dictionary] = []          # {node, kind, base}
+var _mover_time := 0.0
+var _lamps: Array[Dictionary] = []           # {light, energy}
+var _lamp_factor := 1.0
 var half_width := HALF_WIDTH
 var centerline := PackedVector3Array()
 var materials: Array[StandardMaterial3D] = []
@@ -57,7 +67,7 @@ var puddles: Array[Dictionary] = []
 var twist_markers := PackedVector3Array()
 ## TwistSpot_nn (road spots with a `twist_group` 0..2), TwistCross_nn (crossing spots) and the
 ## Twist_<id>_nnn markers of the file: where the twist objects stand (see `twist_slots`).
-var twist_spot_nodes: Array[Dictionary] = []     # {pos, group, marker}
+var twist_spot_nodes: Array[Dictionary] = []     # {pos, group, marker, tag}
 var twist_cross_nodes: Array[Dictionary] = []    # {pos}
 var checkpoints: Array[Transform3D] = []
 var boost_pads: Array[Transform3D] = []
@@ -132,7 +142,11 @@ func twist_slots() -> Dictionary:
 		return {}
 	var spots: Array[Dictionary] = []
 	for s in twist_spot_nodes:
-		spots.append(_slot_at(s["pos"], int(s["group"]), bool(s["marker"])))
+		var slot := _slot_at(s["pos"], int(s["group"]), bool(s["marker"]))
+		slot["tag"] = int(s.get("tag", -1))
+		if not s["marker"] and _near_jump(_nearest_segment(s["pos"])):
+			continue        # nobody can dodge something that stands in the landing zone
+		spots.append(slot)
 	var cross: Array[Dictionary] = []
 	for c in twist_cross_nodes:
 		cross.append(_slot_at(c["pos"], 0, false))
@@ -150,7 +164,7 @@ func twist_slots() -> Dictionary:
 	for k in want:
 		var at := total * (0.07 + 0.89 * (float(k) + 0.5) / float(want))
 		var i := clampi(cum.bsearch(at) - 1, 0, n - 1)
-		var too_close := false
+		var too_close := _near_jump(i)
 		for s in spots:
 			var j := clampi(roundi(float(s["frac"]) * float(n - 1 if open else n)), 0, n - 1)
 			if absf(cum[j] - cum[i]) < 90.0:
@@ -178,14 +192,24 @@ func _slot_at(p: Vector3, group: int, marker: bool) -> Dictionary:
 	return slot
 
 
-func set_shortcut_open(_open: bool) -> void:
-	pass
+## True from just before a ramp of the main road to the end of its landing zone.
+func _near_jump(seg: int) -> bool:
+	for j in _jump_segs:
+		if seg >= j - 3 and seg <= j + 7:
+			return true
+	return false
 
 
-## Twist level 0..1 for the cave collapse: one of the two Solid_collapse groups blocks the road.
+func set_shortcut_open(value: bool) -> void:
+	if shortcut_gate != null:
+		shortcut_gate.set_open(value)
+
+
+## Twist level 0..1: below 0.5 state A of the file is shown and solid (rocks still under the ceiling,
+## bridges whole), from 0.5 on state B (fallen rocks, broken bridges, avalanche on the piste).
 func set_twist_level(level: float) -> void:
 	for n in _collapse:
-		var group_a := String(n.name).begins_with("Solid_collapse_a")
+		var group_a := not String(n.name).contains("_b_")
 		var active := group_a != (level >= 0.5)
 		n.visible = active
 		for cs in n.find_children("*", "CollisionShape3D", true, false):
@@ -204,6 +228,8 @@ func start_transform(lane_offset := 0.0) -> Transform3D:
 
 func tangent_at(index: int) -> Vector3:
 	var n := centerline.size()
+	if open:
+		index = clampi(index, 0, n - 2)      # the last point of an open track has no successor
 	return (centerline[(index + 1) % n] - centerline[posmod(index, n)]).normalized()
 
 
@@ -225,8 +251,13 @@ func build() -> void:
 	var walls: Array[Node3D] = []
 	var markers: Dictionary = {}
 	var lights: Array[Node3D] = []
+	var lane_edges: Dictionary = {}
+	var jumps: Array[Vector3] = []
+	var gate_node: Node3D = null
 	for n in nodes:
 		var nm := String(n.name)
+		if nm.begins_with("Solid_collapse_") or nm.begins_with("Solid_avalanche_") or _extras(n).has("collapse_id"):
+			_collapse.append(n as Node3D)        # also a surface: handled below
 		if nm.begins_with("Spawn_"):
 			spawns.append(n as Node3D)
 		elif nm.begins_with("CL_"):
@@ -239,7 +270,7 @@ func build() -> void:
 				or nm.begins_with("Water_") or nm.begins_with("Solid_")):
 			surfaces.append(n as MeshInstance3D)
 		elif nm.begins_with("TwistSpot_"):
-			var extras: Dictionary = n.get_meta("extras") if n.has_meta("extras") and n.get_meta("extras") is Dictionary else {}
+			var extras := _extras(n)
 			twist_spot_nodes.append({"pos": _xf(n as Node3D).origin, "group": int(extras.get("twist_group", twist_spot_nodes.size() % 3)),
 					"marker": false})
 		elif nm.begins_with("TwistCross_"):
@@ -247,9 +278,18 @@ func build() -> void:
 		elif nm.begins_with("CP_") or nm.begins_with("Grid_") or nm.begins_with("Boost_") \
 				or nm.begins_with("Twist_") or nm.begins_with("Shortcut_") or nm.begins_with("Respawn_") \
 				or nm.begins_with("ItemBox_") or nm == "Kill_Plane" or nm == "Finish_Line":
+			if nm.begins_with("Twist_") and _extras(n).has("states"):
+				continue        # stands for the shortcut barrier, not for an obstacle
 			markers[nm] = _xf(n as Node3D)
-		elif nm.begins_with("Solid_collapse_"):
-			_collapse.append(n as Node3D)
+		elif nm.begins_with("Deco_switch_"):
+			gate_node = n as Node3D
+		elif nm.begins_with("Deco_lane_") and n is MeshInstance3D:
+			lane_edges[nm.substr(10).to_int()] = n
+		elif nm.begins_with("Jump_"):
+			if int(_extras(n).get("route", 0)) == 0:
+				jumps.append(_xf(n as Node3D).origin)
+		elif nm.begins_with("Mover_"):
+			_add_mover(n as Node3D, nm)
 		elif nm.begins_with("Light_") or nm.begins_with("CaveLight"):
 			lights.append(n as Node3D)
 	open = markers.has("Finish_Line")
@@ -258,6 +298,10 @@ func build() -> void:
 	for w in walls:
 		_setup_wall(w)
 	_collect_markers(markers)
+	for p in jumps:
+		_jump_segs.append(_nearest_segment(p))
+	_build_lanes(markers, lane_edges)
+	_build_gate(gate_node)
 	_build_puddles()
 	_build_spawns(spawns)
 	for s in spawns:
@@ -288,6 +332,7 @@ func _build_lights(lights: Array[Node3D]) -> void:
 		l.shadow_enabled = false
 		l.position = _xf(lights[i]).origin
 		add_child(l)
+		_lamps.append({"light": l, "energy": l.light_energy})
 		_add_flood_spot(l)
 
 
@@ -307,6 +352,16 @@ func _add_flood_spot(lamp: OmniLight3D) -> void:
 	sp.spot_attenuation = 0.8
 	sp.shadow_enabled = false
 	add_child(sp)
+	_lamps.append({"light": sp, "energy": sp.light_energy})
+
+
+## Brightness of all lamps, 0..1 (blackouts of the floodlit quarry).
+func set_lamps(factor: float) -> void:
+	if is_equal_approx(factor, _lamp_factor):
+		return
+	_lamp_factor = factor
+	for l in _lamps:
+		(l["light"] as Light3D).light_energy = float(l["energy"]) * factor
 
 
 ## Astra's lamp list (data/astra_lights.txt: map,marker,x,y,z,r,g,b,power_w,radius_m).
@@ -328,9 +383,105 @@ func _build_astra_lights() -> bool:
 		l.shadow_enabled = false
 		l.position = Vector3(float(c[2]), float(c[3]), float(c[4]))
 		add_child(l)
+		_lamps.append({"light": l, "energy": l.light_energy})
 		_add_flood_spot(l)
 		count += 1
 	return count > 0
+
+
+# --- Shortcuts, barrier and rides --------------------------------------------------------------
+
+static func _extras(n: Node) -> Dictionary:
+	var e: Variant = n.get_meta("extras") if n.has_meta("extras") else null
+	return e if e is Dictionary else {}
+
+
+const LANE_BINS := 12
+
+
+## Middle of every shortcut lane, averaged from its two painted edge lines (straight start-to-end
+## line where the file has none).
+func _build_lanes(markers: Dictionary, edges: Dictionary) -> void:
+	for k in [1, 2]:
+		var a_name := "Shortcut_%d_Start" % k
+		var b_name := "Shortcut_%d_End" % k
+		if not markers.has(a_name) or not markers.has(b_name):
+			continue
+		var a := (markers[a_name] as Transform3D).origin
+		var b := (markers[b_name] as Transform3D).origin
+		var from_seg := _nearest_segment(a)
+		var to_seg := _nearest_segment(b)
+		if to_seg <= from_seg:
+			continue
+		var pts := PackedVector3Array([a])
+		if edges.has(2 * k) and edges.has(2 * k + 1):
+			var left := _edge_bins(edges[2 * k] as MeshInstance3D, a, b)
+			var right := _edge_bins(edges[2 * k + 1] as MeshInstance3D, a, b)
+			for i in LANE_BINS:
+				if left.has(i) and right.has(i):
+					pts.append(((left[i] as Vector3) + (right[i] as Vector3)) * 0.5)
+		pts.append(b)
+		shortcut_lanes.append(ShortcutLane.new(from_seg, to_seg, pts))
+
+
+## Mean vertex of an edge line per twelfth of the way from `a` to `b`: bin -> Vector3.
+func _edge_bins(mi: MeshInstance3D, a: Vector3, b: Vector3) -> Dictionary:
+	var sums := {}
+	var counts := {}
+	var xf := _xf(mi)
+	var ab := Vector2(b.x - a.x, b.z - a.z)
+	var len2 := maxf(ab.length_squared(), 0.001)
+	for s in (mi.mesh.get_surface_count() if mi.mesh != null else 0):
+		for v: Vector3 in mi.mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX] as PackedVector3Array:
+			var w := xf * v
+			var t := Vector2(w.x - a.x, w.z - a.z).dot(ab) / len2
+			if t < 0.0 or t >= 1.0:
+				continue
+			var i := int(t * LANE_BINS)
+			sums[i] = (sums.get(i, Vector3.ZERO) as Vector3) + w
+			counts[i] = int(counts.get(i, 0)) + 1
+	for i: int in sums:
+		sums[i] = (sums[i] as Vector3) / float(counts[i])
+	return sums
+
+
+func _build_gate(node: Node3D) -> void:
+	if node == null:
+		return
+	var ex := _extras(node)
+	var states: Variant = ex.get("states", ["open", "closed"])
+	if states is Array and not (states as Array).has("closed"):
+		return
+	shortcut_gate = TwistGate.new()
+	shortcut_gate.setup(node, _xf(node), float(ex.get("raise_m", 2.2)))
+	add_child(shortcut_gate)
+
+
+func _add_mover(n: Node3D, nm: String) -> void:
+	for kind in ["carousel", "wheel", "coaster", "mirror_gate"]:
+		if nm.begins_with("Mover_" + kind):
+			_movers.append({"node": n, "kind": kind, "base": n.transform})
+
+
+## Rides of the funfair: carousel and ferris wheel turn (the gondolas stay upright), coaster cars run
+## along their rail above the road, the mirror gate swings.
+func _update_movers(delta: float) -> void:
+	_mover_time += delta
+	for m in _movers:
+		var node := m["node"] as Node3D
+		var base := m["base"] as Transform3D
+		match String(m["kind"]):
+			"carousel":
+				node.rotate_object_local(Vector3.UP, delta * 0.5)
+			"wheel":
+				node.rotate_object_local(Vector3.BACK, delta * 0.12)
+				for g in node.get_children():
+					if g is Node3D:
+						(g as Node3D).rotate_object_local(Vector3.BACK, -delta * 0.12)
+			"coaster":
+				node.transform = base.translated_local(Vector3(0.0, 0.0, sin(_mover_time * 0.7) * 29.0))
+			"mirror_gate":
+				node.transform = base.rotated_local(Vector3.UP, sin(_mover_time * 0.8) * 0.5)
 
 
 # --- Markers -------------------------------------------------------------------------------
@@ -375,7 +526,8 @@ func _collect_markers(markers: Dictionary) -> void:
 			twist_id = &"weather_cycle"
 		elif nm.begins_with("Twist_"):
 			twist_id = StringName(_twist_name(nm))
-			twist_spot_nodes.append({"pos": xf.origin, "group": twist_spot_nodes.size() % 3, "marker": true})
+			twist_spot_nodes.append({"pos": xf.origin, "group": twist_spot_nodes.size() % 3, "marker": true,
+					"tag": nm.get_slice("_", nm.get_slice_count("_") - 1).to_int()})
 		elif nm.begins_with("Respawn_"):
 			respawn_points.append({"seg": _nearest_segment(xf.origin), "pos": xf.origin})
 		elif nm.begins_with("ItemBox_"):
@@ -955,7 +1107,9 @@ func _foliage_material(prop: String, src: Material, height: float) -> ShaderMate
 
 
 ## Feeds the kart positions to the foliage shader so plants bend away from passing karts.
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if not _movers.is_empty():
+		_update_movers(delta)
 	if _foliage_cache.is_empty():
 		return
 	var arr := PackedVector4Array()
@@ -1259,7 +1413,7 @@ func _in_water(p: Vector3) -> bool:
 # --- Boost pads ----------------------------------------------------------------------------------
 
 func _physics_process(delta: float) -> void:
-	if boost_pads.is_empty() or (NetSession.is_online() and not NetSession.is_host()):
+	if boost_pads.is_empty():
 		return
 	for id in _boost_cooldown.keys():
 		_boost_cooldown[id] = float(_boost_cooldown[id]) - delta
@@ -1267,7 +1421,7 @@ func _physics_process(delta: float) -> void:
 			_boost_cooldown.erase(id)
 	for n in get_tree().get_nodes_in_group(&"karts"):
 		var kart := n as KartBody
-		if kart == null or _boost_cooldown.has(kart.kart_id):
+		if kart == null or kart.net_puppet or _boost_cooldown.has(kart.kart_id):
 			continue
 		for pad in boost_pads:
 			var l := pad.affine_inverse() * kart.global_position

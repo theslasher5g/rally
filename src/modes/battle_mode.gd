@@ -11,6 +11,9 @@ const HIT_COOLDOWN := 1.6          # seconds of balloon protection after losing 
 const FLAG_PICKUP_RADIUS := 3.5
 const FLAG_CAPTURE_RADIUS := 6.0
 const FLAG_RETURN_SECONDS := 10.0
+const OVERTIME_SECONDS := 60.0         # capture the flag: a draw goes on, the next capture wins
+const HUMANS_OUT_SECONDS := 20.0       # balloon battle: rest of the match once no human is left in it
+const BOX_DETOUR := 30.0               # capture the flag: how far bots go out of their way for an item
 const TEAM_COLORS := [Color(0.95, 0.25, 0.2), Color(0.2, 0.5, 0.95)]
 
 var race: RaceManager
@@ -20,6 +23,8 @@ var balloons: Dictionary = {}           # kart_id -> balloons left
 var elimination_order: Array[int] = []  # first out first
 var team_score := [0, 0]
 var ended := false
+var overtime := false
+var hits_dealt: Dictionary = {}         # kart_id -> hits on others (tie-break)
 ## Online client: rules run on the host, state arrives through `net_apply`.
 var net_client := false
 
@@ -41,10 +46,12 @@ static func team_of(kart_id: int) -> int:
 	return kart_id % 2
 
 
-## Where a bot should drive to: nearest living enemy (balloon battle) or the flag objective (CTF).
+## Where a bot should drive to: an item box while unarmed, else the nearest living enemy (balloon battle) or the flag objective (CTF).
 func bot_goal(kart: KartBody) -> Variant:
 	var id := kart.kart_id
 	var pos := kart.global_position
+	var me := race.racer_for(id)
+	var box: Variant = race.nearest_item_box(pos) if me != null and me.items.can_receive() else null
 	if kind == GameMode.Kind.BATTLE_CTF:
 		var team := team_of(id)
 		var enemy: Flag = _flags[1 - team]
@@ -55,9 +62,13 @@ func bot_goal(kart: KartBody) -> Variant:
 			var thief := race.racer_for(own.carrier)
 			if thief != null:
 				return thief.kart.global_position   # hunt the flag thief
+		if box != null and pos.distance_to(box) < BOX_DETOUR:
+			return box
 		if own.node.global_position.distance_to(own.home) > 0.5 and own.carrier < 0:
 			return own.node.global_position         # return the dropped own flag
 		return enemy.node.global_position
+	if box != null:
+		return box                                  # unarmed: fetch an item first
 	var best: Variant = null
 	var best_d := INF
 	for r in race.racers:
@@ -74,12 +85,16 @@ func _ready() -> void:
 	race.bot_goal = bot_goal
 	time_left = GameMode.BATTLE_TIME_CTF if kind == GameMode.Kind.BATTLE_CTF else GameMode.BATTLE_TIME_BALLOON
 	EventBus.kart_hit.connect(_on_kart_hit)
+	EventBus.kart_hit_by.connect(_on_kart_hit_by)
 	_build_hud()
 	if kind == GameMode.Kind.BATTLE_BALLOON:
 		for r in race.racers:
 			balloons[r.kart.kart_id] = GameMode.BATTLE_BALLOONS
 			_attach_balloons(r.kart)
 	else:
+		race.team_mode = true       # Radio Call, no shots at team mates
+		for r in race.racers:
+			r.team = team_of(r.kart.kart_id)
 		for team in 2:
 			_make_flag(team)
 
@@ -93,13 +108,19 @@ func _physics_process(delta: float) -> void:
 	for id: int in _protect.keys():
 		_protect[id] = float(_protect[id]) - delta
 	if kind == GameMode.Kind.BATTLE_BALLOON:
+		if time_left > HUMANS_OUT_SECONDS and _humans_out():
+			time_left = HUMANS_OUT_SECONDS
 		_check_balloon_end()
 	else:
 		_step_flags(delta)
 		for team in 2:
-			if team_score[team] >= GameMode.CTF_CAPTURES_TO_WIN:
+			if team_score[team] >= GameMode.CTF_CAPTURES_TO_WIN or (overtime and team_score[team] > team_score[1 - team]):
 				_end_ctf()
 				return
+	if time_left <= 0.0 and not ended and kind == GameMode.Kind.BATTLE_CTF and not overtime \
+			and team_score[0] == team_score[1]:
+		overtime = true
+		time_left = OVERTIME_SECONDS
 	if time_left <= 0.0 and not ended:
 		_end_ctf() if kind == GameMode.Kind.BATTLE_CTF else _end_balloon()
 	_update_hud()
@@ -128,6 +149,25 @@ func _on_kart_hit(kart_id: int, _source: StringName) -> void:
 		_eliminate(kart_id)
 
 
+func _on_kart_hit_by(victim: int, attacker: int, _source: StringName) -> void:
+	if not ended and attacker >= 0 and attacker != victim:
+		hits_dealt[attacker] = int(hits_dealt.get(attacker, 0)) + 1
+
+
+func _humans_out() -> bool:
+	var any := false
+	for r in race.racers:
+		if r.bot == null:
+			any = true
+			if not r.eliminated:
+				return false
+	return any
+
+
+func _more_hits(a: int, b: int) -> bool:
+	return int(hits_dealt.get(a, 0)) > int(hits_dealt.get(b, 0))
+
+
 func _eliminate(kart_id: int) -> void:
 	elimination_order.append(kart_id)
 	var r := race.racer_for(kart_id)
@@ -153,7 +193,7 @@ func _check_balloon_end() -> void:
 
 
 func _end_balloon() -> void:
-	# Best first: more balloons, then the later eliminated.
+	# Best first: more balloons, then the later eliminated, then more hits on others.
 	var ids: Array[int] = []
 	for id: int in balloons:
 		ids.append(id)
@@ -162,7 +202,9 @@ func _end_balloon() -> void:
 		var bb := int(balloons[b])
 		if ba != bb:
 			return ba > bb
-		return elimination_order.find(a) > elimination_order.find(b))
+		var ea := elimination_order.find(a)
+		var eb := elimination_order.find(b)
+		return ea > eb if ea != eb else _more_hits(a, b))
 	_finish(ids)
 
 
@@ -283,7 +325,7 @@ func _drop_flag_of(kart_id: int) -> void:
 func _end_ctf() -> void:
 	var win_team := 0 if team_score[0] >= team_score[1] else 1
 	if team_score[0] == team_score[1]:
-		win_team = -1     # draw: keep grid order
+		win_team = -1
 	var winners: Array[int] = []
 	var losers: Array[int] = []
 	for r in race.racers:
@@ -293,6 +335,8 @@ func _end_ctf() -> void:
 			losers.append(r.kart.kart_id)
 	winners.sort()
 	losers.sort()
+	if win_team < 0:
+		winners.sort_custom(_more_hits)     # still a draw after overtime: the best fighters win
 	_finish(winners + losers)
 
 
@@ -378,6 +422,8 @@ func _update_hud() -> void:
 	var head := "%d:%02d" % [t / 60, t % 60]
 	if kind == GameMode.Kind.BATTLE_CTF:
 		_label.text = "%s   %d : %d" % [head, team_score[0], team_score[1]]
+		if overtime:
+			_label.text += "   " + tr("BATTLE_OVERTIME")
 	else:
 		_label.text = "%s   %s %d" % [head, tr("BATTLE_ALIVE"), _alive().size()]
 

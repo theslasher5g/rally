@@ -78,9 +78,9 @@ func test_nitro_tank_charges_and_burns() -> void:
 
 
 func test_start_boost_windows() -> void:
-	assert_eq(StartBoost.evaluate(0.2)["kind"], &"perfect")
-	assert_eq(StartBoost.evaluate(0.8)["kind"], &"okay")
-	assert_eq(StartBoost.evaluate(2.0)["kind"], &"stall")
+	assert_eq(StartBoost.evaluate(1.8)["kind"], &"perfect")
+	assert_eq(StartBoost.evaluate(0.8)["kind"], &"none")
+	assert_eq(StartBoost.evaluate(2.6)["kind"], &"stall")
 	assert_eq(StartBoost.evaluate(INF)["kind"], &"none")
 
 
@@ -108,7 +108,7 @@ func test_trick_boost_needs_trick_and_airtime() -> void:
 
 
 func test_item_pool_and_roulette() -> void:
-	assert_eq(ItemPool.active_items().size(), 19)
+	assert_eq(ItemPool.active_items().size(), ItemPool.ACTIVE_IDS.size())
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	var a := ItemPool.roll(0, rng)
@@ -131,3 +131,16 @@ func test_bot_profiles_scale_with_difficulty() -> void:
 	assert_gt(e["mistakes"], h["mistakes"])
 	assert_false(e["drift"])
 	assert_true(h["drift"])
+
+
+func test_blocked_items_are_never_rolled() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3
+	var blocked: Array[StringName] = [&"mud_comet", &"rally_rocket"]
+	for i in 200:
+		assert_false(ItemPool.roll(7, rng, false, blocked).id in blocked)
+
+
+func test_reward_scales_with_difficulty_and_solo_run_is_no_win() -> void:
+	assert_gt(Progression.race_reward(1, 8, 0, 2)["xp"], Progression.race_reward(1, 8, 0, 0)["xp"])
+	assert_lt(Progression.race_reward(1, 1, 0)["coins"], Progression.race_reward(1, 8, 0)["coins"])

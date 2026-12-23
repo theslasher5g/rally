@@ -35,9 +35,13 @@ func _ready() -> void:
 	super()
 	NetSession.roster_changed.connect(_refresh)
 	NetSession.connection_succeeded.connect(_refresh)
-	NetSession.connection_failed.connect(func(reason: String) -> void: _set_status(reason))
+	NetSession.connection_failed.connect(func(reason: String) -> void: _set_status(tr(reason)))
+	NetSession.status_changed.connect(func(key: String) -> void: _set_status(tr(key)))
 	NetSession.session_closed.connect(_refresh)
 	NetSession.lobby.quick_state.connect(_on_quick_state)
+	if NetSession.last_reason != "":
+		_set_status(tr(NetSession.last_reason))     # why the race or the connection ended
+		NetSession.last_reason = ""
 	_refresh()
 
 
@@ -73,7 +77,7 @@ func _build(root: Control) -> void:
 	left.add_child(make_button("LOBBY_PRIVATE", func() -> void:
 		_steam(func() -> bool: return NetSession.lobby.create(SteamLobby.LobbyType.PRIVATE)), 460, "icon_online"))
 	left.add_child(make_button("LOBBY_HOST_LAN", func() -> void:
-		_set_status(tr("LOBBY_CONNECTING") if NetSession.host_enet() == OK else tr("LOBBY_PORT_IN_USE")), 460, "icon_online"))
+		_set_status(tr("LOBBY_CONNECTING") if NetSession.host_enet() == OK else tr("NET_PORT_IN_USE")), 460, "icon_online"))
 	for c in left.get_children():
 		(c as Control).custom_minimum_size.y = 70
 	var right := _column(_connect_box, 0)
@@ -96,7 +100,7 @@ func _build(root: Control) -> void:
 	right.add_child(make_button("LOBBY_JOIN", func() -> void:
 		var addr := _address.text.strip_edges()
 		if NetSession.join_enet(addr if addr != "" else "127.0.0.1") != OK:
-			_set_status(tr("LOBBY_BAD_ADDRESS"))
+			_set_status(tr("NET_BAD_ADDRESS"))
 		else:
 			_set_status(tr("LOBBY_CONNECTING")), 300))
 
@@ -215,7 +219,7 @@ func _focus_visible() -> void:
 
 
 func _on_back() -> void:
-	if NetSession.is_online():
+	if NetSession.is_online() or NetSession.is_reconnecting():
 		NetSession.close()
 	super()
 
@@ -256,7 +260,11 @@ func _refresh() -> void:
 	for id in NetSession.roster:
 		var e: Dictionary = NetSession.roster[id]
 		var tag := "[%s]" % tr("LOBBY_HOST") if id == 1 else ("[%s]" % tr("LOBBY_READY") if e["ready"] else "")
+		if bool(e.get("waiting", false)):
+			tag = "[%s]" % tr("NET_WAITING_TAG")
 		lines.append("%s x%d %s" % [e["name"], e["locals"], tag])
+	if bool((NetSession.roster.get(NetSession.my_id(), {}) as Dictionary).get("waiting", false)):
+		lines.append(tr("NET_RACE_RUNNING"))
 	_roster.text = "\n".join(lines)
 	_ready_button.visible = not NetSession.is_host()
 	_start_button.visible = NetSession.is_host()

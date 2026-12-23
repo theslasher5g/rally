@@ -2,7 +2,7 @@ shader_type canvas_item;
 // Full-screen finishing pass drawn below the HUD: vignette, light chromatic aberration at the
 // edges, sun-side warm lift and fine film grain. All values subtle on purpose (comic look stays).
 
-uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap, repeat_disable;
+uniform sampler2D screen_tex : hint_screen_texture, filter_linear, repeat_disable;
 uniform float vignette : hint_range(0.0, 1.0) = 0.38;
 uniform float aberration : hint_range(0.0, 0.01) = 0.0009;
 uniform float grain : hint_range(0.0, 0.1) = 0.018;
