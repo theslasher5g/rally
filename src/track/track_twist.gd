@@ -15,6 +15,8 @@ const BLOCKER_ENTRY_KEEP := 0.7      # speed kept when a kart crashes into a blo
 const BLOCKER_DRAG := 1.6            # per second, while a kart pushes through
 const BLOCKER_MIN_SPEED := 9.0       # blockers slow karts down but never stop them (m/s)
 const KART_LAYER := 2
+const STAGES := 3                    # point-to-point tracks: the twist changes per third of the route
+const STAGE_CHECK := 0.5             # seconds between two looks at the leader's position
 const MODEL_DIR := "res://assets/tracks/"
 
 var twist_id: StringName = &""
@@ -44,6 +46,11 @@ var _hint_time := 0.0
 var _fx: WeatherFx
 var _wet_mats: Array[Dictionary] = []     # {mat, color, roughness}
 var _wet_visual := 0.0
+var _open := false
+var _variant: Dictionary = {}      # extras of night / fog variants (TwistRules.variant)
+var _track_id: StringName = &""
+var _stage := 1
+var _stage_timer := 0.0
 
 
 func setup(race: RaceManager, laps: int, env: Environment, sun: DirectionalLight3D, track: Node3D,
@@ -55,9 +62,14 @@ func setup(race: RaceManager, laps: int, env: Environment, sun: DirectionalLight
 	_track = track
 	twist_id = twist
 	_seed = seed_value
-	_levels = TwistRules.levels(twist_id, seed_value, laps)
-	if laps == 1:
-		# Single run (point-to-point): pick a seeded non-trivial state instead of the always calm lap 1.
+	_track_id = track.get(&"track_id") if track != null and track.get(&"track_id") != null else &""
+	_variant = TwistRules.variant(_track_id, 0.0, 0.0, seed_value)
+	_open = track != null and track.get(&"open") == true
+	if _open:
+		_laps = STAGES
+	_levels = TwistRules.levels(twist_id, seed_value, _laps)
+	if _laps == 1:
+		# One lap only: pick a seeded non-trivial state instead of the always calm lap 1.
 		_levels = [TwistRules.levels(twist_id, seed_value, 3)[1]]
 	level = _levels[0]
 	_level_visual = level
@@ -87,7 +99,7 @@ func object_count() -> int:
 func _physics_process(delta: float) -> void:
 	if _race == null:
 		return
-	var new_lap := _leader_lap()
+	var new_lap := _leader_stage(delta) if _open else _leader_lap()
 	if forced_level >= 0.0:
 		new_lap = lap
 	if new_lap != lap:
@@ -99,8 +111,11 @@ func _physics_process(delta: float) -> void:
 		level_changed.emit(level, lap)
 	var clock := _race.race_time
 	_level_visual = move_toward(_level_visual, level, delta * LEVEL_FADE)
+	_variant = TwistRules.variant(_track_id, _level_visual, clock, _seed)
+	if _track.has_method(&"set_lamps"):
+		_track.set_lamps(_variant["lamps"])
 	_update_environment(clock)
-	wetness = move_toward(wetness, TwistRules.wetness(twist_id, level), delta * WET_RATE)
+	wetness = move_toward(wetness, maxf(TwistRules.wetness(twist_id, level), _variant["wet"]), delta * WET_RATE)
 	SurfaceRegistry.set_wetness(wetness)
 	_update_weather_fx(clock)
 	for o in _objects:
@@ -119,6 +134,19 @@ func force_level(value: float) -> void:
 	level_changed.emit(level, lap)
 
 
+## Point-to-point: third of the route the leading kart has reached, never going back. Read from the kart
+## positions, which online clients know as well.
+func _leader_stage(delta: float) -> int:
+	_stage_timer -= delta
+	if _stage_timer <= 0.0 and _race.path != null and _race.state == RaceManager.State.RACING:
+		_stage_timer = STAGE_CHECK
+		var best := 0
+		for r in _race.racers:
+			best = maxi(best, _race.path.nearest_index(r.kart.global_position))
+		_stage = maxi(_stage, 1 + best * STAGES / maxi(1, _race.path.count))
+	return mini(_stage, STAGES)
+
+
 func _leader_lap() -> int:
 	var best := 1
 	for r in _race.racers:
@@ -129,7 +157,12 @@ func _leader_lap() -> int:
 func _apply_level(initial: bool) -> void:
 	if _track != null and _track.get(&"shortcut_gate") != null:
 		_track.set_shortcut_open(TwistRules.shortcut_open(twist_id, level))
+	if _track != null and _track.has_method(&"set_twist_level"):
+		_track.set_twist_level(level)
 	var text := TwistRules.hint(twist_id, level)
+	if not initial and _track != null and _track.get(&"shortcut_gate") != null and not TwistRules.SHORTCUT_HINTS.has(twist_id):
+		var gate_key := "TWISTHINT_SHORTCUT_OPEN" if TwistRules.shortcut_open(twist_id, level) else "TWISTHINT_SHORTCUT_CLOSED"
+		text = (text + "\n" + tr(gate_key)).strip_edges()
 	if text != "" and (not initial or twist_id == &"tides" or twist_id == &"flash_flood"):
 		_hint.text = text
 		_hint_time = HINT_SECONDS
@@ -347,13 +380,15 @@ func _update_object(o: Dictionary, clock: float, delta: float) -> void:
 			if vis != null and absf(lat - float(o["prev_lat"])) > 0.0005:
 				vis.rotation.y = PI if lat > float(o["prev_lat"]) else 0.0     # model front is +Z: face the way it drives
 			o["prev_lat"] = lat
+			if vis != null and spec.get("roll", false):
+				vis.rotation = Vector3(-lat / maxf(size.y * 0.5, 0.3), 0.0, 0.0)
 			# Crossers with a min_level (peat herd: last lap only) are hidden and out of the way below it.
 			var on := TwistRules.active(spec, level)
 			body.visible = on
 			body.global_transform = Transform3D(Basis.looking_at(look, Vector3.UP),
 					base + right * lat + Vector3.UP * (size.y * 0.5 if on else -50.0))
 		_:
-			var want := 1.0 if TwistRules.active(spec, level) else 0.0
+			var want := 1.0 if TwistRules.active(spec, level) and TwistRules.pulse_on(spec, clock) else 0.0
 			var a := move_toward(float(o["active"]), want, delta * EASE_SPEED)
 			o["active"] = a
 			for cs: CollisionShape3D in o["shapes"]:
@@ -413,7 +448,7 @@ func _update_weather_fx(clock: float) -> void:
 	if _fx.follow == null:
 		_fx.follow = follow
 	var fx := TwistRules.weather_fx(twist_id, _level_visual, clock, _seed)
-	_fx.set_strengths(fx["rain"], fx["snow"], fx["dust"], fx["heat"])
+	_fx.set_strengths(maxf(fx["rain"], _variant["rain"]), fx["snow"], fx["dust"], fx["heat"])
 	_wet_visual = wetness
 	for m in _wet_mats:
 		var mat: StandardMaterial3D = m["mat"]
@@ -430,7 +465,7 @@ func _update_environment(clock: float) -> void:
 	if _env == null:
 		return
 	var e := TwistRules.environment(twist_id, _level_visual, clock, _seed)
-	var fog: float = _base_fog + float(e["fog"])
+	var fog: float = _base_fog + float(e["fog"]) + float(_variant["fog"])
 	if follow != null and is_instance_valid(follow) and float(follow.fx.fog) > 0.0:
 		fog *= 0.3
 	_env.fog_enabled = fog > 0.0
