@@ -212,6 +212,7 @@ func _ready() -> void:
 		if kart.driver != null:
 			visual.driver_char_id = kart.driver.char_id
 		visual.model_id = kart.stats.model_id
+		visual.is_local = is_local_human or (not _net_active and HUMAN_SLOTS.find(slot) in range(_players))
 		if is_local_human and human_index_is_first(slot):
 			visual.cosmetics = KartCosmetics.from_save()
 		kart.add_child(visual)
@@ -628,6 +629,12 @@ func _build_environment() -> void:
 	we.environment = env
 	_env = env
 	add_child(we)
+	EventBus.settings_changed.connect(_on_graphics_changed)
+
+
+func _on_graphics_changed(section: StringName, key: StringName) -> void:
+	if section == &"graphics" and key == &"preset" and _env != null:
+		GraphicsFx.apply_quality(_env, _sun)
 
 
 # --- game modes (M5) -------------------------------------------------------------------------

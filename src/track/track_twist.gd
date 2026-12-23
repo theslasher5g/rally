@@ -40,9 +40,6 @@ var _level_visual := 0.0
 var _base_fog := 0.0
 var _base_fog_color := Color.WHITE
 var _base_sun := 1.0
-var _base_top := Color.WHITE
-var _base_hor := Color.WHITE
-var _sky: ProceduralSkyMaterial
 var _hint: Label
 var _hint_layer: CanvasLayer
 var _hint_time := 0.0
@@ -79,10 +76,6 @@ func setup(race: RaceManager, laps: int, env: Environment, sun: DirectionalLight
 	if env != null:
 		_base_fog = env.fog_density if env.fog_enabled else 0.0
 		_base_fog_color = env.fog_light_color
-		if env.sky != null and env.sky.sky_material is ProceduralSkyMaterial:
-			_sky = env.sky.sky_material
-			_base_top = _sky.sky_top_color
-			_base_hor = _sky.sky_horizon_color
 	_base_sun = sun.light_energy if sun != null else 1.0
 	_build_objects()
 	_build_hint()
@@ -463,7 +456,7 @@ func _update_weather_fx(clock: float) -> void:
 		mat.roughness = lerpf(m["roughness"], 0.3, _wet_visual)
 	if _track != null and "wet_shaders" in _track:
 		for sm: ShaderMaterial in _track.wet_shaders:
-			sm.set_shader_parameter("wetness", _wet_visual)
+			sm.set_shader_parameter(&"wetness", _wet_visual)
 
 
 # --- Environment ---------------------------------------------------------------------------
@@ -480,10 +473,13 @@ func _update_environment(clock: float) -> void:
 	_env.fog_light_color = _base_fog_color.lerp(e["fog_color"], clampf(float(e["fog"]) * 80.0, 0.0, 1.0))
 	if _sun != null:
 		_sun.light_energy = _base_sun * float(e["sun_scale"])
-	if _sky != null:
-		var amount: float = e["tint_amount"]
-		_sky.sky_top_color = _base_top.lerp(e["sky_tint"], amount)
-		_sky.sky_horizon_color = _base_hor.lerp(e["sky_tint"], amount * 0.7)
+	var stars := _level_visual if twist_id == &"day_night_freeze" else 0.0
+	if twist_id == &"aurora_moose_drifts":
+		# Real aurora curtains instead of tinting the whole sky.
+		GraphicsFx.set_sky_mood(_env, Color(0.05, 0.12, 0.16), 0.35, 0.0, 0.6,
+				0.55 + 0.45 * _level_visual, clock)
+	else:
+		GraphicsFx.set_sky_mood(_env, e["sky_tint"], e["tint_amount"], 0.0, stars)
 
 
 func _build_hint() -> void:
