@@ -25,13 +25,13 @@ func weight_for_position(position_index: int) -> float:
 
 
 ## Picks an item for a race position using a seeded RNG (deterministic for network sync).
-## Items flagged `team_only` are skipped unless `team_mode` is true.
+## Items flagged `team_only` are skipped unless `team_mode` is true, and so are the ids in `blocked`.
 static func roll(items: Array[ItemData], position_index: int, rng: RandomNumberGenerator,
-		team_mode: bool = false) -> ItemData:
+		team_mode: bool = false, blocked: Array[StringName] = []) -> ItemData:
 	var pool: Array[ItemData] = []
 	var total := 0.0
 	for it in items:
-		if it.team_only and not team_mode:
+		if (it.team_only and not team_mode) or blocked.has(it.id):
 			continue
 		pool.append(it)
 		total += it.weight_for_position(position_index)

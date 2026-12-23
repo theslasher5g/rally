@@ -6,30 +6,45 @@ extends RefCounted
 
 enum Difficulty { EASY, NORMAL, HARD }
 
-## Per difficulty: speed_scale (fraction of top speed), lateral (cornering grip in m/s^2),
-## brake (braking decel used to plan ahead), look_m (steering lookahead in meters at standstill),
-## line (racing line strength 0..1), mistakes (per second), drift, nitro, avoid (obstacle/kart
-## avoidance strength 0..1), rubber (max speed change from rubberbanding),
+## Per difficulty: speed_scale (base pace, share of the normal top speed), lateral (cornering grip in
+## m/s^2), brake (braking decel used to plan ahead), look_m (steering lookahead in meters at standstill),
+## line (racing line strength 0..1), mistakes (per second), drift, nitro, tricks (chance per second in
+## the air), boxes (steers for item boxes), avoid (obstacle/kart avoidance strength 0..1),
+## catch / ease (max pace gained when behind / lost when ahead of the wanted gap to the human),
+## gap (wanted gap to the nearest human in meters for the weakest / the best bot, + = ahead),
 ## item_delay (min, max seconds before using a held item), aim (min cosine of the angle to a target
 ## for firing), range (multiplier on item ranges), react (chance to react to an incoming projectile),
-## hold (seconds an item may be held while waiting for a good moment).
+## hold (seconds an item may be held while waiting for a good moment), mercy (seconds a human who was
+## just hit is not aimed at again), adapt (seconds until inverted steering is countered).
 const PROFILES := {
-	Difficulty.EASY: {"lateral": 13.0, "brake": 16.0, "look_m": 9.0, "speed_scale": 0.80, "line": 0.25,
-		"mistakes": 0.10, "drift": false, "nitro": false, "avoid": 0.5, "rubber": 0.10,
-		"item_delay": Vector2(2.5, 5.0), "aim": 0.93, "range": 0.7, "react": 0.5, "hold": 7.0},
-	Difficulty.NORMAL: {"lateral": 18.0, "brake": 22.0, "look_m": 8.0, "speed_scale": 0.93, "line": 0.6,
-		"mistakes": 0.04, "drift": true, "nitro": true, "avoid": 0.8, "rubber": 0.08,
-		"item_delay": Vector2(1.0, 3.0), "aim": 0.97, "range": 1.0, "react": 0.8, "hold": 5.0},
+	Difficulty.EASY: {"lateral": 13.0, "brake": 16.0, "look_m": 9.0, "speed_scale": 0.89, "line": 0.25,
+		"mistakes": 0.10, "drift": false, "nitro": false, "tricks": 0.0, "boxes": false, "avoid": 0.5,
+		"catch": 0.03, "ease": 0.13, "gap": Vector2(-130.0, -8.0),
+		"item_delay": Vector2(2.5, 5.0), "aim": 0.93, "range": 0.7, "react": 0.1, "hold": 7.0,
+		"mercy": 8.0, "adapt": 2.0},
+	Difficulty.NORMAL: {"lateral": 18.0, "brake": 22.0, "look_m": 8.0, "speed_scale": 0.96, "line": 0.6,
+		"mistakes": 0.04, "drift": true, "nitro": true, "tricks": 2.0, "boxes": true, "avoid": 0.8,
+		"catch": 0.06, "ease": 0.09, "gap": Vector2(-110.0, 15.0),
+		"item_delay": Vector2(1.0, 3.0), "aim": 0.97, "range": 1.0, "react": 0.3, "hold": 5.0,
+		"mercy": 5.0, "adapt": 1.0},
 	Difficulty.HARD: {"lateral": 23.0, "brake": 28.0, "look_m": 7.0, "speed_scale": 1.0, "line": 0.85,
-		"mistakes": 0.012, "drift": true, "nitro": true, "avoid": 1.0, "rubber": 0.05,
-		"item_delay": Vector2(0.3, 1.5), "aim": 0.992, "range": 1.25, "react": 1.0, "hold": 3.5},
+		"mistakes": 0.012, "drift": true, "nitro": true, "tricks": 6.0, "boxes": true, "avoid": 1.0,
+		"catch": 0.06, "ease": 0.05, "gap": Vector2(-80.0, 40.0),
+		"item_delay": Vector2(0.3, 1.5), "aim": 0.985, "range": 1.25, "react": 1.0, "hold": 3.5,
+		"mercy": 2.0, "adapt": 0.4},
 }
+## Bends are judged by their curvature (1 / radius in 1/m), so every point spacing behaves the same.
+const DRIFT_CURVATURE := 1.0 / 60.0      # tighter than this: start a drift
+const DRIFT_HOLD_CURVATURE := 1.0 / 110.0
+const STRAIGHT_CURVATURE := 1.0 / 95.0   # wider than this counts as straight
 
 var difficulty: Difficulty = Difficulty.NORMAL
 var rng := RandomNumberGenerator.new()
 
 ## Multiplier on the rubberbanding strength (online: bots keep the field close around humans).
 var rubber_scale := 1.0
+## -1 (weakest bot of the field) .. 1 (the rival), dealt out by RaceManager.
+var skill := 0.0
 
 var _mistake_time := 0.0
 var _mistake_steer := 0.0
@@ -38,6 +53,7 @@ var _item_timer := -1.0
 var _item_armed := false       # reaction delay rolled for the current item
 var _stuck_time := 0.0
 var _reverse_time := 0.0
+var _invert_time := 0.0
 var _lane_bias := 0.0    # personal lateral offset so bots do not all drive the same line
 
 
@@ -54,38 +70,42 @@ func start_reaction() -> float:
 			return rng.randf_range(-0.2, 2.4)   # some bots miss the window, some rev too early
 		Difficulty.NORMAL:
 			return rng.randf_range(0.8, 2.2)
-	return rng.randf_range(1.5, 2.05)
+	return rng.randf_range(1.35, 2.15)
 
 
 func profile() -> Dictionary:
 	return PROFILES[difficulty]
 
 
-## `seg` = the kart's nearest segment. `ctx`: {"ahead": float distance to the kart in front (or INF),
-## "behind": float distance to the kart behind (or INF), "item": StringName held item or &"",
-## "karts": Array of all KartBody (optional), "hazards": Array of Node3D item hazards (optional)}.
+## `seg` = the kart's nearest segment. `ctx` (all optional): {"item": StringName held item or &"", "karts": Array of
+## KartBody in play, "hazards": Array of Node3D item hazards, "projectiles": flying items, "position": 1-based
+## place, "boxes": Array[Vector3] of active item boxes if the bot has a free slot, "spared": Dictionary of
+## karts not to aim at, "goal": Vector3 to drive to in battle arenas}.
 func update(delta: float, kart: KartBody, path: TrackPath, seg: int, ctx: Dictionary) -> void:
 	var p := profile()
 	var speed := kart.forward_speed
 	if ctx.get("goal") is Vector3:
-		_drive_to_goal(kart, ctx["goal"] as Vector3, p)
+		_drive_to_goal(delta, kart, ctx["goal"] as Vector3, p)
+		_counter_inversion(delta, kart, p)
 		_update_items(delta, kart, kart.input, ctx, 0.0)
 		return
-	var seg_len := maxf(path.points[0].distance_to(path.point(1)), 1.0)
+	var seg_len := path.seg_length
 	var look_m: float = float(p["look_m"]) + clampf(speed, 0.0, 60.0) * 0.45
 	var look := maxi(2, int(look_m / seg_len))
 	var line_off := path.racing_line_offset(seg + look, p["line"]) + _lane_bias * path.half_width
-	# Stay on the tarmac: never aim farther out than ~70% of the half width.
-	var max_off := path.half_width * 0.7
+	# Stay on the tarmac: the slow corner strips start at 78% (inside) of the half width.
+	var max_off := path.half_width * 0.66
 	var off := clampf(line_off, -max_off, max_off)
 	# Steer away from karts and placed hazards in front (positive = move right).
 	var avoid := _avoidance(kart, path, seg, ctx, float(p["avoid"]))
 	off = clampf(off + avoid, -max_off, max_off)
+	var lat_now := path.lateral_offset(kart.global_position, seg)
+	if p["boxes"] and absf(avoid) < 0.3:
+		off = _toward_item_box(kart, ctx, lat_now, off, max_off)
 	var target := path.point(seg + look) + path.right(seg + look) * off
 	var local := kart.global_transform.affine_inverse() * target
 	var steer := clampf(local.x / maxf(absf(local.z), 2.0) * 2.4, -1.0, 1.0)
 	# Cross-track correction: if far off the wanted line, pull back harder.
-	var lat_now := path.lateral_offset(kart.global_position, seg)
 	if absf(lat_now) > max_off + 1.0:
 		var back := path.point(seg + 2) - kart.global_position
 		var bl := kart.global_transform.affine_inverse() * (kart.global_position + back)
@@ -93,26 +113,29 @@ func update(delta: float, kart: KartBody, path: TrackPath, seg: int, ctx: Dictio
 
 	# Cornering speed with braking-distance planning: for every point ahead the allowed speed is
 	# v_corner + sqrt-bounded by the braking we can still do before reaching it.
-	var curve := path.max_curvature_ahead(seg, 5 + int(speed * 0.2))
-	var corner := clampf(absf(curve) / 0.7, 0.0, 1.0)
-	var top := kart.stats.top_speed * float(p["speed_scale"]) * _rubber(kart, ctx, float(p["rubber"]))
-	var lat: float = p["lateral"]
+	var turn_per_m := 1.0 / (3.0 * seg_len)     # TrackPath.curvature is the turning over three segments
+	var curve := path.max_curvature_ahead(seg, int(ceil((22.0 + maxf(speed, 0.0) * 0.9) / seg_len))) * turn_per_m
+	# A boost lifts the speed limit; without this the bots would brake their own boosts away.
+	var top := kart.stats.top_speed * kart.pace_scale * (KartPhysics.BOOST_TOP_SPEED_MULT if kart.is_boosting() else 1.0)
+	var lat: float = float(p["lateral"]) * kart.pace_scale * kart.pace_scale
 	var brake_a: float = p["brake"]
 	var target_speed := top
-	var plan := 6 + int(speed * 0.5)
+	var plan := int(ceil((27.0 + maxf(speed, 0.0) * 2.2) / seg_len))
 	for k in range(0, plan):
-		var c := absf(path.curvature(seg + k))
-		if c < 0.08:
+		var c := absf(path.curvature(seg + k)) * turn_per_m
+		if c < 0.004:
 			continue
-		var radius := 13.5 / c
-		var v_corner := maxf(9.0, sqrt(lat * radius))
+		var v_corner := maxf(9.0, sqrt(lat / c))
 		var dist := float(k) * seg_len
 		var allowed := sqrt(v_corner * v_corner + 2.0 * brake_a * dist)
 		target_speed = minf(target_speed, allowed)
-	# Kickers (steep rise within a segment): a kart in the air cannot steer, so take them centred and slower.
-	for k in range(0, plan + 4):
-		if path.point(seg + k + 1).y - path.point(seg + k).y > 1.2:
-			target_speed = minf(target_speed, 17.0 + 4.0 * float(p["speed_scale"]))
+	# Kickers (steep rise that ends abruptly): a kart in the air cannot steer, so take them centred and
+	# slower. Ordinary hills keep rising or level out gently and are driven flat out.
+	for k in range(0, plan + 1):
+		var rise := (path.point(seg + k + 1).y - path.point(seg + k).y) / seg_len
+		var next_rise := (path.point(seg + k + 2).y - path.point(seg + k + 1).y) / seg_len
+		if rise > 0.22 and next_rise < rise - 0.18:
+			target_speed = minf(target_speed, 21.0 + 5.0 * float(p["speed_scale"]))
 			if k <= look + 2:
 				off = 0.0
 				target = path.point(seg + look) + path.right(seg + look) * off
@@ -145,26 +168,47 @@ func update(delta: float, kart: KartBody, path: TrackPath, seg: int, ctx: Dictio
 
 	# Drifting through long corners.
 	if p["drift"]:
-		inp.drift = absf(curve) > 0.38 and speed > 16.0 and absf(steer) > 0.3 and inp.brake < 0.3
+		var bend := absf(curve)
+		if kart.drift.active:
+			# Hold it through the whole bend so it charges a mini-turbo; let go when running wide.
+			inp.drift = bend > DRIFT_HOLD_CURVATURE and absf(lat_now) < path.half_width * 0.8 \
+					and steer * kart.drift.direction > -0.5
+		else:
+			inp.drift = bend > DRIFT_CURVATURE and speed > 16.0 and absf(steer) > 0.3 and inp.brake < 0.3
 	else:
 		inp.drift = false
+	# Tricks over jumps (boost on landing).
+	inp.trick = kart.airtime > 0.3 and rng.randf() < float(p["tricks"]) * delta
 	# Nitro on straights, or when the tank is full.
-	inp.nitro = p["nitro"] and kart.nitro.charge > 0.35 and (corner < 0.2 or kart.nitro.is_full()) and inp.brake < 0.1
+	inp.nitro = p["nitro"] and kart.nitro.charge > 0.35 and (absf(curve) < STRAIGHT_CURVATURE or kart.nitro.is_full()) and inp.brake < 0.1
 
 	_recover_if_stuck(delta, kart, path, seg, inp)
+	_counter_inversion(delta, kart, p)
 	_update_items(delta, kart, inp, ctx, curve)
 
 
-## Rubberbanding by rank gap: trailing bots get up to +rubber speed, a runaway leader eases off.
-func _rubber(kart: KartBody, ctx: Dictionary, amount: float) -> float:
-	amount *= rubber_scale
-	var ahead: float = ctx.get("ahead", INF)
-	var behind: float = ctx.get("behind", INF)
-	if ahead != INF and ahead > 40.0:
-		return 1.0 + amount * clampf((ahead - 40.0) / 120.0, 0.0, 1.0)
-	if ahead == INF and behind != INF and behind > 70.0:
-		return 1.0 - amount * 0.7 * clampf((behind - 70.0) / 150.0, 0.0, 1.0)
-	return 1.0
+## Inverted steering (Disco Ball, Chaos Dice): wobble at first, then steer the other way like a human.
+func _counter_inversion(delta: float, kart: KartBody, p: Dictionary) -> void:
+	_invert_time = _invert_time + delta if kart.fx.invert > 0.0 else 0.0
+	if _invert_time > float(p["adapt"]):
+		kart.input.steer = -kart.input.steer
+
+
+## Lane offset that leads through the best reachable item box ahead (or `off` if there is none).
+func _toward_item_box(kart: KartBody, ctx: Dictionary, lat_now: float, off: float, max_off: float) -> float:
+	var inv := kart.global_transform.affine_inverse()
+	var best := off
+	var best_d := INF
+	for b: Vector3 in ctx.get("boxes", []):
+		var l := inv * b
+		var dist := -l.z
+		if dist < 5.0 or dist > 34.0 or absf(l.y) > 4.0 or absf(l.x) > 1.5 + dist * 0.3:
+			continue
+		var lane := clampf(lat_now + l.x, -max_off, max_off)
+		if absf(lane - off) < best_d:
+			best_d = absf(lane - off)
+			best = lane
+	return best
 
 
 ## Lateral offset (meters, + = right) that dodges karts and stationary hazards just ahead.
@@ -237,9 +281,9 @@ func _update_items(delta: float, kart: KartBody, inp: KartInput, ctx: Dictionary
 	var front := _nearest_in_cone(kart, ctx, fwd, aim, 90.0 * rng_m)    # kart in front, in line
 	var back := _nearest_in_cone(kart, ctx, -fwd, 0.9, 32.0 * rng_m)    # kart chasing us
 	var threat := _incoming_threat(kart, ctx)                          # {"time": s, "behind": bool}
-	var straight := absf(curve) < 0.15 and kart.forward_speed > 12.0
+	var straight := absf(curve) < STRAIGHT_CURVATURE and kart.forward_speed > 12.0
 	var boosting := kart.boost_time > 0.0
-	var react := rng.randf() < float(p["react"]) * delta * 30.0
+	var react := rng.randf() < float(p["react"]) * delta * 4.0
 	var use := false
 	match item:
 		&"nitro", &"workshop_boost", &"triple_nitro":
@@ -286,7 +330,8 @@ func _update_items(delta: float, kart: KartBody, inp: KartInput, ctx: Dictionary
 		&"radio_call":
 			use = held > 1.0
 	# Fallback: do not hold an item forever (Easy waits longer, Hard rarely needs this).
-	if held > float(p["hold"]):
+	# Protection is worth keeping longer.
+	if held > float(p["hold"]) * (2.0 if item in [&"shield", &"mud_armor", &"air_horn"] else 1.0):
 		use = true
 	inp.use_item = use
 
@@ -296,9 +341,10 @@ func _update_items(delta: float, kart: KartBody, inp: KartInput, ctx: Dictionary
 func _nearest_in_cone(kart: KartBody, ctx: Dictionary, dir: Vector3, min_dot: float, max_dist: float) -> Dictionary:
 	var best := {"dist": INF, "lateral": 0.0}
 	var right := dir.cross(Vector3.UP)
+	var spared: Dictionary = ctx.get("spared", {})
 	for k in ctx.get("karts", []):
 		var o := k as KartBody
-		if o == null or o == kart or not is_instance_valid(o):
+		if o == null or o == kart or not is_instance_valid(o) or spared.has(o):
 			continue
 		var rel := o.global_position - kart.global_position
 		rel.y = 0.0
@@ -327,7 +373,8 @@ func _incoming_threat(kart: KartBody, ctx: Dictionary) -> Dictionary:
 		var dist := rel.length()
 		if dist < 0.5 or dist > 45.0:
 			continue
-		var pdir := -pr.global_transform.basis.z
+		# Bombs and rocks do not turn their model, so ask for the flight direction itself.
+		var pdir: Vector3 = pr.get("direction") if pr.get("direction") is Vector3 else -pr.global_transform.basis.z
 		pdir.y = 0.0
 		if pdir.normalized().dot(rel / dist) < 0.85:
 			continue    # not flying at us
@@ -337,23 +384,39 @@ func _incoming_threat(kart: KartBody, ctx: Dictionary) -> Dictionary:
 	return best
 
 
-## Battle arenas have no racing line: steer straight at `goal`, back up when stuck.
-func _drive_to_goal(kart: KartBody, goal: Vector3, p: Dictionary) -> void:
+## Battle arenas have no racing line: steer straight at `goal`, turn on the spot when it is behind us,
+## back up when stuck against a wall.
+func _drive_to_goal(delta: float, kart: KartBody, goal: Vector3, p: Dictionary) -> void:
 	var local := kart.global_transform.affine_inverse() * goal
 	var inp := kart.input
 	var dist := Vector2(local.x, local.z).length()
-	if local.z < -2.0 and dist < 25.0:
-		# Goal is behind us: reverse-turn to face it instead of looping around.
-		inp.steer = clampf(-local.x, -1.0, 1.0)
-		inp.throttle = 0.0
-		inp.brake = 0.6
-	else:
-		inp.steer = clampf(local.x / maxf(absf(local.z), 2.0) * 2.4, -1.0, 1.0)
-		var top := kart.stats.top_speed * float(p["speed_scale"])
-		var want := minf(top, maxf(10.0, dist * 1.2))
-		inp.throttle = 1.0 if kart.forward_speed < want else 0.2
-		inp.brake = 0.0
 	inp.handbrake = false
 	inp.look_back = false
 	inp.drift = false
+	inp.trick = false
+	inp.nitro = false
+	if _reverse_time > 0.0:
+		_reverse_time -= delta
+		inp.throttle = 0.0
+		inp.brake = 1.0
+		inp.steer = -signf(local.x)
+		return
+	if absf(kart.forward_speed) < 1.5 and kart.stun_time <= 0.0 and kart.stall_time <= 0.0:
+		_stuck_time += delta
+		if _stuck_time > 0.8:
+			_stuck_time = 0.0
+			_reverse_time = 0.9
+	else:
+		_stuck_time = 0.0
+	if local.z > 2.0:
+		# Goal is behind us (-Z is forward): swing around at full lock, slow enough for a tight turn.
+		inp.steer = 1.0 if local.x >= 0.0 else -1.0
+		inp.throttle = 1.0 if kart.forward_speed < 12.0 else 0.0
+		inp.brake = 0.5 if kart.forward_speed > 16.0 else 0.0
+	else:
+		inp.steer = clampf(local.x / maxf(absf(local.z), 2.0) * 2.4, -1.0, 1.0)
+		var top := kart.stats.top_speed * kart.pace_scale
+		var want := minf(top, maxf(14.0, dist * 1.2))
+		inp.throttle = 1.0 if kart.forward_speed < want else 0.2
+		inp.brake = 0.0
 	inp.nitro = p["nitro"] and kart.nitro.charge > 0.35 and absf(inp.steer) < 0.3

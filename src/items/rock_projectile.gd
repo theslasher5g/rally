@@ -21,8 +21,9 @@ func _step(delta: float) -> void:
 	var t := clampf(_age / ROLL_TIME, 0.0, 1.0)
 	var speed := START_SPEED * (1.0 - t)
 	if speed > 0.5:
-		if blocked_ahead(direction, speed * delta + 0.7):
-			direction = direction.bounce(Vector3.UP.cross(direction).normalized()).normalized()
+		var wall := wall_normal(direction, speed * delta + 0.7)
+		if wall != Vector3.ZERO:
+			direction = direction.bounce(wall).normalized()
 		global_position += direction * speed * delta
 	if not snap_to_ground(0.6):
 		return

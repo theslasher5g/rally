@@ -461,13 +461,17 @@ func _cl_start(cfg: Dictionary) -> void:
 
 func _begin_race(cfg: Dictionary) -> void:
 	race_config = cfg
+	if is_host():
+		for id in roster:
+			roster[id]["ready"] = false     # everybody confirms anew, possibly before the host is back
+		_broadcast_roster()
 	set_tight_timeouts(false)
 	race_starting.emit(cfg)
 	get_tree().change_scene_to_file(RACE_SCENE)
 
 
 ## Back to the lobby after a race (keeps the connection). Host: opens the lobby again, players who
-## came in during the race are part of the next one and everybody confirms "ready" anew.
+## came in during the race are part of the next one.
 func end_race() -> void:
 	var was_racing := in_race()
 	race_config = {}
@@ -477,7 +481,6 @@ func end_race() -> void:
 	set_tight_timeouts(false)
 	if is_host():
 		for id in roster:
-			roster[id]["ready"] = false
 			roster[id]["waiting"] = false
 		quick_host = quick_session
 		lobby.reopen()

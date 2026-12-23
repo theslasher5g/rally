@@ -25,7 +25,7 @@ extends Resource
 @export_range(0.0, 50.0) var lean_max_deg: float = 0.0
 ## Ground clearance in metres (affects water depth, rocks and mud; not applied by KartPhysics yet).
 @export_range(0.1, 1.5) var ground_clearance: float = 0.5
-## 0..1 share of the off-road speed penalty that is ignored (not applied by KartPhysics yet).
+## 0..1 off-road ability, 0.5 = neutral: scales the penalty of slow ground (KartPhysics.off_road_factor).
 @export_range(0.0, 1.0) var off_road_resistance: float = 0.5
 ## Multiplier on knock-back when hit by items or other vehicles (not applied yet).
 @export_range(0.2, 3.0) var knockback_multiplier: float = 1.0

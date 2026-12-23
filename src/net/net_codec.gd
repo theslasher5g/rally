@@ -66,7 +66,6 @@ class KartState:
 	var item_idx := NetCodec.NO_ITEM
 	var fx := 0                     # ItemStatus flags
 	var coins := 0
-	var spin_right := false         # direction of the current spin-out
 	var rocket := false             # Rally Rocket: the host flies this kart
 	var tow_id := NetCodec.NO_KART  # Tow Rope: kart being followed
 
@@ -169,7 +168,7 @@ static func encode_snapshot(s: Snapshot) -> PackedByteArray:
 		if k.autopilot: f |= 64
 		if k.wrong_way: f |= 128
 		b.put_u8(f)
-		b.put_u8(clampi(k.grounded, 0, 4) | (8 if k.spin_right else 0) | (16 if k.rocket else 0))
+		b.put_u8(clampi(k.grounded, 0, 4) | (16 if k.rocket else 0))
 		b.put_u8(clampi(k.place, 0, 255))
 		b.put_u8(clampi(k.lap, 0, 255))
 		b.put_u8(k.item_idx)
@@ -220,7 +219,6 @@ static func decode_snapshot(bytes: PackedByteArray) -> Snapshot:
 		k.wrong_way = f & 128 != 0
 		var g := b.get_u8()
 		k.grounded = g & 7
-		k.spin_right = g & 8 != 0
 		k.rocket = g & 16 != 0
 		k.place = b.get_u8()
 		k.lap = b.get_u8()

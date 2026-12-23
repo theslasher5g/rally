@@ -88,7 +88,7 @@ ITEMCAT_CHAOS,Chaos,Chaos
 TRACK_GLACIER,Glacier Pass (Alps),Gletscher-Pass (Alpen)
 TWIST_GLACIER,Day-night cycle: at night the track freezes and ice patches grow.,Tag-Nacht-Wechsel: Nachts gefriert die Strecke und Eisflächen werden größer.
 TRACK_HIGHLANDS,Highlands (Moorland Circuit),Hochland (Moorrunde)
-TWIST_HIGHLANDS,"Peat bogs, crosswinds and sheep herds; the castle gate closes on lap 3.","Moorlöcher, Seitenwind und Schafherden; das Burgtor schließt in Runde 3."
+TWIST_HIGHLANDS,"Bogs and fog grow every lap; on the last lap a flock of sheep crosses and the peat-cut shortcut closes.","Moorlöcher und Nebel wachsen jede Runde; in der letzten quert eine Schafherde und die Abkürzung im Torfstich schließt."
 TRACK_CANYON,Desert Canyon (Morocco),Wüsten-Canyon (Marokko)
 TWIST_CANYON,Sandstorms come in waves; dunes shift the ideal line.,"Sandsturm in Wellen, Dünen verschieben die Ideallinie."
 TRACK_JUNGLE,Jungle Trail (Southeast Asia),Dschungel-Pfad (Südostasien)
@@ -294,6 +294,8 @@ POST_NEXT,Next race,Nächstes Rennen
 POST_REPLAY,Watch replay,Wiederholung ansehen
 POST_RESTART,Restart,Neustart
 POST_MENU,Main menu,Hauptmenü
+POST_LOBBY,Back to lobby,Zurück zur Lobby
+BATTLE_OVERTIME,SUDDEN DEATH,VERLÄNGERUNG
 PAUSE_TITLE,Paused,Pause
 POST_RESUME,Resume,Weiter fahren
 POST_PHOTO,Photo mode,Fotomodus
@@ -322,6 +324,12 @@ TWISTHINT_LEAVES,More leaves on the road - watch the tractors!,Mehr Laub auf der
 TWISTHINT_CRANES,Cranes and ferries block other paths.,Kräne und Fähren sperren andere Wege.
 TWISTHINT_AURORA,Snow drifts are growing - moose ahead!,Schneeverwehungen wachsen - Elche voraus!
 TWISTHINT_PEAT,Peat bogs are spreading - the herd and a closed gate wait in the last lap!,Moorlöcher breiten sich aus - in der letzten Runde kommen Schafherde und geschlossenes Tor!
+TWIST_CITY_NIGHT,"Roadworks and tram by night: rain sets in and makes the cobbles slippery.","Baustellen und Straßenbahn bei Nacht: Regen setzt ein und macht das Pflaster rutschig."
+TWIST_QUARRY_FLOODLIGHT,"Blasting by night: the floodlights flicker and go out for a few seconds.","Sprengungen bei Nacht: Das Flutlicht flackert und fällt für Sekunden aus."
+TWIST_VILLAGE_FOG,"Farm traffic in the fog: thick fog banks roll over the road in waves.","Hofverkehr im Nebel: Dichte Nebelbänke ziehen in Wellen über die Straße."
+TWISTHINT_CAVE,The cave is shifting - watch for fallen rocks and broken bridges!,Die Höhle bewegt sich - Vorsicht vor Felsbrocken und gebrochenen Brücken!
+TWISTHINT_SHORTCUT_OPEN,Shortcut open,Abkürzung offen
+TWISTHINT_SHORTCUT_CLOSED,Shortcut closed,Abkürzung gesperrt
 TWISTHINT_SEASON,The season changes - herds on the track!,Die Jahreszeit wechselt - Herden auf der Strecke!
 TWISTHINT_THIN_ICE,The ice is breaking - water ahead!,Das Eis bricht - Wasser voraus!
 TWISTHINT_AVALANCHE,Avalanche! The chute is blocked.,Lawine! Die Schneise ist versperrt.
@@ -437,3 +445,14 @@ ITEM_MUD_WAVE,Mud Wave,Schlammwelle
 ITEM_TRIPLE_NITRO,Triple Nitro,Dreifach-Nitro
 ITEM_RALLY_ROCKET,Rally Rocket,Rallye-Rakete
 HUD_RALLY_ROCKET,RALLY ROCKET!,RALLYE-RAKETE!
+NET_WAIT_PLAYERS,Waiting for players...,Warte auf Mitspieler...
+NET_WAITING_TAG,next race,nächstes Rennen
+NET_RACE_RUNNING,A race is running. You join the next one.,Gerade läuft ein Rennen. Du bist beim nächsten dabei.
+NET_RECONNECTING,Connection lost. Reconnecting...,Verbindung verloren. Verbinde neu...
+NET_LOST,The connection could not be restored.,Die Verbindung konnte nicht wiederhergestellt werden.
+NET_HOST_LEFT,The host has closed the session.,Der Host hat die Sitzung beendet.
+NET_FAILED,Connection failed.,Verbindung fehlgeschlagen.
+NET_VERSION,The host uses a different game version.,Der Host nutzt eine andere Spielversion.
+NET_FULL,The lobby is full.,Die Lobby ist voll.
+NET_PORT_IN_USE,The port is already in use.,Der Port wird bereits verwendet.
+NET_BAD_ADDRESS,Invalid address.,Ungültige Adresse.

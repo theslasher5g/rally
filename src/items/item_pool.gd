@@ -29,8 +29,9 @@ static func active_items() -> Array[ItemData]:
 
 
 ## Rolls an item for a 0-based race position with a seeded RNG (deterministic for netcode).
-static func roll(position_index: int, rng: RandomNumberGenerator, team_mode := false) -> ItemData:
-	return ItemData.roll(active_items(), position_index, rng, team_mode)
+static func roll(position_index: int, rng: RandomNumberGenerator, team_mode := false,
+		blocked: Array[StringName] = []) -> ItemData:
+	return ItemData.roll(active_items(), position_index, rng, team_mode, blocked)
 
 
 ## Creates the projectile object for an item id (null if the item is not a thrown object).

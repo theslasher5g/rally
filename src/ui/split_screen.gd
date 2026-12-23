@@ -99,6 +99,10 @@ func _build_view(i: int, kart: KartBody, rect: Rect2) -> PlayerView:
 	var canvas := hud_canvas_for(rect.size)
 	v.viewport.size_2d_override = Vector2i(canvas)
 	v.viewport.size_2d_override_stretch = true
+	# Sub-viewports do not inherit the graphics settings of the window.
+	v.viewport.msaa_3d = get_viewport().msaa_3d
+	v.viewport.scaling_3d_mode = get_viewport().scaling_3d_mode
+	v.viewport.scaling_3d_scale = get_viewport().scaling_3d_scale
 	v.container.add_child(v.viewport)
 
 	v.camera = ChaseCamera.new()

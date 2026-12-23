@@ -17,6 +17,8 @@ var cup: CupData
 var track: TrackData
 var track_index := 0
 var laps := 3
+## Fixed for a whole Grand Prix: the same opponents (driver, vehicle, strength) in every race.
+var field_seed := 0
 var standings := CupStandings.new()
 var last_race_places: Dictionary = {}   # kart_id -> place index of the race that just ended
 
@@ -52,6 +54,7 @@ func start_grand_prix(cup_data: CupData, mirrored := false) -> void:
 	reset()
 	active = true
 	mode = GameMode.Kind.GRAND_PRIX
+	field_seed = randi()
 	cup = cup_data
 	mirror = mirrored
 	_select_track(0)
@@ -68,6 +71,11 @@ func track_id() -> String:
 	if GameMode.is_battle(mode):
 		return GameMode.ARENA_TRACK_ID
 	return String(track.id) if track != null else "farm"
+
+
+## Bot difficulty the player picked for offline races (remembered in the settings).
+func bot_level() -> BotDriver.Difficulty:
+	return clampi(int(Settings.get_value("gameplay", "bot_level")), 0, 2) as BotDriver.Difficulty
 
 
 func has_next_race() -> bool:

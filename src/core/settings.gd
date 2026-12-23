@@ -6,10 +6,10 @@ const SETTINGS_VERSION := 1
 const SETTINGS_PATH := "user://settings.cfg"
 
 const GRAPHICS_PRESETS := {
-	"low": {"msaa": 0, "shadows": false, "render_scale": 0.75},
-	"medium": {"msaa": 1, "shadows": true, "render_scale": 1.0},
-	"high": {"msaa": 2, "shadows": true, "render_scale": 1.0},
-	"ultra": {"msaa": 3, "shadows": true, "render_scale": 1.0},
+	"low": {"msaa": 0, "shadows": false, "render_scale": 0.75, "effects": 0},
+	"medium": {"msaa": 1, "shadows": true, "render_scale": 1.0, "effects": 1},
+	"high": {"msaa": 2, "shadows": true, "render_scale": 1.0, "effects": 2},
+	"ultra": {"msaa": 3, "shadows": true, "render_scale": 1.0, "effects": 3},
 }
 
 ## Bus name -> setting key
@@ -32,6 +32,9 @@ var data: Dictionary = {}
 
 
 func _ready() -> void:
+	# Physics interpolation is opt-in per node: KartBody switches it on for itself and its children, so
+	# karts move smoothly at any frame rate while everything animated in _process stays untouched.
+	get_tree().root.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	load_settings()
 	apply_all()
 
@@ -48,6 +51,7 @@ static func defaults() -> Dictionary:
 			"msaa": 2,
 			"shadows": true,
 			"render_scale": 1.0,
+			"effects": 2,      # 0 low .. 3 ultra, see GraphicsFx.apply_quality
 			"astra_toon": false,
 		},
 		"audio": {
@@ -57,6 +61,7 @@ static func defaults() -> Dictionary:
 		"gameplay": {
 			"camera_shake": 1.0,
 			"rubberbanding": true,
+			"bot_level": 1,          # BotDriver.Difficulty of offline races
 			"vibration": true,
 			"speedlines": true,
 			"radial_blur": true,
@@ -80,6 +85,10 @@ func load_settings() -> void:
 			continue
 		for key: String in cfg.get_section_keys(section):
 			data[section][key] = cfg.get_value(section, key)
+	# Files from before the "effects" key: take the level of the saved preset.
+	var preset := String(data["graphics"]["preset"])
+	if not cfg.has_section_key("graphics", "effects") and GRAPHICS_PRESETS.has(preset):
+		data["graphics"]["effects"] = GRAPHICS_PRESETS[preset]["effects"]
 	data["version"] = SETTINGS_VERSION
 	if file_version < SETTINGS_VERSION:
 		_migrate(file_version)
@@ -114,6 +123,7 @@ func apply_preset(preset: String) -> void:
 	for key: String in GRAPHICS_PRESETS[preset]:
 		data["graphics"][key] = GRAPHICS_PRESETS[preset][key]
 	apply_all()
+	EventBus.settings_changed.emit(&"graphics", &"preset")
 
 
 func apply_all() -> void:
@@ -171,6 +181,7 @@ func _apply_graphics(key: String, value: Variant) -> void:
 		"msaa":
 			get_viewport().msaa_3d = value as Viewport.MSAA
 		"render_scale":
+			get_viewport().scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if value < 1.0 else Viewport.SCALING_3D_MODE_BILINEAR
 			get_viewport().scaling_3d_scale = value
 
 

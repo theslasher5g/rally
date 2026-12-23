@@ -215,7 +215,6 @@ func _build_snapshot() -> NetCodec.Snapshot:
 		ks.item_idx = idx if idx >= 0 else NetCodec.NO_ITEM
 		ks.coins = k.coins
 		ks.fx = k.fx.flags()
-		ks.spin_right = k.is_spin_right()
 		ks.rocket = r.rocket_time > 0.0
 		ks.tow_id = k.tow_target.kart_id if k.tow_target != null else NetCodec.NO_KART
 		s.karts.append(ks)
@@ -524,7 +523,7 @@ func _apply_local_status(kart: KartBody, ks: NetCodec.KartState) -> void:
 	if ks.stun <= 0.0:
 		kart.stun_time = 0.0
 	elif stun > kart.stun_time + 0.1:
-		kart.start_spin(stun, ks.spin_right)
+		kart.start_spin(stun)
 	if ks.slip - _lead > kart.slip_time + 0.1:
 		kart.slip_time = ks.slip - _lead
 	kart.shield_time = maxf(ks.shield - _lead, 0.05) if ks.shield > 0.0 else 0.0
@@ -699,7 +698,10 @@ func _update_puppets(delta: float) -> void:
 		var off_rot: Quaternion = Quaternion.IDENTITY.slerp(_off_rot.get(id, Quaternion.IDENTITY), keep)
 		_off_pos[id] = off_pos
 		_off_rot[id] = off_rot
+		var jumped := kart.global_position.distance_to(ks.position + off_pos) > TELEPORT_DISTANCE
 		kart.global_transform = Transform3D(Basis((off_rot * ks.rotation).normalized()), ks.position + off_pos)
+		if jumped:
+			kart.reset_physics_interpolation()     # respawn: do not streak across the track
 		var fwd := -kart.global_transform.basis.z
 		kart.linear_velocity = ks.velocity
 		kart.forward_speed = ks.velocity.dot(fwd)
