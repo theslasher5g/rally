@@ -76,3 +76,12 @@ func test_steering_against_direction_charges_slower() -> void:
 func test_boost_times_increase_with_level() -> void:
 	assert_lt(DriftSystem.boost_time_for_level(1), DriftSystem.boost_time_for_level(2))
 	assert_lt(DriftSystem.boost_time_for_level(2), DriftSystem.boost_time_for_level(3))
+
+
+func test_press_hops_and_later_steering_drifts_without_second_hop() -> void:
+	d.update(0.016, true, 0.0, 20.0, true)
+	assert_true(d.hopped)
+	assert_false(d.active)
+	d.update(0.016, true, 1.0, 20.0, true)
+	assert_true(d.active)
+	assert_false(d.hopped)

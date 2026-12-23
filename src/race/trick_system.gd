@@ -5,16 +5,21 @@ extends RefCounted
 const MIN_AIRTIME_FOR_TRICK := 0.25
 const MIN_AIRTIME_FOR_BOOST := 0.35
 const SPIN_TIME := 0.6
+## A press shortly before take-off still counts (seconds).
+const PRESS_BUFFER := 0.3
 
 var performing := false
 var spin_progress := 0.0      # 0..1 over the trick animation
 var performed_in_air := false
+var _buffer := 0.0
 
 
 ## Call every physics tick. Returns true when a trick starts this tick.
 func update(delta: float, airtime: float, trick_pressed: bool) -> bool:
 	var started := false
-	if airtime >= MIN_AIRTIME_FOR_TRICK and trick_pressed and not performed_in_air:
+	_buffer = PRESS_BUFFER if trick_pressed else maxf(0.0, _buffer - delta)
+	if airtime >= MIN_AIRTIME_FOR_TRICK and _buffer > 0.0 and not performed_in_air:
+		_buffer = 0.0
 		performed_in_air = true
 		performing = true
 		spin_progress = 0.0

@@ -31,6 +31,7 @@ func start(previous_camera: Camera3D) -> void:
 	for k in recorder.karts:
 		_saved_freeze.append(k.freeze)
 		k.freeze = true
+		k.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF   # posed every frame here
 		k.visible = true
 	_t = 0.0
 	_shot_left = 0.0
@@ -135,6 +136,8 @@ func _stop() -> void:
 	_running = false
 	for n in recorder.karts.size():
 		recorder.karts[n].freeze = _saved_freeze[n]
+		recorder.karts[n].physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON
+		recorder.karts[n].reset_physics_interpolation()
 	if _chase != null and is_instance_valid(_chase):
 		_chase.make_current()
 	_cam.queue_free()

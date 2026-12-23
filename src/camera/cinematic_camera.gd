@@ -73,13 +73,13 @@ func _process(delta: float) -> void:
 		Shot.FLYOVER:
 			_step_flyover()
 		Shot.ORBIT:
-			var c := _target.global_position if _target != null and is_instance_valid(_target) else _center
+			var c := _target.get_global_transform_interpolated().origin if _target != null and is_instance_valid(_target) else _center
 			var a := _t * _spin
 			global_position = c + Vector3(cos(a) * _radius, _height, sin(a) * _radius)
 			look_at(c + Vector3.UP * 1.0, Vector3.UP)
 		Shot.LOOK_AT:
 			if _target != null and is_instance_valid(_target):
-				look_at(_target.global_position + Vector3.UP * 0.8, Vector3.UP)
+				look_at(_target.get_global_transform_interpolated().origin + Vector3.UP * 0.8, Vector3.UP)
 	if _t >= _duration:
 		_shot = Shot.NONE
 		finished.emit()
