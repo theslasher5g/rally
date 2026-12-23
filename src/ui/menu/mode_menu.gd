@@ -28,6 +28,7 @@ var _track_spinner: OptionSpinner
 var _mirror_spinner: OptionSpinner
 var _laps_spinner: OptionSpinner
 var _bonus_spinner: OptionSpinner
+var _bots_spinner: OptionSpinner
 var _start: Button
 var _info: Label
 var _preview: VBoxContainer
@@ -92,6 +93,13 @@ func _build(root: Control) -> void:
 	_laps_spinner = OptionSpinner.new().setup(lap_labels, 0)
 	col.add_child(_laps_spinner)
 
+	_bots_spinner = OptionSpinner.new().setup(
+			[tr("LOBBY_BOTS_EASY"), tr("LOBBY_BOTS_NORMAL"), tr("LOBBY_BOTS_HARD")] as Array[String], int(GameSession.bot_level()))
+	_bots_spinner.changed.connect(func(i: int) -> void:
+		Settings.set_value("gameplay", "bot_level", i)
+		Settings.save_settings())
+	col.add_child(_bots_spinner)
+
 	_mirror_spinner = OptionSpinner.new().setup([tr("MODE_MIRROR_OFF"), tr("MODE_MIRROR_ON")] as Array[String], 0)
 	_mirror_spinner.changed.connect(func(_i: int) -> void: _refresh())
 	col.add_child(_mirror_spinner)
@@ -128,6 +136,7 @@ func _refresh() -> void:
 	_track_spinner.visible = mode == GameMode.Kind.SINGLE_RACE or mode == GameMode.Kind.TIME_TRIAL
 	_laps_spinner.visible = mode == GameMode.Kind.SINGLE_RACE
 	_mirror_spinner.visible = GameMode.supports_mirror(mode)
+	_bots_spinner.visible = GameMode.has_bots(mode)
 	var reason := ""
 	if mode == GameMode.Kind.GRAND_PRIX and not _cups.is_empty() \
 			and not SaveManager.is_unlocked("cups", String(_cups[_cup_spinner.index].id)):

@@ -24,7 +24,7 @@ func _ready() -> void:
 	EventBus.kart_drift_level_changed.connect(func(id, l): if l > 0: _fire(id, &"on_drift"))
 	EventBus.kart_stuck.connect(func(id, st): if st: _fire(id, &"on_stuck"))
 	EventBus.position_changed.connect(_on_position)
-	EventBus.race_finished.connect(func(id, place): if place == 0: _fire(id, &"on_win"))
+	EventBus.race_finished.connect(func(id, place): if place == 1: _fire(id, &"on_win"))
 
 
 func set_driver(kart_id: int, driver: DriverData) -> void:
@@ -61,7 +61,7 @@ func _on_effect(kart_id: int, effect: StringName) -> void:
 
 
 func _on_position(kart_id: int, place: int) -> void:
-	if place == 0:
+	if place == 1:
 		_leader_since[kart_id] = _time
 	else:
 		_leader_since.erase(kart_id)

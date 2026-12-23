@@ -6,6 +6,7 @@ extends Node3D
 var item_id: StringName = &""
 var owner_id := -1
 var karts: Array = []           # Array[KartBody], shared with RaceManager
+var path: TrackPath = null      # race track, so that homing items can follow the road (null in arenas)
 var lifetime := 6.0
 var hit_radius := 1.6
 var owner_grace := 0.6          # seconds during which the owner cannot be hit
@@ -125,6 +126,18 @@ func blocked_ahead(dir: Vector3, distance: float) -> bool:
 	var space := get_world_3d().direct_space_state
 	var q := PhysicsRayQueryParameters3D.create(global_position, global_position + dir * distance, 1)
 	return not space.intersect_ray(q).is_empty()
+
+
+## Horizontal normal of the wall within `distance` along `dir` (ZERO if the way is free).
+func wall_normal(dir: Vector3, distance: float) -> Vector3:
+	var space := get_world_3d().direct_space_state
+	var q := PhysicsRayQueryParameters3D.create(global_position, global_position + dir * distance, 1)
+	var hit := space.intersect_ray(q)
+	if hit.is_empty():
+		return Vector3.ZERO
+	var n: Vector3 = hit["normal"]
+	n.y = 0.0
+	return n.normalized() if n.length() > 0.3 else Vector3.ZERO
 
 
 func _build_visual() -> Node3D:

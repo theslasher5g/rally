@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = &"triple_nitro"
 display_key = "ITEM_TRIPLE_NITRO"
-asset_id = "triple_nitro"
+asset_id = "nitro_triple"
 uses = 1
 category = &"boost"
 rarity = 1

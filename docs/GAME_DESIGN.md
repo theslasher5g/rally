@@ -167,6 +167,16 @@ Odds are percent per race position and are stored as `position_weights` in each 
 
 New items: **Triple Nitro** (`triple_nitro`, boost: three 1.4 s boosts 1.5 s apart), **Rally Rocket** (`rally_rocket`, boost/comeback like Bullet Bill: 4.5 s of AI-flown, invulnerable rocket flight at boost speed, only 5th place and back), **Mud Wave** (`mud_wave`, attack: wall of mud in a cone, 28 m ahead, slows and dirties every kart hit). Air Horn now also rattles (slows 22 %) karts within 16 m so it is more than a defence.
 
+### Fairness and race tension
+
+- **Difficulty** is picked in the mode menu (offline, stored as `gameplay/bot_level`): easy / normal / hard. Coins for the place and XP scale 0.8 / 1.0 / 1.3.
+- **Field:** every race deals the bots a skill from rival (+1) to backmarker (-1), in a Grand Prix the same for all races. Each bot aims for its own gap to the nearest human (`BotDriver.PROFILES.gap`) and gets a few percent more or less pace (`catch`, `ease`). Bots behind get half the help in the last tenth of the race. The option "rubberbanding" turns this off offline.
+- **Item boxes:** from 3rd place on the table row shifts with the real gap to the leader (35 / 140 / 260 m). No item twice in a row; Mud Comet, Chaos Dice, Rally Rocket and Leader Hunter have a minimum gap between two of a kind (`STRONG_ITEM_GAP`).
+- **Mercy:** bots do not aim at a human who was hit moments ago (8 / 5 / 2 s).
+- **Targets:** items only aim at karts still in the race and never at team mates. Homing Rocket and Leader Hunter follow the road, the Mud Comet flies over everybody except its target. Shields also stop Shrink Ray, Disco Ball and Water Cannon.
+- **End of the race:** 12 s after the last human finishes the race is closed; bots still driving keep their order.
+- **Battle:** unarmed bots fetch an item first. Capture the flag: a draw goes into 60 s of sudden death. Ties are broken by hits on others.
+
 ## 7. Open design choices (proposals, change freely)
 
 - Who the Chaos Dice hits: the three effects are applied to the karts ahead of the user (Mini Tyres, Inverted Controls) or the user (Giant Wheels), so it helps the back of the field. The brief only said "10 seconds".

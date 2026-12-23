@@ -408,3 +408,24 @@ func test_bots_use_every_item_eventually() -> void:
 			gut.p("%s: locked=%s stun=%s timer=%s speed=%s held=%s pos=%s" % [id, r.kart.input_locked, r.kart.stun_time, r.bot._item_timer, r.kart.forward_speed, r.items.has_item(), r.kart.global_position])
 	gut.p("BOT NEVER USED: %s" % str(failed))
 	assert_eq(failed.size(), 0, "bot never used: %s" % str(failed))
+
+
+func test_joint_finish_keeps_the_given_order() -> void:
+	for i in 4:
+		_add_kart(i, BotDriver.Difficulty.NORMAL)
+	_start_racing()
+	race.finish_in_order([2, 0, 3, 1] as Array[int])
+	await _frames(5)
+	assert_eq(race.racer_for(2).place, 1)
+	assert_eq(race.racer_for(1).place, 4, "equal finish times must not reshuffle the places")
+
+
+func test_rocket_takes_and_returns_the_controls() -> void:
+	var r := _add_kart(0)
+	r.kart.use_local_input = true
+	_start_racing()
+	race._use_item(r, _item(&"rally_rocket"))
+	assert_false(r.kart.use_local_input, "the bot flies")
+	race._stop_rocket(r)
+	assert_true(r.kart.use_local_input)
+	assert_eq(r.rocket_time, 0.0)

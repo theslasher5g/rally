@@ -67,6 +67,7 @@ var stall_time := 0.0    # >0: wheelspin after a bad start, no acceleration
 var coins := 0
 var mirror_steer := false   # mirror mode: steering input is inverted (the image is flipped by MirrorFx)
 var drafting := false
+var pace_scale := 1.0       # share of the normal top speed (bots: difficulty and catch-up, set by RaceManager)
 var fx := ItemStatus.new()   # timed item effects (M5)
 
 var _stiffness := 0.0
@@ -430,12 +431,15 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 			eff_surface.grip = maxf(eff_surface.grip, 0.9)
 		if fx.grip_bonus > 0.0:
 			eff_surface.grip *= 1.25
+		var surface_speed := eff_surface.speed_multiplier
+		eff_surface.speed_multiplier = surface_speed * pace_scale
 		# While sliding sideways the engine sees the real speed, not just the part along the nose
 		# (otherwise a wide drift would keep accelerating far beyond top speed).
 		var planar := Vector2(lateral_speed, forward_speed)
 		var drive_speed := planar.length() if drift.active and forward_speed > 0.0 else forward_speed
 		var a := KartPhysics.longitudinal_accel(drive_speed, effective_throttle(), effective_brake(),
 			stats, eff_surface, is_boosting(), dirt)
+		eff_surface.speed_multiplier = surface_speed
 		if stun_time > 0.0:
 			a -= forward_speed * 2.2   # spinning out scrubs speed
 		state.apply_central_force(fwd * a * mass * contact_factor)

@@ -33,13 +33,20 @@ func _step(delta: float) -> void:
 			var step := clampf(angle, -turn_rate * delta, turn_rate * delta)
 			direction = direction.rotated(Vector3.UP, step).normalized()
 	global_position += direction * speed * delta
-	snap_to_ground(2.5)
+	# Stay above the field on the way and dive onto the target at the end.
+	var near := target != null and is_instance_valid(target) and target.global_position.distance_to(global_position) < 30.0
+	if near:
+		global_position.y = move_toward(global_position.y, target.global_position.y + 0.8, 40.0 * delta)
+	else:
+		snap_to_ground(3.5)
 	look_at(global_position + direction, Vector3.UP)
 
 
 func _on_kart_hit(kart: KartBody) -> void:
 	if kart.kart_id == owner_id:
 		return
+	if target != null and is_instance_valid(target) and kart != target:
+		return          # it is meant for the leader: fly over everybody else
 	var center := kart.global_position
 	for k in karts:
 		var o := k as KartBody
