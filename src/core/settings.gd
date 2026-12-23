@@ -60,6 +60,7 @@ static func defaults() -> Dictionary:
 		"gameplay": {
 			"camera_shake": 1.0,
 			"rubberbanding": true,
+			"bot_level": 1,          # BotDriver.Difficulty of offline races
 			"vibration": true,
 			"speedlines": true,
 			"radial_blur": true,

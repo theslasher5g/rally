@@ -8,6 +8,7 @@ extends Node3D
 
 const KART_COUNT := 8
 const PLAYER_SLOT := 5
+const LOBBY_SCENE := "res://scenes/menu/lobby_menu.tscn"
 ## Grid slots of the local human players (player 1 first).
 const HUMAN_SLOTS := [5, 4, 6, 3]
 const SHOT_TIMES := [1.5, 14.0, 30.0]    # seconds of race time (first one during the countdown)
@@ -49,6 +50,8 @@ var _replay: ReplayRecorder
 var _reward_panel: RewardPanel
 var _trophy_lines: PackedStringArray = []     # trophy and unlock lines of a finished cup
 var _post_started := false
+var _result_reported := false
+var _race_seed := 12345
 var _slowmo_token := 0
 var _stats := {"respawns": 0, "items_used": 0, "hits": 0, "nitro_charges": 0, "start_boosts": 0}
 
@@ -85,6 +88,10 @@ func _ready() -> void:
 	_apply_session()
 	_parse_args()
 	_setup_net()
+	if _net_active:
+		_race_seed = int(NetSession.race_config.get("seed", 12345))
+	elif GameSession.active:
+		_race_seed = randi()      # menu races differ every time; command line runs stay reproducible
 	_build_environment()
 	var half_width := GrayboxTrack.ROAD_HALF_WIDTH
 	if _track_id == GameMode.ARENA_TRACK_ID:
@@ -119,7 +126,9 @@ func _ready() -> void:
 	race = RaceManager.new()
 	race.name = "RaceManager"
 	add_child(race)
-	race.setup(path, _laps, int(NetSession.race_config.get("seed", 12345)) if _net_active else 12345)
+	race.setup(path, _laps, _race_seed)
+	race.field_seed = GameSession.field_seed if _is_grand_prix() else _race_seed
+	race.catch_up = _net_active or bool(Settings.get_value("gameplay", "rubberbanding"))
 	if _track_id != GameMode.ARENA_TRACK_ID:
 		HazardPatches.build(track, StringName(_track_id), path)
 		CornerZones.build(track, StringName(_track_id), path)
@@ -150,7 +159,7 @@ func _ready() -> void:
 	# Bots: own random kart + driver each, avoiding what the humans picked. Seeded so that
 	# every online peer picks the same ones.
 	var bot_rng := RandomNumberGenerator.new()
-	bot_rng.seed = int(NetSession.race_config.get("seed", 0)) if _net_active else randi()
+	bot_rng.seed = int(NetSession.race_config.get("seed", 0)) if _net_active else race.field_seed
 	var used_drivers: Array[String] = [str(SaveManager.data.get("selected", {}).get("driver", ""))]
 	var used_karts: Array[String] = [str(SaveManager.data.get("selected", {}).get("kart", ""))]
 	if _net_active:
@@ -341,7 +350,7 @@ func _add_track_twist() -> void:
 	add_child(twist)
 	twist.follow = player
 	twist.setup(race, _laps, _env, _sun, rt, twist_name,
-			int(NetSession.race_config.get("seed", 12345)) if _net_active else 12345)
+			_race_seed)
 	if track is GlbTrack:
 		twist.level_changed.connect(func(level, _lap): (track as GlbTrack).set_twist_level(level))
 	twist.level_changed.connect(func(_level, lap) -> void:
@@ -507,6 +516,7 @@ func _on_race_finished(kart_id: int, place: int) -> void:
 		_finish_cinematic()
 	if player != null and kart_id == player.kart_id and not _autorace:
 		_award_player(place)
+		_report_result()      # right away, so leaving before the last bot is through loses nothing
 	if _quit_on_finish and race.state != RaceManager.State.COUNTDOWN and _end_timer < 0.0:
 		# Wait until everybody is done (or the grace timer closes the race).
 		var all := true
@@ -521,11 +531,14 @@ func _on_race_finished(kart_id: int, place: int) -> void:
 
 ## Pays out coins and XP for the human player and shows the reward overlay.
 func _award_player(place: int) -> void:
-	var reward := Progression.race_reward(place, race.racers.size(), player.coins)
+	var reward := Progression.race_reward(place, race.racers.size(), player.coins,
+			BotDriver.Difficulty.NORMAL if _net_active else _difficulty)
 	var summary := Progression.apply_reward(SaveManager.data, reward, place, UnlockCatalog.entries())
 	summary["total_xp"] = int(SaveManager.data["xp"])
 	SaveManager.save_game()
 	get_tree().create_timer(2.5).timeout.connect(func() -> void:
+		while split != null and race.state != RaceManager.State.FINISHED:
+			await get_tree().create_timer(0.3).timeout      # do not cover the screen of the others
 		_reward_panel = RewardPanel.new(summary)
 		add_child(_reward_panel))
 
@@ -626,6 +639,7 @@ func _apply_session() -> void:
 		return
 	_mode = GameSession.mode
 	_mirror = GameSession.mirror
+	_difficulty = GameSession.bot_level()
 	_track_id = GameSession.track_id()
 	_laps = GameSession.laps
 
@@ -691,6 +705,15 @@ func _is_cinematic() -> bool:
 	return not _autorace and not _net_active and not _screenshots and humans.size() <= 1
 
 
+## Leaderboard and post-race menu: every race a human drives, also online and in split screen.
+func _has_post_race() -> bool:
+	return not _autorace and not _screenshots
+
+
+func _is_grand_prix() -> bool:
+	return _mode == GameMode.Kind.GRAND_PRIX and GameSession.active and not _net_active
+
+
 ## Track intro flyover (skippable), then the countdown.
 func _start_sequence() -> void:
 	if GameSession.active and _is_cinematic() and cam != null:
@@ -744,7 +767,7 @@ func _update_mode(_delta: float) -> void:
 			if t != null:
 				cam.target = t
 	_update_spectate()
-	if not _post_started and race.state == RaceManager.State.FINISHED and _is_cinematic():
+	if not _post_started and race.state == RaceManager.State.FINISHED and _has_post_race():
 		_post_started = true
 		_end_of_race()
 
@@ -791,12 +814,13 @@ func _end_of_race() -> void:
 	for r in sorted_racers:
 		order.append(r.kart.kart_id)
 	var previous: Array[int] = []
-	if GameSession.active:
+	if GameSession.active and not _net_active:
 		if _mode == GameMode.Kind.GRAND_PRIX and GameSession.standings.races_done > 0:
 			previous = GameSession.standings.ranking()
 		GameSession.report_race(places)
 	if player != null and not _autorace:
-		_report_achievements()
+		_report_result()
+		_report_cup()
 	await get_tree().create_timer(3.0, true, false, true).timeout   # let slow-mo and the reward panel appear
 	if _reward_panel != null and is_instance_valid(_reward_panel):
 		await _reward_panel.closed
@@ -804,10 +828,10 @@ func _end_of_race() -> void:
 	if _mode != GameMode.Kind.TIME_TRIAL and order.size() >= 2:
 		var names := {}
 		for id in order:
-			names[id] = tr("GP_PLAYER") if player != null and id == player.kart_id else "%s %d" % [tr("GP_CPU"), id]
+			names[id] = _racer_name(id)
 		var lb_order := order
 		var pts := {}
-		if _mode == GameMode.Kind.GRAND_PRIX and GameSession.active:
+		if _is_grand_prix():
 			lb_order = GameSession.standings.ranking()
 			pts = GameSession.standings.points
 		var board := Leaderboard.new()
@@ -818,8 +842,25 @@ func _end_of_race() -> void:
 	_show_post_menu()
 
 
-## Feeds the local result (and Grand Prix completion) to the achievement system.
-func _report_achievements() -> void:
+## Name in the result list: "You", the other humans, and the bots by their driver.
+func _racer_name(id: int) -> String:
+	if player != null and id == player.kart_id:
+		return tr("GP_PLAYER") if humans.size() <= 1 else "%s 1" % tr("GP_PLAYER")
+	for slot in _net_slots:
+		if NetSession.kart_id_for_slot(int(slot)) == id:
+			return str(_net_slots[slot].get("name", "?"))
+	for i in humans.size():
+		if humans[i].kart_id == id:
+			return "%s %d" % [tr("GP_PLAYER"), i + 1]
+	var drv: DriverData = _drivers.get(id)
+	return tr(drv.display_key) if drv != null else "%s %d" % [tr("GP_CPU"), id]
+
+
+## Feeds the local result to achievements, challenges and leaderboards (once per race).
+func _report_result() -> void:
+	if _result_reported:
+		return
+	_result_reported = true
 	var racer := race.racer_for(player.kart_id)
 	var drv: DriverData = _drivers.get(player.kart_id)
 	EventBus.player_race_result.emit({
@@ -834,7 +875,11 @@ func _report_achievements() -> void:
 		"new_record": _recorder != null and _recorder.new_record,
 		"time": racer.finish_time,
 	})
-	if _mode == GameMode.Kind.GRAND_PRIX and GameSession.cup != null and not GameSession.has_next_race():
+
+
+## Grand Prix completion: needs the final standings, so it waits for the end of the race.
+func _report_cup() -> void:
+	if _is_grand_prix() and GameSession.cup != null and not GameSession.has_next_race():
 		var rank := GameSession.standings.ranking().find(player.kart_id) + 1
 		EventBus.cup_completed.emit(String(GameSession.cup.id), rank)
 		_grant_cup_trophy(String(GameSession.cup.id), rank)
@@ -864,20 +909,24 @@ func _show_post_menu() -> void:
 		lines.append("%s %.2f s" % [tr("TT_BEST"), GhostStore.best_time(_track_id)])
 		if _recorder != null and _recorder.new_record:
 			lines.append(tr("TT_NEW_RECORD"))
-	elif _mode == GameMode.Kind.GRAND_PRIX:
+	elif _is_grand_prix():
 		lines.append("%s %d/%d" % [tr("GP_RACE"), GameSession.track_index + 1, GameSession.cup.tracks.size()])
 		if not GameSession.has_next_race():
 			lines.append_array(_trophy_lines)
 	var actions: Array = []
-	if _mode == GameMode.Kind.GRAND_PRIX and GameSession.has_next_race():
-		actions.append(["POST_NEXT", &"next"])
-	actions.append(["POST_REPLAY", &"replay"])
-	if _mode != GameMode.Kind.GRAND_PRIX:
-		actions.append(["POST_RESTART", &"restart"])
+	if _net_active and NetSession.is_online():
+		actions.append(["POST_LOBBY", &"lobby"])
+	elif not _net_active:
+		if _is_grand_prix() and GameSession.has_next_race():
+			actions.append(["POST_NEXT", &"next"])
+		if cam != null and split == null:
+			actions.append(["POST_REPLAY", &"replay"])
+		if _mode != GameMode.Kind.GRAND_PRIX:
+			actions.append(["POST_RESTART", &"restart"])
 	actions.append(["POST_MENU", &"menu"])
 	var menu := PostRaceMenu.new(lines, actions)
 	if AudioManager.music != null:
-		var cup_done := _mode == GameMode.Kind.GRAND_PRIX and not GameSession.has_next_race()
+		var cup_done := _is_grand_prix() and not GameSession.has_next_race()
 		if cup_done:
 			AudioManager.music.play_single(&"podium")
 			AudioManager.music.play_jingle(&"cup")
@@ -896,6 +945,9 @@ func _on_post_choice(action: StringName) -> void:
 		&"next":
 			GameSession.advance()
 			get_tree().reload_current_scene()
+		&"lobby":
+			NetSession.end_race()
+			get_tree().change_scene_to_file(LOBBY_SCENE)
 		&"restart":
 			get_tree().reload_current_scene()
 		&"replay":

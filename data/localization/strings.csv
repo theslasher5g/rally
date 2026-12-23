@@ -294,6 +294,8 @@ POST_NEXT,Next race,Nächstes Rennen
 POST_REPLAY,Watch replay,Wiederholung ansehen
 POST_RESTART,Restart,Neustart
 POST_MENU,Main menu,Hauptmenü
+POST_LOBBY,Back to lobby,Zurück zur Lobby
+BATTLE_OVERTIME,SUDDEN DEATH,VERLÄNGERUNG
 PAUSE_TITLE,Paused,Pause
 POST_RESUME,Resume,Weiter fahren
 POST_PHOTO,Photo mode,Fotomodus

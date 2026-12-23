@@ -9,6 +9,9 @@ const PLACE_COINS: Array[int] = [60, 45, 35, 25, 18, 12, 8, 5]
 const BASE_XP := 40
 const XP_PER_BEATEN_KART := 15
 const WIN_XP := 50
+## Reward share per bot difficulty (easy, normal, hard); coins picked up on the track are not scaled.
+const LEVEL_FACTOR: Array[float] = [0.8, 1.0, 1.3]
+const SOLO_COINS := 10          # time trial: nobody to beat, so no place money and no win bonus
 
 
 ## Total XP needed to reach `level` (level 1 = 0).
@@ -35,12 +38,15 @@ static func level_progress(xp: int) -> float:
 	return clampf(float(xp - lo) / float(hi - lo), 0.0, 1.0)
 
 
-## Reward for one finished race. `place` is 1-based.
-static func race_reward(place: int, racer_count: int, coins_collected: int) -> Dictionary:
+## Reward for one finished race. `place` is 1-based, `bot_level` a BotDriver.Difficulty (1 = normal).
+static func race_reward(place: int, racer_count: int, coins_collected: int, bot_level := 1) -> Dictionary:
+	if racer_count <= 1:
+		return {"coins": maxi(coins_collected, 0) + SOLO_COINS, "xp": BASE_XP}
+	var factor := LEVEL_FACTOR[clampi(bot_level, 0, LEVEL_FACTOR.size() - 1)]
 	var idx := clampi(place - 1, 0, PLACE_COINS.size() - 1)
-	var beaten := maxi(racer_count - place, 0)
+	var beaten := maxi(racer_count - maxi(place, 1), 0)
 	var xp := BASE_XP + beaten * XP_PER_BEATEN_KART + (WIN_XP if place == 1 else 0)
-	return {"coins": maxi(coins_collected, 0) + PLACE_COINS[idx], "xp": xp}
+	return {"coins": maxi(coins_collected, 0) + roundi(PLACE_COINS[idx] * factor), "xp": roundi(xp * factor)}
 
 
 ## Adds a reward to the save data, updates level, and gives level rewards.

@@ -6,6 +6,8 @@ extends RefCounted
 var points: PackedVector3Array
 var half_width := 8.0
 var count := 0
+## Mean distance between two points in metres (GLB tracks: 10 m, generated tracks: shorter).
+var seg_length := 1.0
 ## Open (point-to-point) tracks: no wrap-around, indices are clamped to the first/last point.
 var open := false
 
@@ -24,6 +26,8 @@ func _init(centerline := PackedVector3Array(), road_half_width := 8.0, is_open :
 func _rebuild() -> void:
 	_tangents.resize(count)
 	_curvature.resize(count)
+	if count > 1:
+		seg_length = maxf(total_length() / float(span()), 0.5)
 	for i in count:
 		_tangents[i] = (points[nxt(i)] - points[i]).normalized()
 	if open and count > 1:
@@ -146,9 +150,11 @@ func distance_to_line(pos: Vector3, index: int) -> float:
 func racing_line_offset(i: int, aggression := 0.6) -> float:
 	var c := 0.0
 	# Weighted look at the turning a few segments ahead so the kart sets up early.
-	for k in range(0, 8):
-		c += curvature(i + k) * (1.0 - float(k) / 8.0)
-	c /= 4.0
+	# About 36 m, whatever the point spacing is, so the kart does not cut in long before the bend.
+	var n := clampi(int(ceil(36.0 / seg_length)), 3, 8)
+	for k in range(0, n):
+		c += curvature(i + k) * (1.0 - float(k) / float(n))
+	c /= float(n) * 0.5
 	# Left turn (c > 0) -> hug the left side (negative offset).
 	return clampf(-c * 4.0, -1.0, 1.0) * half_width * aggression
 

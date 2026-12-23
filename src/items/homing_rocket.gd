@@ -1,12 +1,17 @@
 class_name HomingRocket
 extends ItemProjectile
-## Flies along its heading and curves towards the target kart (usually the one ahead).
+## Follows the road while the target is far away and homes in on it for the last metres, so it no longer
+## dies in the first wall between the two karts.
+
+const HOME_IN_DISTANCE := 28.0
+const ROAD_LOOK := 12.0            # metres ahead on the centreline to steer for
 
 var speed := 52.0
 var turn_rate := 3.2   # rad/s
 
 var direction := Vector3.FORWARD
 var target: KartBody = null
+var _seg := -1
 
 
 func _init() -> void:
@@ -18,7 +23,7 @@ func _init() -> void:
 
 func _step(delta: float) -> void:
 	if target != null and is_instance_valid(target):
-		var want := (target.global_position - global_position)
+		var want := _aim_point() - global_position
 		want.y = 0.0
 		if want.length() > 0.1:
 			want = want.normalized()
@@ -31,6 +36,15 @@ func _step(delta: float) -> void:
 	global_position += direction * speed * delta
 	snap_to_ground(0.8)
 	look_at(global_position + direction, Vector3.UP)
+
+
+## The target itself when it is close, otherwise a point on the road ahead.
+func _aim_point() -> Vector3:
+	var goal := target.global_position
+	if path == null or global_position.distance_to(goal) < HOME_IN_DISTANCE:
+		return goal
+	_seg = path.nearest_index(global_position, _seg)
+	return path.point(_seg + 1 + int(ceil(ROAD_LOOK / path.seg_length)))
 
 
 func _on_kart_hit(kart: KartBody) -> void:
